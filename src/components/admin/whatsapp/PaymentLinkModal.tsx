@@ -56,9 +56,9 @@ const PRESET_PACKAGES = [
   {
     id: "box-14",
     name: "Turkiye Jam (14 Sachet Box)",
-    itemAmount: 2899,
+    itemAmount: 3499,
     deliveryCharge: 0,
-    label: "14 Sachets Box (₹2,899 Free Delivery)",
+    label: "14 Sachets Box (₹3,499 Free Delivery)",
   },
   {
     id: "custom",
