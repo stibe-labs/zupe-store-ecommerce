@@ -112,7 +112,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             setStandardShippingFee(data.storeProfile.standardShippingFee);
           }
           if (typeof data.storeProfile.codFee === "number") {
-            setCodFee(data.storeProfile.codFee);
+            setCodFee(data.storeProfile.codFee > 2 ? data.storeProfile.codFee : 49);
           }
         }
       })

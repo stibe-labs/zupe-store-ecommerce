@@ -16,7 +16,7 @@ export async function GET() {
         currency: profile.currency || "INR (₹)",
         freeShippingThreshold: Number(profile.freeShippingThreshold ?? 0),
         standardShippingFee: Number(profile.standardShippingFee ?? 49),
-        codFee: Number(profile.codFee ?? 49),
+        codFee: Number(profile.codFee && Number(profile.codFee) > 2 ? profile.codFee : 49),
       },
     }, {
       headers: {

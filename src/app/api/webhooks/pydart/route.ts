@@ -128,7 +128,8 @@ export async function POST(req: NextRequest) {
       const { getSettings } = await import("@/lib/erpStore");
       const st = await getSettings();
       if (st?.storeProfile?.codFee !== undefined) {
-        configuredCodFee = Number(st.storeProfile.codFee) || 49;
+        const parsed = Number(st.storeProfile.codFee);
+        configuredCodFee = parsed > 2 ? parsed : 49;
       }
     } catch {}
 

@@ -75,9 +75,9 @@ function CheckoutContent() {
     checkCartStock,
   } = useCart();
 
-  // Keep UI COD advance aligned with backend minimum floor (₹2 on PyDart Pay)
-  const rawConfiguredCodFee = typeof configCodFee === "number" ? configCodFee : 49;
-  const effectiveCodAdvance = Math.max(2, rawConfiguredCodFee);
+  // COD price / advance fee (₹49)
+  const rawConfiguredCodFee = typeof configCodFee === "number" && configCodFee > 2 ? configCodFee : 49;
+  const effectiveCodAdvance = rawConfiguredCodFee;
 
   const { user, isLoading: authLoading, openAuthModal, updateUserProfile } = useAuth();
 

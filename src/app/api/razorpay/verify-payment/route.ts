@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
       const { updateERPOrder, getOrderById } = await import("@/lib/erpStore");
       const existingOrder = await getOrderById(existingOrderId);
 
-      const advancePaid = Number(order_payload.advance_paid || (existingOrder as any)?.advance_paid) || 10;
+      const advancePaid = Number(order_payload.advance_paid || (existingOrder as any)?.advance_paid) || 49;
       const doorstepDue = Math.max(0, Number(existingOrder?.total_amount || 0) - advancePaid);
       const discountedAmount = Number(
         order_payload.discounted_amount ||
@@ -258,7 +258,7 @@ export async function POST(req: NextRequest) {
     (newOrder as any).razorpay_order_id = razorpay_order_id;
     (newOrder as any).razorpay_payment_id = razorpay_payment_id;
     if (isCodPartial) {
-      const advance = Number(order_payload?.advance_amount) || 10;
+      const advance = Number(order_payload?.advance_amount) || 49;
       (newOrder as any).advance_paid = advance;
       (newOrder as any).shipping_fee = 49;
       (newOrder as any).balance_due = Math.max(0, Number(total_amount) - advance);
@@ -403,7 +403,7 @@ export async function POST(req: NextRequest) {
           totalAmount: Number(total_amount),
           discountAmount: Number(discount_amount || 0),
           paymentMethod: isCodPartial
-            ? `Cash on Delivery (₹${(newOrder as any).advance_paid || 10} Advance Paid)`
+            ? `Cash on Delivery (₹${(newOrder as any).advance_paid || 49} Advance Paid)`
             : (payment_method || "Prepaid (Online Payment)"),
           paymentStatus: orderPaymentStatus,
           items: items || [],
@@ -435,7 +435,7 @@ export async function POST(req: NextRequest) {
       });
 
       await notifyAdminPaymentReceived({
-        amount: isCodPartial ? Number((newOrder as any).advance_paid || 10) : Number(total_amount),
+        amount: isCodPartial ? Number((newOrder as any).advance_paid || 49) : Number(total_amount),
         orderId: displayOrderId,
         customerName: customer_name || "Customer",
         customerPhone: customer_phone || "",
@@ -443,7 +443,7 @@ export async function POST(req: NextRequest) {
         bankReference: razorpay_payment_id,
         paymentType: isCodPartial ? "COD Advance (₹49)" : "Full Online Prepaid",
         totalOrderAmount: Number(total_amount),
-        balanceDue: isCodPartial ? Number(total_amount) - Number((newOrder as any).advance_paid || 10) : 0,
+        balanceDue: isCodPartial ? Number(total_amount) - Number((newOrder as any).advance_paid || 49) : 0,
       });
     } catch (adminNotifErr) {
       console.warn("Failed to dispatch admin order/payment WhatsApp alert:", adminNotifErr);

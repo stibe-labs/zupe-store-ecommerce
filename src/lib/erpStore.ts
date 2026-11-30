@@ -1655,7 +1655,12 @@ export async function getSettings(): Promise<ERPIntegrationsSettings> {
           } else if (row.provider === "meta") {
             inMemorySettings.meta = { ...inMemorySettings.meta, ...parsed, isActive: Boolean(row.is_active) };
           } else if (row.provider === "storeProfile") {
-            inMemorySettings.storeProfile = { ...inMemorySettings.storeProfile, ...parsed };
+            const parsedCod = Number(parsed.codFee);
+            inMemorySettings.storeProfile = {
+              ...inMemorySettings.storeProfile,
+              ...parsed,
+              codFee: typeof parsed.codFee === "number" && parsedCod > 2 ? parsedCod : 49,
+            };
           }
         } catch (e) {
           // ignore parsing error
