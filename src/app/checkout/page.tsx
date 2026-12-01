@@ -40,8 +40,6 @@ import { useAuth } from "@/context/AuthContext";
 import { trackMetaPixelEvent } from "@/components/MetaPixelTracker";
 import { launchFastrrCheckout } from "@/lib/fastrrClient";
 import { loadRazorpayScript, RAZORPAY_KEY_ID } from "@/lib/razorpay";
-import { loadCashfreeScript } from "@/lib/cashfree";
-import SettlerPaymentModal from "@/components/SettlerPaymentModal";
 import { CheckoutHeader } from "@/components/CheckoutHeader";
 import { BRAND_80_THEMES, Logo80AnimatedMark } from "@/components/Logo80AnimatedMark";
 import { VittalBrandLoader } from "@/components/VittalBrandLoader";
@@ -152,17 +150,6 @@ function CheckoutContent() {
   const [confirmedTotal, setConfirmedTotal] = useState<number>(0);
   const [errorMessage, setErrorMessage] = useState("");
   const [recoveredBanner, setRecoveredBanner] = useState<string | null>(null);
-
-  // Settler Payment Gateway state
-  const [settlerModalOpen, setSettlerModalOpen] = useState(false);
-  const [settlerData, setSettlerData] = useState<{
-    invoiceId: string;
-    cashfreeOrderId: string;
-    amount: number;
-    qrDataUrl: string;
-    upiString: string;
-    payUrl: string;
-  } | null>(null);
 
   // Promo Code State
   const [promoCode, setPromoCode] = useState("");
@@ -464,7 +451,7 @@ function CheckoutContent() {
         currency: "INR",
         name: siteConfig.name,
         description: `Order ${switchOrder.display_id || switchOrder.id} - Switch to Prepaid (Save ₹49)`,
-        image: siteConfig.logoUrl,
+        image: siteConfig.getAbsoluteUrl(siteConfig.logoPng),
         order_id: data.razorpay_order_id,
         prefill: {
           name: switchOrder.customer_name || "",
@@ -1137,114 +1124,6 @@ function CheckoutContent() {
     }, 120);
   };
 
-  const handleSettlerSuccess = async (paymentResult: { paymentId: string; receiptNumber?: string }) => {
-    if (!settlerData) return;
-    try {
-      setLoading(true);
-      const isCodOrder = paymentMethod === "cod";
-      const advanceAmount = isCodOrder ? 1 : grandTotal;
-      const doorstepDue = isCodOrder ? Math.max(0, grandTotal - 1) : 0;
-
-      const verifyRes = await fetch("/api/settler/verify-payment", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          cashfreeOrderId: settlerData.cashfreeOrderId,
-          invoiceId: settlerData.invoiceId,
-          order_payload: {
-            customer_name: name.trim(),
-            customer_email: email.trim() || undefined,
-            customer_phone: phone.trim().startsWith("+91")
-              ? phone.trim()
-              : `+91 ${phone.trim()}`,
-            shipping_address: address.trim(),
-            city: state ? `${city.trim()}, ${state.trim()}` : city.trim(),
-            postal_code: postalCode.trim(),
-            total_amount: grandTotal,
-            advance_paid: advanceAmount,
-            balance_due: doorstepDue,
-            discount_amount: totalDiscount,
-            promo_code: appliedPromo || undefined,
-            promo_discount: promoDiscount || undefined,
-            payment_method: isCodOrder ? "Cash on Delivery" : "Prepaid (UPI / Settler)",
-            payment_status: isCodOrder ? "partial" : "paid",
-            is_cod_partial: isCodOrder,
-            user_id: user?.id,
-            items: cart.map((c) => ({
-              product_id: c.id,
-              name: c.name,
-              price:
-                c.bundle_tier && c.bundle_tier > 1 && c.bundle_total
-                  ? Math.round(c.bundle_total / c.quantity)
-                  : c.price,
-              unit_price:
-                c.bundle_tier && c.bundle_tier > 1 && c.bundle_total
-                  ? Math.round(c.bundle_total / c.quantity)
-                  : c.price,
-              quantity: c.quantity,
-              image: c.poster_image,
-              original_price: c.original_price || c.price,
-              bundle_tier: c.bundle_tier,
-              bundle_savings: c.bundle_savings,
-              bundle_total: c.bundle_total,
-              offer_label: c.offer_label,
-            })),
-          },
-        }),
-      });
-
-      const verifyData = await verifyRes.json();
-      if (verifyData.success) {
-        setSettlerModalOpen(false);
-        syncAddressAfterOrder();
-        const createdId =
-          verifyData.order?.shopify_order_id ||
-          verifyData.order?.id ||
-          verifyData.orderId ||
-          settlerData.cashfreeOrderId;
-        setConfirmedTotal(grandTotal);
-        setConfirmedOrderId(createdId);
-        setConfirmedPaymentId(isCodOrder ? "Cash on Delivery (₹1 Advance Paid)" : (paymentResult.receiptNumber || paymentResult.paymentId || "Settler Prepaid"));
-        setOrderComplete(true);
-
-        // Track Meta Pixel & CAPI Purchase
-        try {
-          trackMetaPixelEvent(
-            "Purchase",
-            {
-              orderId: createdId,
-              value: grandTotal,
-              currency: "INR",
-              numItems: cart.reduce((sum, it) => sum + it.quantity, 0),
-              contentIds: cart.map((it) => it.id),
-            },
-            {
-              phone: phone.trim(),
-              email: email.trim() || undefined,
-              firstName: name.trim().split(" ")[0] || "",
-              lastName: name.trim().split(" ").slice(1).join(" ") || "",
-              city: city.trim(),
-              postalCode: postalCode.trim(),
-            }
-          );
-        } catch {}
-
-        clearCart();
-      } else {
-        setErrorMessage(
-          verifyData.error || "Payment verification failed. Please contact support."
-        );
-      }
-    } catch (vErr: any) {
-      console.error("Settler verification error:", vErr);
-      setErrorMessage(
-        "Network error while verifying payment. Please contact support."
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -1293,110 +1172,202 @@ function CheckoutContent() {
       return;
     }
 
-    // Online Payment via Settler Gateway (Prepaid)
-    if (paymentMethod === "prepaid") {
-      try {
-        setLoading(true);
-        setErrorMessage("");
+    // Online Payment via Razorpay (Full Prepaid or ₹1 COD Advance Verification)
+    const isCodOrder = paymentMethod === "cod";
+    const payableAmount = isCodOrder ? 1 : grandTotal;
+    const advanceAmount = isCodOrder ? 1 : grandTotal;
+    const doorstepDue = isCodOrder ? Math.max(0, grandTotal - 1) : 0;
 
-        const res = await fetch("/api/settler/create-order", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            amount: grandTotal,
-            customerName: name.trim(),
-            customerEmail: email.trim() || undefined,
-            customerPhone: phone.trim(),
-            title: `Order Checkout - Vittal Lifestyle (${phone.trim().slice(-10)})`,
-            items: cart.map((c) => ({
-              product_id: c.id,
-              quantity: c.quantity,
-            })),
-          }),
-        });
-
-        const data = await res.json();
-        if (!data.success || !data.cashfreeOrderId) {
-          setLoading(false);
-          setErrorMessage(
-            data.error ||
-              "Failed to initialize payment with Settler Gateway. Please try again."
-          );
-          return;
-        }
-
-        setSettlerData({
-          invoiceId: data.invoiceId,
-          cashfreeOrderId: data.cashfreeOrderId,
-          amount: data.amount || grandTotal,
-          qrDataUrl: data.qrDataUrl,
-          upiString: data.upiString,
-          payUrl: data.payUrl,
-        });
-
-        setSettlerModalOpen(true);
+    try {
+      const isScriptLoaded = await loadRazorpayScript();
+      if (!isScriptLoaded || !(window as any).Razorpay) {
         setLoading(false);
-      } catch (err: any) {
-        console.error("Settler payment error:", err);
-        setErrorMessage(
-          "Failed to initiate secure online payment. Please try again."
-        );
-        setLoading(false);
+        setErrorMessage("Could not load secure payment gateway. Please check your internet connection.");
+        return;
       }
-      return;
-    }
 
-    // Cash on Delivery with ₹1 Advance Online Verification via Settler
-    if (paymentMethod === "cod") {
-      try {
-        setLoading(true);
-        setErrorMessage("");
+      const res = await fetch("/api/razorpay/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: payableAmount,
+          receipt: `rcpt_${Date.now()}`,
+          notes: {
+            customer_name: name.trim(),
+            customer_phone: phone.trim(),
+            payment_type: isCodOrder ? "cod_partial" : "prepaid",
+          },
+          items: cart.map((c) => ({
+            product_id: c.id,
+            quantity: c.quantity,
+          })),
+        }),
+      });
 
-        const res = await fetch("/api/settler/create-order", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            amount: 1, // Advance confirmation ₹1 payment
-            customerName: name.trim(),
-            customerEmail: email.trim() || undefined,
-            customerPhone: phone.trim(),
-            title: `COD Advance Verification - ₹1 (${phone.trim().slice(-10)})`,
-            items: cart.map((c) => ({
-              product_id: c.id,
-              quantity: c.quantity,
-            })),
-          }),
-        });
-
-        const data = await res.json();
-        if (!data.success || !data.cashfreeOrderId) {
-          setLoading(false);
-          setErrorMessage(
-            data.error ||
-              "Failed to initialize ₹1 COD verification payment. Please try again."
-          );
-          return;
-        }
-
-        setSettlerData({
-          invoiceId: data.invoiceId,
-          cashfreeOrderId: data.cashfreeOrderId,
-          amount: 1,
-          qrDataUrl: data.qrDataUrl,
-          upiString: data.upiString,
-          payUrl: data.payUrl,
-        });
-
-        setSettlerModalOpen(true);
+      const data = await res.json();
+      if (!data.success || !data.orderId) {
         setLoading(false);
-      } catch (err: any) {
-        console.error("Settler payment error:", err);
         setErrorMessage(
-          "Failed to initiate secure ₹1 advance payment. Please try again."
+          data.error ||
+            (isCodOrder
+              ? "Failed to initialize ₹1 COD verification payment. Please try again."
+              : "Failed to initialize payment with Razorpay. Please try again.")
         );
-        setLoading(false);
+        return;
       }
-      return;
+
+      const options = {
+        key: data.keyId || RAZORPAY_KEY_ID,
+        amount: data.amount || Math.round(payableAmount * 100),
+        currency: data.currency || "INR",
+        name: siteConfig.name,
+        description: isCodOrder
+          ? `COD Verification Advance - ₹1 (Balance ₹${doorstepDue.toLocaleString()} at Doorstep)`
+          : `Order Checkout - ₹${grandTotal.toLocaleString()}`,
+        image: siteConfig.getAbsoluteUrl(siteConfig.logoPng),
+        order_id: data.orderId,
+        prefill: {
+          name: name.trim(),
+          email: email.trim() || "",
+          contact: phone.trim().replace(/\D/g, "").slice(-10),
+          method: "upi",
+        },
+        theme: {
+          color: "#0B5D44",
+          backdrop_color: "rgba(17, 17, 17, 0.7)",
+        },
+        modal: {
+          ondismiss: function () {
+            setLoading(false);
+          },
+        },
+        handler: async function (response: any) {
+          try {
+            setLoading(true);
+            const verifyRes = await fetch("/api/razorpay/verify-payment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                order_payload: {
+                  customer_name: name.trim(),
+                  customer_email: email.trim() || undefined,
+                  customer_phone: phone.trim().startsWith("+91")
+                    ? phone.trim()
+                    : `+91 ${phone.trim()}`,
+                  shipping_address: address.trim(),
+                  city: state ? `${city.trim()}, ${state.trim()}` : city.trim(),
+                  postal_code: postalCode.trim(),
+                  total_amount: grandTotal,
+                  advance_paid: advanceAmount,
+                  advance_amount: advanceAmount,
+                  balance_due: doorstepDue,
+                  discount_amount: totalDiscount,
+                  promo_code: appliedPromo || undefined,
+                  promo_discount: promoDiscount || undefined,
+                  payment_method: isCodOrder ? "Cash on Delivery" : "Prepaid (Razorpay)",
+                  payment_status: isCodOrder ? "partial" : "paid",
+                  is_cod_partial: isCodOrder,
+                  user_id: user?.id,
+                  items: cart.map((c) => ({
+                    product_id: c.id,
+                    name: c.name,
+                    price:
+                      c.bundle_tier && c.bundle_tier > 1 && c.bundle_total
+                        ? Math.round(c.bundle_total / c.quantity)
+                        : c.price,
+                    unit_price:
+                      c.bundle_tier && c.bundle_tier > 1 && c.bundle_total
+                        ? Math.round(c.bundle_total / c.quantity)
+                        : c.price,
+                    quantity: c.quantity,
+                    image: c.poster_image,
+                    original_price: c.original_price || c.price,
+                    bundle_tier: c.bundle_tier,
+                    bundle_savings: c.bundle_savings,
+                    bundle_total: c.bundle_total,
+                    offer_label: c.offer_label,
+                  })),
+                },
+              }),
+            });
+
+            const verifyData = await verifyRes.json();
+            if (verifyData.success) {
+              syncAddressAfterOrder();
+              const createdId =
+                verifyData.order?.shopify_order_id ||
+                verifyData.order?.id ||
+                response.razorpay_order_id;
+              setConfirmedTotal(grandTotal);
+              setConfirmedOrderId(createdId);
+              setConfirmedPaymentId(
+                isCodOrder
+                  ? "Cash on Delivery (₹1 Advance Paid)"
+                  : (response.razorpay_payment_id || "Razorpay Prepaid")
+              );
+              setOrderComplete(true);
+
+              // Track Meta Pixel & CAPI Purchase
+              try {
+                trackMetaPixelEvent(
+                  "Purchase",
+                  {
+                    orderId: createdId,
+                    value: grandTotal,
+                    currency: "INR",
+                    numItems: cart.reduce((sum, it) => sum + it.quantity, 0),
+                    contentIds: cart.map((it) => it.id),
+                  },
+                  {
+                    phone: phone.trim(),
+                    email: email.trim() || undefined,
+                    firstName: name.trim().split(" ")[0] || "",
+                    lastName: name.trim().split(" ").slice(1).join(" ") || "",
+                    city: city.trim(),
+                    postalCode: postalCode.trim(),
+                  }
+                );
+              } catch {}
+
+              clearCart();
+            } else {
+              setErrorMessage(
+                verifyData.error || "Payment verification failed. Please contact support."
+              );
+            }
+          } catch (vErr: any) {
+            console.error("Razorpay verification error:", vErr);
+            setErrorMessage(
+              "Network error while verifying payment. Please contact support."
+            );
+          } finally {
+            setLoading(false);
+          }
+        },
+      };
+
+      const rzp = new (window as any).Razorpay(options);
+      rzp.on("payment.failed", function (failResp: any) {
+        setLoading(false);
+        setErrorMessage(
+          failResp?.error?.description ||
+            (isCodOrder
+              ? "₹1 COD verification payment failed. Please try again."
+              : "Payment failed. Please try again or select Cash on Delivery.")
+        );
+      });
+      rzp.open();
+    } catch (err: any) {
+      console.error("Razorpay payment error:", err);
+      setErrorMessage(
+        isCodOrder
+          ? "Failed to initiate secure ₹1 advance payment. Please try again."
+          : "Failed to initiate secure online payment. Please try again."
+      );
+      setLoading(false);
     }
   };
 
@@ -1619,7 +1590,7 @@ function CheckoutContent() {
 
               {/* Security info */}
               <div className="pt-2 text-center text-[11px] text-gray-400 space-y-1">
-                <p>🔒 256-bit Bank Grade SSL Encrypted • Powered by Settler</p>
+                <p>🔒 256-bit Bank Grade SSL Encrypted • Powered by Razorpay</p>
                 <p>Supports UPI (GPay, PhonePe, Paytm), All Major Debit &amp; Credit Cards, Net Banking</p>
               </div>
 
@@ -1751,7 +1722,7 @@ function CheckoutContent() {
               <span className="font-semibold text-neutral-900">
                 {confirmedPaymentId.includes("Cash on Delivery")
                   ? "Cash on Delivery (₹1 Advance Paid)"
-                  : "Prepaid (Paid Online via Settler)"}
+                  : "Prepaid (Paid Online via Razorpay)"}
               </span>
             </div>
             <div className="flex justify-between items-center py-1.5 border-b border-neutral-100">
@@ -1764,7 +1735,7 @@ function CheckoutContent() {
               <div className="flex justify-between items-center py-1.5 border-b border-neutral-100">
                 <span className="text-neutral-500">Advance Paid Online:</span>
                 <span className="font-bold text-[#0B5D44]">
-                  ₹1 (Verified via UPI / Settler)
+                  ₹1 (Verified via Razorpay)
                 </span>
               </div>
             )}
@@ -1799,7 +1770,7 @@ function CheckoutContent() {
                 <span className="text-[10px] font-bold block text-neutral-500">
                   {confirmedPaymentId.includes("Cash on Delivery")
                     ? "Pay cash or UPI to courier at delivery"
-                    : "Paid securely via Settler"}
+                    : "Paid securely via Razorpay"}
                 </span>
               </div>
             </div>
@@ -2624,7 +2595,7 @@ function CheckoutContent() {
                       <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                       <div>
                         <p className="text-[11px] font-bold text-gray-800 leading-tight">100% Safe &amp; Secure</p>
-                        <p className="text-[10px] text-gray-400 leading-tight">Settler Bank Encrypted</p>
+                        <p className="text-[10px] text-gray-400 leading-tight">Razorpay SSL Encrypted</p>
                       </div>
                     </div>
                   </div>
@@ -2698,7 +2669,7 @@ function CheckoutContent() {
                         </div>
                         <div className="px-3 py-1.5 rounded-full bg-[#F3FAF7] border border-[#10B981]/40 text-[#074230] text-xs font-bold flex items-center gap-1.5">
                           <Lock className="w-3.5 h-3.5 text-[#0B5D44]" />
-                          <span>100% Secure via Settler &amp; UPI</span>
+                          <span>100% Secure via Razorpay &amp; UPI</span>
                         </div>
                       </div>
                     </div>
@@ -2949,7 +2920,7 @@ function CheckoutContent() {
                     <p className="text-center text-[11px] text-neutral-500 mt-2 font-normal">
                       {isCod
                         ? `Pay ₹1 online advance now to confirm • Remaining ₹${Math.max(0, grandTotal - 1).toLocaleString()} payable in cash or UPI upon delivery`
-                        : "🔒 256-bit Bank Grade SSL Encrypted • Powered by Settler"}
+                        : "🔒 256-bit Bank Grade SSL Encrypted • Powered by Razorpay"}
                     </p>
                   </div>
 
@@ -2963,7 +2934,7 @@ function CheckoutContent() {
                         {isCod ? "100% COD" : "Secure Pay"}
                       </p>
                       <p className="text-[8.5px] sm:text-[10px] text-gray-400 leading-tight mt-0.5">
-                        {isCod ? "Pay on Delivery" : "Settler 256-Bit"}
+                        {isCod ? "Pay on Delivery" : "Razorpay 256-Bit"}
                       </p>
                     </div>
 
@@ -3344,23 +3315,6 @@ function CheckoutContent() {
           </div>
         </form>
       </main>
-
-      {/* Settler Multi-Rail Payment Modal */}
-      {settlerData && (
-        <SettlerPaymentModal
-          isOpen={settlerModalOpen}
-          onClose={() => setSettlerModalOpen(false)}
-          invoiceId={settlerData.invoiceId}
-          cashfreeOrderId={settlerData.cashfreeOrderId}
-          amount={settlerData.amount}
-          qrDataUrl={settlerData.qrDataUrl}
-          upiString={settlerData.upiString}
-          payUrl={settlerData.payUrl}
-          customerName={name.trim()}
-          customerPhone={phone.trim()}
-          onPaymentSuccess={handleSettlerSuccess}
-        />
-      )}
 
       {/* Clean Bottom Footer */}
       <footer className="py-8 text-center text-xs text-neutral-500 border-t border-neutral-200 bg-white mt-12 font-medium">

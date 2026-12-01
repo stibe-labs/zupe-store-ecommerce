@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
       const { updateERPOrder, getOrderById } = await import("@/lib/erpStore");
       const existingOrder = await getOrderById(existingOrderId);
 
-      const advancePaid = Number(order_payload.advance_paid || (existingOrder as any)?.advance_paid) || 10;
+      const advancePaid = Number(order_payload.advance_paid || (existingOrder as any)?.advance_paid) || 1;
       const doorstepDue = Math.max(0, Number(existingOrder?.total_amount || 0) - advancePaid);
       const discountedAmount = Number(
         order_payload.discounted_amount ||
@@ -74,13 +74,15 @@ export async function POST(req: NextRequest) {
           `UPDATE orders
            SET payment_method = 'Prepaid',
                payment_status = 'Completed',
+               razorpay_payment_id = ?,
+               razorpay_order_id = ?,
                total_amount = ?,
                discount_amount = COALESCE(discount_amount, 0) + 49,
                shipping_cost = 0,
                remittance_status = 'Settled',
                net_profit = ?
            WHERE id = ? OR shopify_order_id = ?`,
-          [discountedAmount, newNetProfit, existingOrderId, existingOrderId]
+          [razorpay_payment_id, razorpay_order_id, discountedAmount, newNetProfit, existingOrderId, existingOrderId]
         );
       } catch (d1Err) {
         console.warn("D1 update order switch error:", d1Err);
@@ -208,11 +210,23 @@ export async function POST(req: NextRequest) {
       // Non-fatal
     }
 
-    const isCodPartial = Boolean(order_payload?.is_cod_partial);
+    const isCodPartial = Boolean(
+      order_payload?.is_cod_partial ||
+      order_payload?.payment_method === "Cash on Delivery" ||
+      order_payload?.payment_method?.includes("Cash on Delivery")
+    );
+    const advancePaid = isCodPartial
+      ? (Number(order_payload?.advance_paid ?? order_payload?.advance_amount) || 1)
+      : Number(total_amount);
+    const balanceDue = isCodPartial
+      ? (order_payload?.balance_due !== undefined
+          ? Number(order_payload.balance_due)
+          : Math.max(0, Number(total_amount) - advancePaid))
+      : 0;
     const orderPaymentMethod = isCodPartial
-      ? "Cash on Delivery (Partial Payment)"
-      : (payment_method || "Online Payment");
-    const orderPaymentStatus = isCodPartial ? "pending" : "paid";
+      ? "Cash on Delivery"
+      : (payment_method || "Prepaid (Razorpay)");
+    const orderPaymentStatus = isCodPartial ? "partial" : "paid";
 
     const orderId = `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
     const confirmToken = `tok_${Math.random().toString(36).substring(2, 10)}${Date.now().toString(36)}`;
@@ -238,16 +252,14 @@ export async function POST(req: NextRequest) {
       created_at: new Date().toISOString(),
     };
 
-    // Attach razorpay payment reference
+    // Attach razorpay payment reference and advance/balance breakdown
     (newOrder as any).razorpay_order_id = razorpay_order_id;
     (newOrder as any).razorpay_payment_id = razorpay_payment_id;
+    (newOrder as any).advance_paid = advancePaid;
+    (newOrder as any).balance_due = balanceDue;
+    (newOrder as any).is_cod_partial = isCodPartial;
     if (isCodPartial) {
-      const advance = Number(order_payload?.advance_amount) || 10;
-      (newOrder as any).advance_paid = advance;
       (newOrder as any).shipping_fee = 49;
-      (newOrder as any).balance_due = Math.max(0, Number(total_amount) - advance);
-    } else {
-      (newOrder as any).advance_paid = Number(total_amount);
     }
 
     await createOrder(newOrder);
@@ -302,17 +314,15 @@ export async function POST(req: NextRequest) {
     // Send WhatsApp notification
     // Dispatch Order Verification template for both COD and Prepaid orders
     try {
-      const advance = isCodPartial ? (Number(order_payload?.advance_amount) || 10) : Number(total_amount);
-      const isCod = Boolean(isCodPartial);
       const { sendOrderPreConfirmationWhatsApp } = await import("@/lib/whatsappOrderConfirmation");
       await sendOrderPreConfirmationWhatsApp({
         customerName: customer_name || "Customer",
         customerPhone: customer_phone || "",
         orderId: displayOrderId,
         totalAmount: Number(total_amount),
-        paymentMethod: isCod ? "cod" : "prepaid",
+        paymentMethod: isCodPartial ? "cod" : "prepaid",
         token: confirmToken,
-        advancePaid: advance,
+        advancePaid,
         items: (items || []).map((it: any) => ({
           name: it.name,
           quantity: Number(it.quantity || 1),
@@ -341,8 +351,8 @@ export async function POST(req: NextRequest) {
           totalAmount: Number(total_amount),
           discountAmount: Number(discount_amount || 0),
           paymentMethod: isCodPartial
-            ? `Cash on Delivery (₹${(newOrder as any).advance_paid || 10} Advance Paid)`
-            : (payment_method || "Prepaid (Online Payment)"),
+            ? `Cash on Delivery (₹${advancePaid} Advance Paid)`
+            : (payment_method || "Prepaid (Razorpay)"),
           paymentStatus: orderPaymentStatus,
           items: items || [],
           createdAt: newOrder.created_at,

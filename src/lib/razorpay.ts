@@ -3,11 +3,11 @@ import crypto from "crypto";
 export const RAZORPAY_KEY_ID =
   process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
   process.env.RAZORPAY_KEY_ID ||
-  "rzp_test_U2iLlOXwVwlEEC";
+  "rzp_live_U6jG2kGmcutJwo";
 
 export const RAZORPAY_KEY_SECRET =
   process.env.RAZORPAY_KEY_SECRET ||
-  "ruY8vUYqLz8Z61m9OxDpKXY8";
+  "kQRVsv2LWMY0C2ViqW2pZlmX";
 
 export interface CreateOrderParams {
   amount: number; // in INR rupees
