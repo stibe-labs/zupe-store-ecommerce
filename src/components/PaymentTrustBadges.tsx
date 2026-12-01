@@ -3,14 +3,15 @@
 import React from "react";
 
 const BADGE_CLASS =
-  "payment-badge-shimmer h-7 sm:h-8 px-2 sm:px-2.5 bg-white rounded-md sm:rounded-lg border border-gray-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex items-center justify-center hover:border-gray-300 transition-colors";
+  "h-7 sm:h-8 px-2 sm:px-2.5 bg-white rounded-md sm:rounded-lg border border-gray-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex items-center justify-center hover:border-gray-300 transition-colors shrink-0";
 
 export function PaymentTrustBadges() {
   return (
-    <div
-      aria-label="Accepted Payment Methods"
-      className="flex items-center justify-center gap-1.5 sm:gap-2 mt-3 pt-0.5 select-none"
-    >
+    <div className="mt-3 pt-0.5 select-none">
+      <div
+        aria-label="Accepted Payment Methods"
+        className="relative overflow-hidden w-fit max-w-full mx-auto flex flex-nowrap items-center justify-center gap-1.5 sm:gap-2 py-0.5"
+      >
       {/* 1. VISA */}
       <div className={BADGE_CLASS} title="Visa">
         <svg viewBox="0 0 48 20" className="h-3 sm:h-3.5 w-auto" aria-hidden="true">
@@ -96,6 +97,34 @@ export function PaymentTrustBadges() {
             fill="#FF5F00"
           />
         </svg>
+      </div>
+
+      {/* Continuous row light-sweep */}
+      <span className="payment-badges-shine" aria-hidden="true" />
+      </div>
+
+      {/* Prepaid Instant Discount Badge */}
+      <div className="mt-2.5 flex justify-center">
+        <span className="inline-flex items-center gap-1.5 bg-[#e8f6ec] text-[#1b6b33] border border-dashed border-[#1e7d3a] rounded-full px-3.5 py-1 text-xs font-semibold">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#1b6b33"
+            strokeWidth="2"
+            className="gift-badge-wiggle shrink-0"
+            aria-hidden="true"
+          >
+            <rect x="3" y="8" width="18" height="4" rx="1" />
+            <path d="M12 8v13M5 12v9h14v-9M7.5 8a2.5 2.5 0 1 1 4.5-1.5A2.5 2.5 0 1 1 16.5 8" />
+          </svg>
+          <span>
+            Pay online and get{" "}
+            <b className="text-white bg-[#1e7d3a] rounded px-1.5 py-0.5 font-bold">₹50 OFF</b>{" "}
+            instantly
+          </span>
+        </span>
       </div>
     </div>
   );
