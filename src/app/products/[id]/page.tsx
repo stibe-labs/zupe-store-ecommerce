@@ -1553,13 +1553,20 @@ export default function ProductDetailPage() {
               <button
                 onClick={handleAddToCart}
                 disabled={isOutOfStock}
-                className={`w-full py-3.5 sm:py-4 px-4 rounded-xl font-black text-[15px] sm:text-[16px] uppercase tracking-wider flex items-center justify-center transition-all ${
+                className={`w-full py-3.5 sm:py-4 px-4 rounded-xl font-black text-[15px] sm:text-[16px] uppercase tracking-wider flex items-center justify-center gap-2 whitespace-nowrap transition-all ${
                   isOutOfStock
                     ? "bg-gray-200 text-gray-400 cursor-not-allowed opacity-60"
                     : "bg-[#282736] hover:bg-[#1E1D2B] active:scale-[0.99] text-white shadow-sm"
                 }`}
               >
-                <span>{isOutOfStock ? "Out of Stock" : "ADD TO CART"}</span>
+                {isOutOfStock ? (
+                  <span>Out of Stock</span>
+                ) : (
+                  <>
+                    <ShoppingCart className="w-[18px] h-[18px] shrink-0 stroke-[2.2]" aria-hidden="true" />
+                    <span>ADD TO CART</span>
+                  </>
+                )}
               </button>
 
               {/* 2. BUY NOW Button (Orange Theme + Pulse Animation) */}
@@ -2140,13 +2147,20 @@ export default function ProductDetailPage() {
           <button
             onClick={handleAddToCart}
             disabled={isOutOfStock}
-            className={`py-3 px-3 rounded-xl font-black text-[13px] uppercase tracking-wider flex items-center justify-center transition-all ${
+            className={`py-3 px-2.5 sm:px-3 rounded-xl font-black text-[12px] sm:text-[13px] uppercase tracking-wider flex items-center justify-center gap-1.5 whitespace-nowrap transition-all ${
               isOutOfStock
                 ? "bg-gray-200 text-gray-400 cursor-not-allowed opacity-60"
                 : "bg-[#282736] text-white active:scale-95"
             }`}
           >
-            <span>{isOutOfStock ? "Out of Stock" : "ADD TO CART"}</span>
+            {isOutOfStock ? (
+              <span>Out of Stock</span>
+            ) : (
+              <>
+                <ShoppingCart className="w-4 h-4 shrink-0 stroke-[2.2]" aria-hidden="true" />
+                <span>ADD TO CART</span>
+              </>
+            )}
           </button>
 
           <button
