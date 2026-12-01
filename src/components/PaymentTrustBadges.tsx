@@ -2,6 +2,9 @@
 
 import React from "react";
 
+const BADGE_CLASS =
+  "payment-badge-shimmer h-7 sm:h-8 px-2 sm:px-2.5 bg-white rounded-md sm:rounded-lg border border-gray-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex items-center justify-center hover:border-gray-300 transition-colors";
+
 export function PaymentTrustBadges() {
   return (
     <div
@@ -9,10 +12,7 @@ export function PaymentTrustBadges() {
       className="flex items-center justify-center gap-1.5 sm:gap-2 mt-3 pt-0.5 select-none"
     >
       {/* 1. VISA */}
-      <div
-        className="h-7 sm:h-8 px-2 sm:px-2.5 bg-white rounded-md sm:rounded-lg border border-gray-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex items-center justify-center hover:border-gray-300 transition-colors"
-        title="Visa"
-      >
+      <div className={BADGE_CLASS} title="Visa">
         <svg viewBox="0 0 48 20" className="h-3 sm:h-3.5 w-auto" aria-hidden="true">
           <path
             fill="#1434CB"
@@ -26,10 +26,7 @@ export function PaymentTrustBadges() {
       </div>
 
       {/* 2. Apple Pay */}
-      <div
-        className="h-7 sm:h-8 px-2 sm:px-2.5 bg-white rounded-md sm:rounded-lg border border-gray-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex items-center justify-center hover:border-gray-300 transition-colors"
-        title="Apple Pay"
-      >
+      <div className={BADGE_CLASS} title="Apple Pay">
         <svg
           viewBox="0 0 50 22"
           className="h-3 sm:h-3.5 w-auto text-black fill-current"
@@ -43,10 +40,7 @@ export function PaymentTrustBadges() {
       </div>
 
       {/* 3. G Pay */}
-      <div
-        className="h-7 sm:h-8 px-2 sm:px-2.5 bg-white rounded-md sm:rounded-lg border border-gray-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex items-center justify-center hover:border-gray-300 transition-colors"
-        title="Google Pay"
-      >
+      <div className={BADGE_CLASS} title="Google Pay">
         <svg viewBox="0 0 52 20" className="h-3 sm:h-3.5 w-auto" aria-hidden="true">
           <path
             fill="#4285F4"
@@ -74,10 +68,7 @@ export function PaymentTrustBadges() {
       </div>
 
       {/* 4. UPI */}
-      <div
-        className="h-7 sm:h-8 px-2 sm:px-2.5 bg-white rounded-md sm:rounded-lg border border-gray-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex items-center justify-center hover:border-gray-300 transition-colors"
-        title="UPI"
-      >
+      <div className={BADGE_CLASS} title="UPI">
         <svg viewBox="0 0 54 20" className="h-3 sm:h-3.5 w-auto" aria-hidden="true">
           {/* Dual Chevron Arrows */}
           <path fill="#097939" d="M10 18l3.6-14H8.8L5.2 18H10z" />
@@ -96,10 +87,7 @@ export function PaymentTrustBadges() {
       </div>
 
       {/* 5. Mastercard */}
-      <div
-        className="h-7 sm:h-8 px-2 sm:px-2.5 bg-white rounded-md sm:rounded-lg border border-gray-200/90 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex items-center justify-center hover:border-gray-300 transition-colors"
-        title="Mastercard"
-      >
+      <div className={BADGE_CLASS} title="Mastercard">
         <svg viewBox="0 0 36 22" className="h-3.5 sm:h-4 w-auto" aria-hidden="true">
           <circle cx="11" cy="11" r="9" fill="#EB001B" />
           <circle cx="25" cy="11" r="9" fill="#F79E1B" />

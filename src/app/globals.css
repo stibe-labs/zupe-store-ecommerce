@@ -449,6 +449,49 @@ button[aria-disabled="true"],
   animation: buyNudge 1.1s ease-in-out infinite;
 }
 
+/* ─── Payment Trust Badges Continuous Light-Sweep Shimmer (Matches BUY NOW Button) ─── */
+.payment-badge-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.payment-badge-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 122, 0, 0.12) 25%,
+    rgba(255, 106, 61, 0.28) 46%,
+    rgba(255, 255, 255, 0.8) 55%,
+    rgba(255, 122, 0, 0.14) 74%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  animation: buyShine 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.payment-badge-shimmer:nth-child(1)::after {
+  animation-delay: 0s;
+}
+.payment-badge-shimmer:nth-child(2)::after {
+  animation-delay: 0.14s;
+}
+.payment-badge-shimmer:nth-child(3)::after {
+  animation-delay: 0.28s;
+}
+.payment-badge-shimmer:nth-child(4)::after {
+  animation-delay: 0.42s;
+}
+.payment-badge-shimmer:nth-child(5)::after {
+  animation-delay: 0.56s;
+}
+
 /* ─── Universal Modal Scroll Containment & Background Freeze ─── */
 html.modal-open,
 body.modal-open,
