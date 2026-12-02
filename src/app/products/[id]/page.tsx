@@ -43,6 +43,7 @@ import { CardAddToCartControl } from "@/components/CardAddToCartControl";
 import { ProductReviewsSection } from "@/components/ProductReviewsSection";
 import { Animated3DTruck } from "@/components/Animated3DTruck";
 import { Product, BuyMoreSaveMoreConfig, BuyMoreSaveMoreTier, DEFAULT_BUNDLE_TIERS } from "@/types/product";
+import { resolveProductVariants } from "@/lib/productVariants";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useAuth } from "@/context/AuthContext";
@@ -100,7 +101,7 @@ function resolveProduct(idOrSlug: string): Product {
 }
 
 // ---------------------------------------------------------------------------
-// Helper: Category-specific 4 Feature Highlights matching reference mockup
+// Helper: Category-specific 4 Feature Highlights (fallback when product.features is empty)
 // ---------------------------------------------------------------------------
 function getCategoryHighlights(category: string, name: string) {
   const cat = (category || "").toLowerCase();
@@ -147,84 +148,6 @@ function getCategoryHighlights(category: string, name: string) {
   ];
 }
 
-// ---------------------------------------------------------------------------
-// Helper: Category-specific variant / size selector
-// ---------------------------------------------------------------------------
-function getProductVariants(product: Product) {
-  const cat = (product.category || "").toLowerCase();
-  const n = (product.name || "").toLowerCase();
-
-  const isApparel =
-    cat.includes("outfit") ||
-    cat.includes("apparel") ||
-    cat.includes("sportswear") ||
-    cat.includes("clothing") ||
-    cat.includes("wear") ||
-    n.includes("t-shirt") ||
-    n.includes("tshirt") ||
-    n.includes("tee") ||
-    n.includes("jogger") ||
-    n.includes("short") ||
-    n.includes("pant") ||
-    n.includes("track") ||
-    n.includes("hoodie") ||
-    n.includes("set");
-
-  if (isApparel) {
-    return {
-      label: "Select Size",
-      guideLabel: "Size Guide",
-      options: ["S", "M", "L", "XL", "XXL"],
-      defaultIndex: 1, // M
-      showGuide: product.size_guide_enabled !== false,
-    };
-  }
-
-  if (cat.includes("supplement") || n.includes("protein") || n.includes("gainer")) {
-    return {
-      label: "Select Weight",
-      guideLabel: "",
-      options: ["1 kg", "2 kg", "5 kg"],
-      defaultIndex: 0,
-      showGuide: Boolean(product.size_guide_enabled && product.size_guide_image),
-    };
-  }
-  if (n.includes("creatine")) {
-    return {
-      label: "Select Weight",
-      guideLabel: "",
-      options: ["100g", "250g", "500g"],
-      defaultIndex: 1,
-      showGuide: Boolean(product.size_guide_enabled && product.size_guide_image),
-    };
-  }
-  if (cat.includes("date") || cat.includes("nut") || n.includes("date") || n.includes("almond")) {
-    return {
-      label: "Select Weight",
-      guideLabel: "",
-      options: ["250g", "500g", "1 kg"],
-      defaultIndex: 1,
-      showGuide: false,
-    };
-  }
-  if (cat.includes("choc") || cat.includes("candy") || n.includes("candy")) {
-    return {
-      label: "Select Pack",
-      guideLabel: "",
-      options: ["16 Pcs (250g)", "32 Pcs (500g)"],
-      defaultIndex: 0,
-      showGuide: false,
-    };
-  }
-  return {
-    label: "Select Option",
-    guideLabel: "Size Guide",
-    options: ["Standard", "Pro"],
-    defaultIndex: 0,
-    showGuide: Boolean(product.size_guide_enabled && product.size_guide_image),
-  };
-}
-
 export default function ProductDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -238,6 +161,7 @@ export default function ProductDetailPage() {
   const [liveReviewStats, setLiveReviewStats] = useState<{ rating: number; reviewCount: number } | null>(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
   const [selectedVariantIndex, setSelectedVariantIndex] = useState<number>(0);
+  const [selectedColorIndex, setSelectedColorIndex] = useState<number>(0);
   const [quantity, setQuantity] = useState<number>(1);
   const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState<boolean>(false);
@@ -339,7 +263,8 @@ export default function ProductDetailPage() {
     if (isMounted) {
       setProduct(targetProduct);
       setSelectedImageIndex(0);
-      const variants = getProductVariants(targetProduct);
+      setSelectedColorIndex(0);
+      const variants = resolveProductVariants(targetProduct);
       setSelectedVariantIndex(variants.defaultIndex);
     }
 
@@ -349,6 +274,10 @@ export default function ProductDetailPage() {
       .then((data) => {
         if (isMounted && data.success && data.product) {
           setProduct(data.product);
+          const liveVariants = resolveProductVariants(data.product);
+          setSelectedVariantIndex((prev) =>
+            prev < liveVariants.options.length ? prev : liveVariants.defaultIndex
+          );
         }
       })
       .catch(() => {});
@@ -397,53 +326,92 @@ export default function ProductDetailPage() {
 
   const activeProduct = product || DEFAULT_PRODUCTS[0];
 
+  const activeColors = useMemo(() => {
+    if (activeProduct?.has_colors && Array.isArray(activeProduct.colors) && activeProduct.colors.length > 0) {
+      return activeProduct.colors;
+    }
+    return [];
+  }, [activeProduct]);
+
+  const selectedColor = activeColors[selectedColorIndex] || activeColors[0];
+
+  const variantsConfig = useMemo(() => resolveProductVariants(activeProduct), [activeProduct]);
+  const selectedVariant = variantsConfig.enabled
+    ? variantsConfig.options[selectedVariantIndex] || variantsConfig.options[0]
+    : undefined;
+
   // -------------------------------------------------------------------------
-  // Product Gallery with vertical rail thumbnails
+  // Product Gallery with vertical rail thumbnails (synced with Poster, Gallery & Color/Variant)
   // -------------------------------------------------------------------------
   const galleryImages = useMemo(() => {
     if (!activeProduct) return [];
-    if (activeProduct.images && activeProduct.images.length > 1) {
-      return activeProduct.images;
-    }
     const poster = activeProduct.poster_image || "/vittal/product-whey-protein-jar.png";
-    // For whey protein, add complementary angles/showcases for a full gallery rail
-    if (activeProduct.id.includes("whey") || activeProduct.name.toLowerCase().includes("whey")) {
-      return [
-        poster,
-        "/vittal/banner-showcase-protein.png",
-        "/vittal/hero-fitness-gold.png",
-        "/vittal/product-glossy-dates.png",
-      ];
+
+    if (selectedColor && Array.isArray(selectedColor.images) && selectedColor.images.length > 0) {
+      const colorImgs = selectedColor.images.filter(Boolean);
+      if (selectedColor.image && !colorImgs.includes(selectedColor.image)) {
+        return [selectedColor.image, ...colorImgs];
+      }
+      return colorImgs;
     }
-    if (activeProduct.id.includes("dates") || activeProduct.name.toLowerCase().includes("dates")) {
-      return [
-        poster,
-        "/vittal/banner-showcase-protein.png",
-        "/vittal/hero-fitness-gold.png",
-      ];
+
+    const rawImgs = Array.isArray(activeProduct.images)
+      ? activeProduct.images.filter(Boolean)
+      : [];
+    const ordered = poster
+      ? [poster, ...rawImgs.filter((img) => img !== poster)]
+      : rawImgs.length > 0
+      ? rawImgs
+      : ["/vittal/product-whey-protein-jar.png"];
+
+    if (selectedVariant?.image && !ordered.includes(selectedVariant.image)) {
+      return [selectedVariant.image, ...ordered];
     }
-    return [poster];
-  }, [activeProduct]);
+    return ordered;
+  }, [activeProduct, selectedColor, selectedVariant]);
 
   const currentDisplayImage = galleryImages[selectedImageIndex] || galleryImages[0];
 
-  const variantsConfig = useMemo(() => getProductVariants(activeProduct), [activeProduct]);
-  const categoryHighlights = useMemo(() => getCategoryHighlights(activeProduct.category || "", activeProduct.name || ""), [activeProduct]);
+  // 4 Key Highlight Points: use admin-configured features first, fallback to category defaults
+  const categoryHighlights = useMemo(() => {
+    const customFeatures = Array.isArray(activeProduct.features)
+      ? activeProduct.features.map((f) => String(f || "").trim()).filter(Boolean)
+      : [];
+    if (customFeatures.length > 0) {
+      return customFeatures.slice(0, 4).map((label) => ({ icon: Check, label }));
+    }
+    return getCategoryHighlights(activeProduct.category || "", activeProduct.name || "");
+  }, [activeProduct]);
 
   const isWish = isInWishlist(activeProduct.id);
 
+  // Base Unit Price & MRP (variant overrides if configured, else product price/MRP)
+  const baseUnitPrice =
+    selectedVariant?.price && Number(selectedVariant.price) > 0
+      ? Number(selectedVariant.price)
+      : Number(activeProduct.offer_price || activeProduct.price);
+
+  const activeMrp =
+    selectedVariant?.mrp && Number(selectedVariant.mrp) > 0
+      ? Number(selectedVariant.mrp)
+      : Number(activeProduct.mrp || baseUnitPrice);
+
   const discountPercent =
-    activeProduct.mrp && activeProduct.price
-      ? Math.round(((activeProduct.mrp - activeProduct.price) / activeProduct.mrp) * 100)
-      : 29;
+    activeMrp && baseUnitPrice && activeMrp > baseUnitPrice
+      ? Math.round(((activeMrp - baseUnitPrice) / activeMrp) * 100)
+      : 0;
+
+  const effectiveStock =
+    selectedVariant?.stock_count !== undefined && selectedVariant.stock_count !== null
+      ? Number(selectedVariant.stock_count)
+      : Number(activeProduct.stock_count ?? 50);
+
+  const isOutOfStock = activeProduct.in_stock === 0 || effectiveStock <= 0;
 
   // Related products (from other items in the catalogue)
   const relatedProducts = useMemo(() => {
     return DEFAULT_PRODUCTS.filter((p) => p.id !== activeProduct.id).slice(0, 5);
   }, [activeProduct]);
-
-  // Base Unit Price
-  const baseUnitPrice = activeProduct.offer_price || activeProduct.price;
 
   // Buy More Save More Configuration & Active Tiers
   const bundleConfig: BuyMoreSaveMoreConfig = useMemo(() => {
@@ -507,8 +475,10 @@ export default function ProductDetailPage() {
   }, [baseUnitPrice, quantity, currentTier]);
 
   const handleAddToCart = () => {
-    if (!activeProduct) return;
-    const selectedVariant = variantsConfig.options[selectedVariantIndex] || "";
+    if (!activeProduct || isOutOfStock) return;
+    const selectedVariantLabel = selectedVariant?.label || "";
+    const colorSuffix = selectedColor?.name && selectedColor.name.toLowerCase() !== "standard" ? ` - ${selectedColor.name}` : "";
+    const variantSuffix = selectedVariantLabel ? ` (${selectedVariantLabel})` : "";
 
     const { unitPrice, tierSavings, tierTotal, offerLabel } = tierPricing;
 
@@ -516,17 +486,19 @@ export default function ProductDetailPage() {
       {
         id: activeProduct.id,
         slug: activeProduct.slug || activeProduct.id,
-        name: `${activeProduct.name}${selectedVariant ? ` (${selectedVariant})` : ""}`,
+        name: `${activeProduct.name}${variantSuffix}${colorSuffix}`,
         price: unitPrice,
         original_price: baseUnitPrice,
-        mrp: activeProduct.mrp,
+        mrp: activeMrp,
         offer_price: unitPrice,
-        stock_count: activeProduct.stock_count || 50,
+        stock_count: effectiveStock || 50,
         poster_image: currentDisplayImage,
         in_stock: activeProduct.in_stock ?? 1,
         category: activeProduct.category || "Fitness",
         tagline: activeProduct.tagline || "",
         description: activeProduct.description || "",
+        volume: selectedVariantLabel || activeProduct.volume || "",
+        color: selectedColor?.name || activeProduct.color || "",
         bundle_tier: currentTier?.qty,
         bundle_savings: tierSavings,
         bundle_total: tierTotal,
@@ -555,10 +527,12 @@ export default function ProductDetailPage() {
   };
 
   const handleBuyNow = () => {
-    if (!activeProduct) return;
-    const selectedVariant = variantsConfig.options[selectedVariantIndex] || "";
+    if (!activeProduct || isOutOfStock) return;
+    const selectedVariantLabel = selectedVariant?.label || "";
+    const colorSuffix = selectedColor?.name && selectedColor.name.toLowerCase() !== "standard" ? ` - ${selectedColor.name}` : "";
+    const variantSuffix = selectedVariantLabel ? ` (${selectedVariantLabel})` : "";
     const id = activeProduct.id;
-    const name = `${activeProduct.name}${selectedVariant ? ` (${selectedVariant})` : ""}`;
+    const name = `${activeProduct.name}${variantSuffix}${colorSuffix}`;
     const image = currentDisplayImage;
 
     const { unitPrice, tierSavings, tierTotal, offerLabel } = tierPricing;
@@ -570,14 +544,16 @@ export default function ProductDetailPage() {
         name,
         price: unitPrice,
         original_price: baseUnitPrice,
-        mrp: activeProduct.mrp,
+        mrp: activeMrp,
         offer_price: unitPrice,
-        stock_count: activeProduct.stock_count || 50,
+        stock_count: effectiveStock || 50,
         poster_image: image,
         in_stock: activeProduct.in_stock ?? 1,
         category: activeProduct.category || "Fitness",
         tagline: activeProduct.tagline || "",
         description: activeProduct.description || "",
+        volume: selectedVariantLabel || activeProduct.volume || "",
+        color: selectedColor?.name || activeProduct.color || "",
         bundle_tier: currentTier?.qty,
         bundle_savings: tierSavings,
         bundle_total: tierTotal,
@@ -836,9 +812,16 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Product Title */}
-            <h1 className="font-mograph text-2xl sm:text-3xl lg:text-4xl font-bold text-neutral-950 tracking-tight leading-tight mb-2">
+            <h1 className="font-mograph text-2xl sm:text-3xl lg:text-4xl font-bold text-neutral-950 tracking-tight leading-tight mb-1.5">
               {activeProduct.name}
             </h1>
+
+            {/* Subtitle (Shown below Title when configured) */}
+            {activeProduct.subtitle && activeProduct.subtitle.trim() !== "" && activeProduct.subtitle !== activeProduct.tagline && (
+              <p className="font-mograph text-xs sm:text-sm text-neutral-500 font-medium mb-2.5">
+                {activeProduct.subtitle}
+              </p>
+            )}
 
             {/* Ratings & Reviews Row */}
             {(() => {
@@ -882,11 +865,11 @@ export default function ProductDetailPage() {
             {/* Price & Discount Row */}
             <div className="flex items-baseline gap-3 mb-1">
               <span className="font-mograph text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-950">
-                ₹{(activeProduct.offer_price || activeProduct.price).toLocaleString("en-IN")}
+                ₹{baseUnitPrice.toLocaleString("en-IN")}
               </span>
-              {activeProduct.mrp && activeProduct.mrp > (activeProduct.offer_price || activeProduct.price) && (
+              {activeMrp > baseUnitPrice && (
                 <span className="font-mograph text-base sm:text-lg text-neutral-400 line-through">
-                  ₹{activeProduct.mrp.toLocaleString("en-IN")}
+                  ₹{activeMrp.toLocaleString("en-IN")}
                 </span>
               )}
               {discountPercent > 0 && (
@@ -916,46 +899,102 @@ export default function ProductDetailPage() {
             </div>
 
             {/* ============================================================= */}
-            {/* VARIANT / SIZE SELECTOR (Matching reference mockup)           */}
+            {/* COLOR SWATCHES (When enabled in Admin)                        */}
             {/* ============================================================= */}
-            <div className="my-3">
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="font-mograph text-xs sm:text-sm font-bold text-neutral-900">
-                  {variantsConfig.label}
-                </span>
-                {variantsConfig.showGuide && (
-                  <button
-                    type="button"
-                    onClick={() => setIsSizeGuideOpen(true)}
-                    className="text-xs text-[#074230] hover:text-[#0C1412] font-bold flex items-center gap-1.5 transition-colors cursor-pointer bg-[#E6F4EF]/60 hover:bg-[#E6F4EF] px-3 py-1 rounded-full border border-[#B8DFD1]/70"
-                  >
-                    <span>{variantsConfig.guideLabel || "Size Guide"}</span>
-                    <Ruler className="w-3.5 h-3.5 text-[#074230]" />
-                  </button>
-                )}
+            {activeColors.length > 0 && (
+              <div className="my-3">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="font-mograph text-xs sm:text-sm font-bold text-neutral-900">
+                    Select Color:{" "}
+                    <span className="font-semibold text-[#0B5D44]">
+                      {selectedColor?.name || activeColors[0]?.name}
+                    </span>
+                  </span>
+                </div>
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  {activeColors.map((c, idx) => {
+                    const isColorSelected = selectedColorIndex === idx;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          setSelectedColorIndex(idx);
+                          setSelectedImageIndex(0);
+                        }}
+                        className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                          isColorSelected
+                            ? "border-2 border-[#0B5D44] bg-[#F3FAF7] text-[#074230] shadow-xs"
+                            : "border border-neutral-200 bg-[#F7F8FA] hover:bg-[#EFF1F4] text-neutral-700"
+                        }`}
+                      >
+                        {c.colorHex && (
+                          <span
+                            className="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0"
+                            style={{ backgroundColor: c.colorHex }}
+                          />
+                        )}
+                        <span>{c.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
+            )}
 
-              <div className="flex items-center gap-2.5 flex-wrap">
-                {variantsConfig.options.map((opt, idx) => {
-                  const isSelected = selectedVariantIndex === idx;
-                  return (
+            {/* ============================================================= */}
+            {/* VARIANT / SIZE / WEIGHT SELECTOR                              */}
+            {/* ============================================================= */}
+            {variantsConfig.enabled && variantsConfig.options.length > 0 && (
+              <div className="my-3">
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="font-mograph text-xs sm:text-sm font-bold text-neutral-900">
+                    {variantsConfig.label}
+                  </span>
+                  {variantsConfig.showGuide && (
                     <button
-                      key={idx}
                       type="button"
-                      onClick={() => setSelectedVariantIndex(idx)}
-                      className={`font-mograph text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
-                        isSelected
-                          ? "border-2 border-[#0B5D44] bg-[#F3FAF7] text-[#074230] font-bold shadow-xs"
-                          : "border border-neutral-200 bg-[#F7F8FA] hover:bg-[#EFF1F4] text-neutral-700 hover:text-neutral-950"
-                      }`}
+                      onClick={() => setIsSizeGuideOpen(true)}
+                      className="text-xs text-[#074230] hover:text-[#0C1412] font-bold flex items-center gap-1.5 transition-colors cursor-pointer bg-[#E6F4EF]/60 hover:bg-[#E6F4EF] px-3 py-1 rounded-full border border-[#B8DFD1]/70"
                     >
-                      <span>{opt}</span>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-[#0B5D44] stroke-[2.5]" />}
+                      <span>{variantsConfig.guideLabel || "Size Guide"}</span>
+                      <Ruler className="w-3.5 h-3.5 text-[#074230]" />
                     </button>
-                  );
-                })}
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  {variantsConfig.options.map((opt, idx) => {
+                    const isSelected = selectedVariantIndex === idx;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          setSelectedVariantIndex(idx);
+                          if (opt.image) {
+                            setSelectedImageIndex(0);
+                          }
+                        }}
+                        className={`font-mograph text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
+                          isSelected
+                            ? "border-2 border-[#0B5D44] bg-[#F3FAF7] text-[#074230] font-bold shadow-xs"
+                            : "border border-neutral-200 bg-[#F7F8FA] hover:bg-[#EFF1F4] text-neutral-700 hover:text-neutral-950"
+                        }`}
+                      >
+                        <span>{opt.label}</span>
+                        {opt.price && Number(opt.price) > 0 && (
+                          <span className="text-[11px] opacity-75 font-medium">
+                            · ₹{Number(opt.price).toLocaleString("en-IN")}
+                          </span>
+                        )}
+                        {isSelected && <Check className="w-3.5 h-3.5 text-[#0B5D44] stroke-[2.5]" />}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Quantity Stepper & In-Stock Status */}
             <div className="flex items-center justify-between gap-4 my-3 pt-2">
@@ -964,7 +1003,7 @@ export default function ProductDetailPage() {
                 <div className="flex items-center border border-neutral-200 rounded-xl bg-[#F7F8FA] px-2 py-1">
                   <button
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    disabled={quantity <= 1}
+                    disabled={quantity <= 1 || isOutOfStock}
                     className="w-7 h-7 flex items-center justify-center text-neutral-500 hover:text-neutral-950 disabled:opacity-30 transition-colors cursor-pointer"
                     aria-label="Decrease quantity"
                   >
@@ -975,7 +1014,8 @@ export default function ProductDetailPage() {
                   </span>
                   <button
                     onClick={() => setQuantity((q) => Math.min(10, q + 1))}
-                    className="w-7 h-7 flex items-center justify-center text-neutral-500 hover:text-neutral-950 transition-colors cursor-pointer"
+                    disabled={isOutOfStock}
+                    className="w-7 h-7 flex items-center justify-center text-neutral-500 hover:text-neutral-950 disabled:opacity-30 transition-colors cursor-pointer"
                     aria-label="Increase quantity"
                   >
                     <Plus className="w-3.5 h-3.5" />
@@ -983,15 +1023,21 @@ export default function ProductDetailPage() {
                 </div>
               </div>
 
-              {/* Honest In-Stock Badge (No Fake Scarcity on Healthy Inventory) */}
-              <div className="flex items-center gap-1.5 bg-[#E6F4EF] border border-[#B8DFD1]/70 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#074230]">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#0B5D44] shrink-0" />
-                <span>
-                  {activeProduct.stock_count && activeProduct.stock_count > 0 && activeProduct.stock_count <= 5
-                    ? `In Stock · Only ${activeProduct.stock_count} left`
-                    : "In Stock · Ships in 24–48h"}
-                </span>
-              </div>
+              {/* Honest In-Stock Badge */}
+              {isOutOfStock ? (
+                <div className="flex items-center gap-1.5 bg-rose-50 border border-rose-200 rounded-full px-3.5 py-1.5 text-xs font-bold text-rose-700">
+                  <span>Out of Stock</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5 bg-[#E6F4EF] border border-[#B8DFD1]/70 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#074230]">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#0B5D44] shrink-0" />
+                  <span>
+                    {effectiveStock > 0 && effectiveStock <= 5
+                      ? `In Stock · Only ${effectiveStock} left`
+                      : "In Stock · Ships in 24–48h"}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* ============================================================= */}
@@ -1119,17 +1165,19 @@ export default function ProductDetailPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 my-4 font-bold">
               <button
                 onClick={handleAddToCart}
-                className="bg-[#0C1412] hover:bg-black active:scale-[0.98] text-white font-bold py-3.5 px-6 min-h-[48px] rounded-2xl flex items-center justify-center gap-2 shadow-md transition-all text-sm sm:text-base cursor-pointer hover:-translate-y-0.5"
+                disabled={isOutOfStock}
+                className="bg-[#0C1412] hover:bg-black active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 min-h-[48px] rounded-2xl flex items-center justify-center gap-2 shadow-md transition-all text-sm sm:text-base cursor-pointer hover:-translate-y-0.5"
               >
                 <ShoppingBag className="w-4 h-4 stroke-[2.2]" />
-                <span>Add to Cart</span>
+                <span>{isOutOfStock ? "Out of Stock" : "Add to Cart"}</span>
               </button>
 
               <button
                 onClick={handleBuyNow}
-                className="btn-shimmer relative overflow-hidden bg-[#0B5D44] hover:bg-[#074230] active:scale-[0.98] text-white font-bold py-3.5 px-6 min-h-[48px] rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-[#0B5D44]/20 transition-all text-sm sm:text-base cursor-pointer hover:-translate-y-0.5"
+                disabled={isOutOfStock}
+                className="btn-shimmer relative overflow-hidden bg-[#0B5D44] hover:bg-[#074230] active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 min-h-[48px] rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-[#0B5D44]/20 transition-all text-sm sm:text-base cursor-pointer hover:-translate-y-0.5"
               >
-                <span>Buy Now</span>
+                <span>{isOutOfStock ? "Unavailable" : "Buy Now"}</span>
               </button>
             </div>
 
@@ -1293,7 +1341,7 @@ export default function ProductDetailPage() {
                   </span>
                 </button>
                 {openAccordions.nutrition && (
-                  <div className="pt-2 pb-1 text-xs sm:text-sm text-neutral-600">
+                  <div className="pt-2 pb-1 text-xs sm:text-sm text-neutral-600 space-y-2">
                     {activeProduct.specifications && Object.keys(activeProduct.specifications).length > 0 ? (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {Object.entries(activeProduct.specifications).map(([k, v]) => (
@@ -1311,12 +1359,98 @@ export default function ProductDetailPage() {
                         100% genuine formulation, tested for purity and quality assurance.
                       </p>
                     )}
+                    {(activeProduct.volume || activeProduct.material) && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {activeProduct.volume && (
+                          <div className="flex justify-between items-center p-2.5 bg-[#F7F8FA] rounded-xl border border-neutral-200/80">
+                            <span className="text-neutral-500 font-medium">Pack / Capacity</span>
+                            <span className="font-bold text-neutral-900 text-right">{activeProduct.volume}</span>
+                          </div>
+                        )}
+                        {activeProduct.material && (
+                          <div className="flex justify-between items-center p-2.5 bg-[#F7F8FA] rounded-xl border border-neutral-200/80">
+                            <span className="text-neutral-500 font-medium">Material / Composition</span>
+                            <span className="font-bold text-neutral-900 text-right">{activeProduct.material}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
+
+              {/* Accordion 3: What's in the Box (When configured in Admin) */}
+              {activeProduct.whats_in_box && activeProduct.whats_in_box.length > 0 && (
+                <div className="py-3">
+                  <button
+                    type="button"
+                    onClick={() => toggleAccordion("box")}
+                    className="w-full flex items-center justify-between text-left font-mograph text-sm sm:text-base font-bold text-neutral-950 hover:text-[#0B5D44] transition-colors cursor-pointer py-1"
+                  >
+                    <span>What&apos;s in the Box</span>
+                    <span className="text-lg font-light text-neutral-400">
+                      {openAccordions.box ? "−" : "+"}
+                    </span>
+                  </button>
+                  {openAccordions.box && (
+                    <ul className="pt-2 pb-1 text-xs sm:text-sm text-neutral-600 space-y-1.5">
+                      {activeProduct.whats_in_box.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <Check className="w-3.5 h-3.5 text-[#0B5D44] shrink-0 mt-0.5 stroke-[2.5]" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>
+
+        {/* ================================================================= */}
+        {/* PRODUCT OVERVIEW & VISUAL STORY (Synced from Admin Tab 5)         */}
+        {/* ================================================================= */}
+        {activeProduct.overview_blocks && activeProduct.overview_blocks.length > 0 && (
+          <section className="mt-12 sm:mt-16 pt-8 border-t border-neutral-200 space-y-8">
+            <div className="flex items-center gap-3">
+              <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#0B5D44]">
+                PRODUCT OVERVIEW
+              </span>
+              <div className="h-[1px] w-12 bg-[#0B5D44]/30" />
+            </div>
+            <div className="space-y-6">
+              {activeProduct.overview_blocks.map((block, idx) => (
+                <div
+                  key={block.id || idx}
+                  className="rounded-3xl bg-[#FAFBF9] border border-neutral-200/80 p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
+                >
+                  <div className={block.media_url ? "lg:col-span-7 space-y-2.5" : "lg:col-span-12 space-y-2.5"}>
+                    {block.heading && (
+                      <h3 className="font-mograph text-lg sm:text-xl font-bold text-neutral-950">
+                        {block.heading}
+                      </h3>
+                    )}
+                    {block.details && (
+                      <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed whitespace-pre-line">
+                        {block.details}
+                      </p>
+                    )}
+                  </div>
+                  {block.media_url && (
+                    <div className="lg:col-span-5 rounded-2xl overflow-hidden bg-white border border-neutral-200/80 p-3 flex items-center justify-center">
+                      <img
+                        src={block.media_url}
+                        alt={block.heading || activeProduct.name}
+                        className="max-h-72 w-full object-contain rounded-xl"
+                      />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* ================================================================= */}
         {/* YOU MAY ALSO LIKE (Related Products Grid Matching Home Page)       */}
@@ -1731,9 +1865,9 @@ export default function ProductDetailPage() {
               <span className="text-base font-extrabold text-[#0C1412] leading-tight">
                 ₹{tierPricing.tierTotal.toLocaleString("en-IN")}
               </span>
-              {((activeProduct.mrp && activeProduct.mrp * quantity > tierPricing.tierTotal) || tierPricing.tierSavings > 0) && (
+              {((activeMrp && activeMrp * quantity > tierPricing.tierTotal) || tierPricing.tierSavings > 0) && (
                 <span className="text-[11px] text-neutral-400 line-through">
-                  ₹{Math.max((activeProduct.mrp || baseUnitPrice) * quantity, baseUnitPrice * quantity).toLocaleString("en-IN")}
+                  ₹{Math.max((activeMrp || baseUnitPrice) * quantity, baseUnitPrice * quantity).toLocaleString("en-IN")}
                 </span>
               )}
             </div>
@@ -1742,18 +1876,20 @@ export default function ProductDetailPage() {
             <button
               type="button"
               onClick={handleAddToCart}
-              className="px-3.5 min-h-[44px] rounded-xl bg-[#0C1412] active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
+              disabled={isOutOfStock}
+              className="px-3.5 min-h-[44px] rounded-xl bg-[#0C1412] active:scale-95 disabled:opacity-40 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
               aria-label="Add to Cart"
             >
               <ShoppingBag className="w-3.5 h-3.5 stroke-[2.2]" />
-              <span>Add</span>
+              <span>{isOutOfStock ? "Out" : "Add"}</span>
             </button>
             <button
               type="button"
               onClick={handleBuyNow}
-              className="btn-shimmer relative overflow-hidden px-4 min-h-[44px] rounded-xl bg-[#0B5D44] active:scale-95 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+              disabled={isOutOfStock}
+              className="btn-shimmer relative overflow-hidden px-4 min-h-[44px] rounded-xl bg-[#0B5D44] active:scale-95 disabled:opacity-40 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
             >
-              <span>Buy Now</span>
+              <span>{isOutOfStock ? "Unavailable" : "Buy Now"}</span>
             </button>
           </div>
         </div>

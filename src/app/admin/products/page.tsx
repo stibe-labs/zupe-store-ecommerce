@@ -47,6 +47,7 @@ import {
 import {
   Product,
   ProductColorVariant,
+  ProductVariantOption,
   BuyMoreSaveMoreConfig,
   BuyMoreSaveMoreTier,
   ProductOverviewBlock,
@@ -60,64 +61,92 @@ import {
   HowToUseCardShadow,
 } from "@/types/product";
 import { DEFAULT_PRODUCTS, getSubcategoriesForCategory } from "@/data/zupeProducts";
+import { resolveProductVariants, isApparelProduct } from "@/lib/productVariants";
 import { HowToUseSection } from "@/components/HowToUseSection";
 import { ProductVideo } from "@/lib/videoStore";
 
-// Exact Category & Subcategory taxonomy from official catalog structure
+// Vittal Lifestyle official Category & Subcategory taxonomy
 const PRODUCT_CATEGORIES_DATA = [
   {
-    main: "Tech & Gadgets",
+    main: "Gym Supplementaries",
     subcategories: [
-      "Mobile & Charging",
-      "Smart Tech & Audio",
-      "Gaming",
-      "Computer & Accessories",
+      "Whey Protein",
+      "Creatine",
+      "Creatine Monohydrate",
+      "Pre-Workout",
+      "Omega 3 & Vit",
+      "Multivitamins",
+      "Mass Gainers",
     ],
   },
   {
-    main: "Home Essentials",
+    main: "Outfits",
     subcategories: [
-      "Kitchen & Dining",
-      "Cleaning & Organization",
-      "Home Comfort & Utility",
+      "Gym Sets",
+      "Athleisure Sets",
+      "Athletic Tees",
+      "Performance T-Shirts",
+      "Jackets",
+      "Hoodies & Jackets",
+      "Gym Shorts",
+      "Joggers",
+      "Joggers & Track Pants",
+      "Compression",
+      "Compression Tops",
     ],
   },
   {
-    main: "Personal Care",
+    main: "Apparels",
     subcategories: [
-      "Grooming & Care",
-      "Massage & Wellness",
-      "Women's Care",
+      "Footwear",
+      "Footwear & Sneakers",
+      "Sneakers",
+      "Perfumes",
+      "Fragrance & Perfume",
+      "Cosmetics",
+      "Cosmetics & Beauty",
+      "Active Tees",
     ],
   },
   {
-    main: "Auto Essentials",
+    main: "Dates & Nuts",
     subcategories: [
-      "Car Care",
-      "Car Accessories",
+      "Medjool Dates",
+      "Cashews",
+      "Almonds",
+      "California Almonds",
+      "Pistachios",
+      "Cashews & Pistachios",
+      "Chia & Seeds",
+      "Trail Mixes",
     ],
   },
   {
-    main: "Fitness & Wellness",
+    main: "Candy & Chocolates",
     subcategories: [
-      "Fitness Accessories",
-      "Recovery & Wellness",
-    ],
-  },
-  {
-    main: "Kids & Fun",
-    subcategories: [
-      "Toys & Games",
-      "Fun & Entertainment",
-    ],
-  },
-  {
-    main: "Deals & Offers",
-    subcategories: [
-      "Curated sale products only",
+      "Truffles",
+      "Artisanal Truffles",
+      "Dark Choco",
+      "Dark Chocolates",
+      "Silk Bars",
+      "Coconut Bars",
+      "Gourmet Candies",
     ],
   },
 ] as const;
+
+function normalizeVittalCategory(rawCat: string): string {
+  const trimmed = (rawCat || "").trim();
+  const lower = trimmed.toLowerCase();
+  if (!trimmed || lower === "all" || lower === "all categories" || lower === "all collections") {
+    return "Gym Supplementaries";
+  }
+  if (lower === "gym supplements" || lower === "gym supplementaries") {
+    return "Gym Supplementaries";
+  }
+  const matched = PRODUCT_CATEGORIES_DATA.find((g) => g.main.toLowerCase() === lower);
+  return matched ? matched.main : trimmed;
+}
 
 const FORM_TABS_LIST = [
   "basic",
@@ -245,9 +274,13 @@ export default function AdminProductsPage() {
     setFormBundleTiers(JSON.parse(JSON.stringify(DEFAULT_BUNDLE_TIERS)));
   };
 
-  // Tab 3: Colors & Multi-Angle Photos
+  // Tab 4: Variants & Options + Optional Color Swatches
+  const [formVariantsEnabled, setFormVariantsEnabled] = useState<boolean>(true);
+  const [formVariantLabel, setFormVariantLabel] = useState<string>("Select Weight");
+  const [formVariants, setFormVariants] = useState<ProductVariantOption[]>([]);
+  const [newVariantLabelInput, setNewVariantLabelInput] = useState<string>("");
   const [formColors, setFormColors] = useState<ProductColorVariant[]>([]);
-  const [formHasColors, setFormHasColors] = useState<boolean>(true);
+  const [formHasColors, setFormHasColors] = useState<boolean>(false);
 
   // Tab 4: Media
   const [formImage, setFormImage] = useState("");
@@ -387,7 +420,17 @@ export default function AdminProductsPage() {
       .then((res) => res.json())
       .then((data) => {
         if (data.success && Array.isArray(data.categories)) {
-          setDynamicCategories(data.categories.filter((c: any) => c.active !== false));
+          const coreNames = new Set(PRODUCT_CATEGORIES_DATA.map((g) => g.main.toLowerCase()));
+          setDynamicCategories(
+            data.categories.filter((c: any) => {
+              if (c.active === false) return false;
+              const nm = String(c.name || "").trim().toLowerCase();
+              const id = String(c.id || "").trim().toLowerCase();
+              if (!nm || id === "all" || nm === "all categories" || nm === "all collections") return false;
+              if (nm === "gym supplements" || coreNames.has(nm)) return false;
+              return true;
+            })
+          );
         }
       })
       .catch((err) => console.warn("Failed to fetch dynamic categories in admin products:", err));
@@ -399,8 +442,8 @@ export default function AdminProductsPage() {
     setFormName("");
     setFormSubtitle("");
     setFormSlug("");
-    setFormCategory("Home & Living");
-    setFormSubcategory("Home Comfort & Utility");
+    setFormCategory("Gym Supplementaries");
+    setFormSubcategory("Whey Protein");
     setFormBadge("");
     setFormTagline("");
     setFormDescription("");
@@ -412,15 +455,13 @@ export default function AdminProductsPage() {
     setFormInStock(true);
     setFormBundleTiers(JSON.parse(JSON.stringify(DEFAULT_BUNDLE_TIERS)));
 
-    setFormHasColors(true);
-    setFormColors([
-      {
-        name: "Standard",
-        colorHex: "#3B82F6",
-        image: "",
-        images: [],
-      },
-    ]);
+    setFormVariantsEnabled(true);
+    setFormVariantLabel("Select Weight");
+    setFormVariants([{ label: "1 kg" }, { label: "2 kg" }, { label: "5 kg" }]);
+    setNewVariantLabelInput("");
+
+    setFormHasColors(false);
+    setFormColors([]);
 
     setFormImage("");
     setFormGalleryImages([]);
@@ -428,10 +469,10 @@ export default function AdminProductsPage() {
     setFormOverviewBlocks([]);
 
     setFormFeatures([
-      "100% Authentic Turkish Botanical Formula",
-      "Traditional Themra Epimedium Recipe",
-      "Tamper-Proof Discreet Packaging",
-      "Verified Authentic Original Import",
+      "Build Lean Muscle",
+      "Boost Energy",
+      "Faster Recovery",
+      "Supports Immunity",
     ]);
     setNewFeatureInput("");
 
@@ -442,16 +483,15 @@ export default function AdminProductsPage() {
     setNewSpecVal("");
 
     setFormWhatsInBox([
-      "1 × Main Product Unit",
-      "1 × Official User Manual & Operating Guide",
-      "1 × Turkiye Jam Quality Verification & Warranty Seal",
+      "1 × Authentic Sealed Product Unit",
+      "1 × Authenticity & Quality Verification Seal",
     ]);
     setNewBoxInput("");
 
     setFormRating("4.8");
     setFormReviewCount("120");
     setFormSoldCount("1,250+ verified orders");
-    setFormSizeGuideEnabled(true);
+    setFormSizeGuideEnabled(false);
     setFormSizeGuideImage("");
 
     setFormHowToUseEnabled(true);
@@ -488,7 +528,7 @@ export default function AdminProductsPage() {
     setFormName(prod.name || "");
     setFormSubtitle(prod.subtitle || "");
     setFormSlug(prod.slug || "");
-    setFormCategory(prod.category || "Home & Living");
+    setFormCategory(normalizeVittalCategory(prod.category || "Gym Supplementaries"));
     setFormSubcategory(prod.subcategory || "");
     setFormBadge(prod.badge || "");
     setFormTagline(prod.tagline || "");
@@ -508,6 +548,13 @@ export default function AdminProductsPage() {
     } else {
       setFormBundleTiers(JSON.parse(JSON.stringify(DEFAULT_BUNDLE_TIERS)));
     }
+
+    // Load or seed Variants (100% synced with Product Page selector)
+    const resolvedVars = resolveProductVariants(prod);
+    setFormVariantsEnabled(resolvedVars.enabled);
+    setFormVariantLabel(resolvedVars.label);
+    setFormVariants(JSON.parse(JSON.stringify(resolvedVars.options)));
+    setNewVariantLabelInput("");
 
     // Deep clone colors and evaluate whether colors are active
     const hasColorsConfigured =
@@ -568,15 +615,6 @@ export default function AdminProductsPage() {
 
     if (prod.overview_blocks && Array.isArray(prod.overview_blocks) && prod.overview_blocks.length > 0) {
       setFormOverviewBlocks(JSON.parse(JSON.stringify(prod.overview_blocks)));
-    } else if (prod.description && prod.description.trim()) {
-      setFormOverviewBlocks([
-        {
-          id: `block-${Date.now()}`,
-          heading: prod.name ? `${prod.name} – Overview` : "Product Details & Overview",
-          details: prod.description.trim(),
-          media_url: posterImg || "",
-        },
-      ]);
     } else {
       setFormOverviewBlocks([]);
     }
@@ -585,63 +623,35 @@ export default function AdminProductsPage() {
     if (prod.features && Array.isArray(prod.features) && prod.features.length > 0) {
       initialFeatures = [...prod.features];
     } else {
-      const idL = (prod.id || "").toLowerCase();
-      const slugL = (prod.slug || "").toLowerCase();
-      if (idL.includes("heating-pad") || slugL.includes("heating-pad")) {
+      const catL = (prod.category || "").toLowerCase();
+      const nameL = (prod.name || "").toLowerCase();
+      if (catL.includes("outfit") || catL.includes("apparel") || nameL.includes("t-shirt") || nameL.includes("set")) {
         initialFeatures = [
-          "3 Fast Heat Modes (45-65°C)",
-          "4 Vibration Massage Modes",
-          "Skin-Friendly Plush Velvet",
-          "Wireless USB Rechargeable",
+          "Breathable Fit",
+          "Sweat-Wicking",
+          "4-Way Stretch",
+          "Anti-Chafe Comfort",
         ];
-      } else if (idL.includes("ripple") || slugL.includes("ripple")) {
+      } else if (catL.includes("date") || catL.includes("nut") || nameL.includes("date") || nameL.includes("almond")) {
         initialFeatures = [
-          "Dynamic Water Wave Ripple",
-          "16 RGB Colors + Remote",
-          "Ambient Bedside Lighting",
-          "Touch & Wireless Control",
+          "100% Pure & Raw",
+          "Natural Energy",
+          "Zero Additives",
+          "Antioxidant Rich",
         ];
-      } else if (idL.includes("iron") || slugL.includes("iron")) {
+      } else if (catL.includes("choc") || catL.includes("candy") || nameL.includes("choc")) {
         initialFeatures = [
-          "30s Rapid Heat-Up",
-          "Dual Wet & Dry Ironing",
-          "180° Foldable Travel Body",
-          "Anti-Burn Ceramic Plate",
-        ];
-      } else if (idL.includes("helicopter") || slugL.includes("helicopter")) {
-        initialFeatures = [
-          "Solar Auto-Rotating Propeller",
-          "360° All-Around Fragrance",
-          "Natural Plant Essential Oils",
-          "No Battery or Wire Needed",
-        ];
-      } else if (idL.includes("nebulizer") || slugL.includes("nebulizer")) {
-        initialFeatures = [
-          "Ultra-Fine <5µm Cool Mist",
-          "Silent <25dB Quiet Operation",
-          "Child & Adult Masks Included",
-          "Dual Battery / USB Power",
-        ];
-      } else if (idL.includes("washing") || slugL.includes("washer")) {
-        initialFeatures = [
-          "Forward/Reverse Sonic Wash",
-          "8L Capacity + Drain Basket",
-          "Collapsible Foldable Body",
-          "3 Smart Timer Programs",
-        ];
-      } else if (idL.includes("printer") || slugL.includes("printer")) {
-        initialFeatures = [
-          "Zero Ink Thermal Printing",
-          "Instant Bluetooth Mobile App",
-          "1000mAh Rechargeable Battery",
-          "Prints Labels, Notes & Photos",
+          "70% Dark Cocoa",
+          "Protein-Infused",
+          "Zero Trans Fats",
+          "Antioxidant Rich",
         ];
       } else {
         initialFeatures = [
-          prod.tagline || "100% Authentic Turkish Botanical Formula",
-          prod.volume || "Traditional Themra Epimedium Recipe",
-          "Tamper-Proof Discreet Packaging",
-          "Verified Authentic Original Import",
+          "Build Lean Muscle",
+          "Boost Energy",
+          "Faster Recovery",
+          "Supports Immunity",
         ];
       }
     }
@@ -730,6 +740,50 @@ export default function AdminProductsPage() {
     };
     reader.readAsDataURL(file);
     e.target.value = "";
+  };
+
+  // Variant Selector Manipulation Helpers (Synced with Product Page)
+  const addVariantOption = () => {
+    const label = newVariantLabelInput.trim() || `Option ${formVariants.length + 1}`;
+    setFormVariants((prev) => [...prev, { label }]);
+    setNewVariantLabelInput("");
+  };
+
+  const updateVariantOption = (
+    idx: number,
+    field: keyof ProductVariantOption,
+    value: string | number | undefined
+  ) => {
+    setFormVariants((prev) =>
+      prev.map((v, i) => (i === idx ? { ...v, [field]: value } : v))
+    );
+  };
+
+  const removeVariantOption = (idx: number) => {
+    setFormVariants((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const moveVariantOption = (idx: number, direction: "up" | "down") => {
+    setFormVariants((prev) => {
+      const target = direction === "up" ? idx - 1 : idx + 1;
+      if (target < 0 || target >= prev.length) return prev;
+      const updated = [...prev];
+      const temp = updated[idx];
+      updated[idx] = updated[target];
+      updated[target] = temp;
+      return updated;
+    });
+  };
+
+  const applyVariantPreset = (label: string, optionLabels: string[]) => {
+    setFormVariantsEnabled(true);
+    setFormVariantLabel(label);
+    setFormVariants(optionLabels.map((l) => ({ label: l })));
+    setActionMessage({
+      type: "success",
+      text: `Loaded "${label}" options (${optionLabels.join(", ")})!`,
+    });
+    setTimeout(() => setActionMessage(null), 2500);
   };
 
   // Color Variant Manipulation Helpers
@@ -1154,6 +1208,20 @@ export default function AdminProductsPage() {
       return c;
     });
 
+    const cleanVariants = formVariantsEnabled
+      ? formVariants
+          .filter((v) => String(v.label || "").trim().length > 0)
+          .map((v) => ({
+            label: String(v.label).trim(),
+            ...(v.price && Number(v.price) > 0 ? { price: Number(v.price) } : {}),
+            ...(v.mrp && Number(v.mrp) > 0 ? { mrp: Number(v.mrp) } : {}),
+            ...(v.stock_count !== undefined && v.stock_count !== null && String(v.stock_count) !== ""
+              ? { stock_count: Number(v.stock_count) }
+              : {}),
+            ...(v.image && v.image.trim() ? { image: v.image.trim() } : {}),
+          }))
+      : [];
+
     const payload = {
       ...(editingProduct ? { id: editingProduct.id } : {}),
       slug: generatedSlug,
@@ -1161,7 +1229,7 @@ export default function AdminProductsPage() {
       subtitle: formSubtitle.trim(),
       category: formCategory.trim(),
       subcategory: formSubcategory.trim(),
-      badge: formBadge,
+      badge: formBadge.trim(),
       tagline: formTagline.trim(),
       description: formDescription.trim(),
       price: priceNum,
@@ -1175,6 +1243,8 @@ export default function AdminProductsPage() {
       has_colors: formHasColors,
       color: formHasColors ? (formColors[0]?.name || "") : "",
       colors: cleanColors,
+      variant_label: formVariantsEnabled ? (formVariantLabel.trim() || "Select Option") : "",
+      variants: cleanVariants,
       overview_blocks: formOverviewBlocks.filter(
         (b) => b.heading?.trim() || b.details?.trim() || b.media_url?.trim()
       ),
@@ -1456,7 +1526,7 @@ export default function AdminProductsPage() {
                 <thead>
                   <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px] sm:text-[11px] tracking-wider">
                     <th className="py-3.5 px-4">Product & Visuals</th>
-                    <th className="py-3.5 px-4">Colors & Angles</th>
+                    <th className="py-3.5 px-4">Variants & Photos</th>
                     <th className="py-3.5 px-4">Price & MRP</th>
                     <th className="py-3.5 px-4">Supplier Cost</th>
                     <th className="py-3.5 px-4">Margin</th>
@@ -1549,32 +1619,56 @@ export default function AdminProductsPage() {
                             </div>
                           </td>
 
-                          {/* Colors & Angles */}
+                          {/* Variants & Photos */}
                           <td className="py-3.5 px-4">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              {prod.has_colors !== false && prod.colors && prod.colors.length > 0 ? (
-                                <>
-                                  <div className="flex items-center -space-x-1.5">
-                                    {prod.colors.slice(0, 4).map((c, i) => (
-                                      <span
-                                        key={i}
-                                        className="w-4 h-4 rounded-full border-2 border-white shadow-xs"
-                                        style={{ backgroundColor: c.colorHex || "#CBD5E1" }}
-                                        title={`${c.name} (${c.images?.length || 1} photos)`}
-                                      />
-                                    ))}
+                            {(() => {
+                              const resolved = resolveProductVariants(prod);
+                              return (
+                                <div className="space-y-1">
+                                  {resolved.enabled && resolved.options.length > 0 ? (
+                                    <div className="flex items-center gap-1 flex-wrap">
+                                      <span className="text-[10px] font-bold text-slate-500 uppercase">
+                                        {resolved.label}:
+                                      </span>
+                                      {resolved.options.slice(0, 3).map((v, i) => (
+                                        <span
+                                          key={i}
+                                          className="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200/70 text-[10px] font-semibold"
+                                        >
+                                          {v.label}
+                                        </span>
+                                      ))}
+                                      {resolved.options.length > 3 && (
+                                        <span className="text-[10px] text-slate-400">
+                                          +{resolved.options.length - 3}
+                                        </span>
+                                      )}
+                                    </div>
+                                  ) : (
+                                    <span className="text-[11px] text-slate-400 italic block">
+                                      Single option
+                                    </span>
+                                  )}
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    {prod.has_colors && prod.colors && prod.colors.length > 0 && (
+                                      <div className="flex items-center -space-x-1">
+                                        {prod.colors.slice(0, 4).map((c, i) => (
+                                          <span
+                                            key={i}
+                                            className="w-3.5 h-3.5 rounded-full border border-white shadow-xs"
+                                            style={{ backgroundColor: c.colorHex || "#CBD5E1" }}
+                                            title={`${c.name}`}
+                                          />
+                                        ))}
+                                      </div>
+                                    )}
+                                    <span className="text-[10px] text-slate-400">
+                                      {totalPhotosCount} {totalPhotosCount === 1 ? "photo" : "photos"}
+                                    </span>
                                   </div>
-                                  <span className="text-[11px] font-semibold text-slate-600 ml-1">
-                                    {colorCount} colors
-                                  </span>
-                                  <span className="text-[10px] text-slate-400">
-                                    ({totalPhotosCount} photos)
-                                  </span>
-                                </>
-                              ) : (
-                                <span className="text-xs text-slate-400 italic">No color variants</span>
-                              )}
-                            </div>
+                                </div>
+                              );
+                            })()}
                           </td>
 
                           {/* Price & MRP */}
@@ -1817,8 +1911,11 @@ export default function AdminProductsPage() {
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
-                <Palette className="w-3.5 h-3.5" />
-                <span>4. Colors & Photos {formHasColors ? `(${formColors.length})` : "(Off)"}</span>
+                <Layers className="w-3.5 h-3.5" />
+                <span>
+                  4. Variants &amp; Options{" "}
+                  {formVariantsEnabled ? `(${formVariants.length})` : "(Off)"}
+                </span>
               </button>
 
               <button
@@ -1894,7 +1991,7 @@ export default function AdminProductsPage() {
                       required
                       value={formName}
                       onChange={(e) => setFormName(e.target.value)}
-                      placeholder="e.g. Portable Menstrual Heating Pad"
+                      placeholder="e.g. Whey Protein Isolate"
                       className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
                     />
                   </div>
@@ -1902,13 +1999,13 @@ export default function AdminProductsPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                        Subtitle (Shown below Title)
+                        Subtitle (Shown below Title on Product Page)
                       </label>
                       <input
                         type="text"
                         value={formSubtitle}
                         onChange={(e) => setFormSubtitle(e.target.value)}
-                        placeholder="e.g. Cordless Waist Relief"
+                        placeholder="e.g. Ultra-Filtered 100% Pure Whey Protein Isolate | 27g Protein"
                         className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
                       />
                     </div>
@@ -1921,7 +2018,7 @@ export default function AdminProductsPage() {
                         type="text"
                         value={formSlug}
                         onChange={(e) => setFormSlug(e.target.value)}
-                        placeholder="e.g. portable-menstrual-heating-pad"
+                        placeholder="e.g. whey-protein-isolate"
                         className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
                       />
                       <p className="text-[10px] text-slate-400 mt-0.5">
@@ -1941,20 +2038,31 @@ export default function AdminProductsPage() {
                         onChange={(e) => {
                           const newCat = e.target.value;
                           setFormCategory(newCat);
-                          const subs = getSubcategoriesForCategory(newCat, dynamicCategories);
+                          const matchedGroup = PRODUCT_CATEGORIES_DATA.find(
+                            (g) => g.main.toLowerCase() === newCat.toLowerCase()
+                          );
+                          const subs = matchedGroup
+                            ? [...matchedGroup.subcategories]
+                            : getSubcategoriesForCategory(newCat, dynamicCategories);
                           if (subs.length > 0) {
                             setFormSubcategory(subs[0]);
                           } else {
                             setFormSubcategory("");
                           }
+                          setFormSizeGuideEnabled(isApparelProduct({ category: newCat, name: formName }));
                         }}
                         className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62] cursor-pointer"
                       >
                         <option value="" disabled>
                           Select Category...
                         </option>
+                        {PRODUCT_CATEGORIES_DATA.map((group) => (
+                          <option key={group.main} value={group.main}>
+                            {group.main}
+                          </option>
+                        ))}
                         {dynamicCategories.length > 0 && (
-                          <optgroup label="── Store Customizer Categories ──">
+                          <optgroup label="── Custom Store Categories ──">
                             {dynamicCategories.map((cat) => (
                               <option key={cat.id} value={cat.name}>
                                 {cat.name}
@@ -1962,11 +2070,13 @@ export default function AdminProductsPage() {
                             ))}
                           </optgroup>
                         )}
-                        {PRODUCT_CATEGORIES_DATA.map((group) => (
-                          <option key={group.main} value={group.main}>
-                            {group.main}
-                          </option>
-                        ))}
+                        {formCategory &&
+                          !PRODUCT_CATEGORIES_DATA.some(
+                            (g) => g.main.toLowerCase() === formCategory.toLowerCase()
+                          ) &&
+                          !dynamicCategories.some(
+                            (c) => c.name.toLowerCase() === formCategory.toLowerCase()
+                          ) && <option value={formCategory}>{formCategory}</option>}
                       </select>
                     </div>
 
@@ -1980,107 +2090,137 @@ export default function AdminProductsPage() {
                         className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62] cursor-pointer"
                       >
                         <option value="">None / General</option>
-                        {getSubcategoriesForCategory(formCategory, dynamicCategories).map((sub) => (
-                          <option key={sub} value={sub}>
-                            {sub}
-                          </option>
-                        ))}
+                        {(() => {
+                          const matchedGroup = PRODUCT_CATEGORIES_DATA.find(
+                            (g) => g.main.toLowerCase() === formCategory.toLowerCase()
+                          );
+                          const fromCatalog = getSubcategoriesForCategory(
+                            formCategory,
+                            dynamicCategories
+                          );
+                          const merged = Array.from(
+                            new Set([
+                              ...(matchedGroup ? matchedGroup.subcategories : []),
+                              ...fromCatalog,
+                              ...(formSubcategory ? [formSubcategory] : []),
+                            ])
+                          );
+                          return merged.map((sub) => (
+                            <option key={sub} value={sub}>
+                              {sub}
+                            </option>
+                          ));
+                        })()}
                       </select>
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      Short Tagline
-                    </label>
-                    <input
-                      type="text"
-                      value={formTagline}
-                      onChange={(e) => setFormTagline(e.target.value)}
-                      placeholder="e.g. Soothing warmth & multi-frequency massage"
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="sm:col-span-2">
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        Short Tagline (Shown below Price on Product Page)
+                      </label>
+                      <input
+                        type="text"
+                        value={formTagline}
+                        onChange={(e) => setFormTagline(e.target.value)}
+                        placeholder="e.g. Pure Muscle Recovery. 27g Protein per scoop."
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        Card Badge (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        value={formBadge}
+                        onChange={(e) => setFormBadge(e.target.value)}
+                        placeholder="e.g. 29% OFF or Best Seller"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                      />
+                    </div>
                   </div>
 
-                  {/* 4 Feature Points (Reviews ↔ Price 2x2 Grid) */}
-                  <div className="p-4 rounded-xl bg-orange-50/50 border border-orange-200/70 space-y-3">
+                  {/* 4 Feature Points (Shown below Price & Tagline in 2x2 Grid) */}
+                  <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200/70 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                       <div className="flex items-center gap-2">
-                        <span className="p-1 rounded-md bg-orange-100 text-[#002D62]">
+                        <span className="p-1 rounded-md bg-emerald-100 text-[#074230]">
                           <Check className="w-3.5 h-3.5 stroke-[3]" />
                         </span>
                         <div>
                           <span className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
-                            4 Key Highlight Points (Between Reviews &amp; Price)
+                            4 Key Highlight Points (Shown below Price &amp; Tagline)
                           </span>
                           <span className="text-[10px] text-slate-500">
-                            Displayed on storefront in a 2x2 grid (2 points per row) on both mobile &amp; desktop.
+                            Synced directly to the 2x2 highlight bullets above the variant selector on your product page.
                           </span>
                         </div>
                       </div>
 
-                      {/* Quick Presets */}
+                      {/* Vittal Lifestyle Quick Presets */}
                       <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                         <span className="text-[10px] text-slate-400 font-medium mr-0.5">Presets:</span>
                         <button
                           type="button"
                           onClick={() =>
                             applyPresetPoints([
-                              "100% Authentic Turkish Botanical Formula",
-                              "Traditional Themra Epimedium Recipe",
-                              "Tamper-Proof Discreet Packaging",
-                              "Verified Authentic Original Import",
+                              "Build Lean Muscle",
+                              "Boost Energy",
+                              "Faster Recovery",
+                              "Supports Immunity",
                             ])
                           }
-                          className="px-2 py-0.5 text-[10px] bg-orange-100/70 hover:bg-orange-100 text-[#002D62] font-bold rounded-lg transition-colors cursor-pointer"
-                          title="Load Default 4 Points"
+                          className="px-2 py-0.5 text-[10px] bg-emerald-100/80 hover:bg-emerald-200/70 text-[#074230] font-bold rounded-lg transition-colors cursor-pointer"
+                          title="Load Supplements Highlights"
                         >
-                          Defaults
+                          Supplements
                         </button>
                         <button
                           type="button"
                           onClick={() =>
                             applyPresetPoints([
-                              "Dynamic Water Wave Ripple",
-                              "16 RGB Colors + Remote",
-                              "Ambient Bedside Lighting",
-                              "Touch & Wireless Control",
+                              "Breathable Fit",
+                              "Sweat-Wicking",
+                              "4-Way Stretch",
+                              "Anti-Chafe Comfort",
                             ])
                           }
                           className="px-2 py-0.5 text-[10px] bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold rounded-lg transition-colors cursor-pointer"
-                          title="Load Ripple Lamp Points"
+                          title="Load Outfits Highlights"
                         >
-                          Ripple Lamp
+                          Outfits
                         </button>
                         <button
                           type="button"
                           onClick={() =>
                             applyPresetPoints([
-                              "3 Fast Heat Modes (45-65°C)",
-                              "4 Vibration Massage Modes",
-                              "Skin-Friendly Plush Velvet",
-                              "Wireless USB Rechargeable",
+                              "100% Pure & Raw",
+                              "Natural Energy",
+                              "Zero Additives",
+                              "Antioxidant Rich",
                             ])
                           }
                           className="px-2 py-0.5 text-[10px] bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold rounded-lg transition-colors cursor-pointer"
-                          title="Load Heating Pad Points"
+                          title="Load Dates & Nuts Highlights"
                         >
-                          Heating Pad
+                          Dates &amp; Nuts
                         </button>
                         <button
                           type="button"
                           onClick={() =>
                             applyPresetPoints([
-                              "30s Rapid Heat-Up",
-                              "Dual Wet & Dry Ironing",
-                              "180° Foldable Travel Body",
-                              "Anti-Burn Ceramic Plate",
+                              "70% Dark Cocoa",
+                              "Protein-Infused",
+                              "Zero Trans Fats",
+                              "Antioxidant Rich",
                             ])
                           }
                           className="px-2 py-0.5 text-[10px] bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold rounded-lg transition-colors cursor-pointer"
-                          title="Load Steam Iron Points"
+                          title="Load Chocolates Highlights"
                         >
-                          Steam Iron
+                          Chocolates
                         </button>
                       </div>
                     </div>
@@ -2102,7 +2242,7 @@ export default function AdminProductsPage() {
                               </button>
                             )}
                           </div>
-                          <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 focus-within:ring-2 focus-within:ring-[#FF7A00]/20 focus-within:border-[#FF7A00] transition-all">
+                          <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 focus-within:ring-2 focus-within:ring-[#0B5D44]/20 focus-within:border-[#0B5D44] transition-all">
                             <div className="w-3.5 h-3.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shrink-0">
                               <Check className="w-2.5 h-2.5 stroke-[3]" />
                             </div>
@@ -2112,12 +2252,12 @@ export default function AdminProductsPage() {
                               onChange={(e) => updateFeatureSlot(slotIdx, e.target.value)}
                               placeholder={
                                 slotIdx === 0
-                                  ? "e.g. 3 Fast Heat Modes (45-65°C)"
+                                  ? "e.g. Build Lean Muscle"
                                   : slotIdx === 1
-                                  ? "e.g. 4 Vibration Massage Modes"
+                                  ? "e.g. Boost Energy"
                                   : slotIdx === 2
-                                  ? "e.g. Skin-Friendly Plush Velvet"
-                                  : "e.g. Wireless USB Rechargeable"
+                                  ? "e.g. Faster Recovery"
+                                  : "e.g. Supports Immunity"
                               }
                               className="w-full text-xs text-slate-800 bg-transparent focus:outline-none font-medium"
                             />
@@ -2824,7 +2964,7 @@ export default function AdminProductsPage() {
                         type="text"
                         value={newGalleryInput}
                         onChange={(e) => setNewGalleryInput(e.target.value)}
-                        placeholder="Paste image URL (e.g. /products/washer/washer-green-1.jpg)"
+                        placeholder="Paste image URL (e.g. /vittal/product-whey-protein-jar.png)"
                         className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
@@ -2863,18 +3003,266 @@ export default function AdminProductsPage() {
               )}
 
               {/* ========================================================
-                  TAB 4: COLORS & MULTI-ANGLE PHOTOS (WITH FILE UPLOAD & URL)
+                  TAB 4: VARIANTS & OPTIONS + SIZE GUIDE + OPTIONAL COLORS
                  ======================================================== */}
               {activeTab === "colors" && (
-                <div className="space-y-4">
-                  {/* Master Enable/Disable Bar */}
+                <div className="space-y-6">
+                  {/* SECTION A: PRODUCT PAGE VARIANT SELECTOR (Select Weight / Select Size / Select Pack) */}
+                  <div className="p-4 rounded-2xl bg-emerald-50/40 border border-emerald-200/80 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-200/70 pb-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="p-1 rounded-md bg-emerald-100 text-[#074230]">
+                            <Layers className="w-3.5 h-3.5" />
+                          </span>
+                          <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
+                            Product Page Variant Selector (Weight / Size / Pack)
+                          </h4>
+                        </div>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          Controls the selectable option pills on your product page (e.g. Select Weight: 1 kg, 2 kg, 5 kg or Select Size: S, M, L).
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 self-start sm:self-auto bg-white px-3 py-1.5 rounded-xl border border-slate-200">
+                        <span className={`text-xs font-bold ${formVariantsEnabled ? "text-emerald-700" : "text-slate-500"}`}>
+                          {formVariantsEnabled ? "Selector Enabled" : "Selector Hidden"}
+                        </span>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={formVariantsEnabled}
+                          onClick={() => setFormVariantsEnabled((prev) => !prev)}
+                          className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                            formVariantsEnabled ? "bg-emerald-500" : "bg-slate-300"
+                          }`}
+                        >
+                          <span
+                            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
+                              formVariantsEnabled ? "translate-x-5" : "translate-x-0"
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    </div>
+
+                    {formVariantsEnabled && (
+                      <div className="space-y-4">
+                        {/* Selector Label + Quick Presets */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                          <div>
+                            <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                              Selector Heading Label *
+                            </label>
+                            <input
+                              type="text"
+                              value={formVariantLabel}
+                              onChange={(e) => setFormVariantLabel(e.target.value)}
+                              placeholder="e.g. Select Weight"
+                              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
+                            />
+                            <div className="flex flex-wrap gap-1.5 mt-1.5">
+                              {["Select Weight", "Select Size", "Select Pack", "Select Flavour"].map((lbl) => (
+                                <button
+                                  key={lbl}
+                                  type="button"
+                                  onClick={() => setFormVariantLabel(lbl)}
+                                  className={`px-2 py-0.5 text-[10px] rounded-md border transition-colors cursor-pointer ${
+                                    formVariantLabel === lbl
+                                      ? "bg-[#0B5D44] text-white border-[#0B5D44] font-bold"
+                                      : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                                  }`}
+                                >
+                                  {lbl}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                              Quick Variant Presets (Vittal Lifestyle)
+                            </label>
+                            <div className="flex flex-wrap gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => applyVariantPreset("Select Weight", ["1 kg", "2 kg", "5 kg"])}
+                                className="px-2.5 py-1 text-[10px] font-semibold bg-white hover:bg-emerald-50 text-slate-700 hover:text-[#074230] border border-slate-200 rounded-lg cursor-pointer"
+                              >
+                                Protein (1kg / 2kg / 5kg)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => applyVariantPreset("Select Weight", ["100g", "250g", "500g"])}
+                                className="px-2.5 py-1 text-[10px] font-semibold bg-white hover:bg-emerald-50 text-slate-700 hover:text-[#074230] border border-slate-200 rounded-lg cursor-pointer"
+                              >
+                                Creatine (100g / 250g / 500g)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => applyVariantPreset("Select Size", ["S", "M", "L", "XL", "XXL"])}
+                                className="px-2.5 py-1 text-[10px] font-semibold bg-white hover:bg-emerald-50 text-slate-700 hover:text-[#074230] border border-slate-200 rounded-lg cursor-pointer"
+                              >
+                                Apparel (S – XXL)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => applyVariantPreset("Select Weight", ["250g", "500g", "1 kg"])}
+                                className="px-2.5 py-1 text-[10px] font-semibold bg-white hover:bg-emerald-50 text-slate-700 hover:text-[#074230] border border-slate-200 rounded-lg cursor-pointer"
+                              >
+                                Dates &amp; Nuts (250g / 500g / 1kg)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => applyVariantPreset("Select Pack", ["16 Pcs (250g)", "32 Pcs (500g)"])}
+                                className="px-2.5 py-1 text-[10px] font-semibold bg-white hover:bg-emerald-50 text-slate-700 hover:text-[#074230] border border-slate-200 rounded-lg cursor-pointer"
+                              >
+                                Chocolates (16 / 32 Pcs)
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Variant Option Rows */}
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-bold text-slate-700">
+                              Option Pills ({formVariants.length})
+                            </span>
+                            <span className="text-[10px] text-slate-500">
+                              Leave Price / MRP blank to use the product&apos;s main price.
+                            </span>
+                          </div>
+
+                          {formVariants.map((opt, vIdx) => (
+                            <div
+                              key={vIdx}
+                              className="p-2.5 rounded-xl bg-white border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center shadow-2xs"
+                            >
+                              <div className="sm:col-span-4">
+                                <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">
+                                  Option Label *
+                                </label>
+                                <input
+                                  type="text"
+                                  value={opt.label}
+                                  onChange={(e) => updateVariantOption(vIdx, "label", e.target.value)}
+                                  placeholder="e.g. 1 kg or M"
+                                  className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900 focus:outline-none focus:border-[#0B5D44]"
+                                />
+                              </div>
+
+                              <div className="sm:col-span-2">
+                                <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">
+                                  Price (₹) opt
+                                </label>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={opt.price ?? ""}
+                                  onChange={(e) =>
+                                    updateVariantOption(
+                                      vIdx,
+                                      "price",
+                                      e.target.value ? Number(e.target.value) : undefined
+                                    )
+                                  }
+                                  placeholder={formPrice || "Main"}
+                                  className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#0B5D44]"
+                                />
+                              </div>
+
+                              <div className="sm:col-span-2">
+                                <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">
+                                  MRP (₹) opt
+                                </label>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={opt.mrp ?? ""}
+                                  onChange={(e) =>
+                                    updateVariantOption(
+                                      vIdx,
+                                      "mrp",
+                                      e.target.value ? Number(e.target.value) : undefined
+                                    )
+                                  }
+                                  placeholder={formMrp || "Main"}
+                                  className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 focus:outline-none focus:border-[#0B5D44]"
+                                />
+                              </div>
+
+                              <div className="sm:col-span-3">
+                                <label className="block text-[9px] font-bold text-slate-500 uppercase mb-0.5">
+                                  Variant Image URL opt
+                                </label>
+                                <input
+                                  type="text"
+                                  value={opt.image ?? ""}
+                                  onChange={(e) => updateVariantOption(vIdx, "image", e.target.value)}
+                                  placeholder="/vittal/..."
+                                  className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700 focus:outline-none focus:border-[#0B5D44]"
+                                />
+                              </div>
+
+                              <div className="sm:col-span-1 flex items-center justify-end gap-1 pt-3 sm:pt-0">
+                                <button
+                                  type="button"
+                                  disabled={vIdx === 0}
+                                  onClick={() => moveVariantOption(vIdx, "up")}
+                                  className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 rounded hover:bg-slate-100"
+                                  title="Move up"
+                                >
+                                  <ArrowUp className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => removeVariantOption(vIdx)}
+                                  className="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-rose-50"
+                                  title="Remove option"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+
+                          <div className="flex items-center gap-2 pt-1">
+                            <input
+                              type="text"
+                              value={newVariantLabelInput}
+                              onChange={(e) => setNewVariantLabelInput(e.target.value)}
+                              placeholder="Add option (e.g. 2 kg, XL, Chocolate Fudge)..."
+                              className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-[#0B5D44]"
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  e.preventDefault();
+                                  addVariantOption();
+                                }
+                              }}
+                            />
+                            <button
+                              type="button"
+                              onClick={addVariantOption}
+                              className="px-4 py-2 bg-[#0B5D44] hover:bg-[#074230] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>Add Option</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* SECTION B: OPTIONAL COLOR SWATCHES & MULTI-ANGLE PHOTOS */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
                     <div>
                       <h4 className="font-bold text-slate-800 text-xs sm:text-sm">
-                        Product Color Options & Swatches
+                        Color Swatches &amp; Multi-Angle Photos (Optional)
                       </h4>
                       <p className="text-[11px] text-slate-500 mt-0.5">
-                        Enable if this product offers selectable color variants. Disable for single-style products with no color choices.
+                        Enable only if this product has multiple color variants (e.g. T-Shirts or Activewear in different colors).
                       </p>
                     </div>
 
@@ -3217,7 +3605,7 @@ export default function AdminProductsPage() {
                               <input
                                 type="text"
                                 id={`angle-input-${cIdx}`}
-                                placeholder="Paste image path / URL (e.g. /products/heating-pad/pad-pink-1.jpg)"
+                                placeholder="Paste image path / URL (e.g. /vittal/catalog/red-vl-athletic-tee.png)"
                                 className="flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
                                 onKeyDown={(e) => {
                                   if (e.key === "Enter") {
@@ -3436,7 +3824,7 @@ export default function AdminProductsPage() {
                               onChange={(e) =>
                                 updateOverviewBlock(block.id, "heading", e.target.value)
                               }
-                              placeholder="e.g. Double-Ended Spray Fan – Portable Mist Cooling Fan for Instant Refreshment"
+                              placeholder="e.g. 27g Ultra-Pure Isolate – Lab Tested for Purity"
                               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
                             />
                             <p className="text-[10px] text-slate-400 mt-1">
@@ -3455,7 +3843,7 @@ export default function AdminProductsPage() {
                               onChange={(e) =>
                                 updateOverviewBlock(block.id, "details", e.target.value)
                               }
-                              placeholder="Beat the heat with this versatile spray fan... or bullet points like:&#10;• Mist + Fan Combo – Double cooling effect&#10;• Adjustable Spray – Control mist intensity"
+                              placeholder="Describe your product story, ingredients, or benefits... or bullet points like:&#10;• 27g Ultra-Pure Isolate – Fast muscle absorption&#10;• Zero Added Sugar – Clean daily nutrition"
                               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62] leading-relaxed"
                             />
                             <p className="text-[10px] text-slate-400 mt-0.5">
@@ -3626,7 +4014,7 @@ export default function AdminProductsPage() {
                           type="text"
                           value={formVolume}
                           onChange={(e) => setFormVolume(e.target.value)}
-                          placeholder="e.g. Adjustable Elastic Strap, 50ml Tank, 8L Capacity"
+                          placeholder="e.g. 1 kg / Rich Chocolate Fudge or Athletic Fit / S-XXL"
                           className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
                         />
                       </div>
@@ -3639,7 +4027,7 @@ export default function AdminProductsPage() {
                           type="text"
                           value={formMaterial}
                           onChange={(e) => setFormMaterial(e.target.value)}
-                          placeholder="e.g. Lycra + Plush Velvet, Ceramic + ABS"
+                          placeholder="e.g. 100% Pure Whey Isolate or 240 GSM Combed Cotton"
                           className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
                         />
                       </div>
@@ -3749,11 +4137,11 @@ export default function AdminProductsPage() {
                   <div className="pt-3 border-t border-slate-200">
                     <div className="flex items-center justify-between mb-1">
                       <h4 className="font-bold text-slate-800 text-xs sm:text-sm">
-                        Custom Technical Specifications ({formSpecs.length} specs)
+                        Nutrition Facts &amp; Specifications ({formSpecs.length} rows)
                       </h4>
                     </div>
                     <p className="text-[10px] text-slate-400 mb-3">
-                      Rendered in the Specifications Accordion table on the product page. You can edit any spec name or value directly.
+                      Rendered in the Nutrition Facts &amp; Specifications accordion on the product page. Edit any label or value directly.
                     </p>
 
                     <div className="space-y-2 mb-3">
@@ -3796,14 +4184,14 @@ export default function AdminProductsPage() {
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <input
                           type="text"
-                          placeholder="Spec Name (e.g. Battery Capacity)"
+                          placeholder="Spec Name (e.g. Protein Per Serving)"
                           value={newSpecKey}
                           onChange={(e) => setNewSpecKey(e.target.value)}
                           className="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
                         />
                         <input
                           type="text"
-                          placeholder="Spec Value (e.g. 1800mAh Rechargeable)"
+                          placeholder="Spec Value (e.g. 27g)"
                           value={newSpecVal}
                           onChange={(e) => setNewSpecVal(e.target.value)}
                           className="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
@@ -3859,7 +4247,7 @@ export default function AdminProductsPage() {
                         type="text"
                         value={newBoxInput}
                         onChange={(e) => setNewBoxInput(e.target.value)}
-                        placeholder="e.g. 1 × USB-C Charging Cable"
+                        placeholder="e.g. 1 × Precision Measuring Scoop (33g)"
                         className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
@@ -3943,7 +4331,7 @@ export default function AdminProductsPage() {
                   {activeTab === "basic" && "Basic Info"}
                   {activeTab === "pricing" && "Pricing & Stock"}
                   {activeTab === "media" && "Poster & Gallery"}
-                  {activeTab === "colors" && "Colors & Multi-Angle Photos"}
+                  {activeTab === "colors" && "Variants, Size Guide & Colors"}
                   {activeTab === "overview" && "Product Details & Overview"}
                   {activeTab === "specs" && "Specs & Box"}
                 </span>

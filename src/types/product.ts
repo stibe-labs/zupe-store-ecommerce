@@ -31,6 +31,14 @@ export interface ProductColorVariant {
   images?: string[];
 }
 
+export interface ProductVariantOption {
+  label: string;
+  price?: number;
+  mrp?: number;
+  stock_count?: number;
+  image?: string;
+}
+
 export interface ProductOverviewBlock {
   id: string;
   heading?: string;
@@ -93,6 +101,8 @@ export interface Product {
   sold_count?: string;
   has_colors?: boolean;
   colors?: ProductColorVariant[];
+  variant_label?: string;
+  variants?: ProductVariantOption[];
   overview_blocks?: ProductOverviewBlock[];
   features?: string[];
   specifications?: Record<string, string>;
@@ -144,6 +154,8 @@ export interface AdminProductFormData {
   color?: string;
   has_colors?: boolean;
   colors?: ProductColorVariant[];
+  variant_label?: string;
+  variants?: ProductVariantOption[];
   material?: string;
   badge?: string;
   rating?: number;

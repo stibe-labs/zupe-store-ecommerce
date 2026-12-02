@@ -37,6 +37,10 @@ function formatDbProduct(p: any, reviewStatsMap?: Map<string, { count: number; r
 
   const parsedImages = parseJsonSafe(p.images, defaultFound?.images || []);
   const parsedColors = parseJsonSafe(p.colors, defaultFound?.colors || []);
+  const parsedVariants =
+    p.variants !== undefined && p.variants !== null && p.variants !== ""
+      ? parseJsonSafe(p.variants, defaultFound?.variants || undefined)
+      : defaultFound?.variants || undefined;
   const parsedOverviewBlocks = parseJsonSafe(p.overview_blocks, defaultFound?.overview_blocks || undefined);
   const parsedFeatures = parseJsonSafe(p.features, defaultFound?.features || undefined);
   const parsedSpecs = parseJsonSafe(p.specifications, defaultFound?.specifications || undefined);
@@ -154,6 +158,8 @@ function formatDbProduct(p: any, reviewStatsMap?: Map<string, { count: number; r
       has_colors: hasColorsVal,
       color: hasColorsVal ? (p.color ?? defaultFound?.color ?? "") : "",
       colors: finalColors,
+      variant_label: p.variant_label ?? defaultFound?.variant_label ?? undefined,
+      variants: Array.isArray(parsedVariants) ? parsedVariants : undefined,
       material: p.material ?? defaultFound?.material ?? "",
       badge: p.badge ?? defaultFound?.badge ?? "",
       in_stock: finalInStock,
@@ -339,6 +345,8 @@ export async function POST(req: NextRequest) {
       color,
       has_colors,
       colors,
+      variant_label,
+      variants,
       overview_blocks,
       material,
       badge,
@@ -482,6 +490,8 @@ export async function POST(req: NextRequest) {
       has_colors: hasColorsVal,
       color: hasColorsVal ? (color !== undefined ? color : existingProd?.color || "") : (color || existingProd?.color || ""),
       colors: cleanRawColors.length > 0 ? cleanRawColors : (existingProd?.colors || []),
+      variant_label: variant_label !== undefined ? variant_label : existingProd?.variant_label ?? undefined,
+      variants: variants !== undefined ? (Array.isArray(variants) ? variants : []) : existingProd?.variants ?? undefined,
       overview_blocks: overview_blocks !== undefined ? overview_blocks : existingProd?.overview_blocks || undefined,
       material: material !== undefined ? material : existingProd?.material || "",
       badge: badge !== undefined ? badge : existingProd?.badge || "",
@@ -518,6 +528,7 @@ export async function POST(req: NextRequest) {
 
       const imagesJson = JSON.stringify(newProd.images || []);
       const colorsJson = JSON.stringify(newProd.colors || []);
+      const variantsJson = newProd.variants !== undefined ? JSON.stringify(newProd.variants) : null;
       const overviewBlocksJson = newProd.overview_blocks ? JSON.stringify(newProd.overview_blocks) : null;
       const featuresJson = newProd.features ? JSON.stringify(newProd.features) : null;
       const specsJson = newProd.specifications ? JSON.stringify(newProd.specifications) : null;
@@ -532,7 +543,7 @@ export async function POST(req: NextRequest) {
             `UPDATE products 
              SET slug = ?, name = ?, subtitle = ?, category = ?, subcategory = ?, tagline = ?, description = ?,
                  price = ?, mrp = ?, offer_price = ?, cost_price = ?, stock_count = ?, volume = ?,
-                 poster_image = ?, images = ?, color = ?, colors = ?, has_colors = ?, overview_blocks = ?, material = ?, badge = ?,
+                 poster_image = ?, images = ?, color = ?, colors = ?, has_colors = ?, variant_label = ?, variants = ?, overview_blocks = ?, material = ?, badge = ?,
                  in_stock = ?, rating = ?, review_count = ?, sold_count = ?, features = ?,
                  specifications = ?, whats_in_box = ?, bundle_tiers = ?, how_to_use = ?, video_ids = ?,
                  size_guide_enabled = ?, size_guide_image = ?
@@ -556,6 +567,8 @@ export async function POST(req: NextRequest) {
               newProd.color ?? null,
               colorsJson,
               newProd.has_colors ? 1 : 0,
+              newProd.variant_label ?? null,
+              variantsJson,
               overviewBlocksJson,
               newProd.material ?? null,
               newProd.badge ?? null,
@@ -579,12 +592,12 @@ export async function POST(req: NextRequest) {
             `INSERT INTO products (
                id, slug, name, subtitle, category, subcategory, tagline, description,
                price, mrp, offer_price, cost_price, stock_count, volume,
-               poster_image, images, color, colors, has_colors, overview_blocks, material, badge,
+               poster_image, images, color, colors, has_colors, variant_label, variants, overview_blocks, material, badge,
                in_stock, rating, review_count, sold_count, features,
                specifications, whats_in_box, bundle_tiers, how_to_use, video_ids,
                size_guide_enabled, size_guide_image
              )
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
             [
               newProd.id,
               newProd.slug,
@@ -605,6 +618,8 @@ export async function POST(req: NextRequest) {
               newProd.color ?? null,
               colorsJson,
               newProd.has_colors ? 1 : 0,
+              newProd.variant_label ?? null,
+              variantsJson,
               overviewBlocksJson,
               newProd.material ?? null,
               newProd.badge ?? null,
@@ -630,6 +645,16 @@ export async function POST(req: NextRequest) {
       } catch (initialErr: any) {
         const errMsg = String(initialErr?.message || "").toLowerCase();
         let migrated = false;
+        if (errMsg.includes("variant")) {
+          try {
+            await executeD1Query("ALTER TABLE products ADD COLUMN variant_label TEXT;");
+            migrated = true;
+          } catch {}
+          try {
+            await executeD1Query("ALTER TABLE products ADD COLUMN variants TEXT;");
+            migrated = true;
+          } catch {}
+        }
         if (errMsg.includes("video_ids")) {
           try {
             await executeD1Query("ALTER TABLE products ADD COLUMN video_ids TEXT;");
