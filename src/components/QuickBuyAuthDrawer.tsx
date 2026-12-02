@@ -1692,7 +1692,7 @@ export function QuickBuyAuthDrawer({
                   type="button"
                   onClick={handlePlaceOrderClick}
                   disabled={isPlacingOrder || otpLoading}
-                  className={`w-full py-4 px-6 rounded-2xl font-black text-base shadow-lg active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
+                  className={`w-full py-3.5 px-4 sm:px-6 rounded-2xl font-black text-[15px] sm:text-base shadow-lg active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
                     isCod
                       ? "bg-gradient-to-r from-[#FF5722] to-[#FF7A00] hover:from-[#F4511E] hover:to-[#E66E00] text-white shadow-orange-500/25"
                       : "bg-[#FF7A00] hover:bg-[#E66E00] text-white shadow-orange-500/25"
@@ -1700,59 +1700,69 @@ export function QuickBuyAuthDrawer({
                 >
                   {isPlacingOrder ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
                       <span>Connecting to gateway...</span>
                     </>
                   ) : otpLoading ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
+                      <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
                       <span>Sending WhatsApp code...</span>
                     </>
                   ) : isCod ? (
-                    <span className="flex items-center gap-2">
-                      <Lock className="w-5 h-5" />
-                      <span>Pay ₹{codFee} &amp; Place COD Order</span>
-                      <ArrowRight className="w-5 h-5" />
+                    <span className="flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap">
+                      <Lock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                      <span>
+                        Place COD Order <span className="opacity-70 font-normal mx-0.5">|</span> Pay ₹{codFee}
+                      </span>
+                      <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                     </span>
                   ) : (
-                    <span className="flex items-center gap-2">
-                      <Lock className="w-5 h-5" />
-                      <span>Pay ₹{grandTotal.toLocaleString()} Securely &amp; Place Order</span>
-                      <ArrowRight className="w-5 h-5" />
+                    <span className="flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap">
+                      <Lock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                      <span>
+                        Place Order <span className="opacity-70 font-normal mx-0.5">|</span> Pay ₹{grandTotal.toLocaleString()}
+                      </span>
+                      <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                     </span>
                   )}
                 </button>
 
-                {/* Trust Badges below Pay Button (Matches Reference Image 4) */}
-                <div className="pt-1.5 grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
-                  <div className="flex flex-col items-center p-2 rounded-xl bg-gray-50/70 border border-gray-100 shadow-2xs">
-                    <div className="w-7 h-7 rounded-full bg-white shadow-2xs border border-gray-100 flex items-center justify-center text-[#FF7A00] shrink-0 mb-1 mx-auto">
-                      <ShieldCheck className="w-3.5 h-3.5" />
+                {/* Trust Badges below Pay Button */}
+                <div className="pt-1 grid grid-cols-3 gap-1 sm:gap-1.5">
+                  <div className="flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 py-1.5 sm:px-2 rounded-xl bg-gray-50/70 border border-gray-100 shadow-2xs text-left min-w-0">
+                    <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white shadow-2xs border border-gray-100 flex items-center justify-center text-[#FF7A00] shrink-0">
+                      <ShieldCheck className="w-3 h-3" />
                     </div>
-                    <p className="text-[10px] sm:text-xs font-bold text-gray-900 leading-tight">256-Bit SSL</p>
-                    <p className="text-[8.5px] sm:text-[10px] text-gray-400 leading-tight mt-0.5">Encrypted</p>
+                    <div className="min-w-0">
+                      <p className="text-[8.5px] sm:text-[10.5px] font-bold text-gray-900 leading-tight tracking-tight whitespace-nowrap">256-Bit SSL</p>
+                      <p className="text-[7.5px] sm:text-[9px] text-gray-400 leading-tight whitespace-nowrap">Encrypted</p>
+                    </div>
                   </div>
 
-                  <div className="flex flex-col items-center p-2 rounded-xl bg-gray-50/70 border border-gray-100 shadow-2xs">
-                    <div className="w-7 h-7 rounded-full bg-white shadow-2xs border border-gray-100 flex items-center justify-center text-emerald-600 shrink-0 mb-1 mx-auto">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                  <div className="flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 py-1.5 sm:px-2 rounded-xl bg-gray-50/70 border border-gray-100 shadow-2xs text-left min-w-0">
+                    <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white shadow-2xs border border-gray-100 flex items-center justify-center text-emerald-600 shrink-0">
+                      <CheckCircle2 className="w-3 h-3" />
                     </div>
-                    <p className="text-[10px] sm:text-xs font-bold text-gray-900 leading-tight">Razorpay</p>
-                    <p className="text-[8.5px] sm:text-[10px] text-gray-400 leading-tight mt-0.5">Secure Pay</p>
+                    <div className="min-w-0">
+                      <p className="text-[8.5px] sm:text-[10.5px] font-bold text-gray-900 leading-tight tracking-tight whitespace-nowrap">Razorpay</p>
+                      <p className="text-[7.5px] sm:text-[9px] text-gray-400 leading-tight whitespace-nowrap">Secure Pay</p>
+                    </div>
                   </div>
 
-                  <div className="flex flex-col items-center p-2 rounded-xl bg-gray-50/70 border border-gray-100 shadow-2xs">
-                    <div className="w-7 h-7 rounded-full bg-white shadow-2xs border border-gray-100 flex items-center justify-center text-blue-600 shrink-0 mb-1 mx-auto">
-                      <ShieldCheck className="w-3.5 h-3.5" />
+                  <div className="flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 py-1.5 sm:px-2 rounded-xl bg-gray-50/70 border border-gray-100 shadow-2xs text-left min-w-0">
+                    <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white shadow-2xs border border-gray-100 flex items-center justify-center text-blue-600 shrink-0">
+                      <ShieldCheck className="w-3 h-3" />
                     </div>
-                    <p className="text-[10px] sm:text-xs font-bold text-gray-900 leading-tight">100% Protected</p>
-                    <p className="text-[8.5px] sm:text-[10px] text-gray-400 leading-tight mt-0.5">Purchase Safe</p>
+                    <div className="min-w-0">
+                      <p className="text-[8.5px] sm:text-[10.5px] font-bold text-gray-900 leading-tight tracking-tight whitespace-nowrap">100% Protected</p>
+                      <p className="text-[7.5px] sm:text-[9px] text-gray-400 leading-tight whitespace-nowrap">Purchase Safe</p>
+                    </div>
                   </div>
                 </div>
 
-                <p className="text-center text-xs text-gray-500 font-medium pt-0.5">
+                <p className="text-center text-[11px] text-gray-500 font-medium">
                   <span className="inline-flex items-center gap-1">
-                    <MessageCircle className="w-3.5 h-3.5 text-emerald-600 inline" />
+                    <MessageCircle className="w-3 h-3 text-emerald-600 inline" />
                     <span>Questions?</span>
                   </span>{" "}
                   <a
