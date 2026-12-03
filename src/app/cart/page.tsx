@@ -114,7 +114,7 @@ export default function CartPage() {
   const handleSaveForLater = useCallback(
     (item: CartItem) => {
       if (!isInWishlist(item.id)) {
-        toggleWishlist({
+        const saved = toggleWishlist({
           id: item.id,
           name: item.name,
           subtitle: item.subtitle,
@@ -123,6 +123,7 @@ export default function CartPage() {
           mrp: item.mrp || Math.round(item.price * 1.25),
           poster_image: item.poster_image,
         });
+        if (!saved) return;
       }
       removeFromCart(item.id);
       triggerUndoToast({ item, reason: "saved" });

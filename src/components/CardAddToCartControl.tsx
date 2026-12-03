@@ -49,7 +49,7 @@ export function CardAddToCartControl({
     e.stopPropagation();
     if (isOutOfStock) return;
 
-    addItem(
+    const added = addItem(
       {
         id: product.id,
         slug: product.slug || product.id,
@@ -69,7 +69,9 @@ export function CardAddToCartControl({
       },
       1
     );
-    onAfterAdd?.();
+    if (added) {
+      onAfterAdd?.();
+    }
   };
 
   const handleDecrement = (e: React.MouseEvent) => {

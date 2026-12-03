@@ -482,7 +482,7 @@ export default function ProductDetailPage() {
 
     const { unitPrice, tierSavings, tierTotal, offerLabel } = tierPricing;
 
-    addItem(
+    const added = addItem(
       {
         id: activeProduct.id,
         slug: activeProduct.slug || activeProduct.id,
@@ -507,6 +507,7 @@ export default function ProductDetailPage() {
       },
       quantity
     );
+    if (!added) return;
 
     setShowToast(
       quantity > 1 && tierSavings > 0
@@ -537,7 +538,7 @@ export default function ProductDetailPage() {
 
     const { unitPrice, tierSavings, tierTotal, offerLabel } = tierPricing;
 
-    addItem(
+    const added = addItem(
       {
         id,
         slug: activeProduct.slug || id,
@@ -560,8 +561,14 @@ export default function ProductDetailPage() {
         offer_label: offerLabel,
         bundle_tiers: bundleConfig,
       },
-      quantity
+      quantity,
+      {
+        skipAutoOpen: true,
+        redirectTo: `/checkout?productId=${id}&qty=${quantity}`,
+        authNotice: "Sign in required: Please log in to complete your purchase ⚡",
+      }
     );
+    if (!added) return;
 
     try {
       launchFastrrCheckout([{ id, name, price: unitPrice, quantity, image }]);

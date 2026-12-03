@@ -51,6 +51,9 @@ interface CartContextType {
     quantity?: number,
     options?: {
       overrideQuantity?: boolean;
+      skipAutoOpen?: boolean;
+      redirectTo?: string;
+      authNotice?: string;
     }
   ) => boolean;
   addItem: (product: any, quantity?: number, options?: any) => boolean;
@@ -70,7 +73,7 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+  const { user, openAuthModal } = useAuth();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
@@ -130,19 +133,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     async function initCart() {
       if (!user) {
         if (isMounted) {
-          try {
-            const savedGuestCart = localStorage.getItem(GUEST_CART_KEY);
-            if (savedGuestCart) {
-              const parsed = JSON.parse(savedGuestCart);
-              if (Array.isArray(parsed)) {
-                setCart(parsed);
-              }
-            } else {
-              setCart([]);
-            }
-          } catch (e) {
-            setCart([]);
-          }
+          // Unsigned shoppers must sign in to keep items in cart; clear client state
+          // while preserving any legacy zp_guest_cart until login merge runs.
+          setCart([]);
           setIsInitialized(true);
         }
         return;
@@ -184,10 +177,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             localStorage.removeItem("zp_pending_cart_action");
             if (pending.product) {
               const p = pending.product;
-              const pPrice = p.offer_price || p.price || 990;
-              const pMrp = p.mrp || Math.round(pPrice * 1.25);
+              const isBundleTier = Boolean(p.bundle_tier && p.bundle_tier > 1);
+              const pPrice = isBundleTier && p.price !== undefined
+                ? p.price
+                : (p.offer_price ?? p.price ?? 990);
+              const pOriginalPrice = p.original_price || pPrice;
+              const pMrp = p.mrp || Math.round(pOriginalPrice * 1.25);
               const pImage = p.poster_image || p.image || "";
               const pQty = pending.quantity || 1;
+              const pBundleTotal = p.bundle_total || (isBundleTier ? pPrice * pQty : undefined);
 
               const idx = merged.findIndex((m) => m.id === p.id);
               if (idx > -1) {
@@ -199,15 +197,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                   subtitle: p.subtitle,
                   category: p.category || "Product",
                   price: pPrice,
+                  original_price: pOriginalPrice,
                   mrp: pMrp,
                   quantity: pQty,
                   poster_image: pImage,
                   volume: p.volume,
                   color: p.color,
+                  bundle_tier: p.bundle_tier,
+                  bundle_savings: p.bundle_savings,
+                  bundle_total: pBundleTotal,
+                  offer_label: p.offer_label,
+                  bundle_tiers: p.bundle_tiers,
                 });
               }
 
-              if (pending.autoOpenCart) {
+              if (pending.autoOpenCart && !pending.redirectTo) {
                 setTimeout(() => setIsOpen(true), 350);
               }
             }
@@ -237,9 +241,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (!isInitialized) return;
 
     if (!user) {
-      try {
-        localStorage.setItem(GUEST_CART_KEY, JSON.stringify(cart));
-      } catch (e) {}
       return;
     }
 
@@ -337,9 +338,35 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     quantity: number = 1,
     options?: {
       overrideQuantity?: boolean;
+      skipAutoOpen?: boolean;
+      redirectTo?: string;
+      authNotice?: string;
     }
   ): boolean => {
     if ((product as any).in_stock === 0 || ((product as any).stock_count !== undefined && (product as any).stock_count <= 0)) {
+      return false;
+    }
+
+    if (!user) {
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem(
+            "zp_pending_cart_action",
+            JSON.stringify({
+              action: "cart",
+              product,
+              quantity,
+              autoOpenCart: !options?.skipAutoOpen,
+              redirectTo: options?.redirectTo,
+            })
+          );
+        } catch (e) {}
+        openAuthModal(
+          "login",
+          options?.authNotice || "Sign in required: Please log in to add items to your cart 🛒",
+          options?.redirectTo
+        );
+      }
       return false;
     }
 

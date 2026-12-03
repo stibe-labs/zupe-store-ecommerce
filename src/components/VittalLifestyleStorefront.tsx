@@ -402,7 +402,7 @@ export function VittalLifestyleStorefront({
     e.preventDefault();
     e.stopPropagation();
 
-    addItem(
+    const added = addItem(
       {
         id: product.id,
         slug: product.slug || product.id,
@@ -419,6 +419,7 @@ export function VittalLifestyleStorefront({
       },
       1
     );
+    if (!added) return;
     addRecentlyViewed({
       id: product.id,
       slug: product.slug || product.id,
