@@ -16,25 +16,21 @@ import { Footer } from "@/components/Footer";
 import { useWishlist } from "@/context/WishlistContext";
 import { useAuth } from "@/context/AuthContext";
 import { CardAddToCartControl } from "@/components/CardAddToCartControl";
-import {
-  BRAND_80_THEMES,
-  Logo80AnimatedMark,
-} from "@/components/Logo80AnimatedMark";
 
 export default function WishlistPage() {
   const { wishlist, removeFromWishlist, clearWishlist, totalWishlistItems } = useWishlist();
   const { user, isLoading: authLoading } = useAuth();
 
   return (
-    <div className="min-h-screen bg-[#FAFBF9] text-[#0C1412] flex flex-col justify-between selection:bg-[#E6F4EF] selection:text-[#0C1412] font-mograph">
+    <div className="min-h-screen bg-[#FAFAFA] text-[#1D1D1F] flex flex-col justify-between selection:bg-[#E8F3EC] selection:text-[#1D1D1F] font-mograph">
       <Navbar />
 
       <main className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-20 flex-1 w-full">
         {/* Optional Non-Blocking Sync Banner for Guest Shoppers */}
         {!authLoading && !user && (
-          <div className="mb-6 p-3.5 sm:p-4 rounded-2xl bg-[#F3FAF7] border border-[#B8DFD1] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-xs sm:text-sm text-[#074230]">
-              <div className="w-8 h-8 rounded-full bg-white border border-[#B8DFD1] flex items-center justify-center shrink-0 text-[#0B5D44]">
+          <div className="mb-6 p-3.5 sm:p-4 rounded-2xl bg-[#E8F3EC]/60 border border-[#D9D9D9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-xs sm:text-sm text-[#0A2E22]">
+              <div className="w-8 h-8 rounded-full bg-white border border-[#D9D9D9] flex items-center justify-center shrink-0 text-[#0B5D44]">
                 <User className="w-4 h-4" />
               </div>
               <p className="font-medium">
@@ -44,7 +40,7 @@ export default function WishlistPage() {
             </div>
             <Link
               href="/signin?redirect=/wishlist"
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#0B5D44] hover:bg-[#074230] text-white font-bold text-xs transition-colors shrink-0 self-start sm:self-center"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold text-xs transition-colors shrink-0 self-start sm:self-center"
             >
               <span>Sign In to Sync</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -58,7 +54,7 @@ export default function WishlistPage() {
             <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0B5D44]">
               Saved Collection
             </span>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#0C1412] tracking-tight mt-0.5">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#1D1D1F] tracking-tight mt-0.5 font-display">
               My Wishlist
             </h1>
             <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 font-medium tabular-nums">
@@ -79,21 +75,12 @@ export default function WishlistPage() {
 
         {wishlist.length === 0 ? (
           <div className="max-w-lg mx-auto my-6 sm:my-8 py-4 sm:py-8 text-center">
-            <div className="mx-auto mb-5 flex items-center justify-center">
-              <Logo80AnimatedMark
-                theme={BRAND_80_THEMES[0]}
-                surface="light"
-                mode="ambient"
-                size={56}
-              />
-            </div>
-
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3FAF7] border border-[#B8DFD1]/80 text-[11px] font-bold text-[#0B5D44] uppercase tracking-wider mb-3">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F3EC] border border-[#0B5D44]/20 text-[11px] font-bold text-[#0B5D44] uppercase tracking-wider mb-3">
               <Heart className="w-3.5 h-3.5 text-[#0B5D44] stroke-[2.2] fill-none" />
               Curate Your Favorites
             </span>
 
-            <h2 className="text-xl sm:text-2xl font-bold text-[#0C1412] mb-2 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#1D1D1F] mb-2 tracking-tight font-display">
               Your Wishlist is Empty
             </h2>
             <p className="text-xs sm:text-sm text-neutral-600 mb-7 leading-relaxed max-w-sm mx-auto">
@@ -103,14 +90,14 @@ export default function WishlistPage() {
             <div className="flex flex-row items-center justify-center gap-2 sm:gap-3 max-w-sm sm:max-w-none mx-auto w-full px-2 sm:px-0">
               <Link
                 href="/products"
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-7 py-3 sm:py-3.5 rounded-full bg-[#0B5D44] hover:bg-[#074230] text-white font-bold text-xs sm:text-sm shadow-md shadow-[#0B5D44]/20 transition-all text-center whitespace-nowrap"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-7 py-3 sm:py-3.5 rounded-full bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold text-xs sm:text-sm shadow-md shadow-[#0B5D44]/20 transition-all text-center whitespace-nowrap"
               >
                 <span>Explore Catalog</span>
                 <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.25] shrink-0" />
               </Link>
               <Link
                 href="/cart"
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-white hover:bg-[#F5F8F6] text-[#0C1412] border border-neutral-300 font-semibold text-xs sm:text-sm transition-all text-center whitespace-nowrap"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-white hover:bg-[#E8F3EC]/60 text-[#1D1D1F] border border-[#D9D9D9] font-semibold text-xs sm:text-sm transition-all text-center whitespace-nowrap"
               >
                 <span>View Shopping Bag</span>
               </Link>
@@ -149,7 +136,7 @@ export default function WishlistPage() {
                       </Link>
 
                       {discount > 0 && (
-                        <span className="absolute top-2.5 left-2.5 bg-[#E6F4EF] text-[#074230] border border-[#B8DFD1] text-[10px] sm:text-[11px] font-bold tabular-nums px-2 py-0.5 rounded-full">
+                        <span className="absolute top-2.5 left-2.5 bg-[#E8F3EC] text-[#0A2E22] border border-[#0B5D44]/20 text-[10px] sm:text-[11px] font-bold tabular-nums px-2 py-0.5 rounded-full">
                           {discount}% OFF
                         </span>
                       )}
@@ -172,7 +159,7 @@ export default function WishlistPage() {
                     {/* Title */}
                     <Link
                       href={`/products/${item.slug || item.id}`}
-                      className="block text-xs sm:text-sm font-semibold text-[#0C1412] line-clamp-2 hover:text-[#0B5D44] transition-colors leading-snug mb-2 min-h-[34px] sm:min-h-[38px]"
+                      className="block text-xs sm:text-sm font-semibold text-[#1D1D1F] line-clamp-2 hover:text-[#0B5D44] transition-colors leading-snug mb-2 min-h-[34px] sm:min-h-[38px]"
                     >
                       {item.name}
                     </Link>
@@ -181,7 +168,7 @@ export default function WishlistPage() {
                   {/* Bottom Price + Silent Inline Add/Stepper Control */}
                   <div className="pt-2.5 border-t border-neutral-100 flex items-center justify-between gap-2">
                     <div className="tabular-nums min-w-0">
-                      <span className="text-sm sm:text-base font-extrabold text-[#0C1412] block leading-tight">
+                      <span className="text-sm sm:text-base font-extrabold text-[#1D1D1F] block leading-tight">
                         ₹{item.price.toLocaleString("en-IN")}
                       </span>
                       {item.mrp && item.mrp > item.price && (
