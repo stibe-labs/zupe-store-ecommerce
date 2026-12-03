@@ -43,13 +43,13 @@ export function FeaturedProducts() {
           transition={{ duration: 0.6 }}
           className="text-center mb-14"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#FF7A00]/8 rounded-full border border-[#FF7A00]/15 mb-4">
-            <Sparkles className="w-3.5 h-3.5 text-[#FF7A00]" />
-            <span className="text-xs font-mono font-semibold text-[#FF7A00] tracking-wide uppercase">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#0B5D44]/8 rounded-full border border-[#0B5D44]/15 mb-4">
+            <Sparkles className="w-3.5 h-3.5 text-[#0B5D44]" />
+            <span className="text-xs font-mono font-semibold text-[#0B5D44] tracking-wide uppercase">
               Curated Picks
             </span>
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[#2D3436] mb-4">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-[#1D1D1F] mb-4">
             Featured Products
           </h2>
           <p className="text-base text-[#636E72] max-w-xl mx-auto">
@@ -66,15 +66,15 @@ export function FeaturedProducts() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="group relative bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl hover:shadow-[#FF7A00]/8 transition-all duration-500 border border-gray-100"
+              className="group relative bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl hover:shadow-[#0B5D44]/8 transition-all duration-500 border border-gray-100"
             >
               {/* Badge */}
               {product.badge && (
                 <div className={`absolute top-4 left-4 z-10 px-3 py-1 rounded-full text-xs font-bold ${
-                  product.badge === "New" ? "bg-[#FF7A00] text-white" :
+                  product.badge === "New" ? "bg-[#0B5D44] text-white" :
                   product.badge === "Sale" ? "bg-[#FF6B6B] text-white" :
                   product.badge === "Trending" ? "bg-[#00D2D3] text-white" :
-                  product.badge === "Limited" ? "bg-[#2D3436] text-white" :
+                  product.badge === "Limited" ? "bg-[#1D1D1F] text-white" :
                   "bg-gray-100 text-gray-600"
                 }`}>
                   {product.badge}
@@ -122,11 +122,11 @@ export function FeaturedProducts() {
 
               {/* Info */}
               <div className="p-5">
-                <p className="text-xs font-mono text-[#FF7A00] uppercase tracking-wider mb-1">
+                <p className="text-xs font-mono text-[#0B5D44] uppercase tracking-wider mb-1">
                   {product.category}
                 </p>
                 <Link href={`/products/${product.slug}`}>
-                  <h3 className="font-display font-semibold text-[#2D3436] text-base mb-1 hover:text-[#FF7A00] transition-colors line-clamp-1">
+                  <h3 className="font-display font-semibold text-[#1D1D1F] text-base mb-1 hover:text-[#0B5D44] transition-colors line-clamp-1">
                     {product.name}
                   </h3>
                 </Link>
@@ -135,14 +135,14 @@ export function FeaturedProducts() {
                 {/* Rating */}
                 <div className="flex items-center gap-1 mb-3">
                   <Star className="w-3.5 h-3.5 fill-[#FFEAA7] text-[#FFEAA7]" />
-                  <span className="text-xs font-semibold text-[#2D3436]">{product.rating}</span>
+                  <span className="text-xs font-semibold text-[#1D1D1F]">{product.rating}</span>
                   <span className="text-xs text-[#B2BEC3]">({product.review_count})</span>
                 </div>
 
                 {/* Price & Cart */}
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-lg font-bold text-[#2D3436]">
+                    <span className="text-lg font-bold text-[#1D1D1F]">
                       ₹{product.offer_price.toLocaleString()}
                     </span>
                     {product.mrp > product.offer_price && (
@@ -174,7 +174,7 @@ export function FeaturedProducts() {
         >
           <Link
             href="/products"
-            className="inline-flex items-center gap-2 px-8 py-3.5 border-2 border-[#FF7A00] text-[#FF7A00] font-semibold rounded-2xl hover:bg-[#FF7A00] hover:text-white transition-all duration-300 btn-lift shadow-xs"
+            className="inline-flex items-center gap-2 px-8 py-3.5 border-2 border-[#0B5D44] text-[#0B5D44] font-semibold rounded-2xl hover:bg-[#0B5D44] hover:text-white transition-all duration-300 btn-lift shadow-xs"
           >
             View All Products
             <ArrowRight className="w-4 h-4" />

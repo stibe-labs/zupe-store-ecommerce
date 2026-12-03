@@ -34,7 +34,6 @@ docs/rzp-key.csv
 
 # Local brand exploration kits & ad-hoc data exports
 brand-kit/
-public/brand/
 /turkiyejam_*
 /turkiyejam-*
 

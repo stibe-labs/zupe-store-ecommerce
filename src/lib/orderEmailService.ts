@@ -160,9 +160,9 @@ export async function sendOrderConfirmationEmail(
   let logoImgSrc = `${STORE_BASE_URL}${siteConfig.logoUrl}`;
   try {
     const candidateLogoPaths = [
+      path.join(process.cwd(), "public", "brand", "vl-logo-light-bg.png"),
       path.join(process.cwd(), "public", "vl-logo-black.png"),
-      path.join(process.cwd(), "public", "vittal-lifestyle-logo.svg"),
-      path.join(process.cwd(), "public", "vl-logo-light.svg"),
+      path.join(process.cwd(), "public", "vittal-lifestyle-logo.png"),
     ];
     for (const p of candidateLogoPaths) {
       if (fs.existsSync(p)) {

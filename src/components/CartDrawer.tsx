@@ -74,7 +74,7 @@ export function CartDrawer() {
             {/* Header */}
             <div className="flex items-center justify-between p-5 border-b border-neutral-200/80 bg-white">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#E6F4EF] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-[#E8F3EC] flex items-center justify-center shrink-0">
                   <Logo80AnimatedMark
                     theme={BRAND_80_THEMES[0]}
                     surface="light"
@@ -86,7 +86,7 @@ export function CartDrawer() {
                 <h2 className="font-bold text-lg text-neutral-950 tracking-tight">
                   Your Cart
                 </h2>
-                <span className="text-xs font-bold tabular-nums bg-[#E6F4EF] text-[#074230] px-2.5 py-0.5 rounded-full">
+                <span className="text-xs font-bold tabular-nums bg-[#E8F3EC] text-[#0A2E22] px-2.5 py-0.5 rounded-full">
                   {totalItems} {totalItems === 1 ? "item" : "items"}
                 </span>
               </div>
@@ -101,19 +101,19 @@ export function CartDrawer() {
 
             {/* Free Shipping Progress */}
             {cart.length > 0 && (
-              <div className="px-5 py-3.5 bg-[#F3FAF7] border-b border-[#B8DFD1]">
+              <div className="px-5 py-3.5 bg-[#FAFAFA] border-b border-[#D9D9D9]">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="flex items-center gap-1.5 text-xs font-bold text-[#074230]">
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-[#0A2E22]">
                     <Truck className="w-4 h-4 text-[#0B5D44] shrink-0" />
                     {freeShippingRemaining > 0
                       ? `Add ₹${freeShippingRemaining.toLocaleString("en-IN")} more for free express shipping`
                       : "🎉 You've unlocked free express shipping!"}
                   </span>
-                  <span className="text-[11px] font-bold text-[#074230]">
+                  <span className="text-[11px] font-bold text-[#0A2E22]">
                     {Math.round(shippingProgress)}%
                   </span>
                 </div>
-                <div className="w-full h-2 bg-[#B8DFD1] rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-[#D9D9D9] rounded-full overflow-hidden">
                   <motion.div
                     className="h-full bg-gradient-to-r from-[#10B981] to-[#0B5D44] rounded-full"
                     initial={{ width: 0 }}
@@ -132,7 +132,7 @@ export function CartDrawer() {
             >
               {cart.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center py-12">
-                  <div className="w-24 h-24 rounded-3xl bg-[#F3FAF7] border border-[#B8DFD1]/60 flex items-center justify-center mb-4">
+                  <div className="w-24 h-24 rounded-3xl bg-[#FAFAFA] border border-[#D9D9D9]/60 flex items-center justify-center mb-4">
                     <Logo80AnimatedMark
                       theme={BRAND_80_THEMES[0]}
                       surface="light"
@@ -175,7 +175,7 @@ export function CartDrawer() {
                         <Link
                           href={`/products/${item.id}`}
                           onClick={closeCart}
-                          className="w-20 h-20 rounded-xl overflow-hidden bg-gradient-to-b from-[#F3FAF7] via-[#F3FAF7] to-[#FFFFFF] border border-neutral-200/70 flex-shrink-0 cursor-pointer hover:opacity-90 transition-opacity relative"
+                          className="w-20 h-20 rounded-xl overflow-hidden bg-gradient-to-b from-[#FAFAFA] via-[#FAFAFA] to-[#FFFFFF] border border-neutral-200/70 flex-shrink-0 cursor-pointer hover:opacity-90 transition-opacity relative"
                         >
                           <Image
                             src={item.poster_image}
@@ -209,7 +209,7 @@ export function CartDrawer() {
                                 ⚠️ Out of Stock
                               </span>
                             ) : item.offer_label ? (
-                              <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6F4EF] text-[#074230] border border-[#10B981]/30">
+                              <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F3EC] text-[#0A2E22] border border-[#10B981]/30">
                                 ✨ {item.offer_label}
                               </span>
                             ) : null}

@@ -32,10 +32,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useSearch } from "@/context/SearchContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { siteConfig } from "@/config/siteConfig";
-import {
-  BRAND_80_THEMES,
-  Logo80AnimatedMark,
-} from "@/components/Logo80AnimatedMark";
+import { VittalOfficialLogo } from "@/components/VittalOfficialLogo";
 
 export function Navbar() {
   const router = useRouter();
@@ -201,11 +198,11 @@ export function Navbar() {
       {/* OBSIDIAN PINE TOP TRUST MICRO-BAR (Authenticity · Shipping · Track) */}
       {/* Scrolls off naturally when scrolling down so only main navbar sticks */}
       {/* =================================================================== */}
-      <div className="w-full bg-[#071410] text-white/90 border-b border-white/10 relative z-40">
+      <div className="w-full bg-[#0A2E22] text-white/95 border-b border-white/10 relative z-40">
         <div className="max-w-[1720px] mx-auto px-3.5 sm:px-6 lg:px-8 h-8 flex items-center justify-center md:justify-between text-[11px] font-medium tracking-wide">
           {/* Mobile concise trust line */}
           <div className="flex md:hidden items-center gap-2 text-[10.5px] text-white/95 truncate">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#D8B458] shrink-0" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#E8F3EC] shrink-0" />
             <span className="truncate">
               100% Original Brands · Free Express Shipping Above ₹1,499
             </span>
@@ -214,17 +211,17 @@ export function Navbar() {
           {/* Desktop 3-pillar trust row */}
           <div className="hidden md:flex items-center gap-5 text-[11px]">
             <span className="inline-flex items-center gap-1.5 text-white/95">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#D8B458] shrink-0" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#E8F3EC] shrink-0" />
               <span>100% Original Authorized Brands</span>
             </span>
             <span className="text-white/25" aria-hidden="true">•</span>
             <span className="inline-flex items-center gap-1.5 text-white/90">
-              <Truck className="w-3.5 h-3.5 text-[#34D399] shrink-0" />
+              <Truck className="w-3.5 h-3.5 text-[#E8F3EC] shrink-0" />
               <span>Free Express Shipping Above ₹1,499</span>
             </span>
             <span className="hidden xl:inline text-white/25" aria-hidden="true">•</span>
             <span className="hidden xl:inline-flex items-center gap-1.5 text-white/85">
-              <RotateCcw className="w-3.5 h-3.5 text-[#D8B458] shrink-0" />
+              <RotateCcw className="w-3.5 h-3.5 text-[#E8F3EC] shrink-0" />
               <span>7-Day Easy Returns</span>
             </span>
           </div>
@@ -233,9 +230,9 @@ export function Navbar() {
           <div className="hidden md:flex items-center gap-4 text-[11px]">
             <Link
               href="/order-tracking"
-              className="inline-flex items-center gap-1.5 text-white/85 hover:text-[#D8B458] transition-colors"
+              className="inline-flex items-center gap-1.5 text-white/90 hover:text-[#F5EFE6] transition-colors"
             >
-              <PackageSearch className="w-3.5 h-3.5 text-[#D8B458]" />
+              <PackageSearch className="w-3.5 h-3.5 text-[#E8F3EC]" />
               <span>Track Order</span>
             </Link>
             <span className="text-white/25" aria-hidden="true">|</span>
@@ -243,16 +240,16 @@ export function Navbar() {
               href={`https://wa.me/${siteConfig.whatsappNumber}?text=Hi%2C%20I%20need%20help%20with%20Vittal%20Lifestyle`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-white/85 hover:text-[#34D399] transition-colors"
+              className="inline-flex items-center gap-1.5 text-white/90 hover:text-[#E8F3EC] transition-colors"
             >
-              <MessageCircle className="w-3.5 h-3.5 text-[#34D399]" />
+              <MessageCircle className="w-3.5 h-3.5 text-[#E8F3EC]" />
               <span>WhatsApp Help</span>
             </a>
           </div>
         </div>
       </div>
 
-      <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md font-mograph select-none border-b border-neutral-200/80 shadow-[0_1px_12px_rgba(7,20,16,0.03)]">
+      <header className="sticky top-0 z-50 w-full bg-[#FAFAFA]/95 backdrop-blur-md font-mograph select-none border-b border-[#D9D9D9]/70 shadow-[0_1px_12px_rgba(10,46,34,0.04)]">
 
       {/* =================================================================== */}
       {/* SEAMLESS LUXURY GALLERY NAVBAR                                      */}
@@ -428,29 +425,20 @@ export function Navbar() {
           </div>
 
           {/* =============================================================== */}
-          {/* CENTER: OFFICIAL LOGO #80 v2.0 (INTERACTIVE HOVER-PRESS MARK)   */}
+          {/* CENTER: OFFICIAL VITTAL LIFESTYLE HORIZONTAL LOGO               */}
           {/* =============================================================== */}
           <div className="absolute left-1/2 -translate-x-1/2 z-10 shrink-0 pointer-events-auto">
             <Link
               href="/"
-              className="vl80-root vl80-hover-trigger inline-flex items-center gap-1.5 sm:gap-2.5 group cursor-pointer py-1"
+              className="inline-flex items-center justify-center group cursor-pointer px-2 py-1 hover:opacity-90 transition-opacity"
               aria-label="Vittal Lifestyle — Home"
             >
-              <Logo80AnimatedMark
-                theme={BRAND_80_THEMES[0]}
+              <VittalOfficialLogo
+                variant="horizontal"
                 surface="light"
-                size={36}
-                className="scale-[0.82] sm:scale-100 -mr-0.5 sm:mr-0"
+                size={28}
+                className="sm:h-[34px] h-[25px] w-auto"
               />
-              <span
-                className="inline-flex items-center leading-none select-none"
-                style={{ fontFamily: "'Manrope', sans-serif" }}
-              >
-                <span className="text-[17px] sm:text-[23px] font-bold tracking-[-0.03em] text-[#0C1412] whitespace-nowrap">
-                  vittal{" "}
-                  <span className="font-normal text-[#0B5D44]">lifestyle</span>
-                </span>
-              </span>
             </Link>
           </div>
 
@@ -536,21 +524,18 @@ export function Navbar() {
             {/* Dedicated /cart Shopping Bag Link (Compact circle on mobile, pill on md+) */}
             <Link
               href="/cart"
-              className={`relative w-9 h-9 sm:w-11 sm:h-11 md:w-auto md:px-3.5 rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.07)] border flex items-center justify-center md:gap-2 text-neutral-900 hover:scale-[1.03] active:scale-95 transition-all ${
+              className={`relative w-9 h-9 sm:w-11 sm:h-11 md:w-auto md:px-3.5 rounded-full bg-white shadow-[0_2px_10px_rgba(29,29,31,0.06)] border flex items-center justify-center md:gap-2 text-[#1D1D1F] hover:scale-[1.03] active:scale-95 transition-all ${
                 pathname === "/cart"
-                  ? "border-[#0B5D44] bg-[#E6F4EF]/50 ring-2 ring-[#0B5D44]/15"
-                  : "border-neutral-200/80 hover:border-[#0B5D44]/40"
+                  ? "border-[#0B5D44] bg-[#E8F3EC]/70 ring-2 ring-[#0B5D44]/15"
+                  : "border-[#D9D9D9] hover:border-[#0B5D44]/50"
               }`}
               aria-label={totalItems > 0 ? `Open Shopping Bag (${totalItems} items)` : "Open Shopping Bag"}
             >
-              <Logo80AnimatedMark
-                theme={BRAND_80_THEMES[0]}
-                surface="light"
-                mode={bagBounceKey > 0 ? "add-to-bag" : "hover-press"}
-                replayKey={bagBounceKey}
-                size={23}
+              <ShoppingBag
+                key={bagBounceKey}
+                className="w-[18px] h-[18px] text-[#0B5D44] stroke-[2.2]"
               />
-              <span className="hidden md:inline text-xs font-bold text-[#0C1412] tracking-tight">
+              <span className="hidden md:inline text-xs font-bold text-[#1D1D1F] tracking-tight">
                 Bag
               </span>
               {totalItems > 0 && (
@@ -594,18 +579,17 @@ export function Navbar() {
                   className="fixed inset-y-0 left-0 w-[85%] max-w-[340px] sm:max-w-sm h-full h-[100dvh] bg-white border-r border-neutral-200 text-neutral-900 shadow-2xl flex flex-col z-[100000] overflow-hidden"
                 >
                   {/* Drawer Header */}
-                  <div className="p-4 border-b border-neutral-200 flex items-center justify-between bg-white shrink-0">
+                  <div className="p-4 border-b border-[#D9D9D9]/80 flex items-center justify-between bg-[#FAFAFA] shrink-0">
                     <Link
                       href="/"
                       onClick={() => setMobileMenuOpen(false)}
                       className="inline-flex items-center gap-2"
                       aria-label="Vittal Lifestyle — Home"
                     >
-                      <Logo80AnimatedMark
-                        theme={BRAND_80_THEMES[0]}
+                      <VittalOfficialLogo
+                        variant="horizontal"
                         surface="light"
-                        size={34}
-                        withWordmark
+                        size={28}
                       />
                     </Link>
                     <button
@@ -772,9 +756,9 @@ export function Navbar() {
                   </div>
 
                   {/* Drawer Footer Tag */}
-                  <div className="p-4 border-t border-neutral-100 bg-neutral-50/70 shrink-0 text-center">
-                    <p className="text-[11px] font-semibold text-neutral-500">
-                      VITTAL LIFESTYLE • Luxury Everyday
+                  <div className="p-4 border-t border-[#D9D9D9]/70 bg-[#E8F3EC]/50 shrink-0 text-center">
+                    <p className="text-[11px] font-semibold text-[#0A2E22]">
+                      VITTAL LIFESTYLE • A Lifestyle Beyond Limits.
                     </p>
                   </div>
                 </motion.div>

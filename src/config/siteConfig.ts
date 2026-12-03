@@ -77,15 +77,15 @@ export const siteConfig: SiteConfig = {
   shortName: process.env.NEXT_PUBLIC_SITE_SHORT_NAME || "Vittal Lifestyle",
   tagline:
     process.env.NEXT_PUBLIC_SITE_TAGLINE ||
-    "Official Store",
+    "A Lifestyle Beyond Limits.",
   description:
     process.env.NEXT_PUBLIC_SITE_DESCRIPTION ||
-    "Shop 100% authentic original brands across fitness nutrition, athletic footwear & outfits, beauty & fragrances, royal dates & nuts, and luxury chocolates.",
+    "Vittal Lifestyle is a curated marketplace bringing together premium lifestyle, wellness and everyday essentials — from global nutrition and athletic apparel to royal dates, nuts and gourmet chocolates.",
   legalName: process.env.NEXT_PUBLIC_LEGAL_NAME || "Vittal Lifestyle India",
   orderPrefix: process.env.NEXT_PUBLIC_ORDER_PREFIX || "VL",
 
-  logoUrl: process.env.NEXT_PUBLIC_LOGO_URL || "/vl-logo-light.svg",
-  logoPng: process.env.NEXT_PUBLIC_LOGO_PNG || "/vl-logo-black.png",
+  logoUrl: process.env.NEXT_PUBLIC_LOGO_URL || "/brand/vl-logo-light-bg.png",
+  logoPng: process.env.NEXT_PUBLIC_LOGO_PNG || "/brand/vl-logo-light-bg.png",
   faviconUrl: process.env.NEXT_PUBLIC_FAVICON_URL || "/favicon.ico",
 
   supportEmail:

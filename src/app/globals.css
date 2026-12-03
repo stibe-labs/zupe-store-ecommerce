@@ -1,53 +1,57 @@
 @import "tailwindcss";
 
 @theme {
-  --font-movault: 'Manrope', 'Urbanist', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-mograph: 'Urbanist', 'Manrope', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-display: 'Manrope', 'Urbanist', system-ui, sans-serif;
-  --font-heading: 'Manrope', 'Urbanist', system-ui, sans-serif;
-  --font-sans: 'Urbanist', 'Manrope', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-body: 'Urbanist', 'Manrope', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-movault: 'Outfit', system-ui, sans-serif;
+  --font-mograph: 'Poppins', system-ui, sans-serif;
+  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-heading: 'Outfit', system-ui, sans-serif;
+  --font-sans: 'Poppins', system-ui, -apple-system, sans-serif;
+  --font-body: 'Poppins', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  /* ─── Vittal Lifestyle — Official Imperial Emerald & Champagne Gold Brand System ─── */
-  --vl-primary: #0B5D44;         /* Imperial Emerald (7.88:1 AAA on white) */
-  --vl-primary-dark: #074230;    /* Deep Imperial Pine */
-  --vl-verified: #10B981;        /* Verified Authentic Mint-Emerald */
-  --vl-gold: #C59B27;            /* Champagne Gold Prestige Accent */
-  --vl-gold-light: #E5C469;      /* Dark-mode Gold Highlight */
-  --vl-gold-text: #8F6B0F;       /* AA-Safe Gold Text on White */
-  --vl-ink: #0C1412;             /* Obsidian Pine Ink (18.68:1 AAA) */
-  --vl-tint: #E6F4EF;            /* Soft Emerald Mist */
-  --vl-surface: #F3FAF7;         /* Crisp Emerald Alabaster */
-  --vl-border: #B8DFD1;          /* Refined Emerald Hairline */
+  /* ─── Vittal Lifestyle — Official Brand Identity System ─── */
+  /* Primary Palette */
+  --vl-primary: #0B5D44;         /* Forest Green */
+  --vl-ink: #1D1D1F;             /* Charcoal */
+  --vl-tint: #E8F3EC;            /* Sage Green */
+  /* Secondary Palette */
+  --vl-primary-dark: #0A2E22;    /* Deep Green */
+  --vl-sand: #F5EFE6;            /* Sand */
+  --vl-grey: #D9D9D9;            /* Cool Grey */
+  --vl-surface: #FAFAFA;         /* Off White */
+  --vl-border: #D9D9D9;          /* Cool Grey Hairline */
+  --vl-verified: #0B5D44;        /* Forest Green Verified */
+  --vl-gold: #0B5D44;            /* Mapped to Forest Green */
+  --vl-gold-light: #E8F3EC;      /* Mapped to Sage Green */
+  --vl-gold-text: #0A2E22;       /* Mapped to Deep Green */
 
-  /* Legacy variable aliases mapped to official Vittal Brand System */
+  /* Legacy variable aliases mapped to official Vittal Identity */
   --zp-orange: #0B5D44;
   --zp-accent: #0B5D44;
-  --zp-accent-light: #10B981;
-  --zp-accent-dark: #074230;
-  --zp-amber: #C59B27;
-  --zp-amber-light: #FEF8E6;
-  --zp-amber-dark: #8F6B0F;
-  --zp-charcoal: #0C1412;
-  --zp-charcoal-deep: #09110E;
-  --zp-charcoal-muted: #334155;
+  --zp-accent-light: #E8F3EC;
+  --zp-accent-dark: #0A2E22;
+  --zp-amber: #0B5D44;
+  --zp-amber-light: #F5EFE6;
+  --zp-amber-dark: #0A2E22;
+  --zp-charcoal: #1D1D1F;
+  --zp-charcoal-deep: #0A2E22;
+  --zp-charcoal-muted: #4B5563;
   --zp-white: #FFFFFF;
-  --zp-snow: #FFFFFF;
-  --zp-soft-gray: #F5F7F6;
-  --zp-cloud: #F5F7F6;
-  --zp-sand: #E5E7EB;
-  --zp-slate: #64748B;
+  --zp-snow: #FAFAFA;
+  --zp-soft-gray: #FAFAFA;
+  --zp-cloud: #E8F3EC;
+  --zp-sand: #F5EFE6;
+  --zp-slate: #6B7280;
   
-  /* ─── Typography (Manrope Wordmark + Urbanist Geometric Sans + IBM Plex Mono) ─── */
-  --font-movault: 'Manrope', 'Barlow Condensed', sans-serif;
-  --font-mograph: 'Urbanist', 'Manrope', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-display: 'Manrope', 'Urbanist', sans-serif;
-  --font-heading: 'Manrope', 'Urbanist', sans-serif;
-  --font-sans: 'Urbanist', 'Manrope', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-body: 'Urbanist', 'Manrope', 'Plus Jakarta Sans', system-ui, sans-serif;
+  /* ─── Typography (Outfit Headlines + Poppins Body + IBM Plex Mono) ─── */
+  --font-movault: 'Outfit', system-ui, sans-serif;
+  --font-mograph: 'Poppins', system-ui, sans-serif;
+  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-heading: 'Outfit', system-ui, sans-serif;
+  --font-sans: 'Poppins', system-ui, -apple-system, sans-serif;
+  --font-body: 'Poppins', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', 'Space Grotesk', monospace;
   
   /* ─── Named Motion Curves (GPU-Composited) ─── */
@@ -61,9 +65,9 @@
 
 /* ─── Base Styles ─── */
 html {
-  background-color: #FFFFFF;
-  color: #111111;
-  font-family: var(--font-mograph), var(--font-sans);
+  background-color: #FAFAFA;
+  color: #1D1D1F;
+  font-family: var(--font-body);
   scroll-behavior: smooth;
 }
 
@@ -74,10 +78,14 @@ html.lenis body {
 }
 
 body {
-  background-color: #FFFFFF;
-  color: #111111;
-  font-family: var(--font-mograph), var(--font-sans);
+  background-color: #FAFAFA;
+  color: #1D1D1F;
+  font-family: var(--font-body);
   overflow-x: clip;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
 }
 
 p, li, span:not([class*="tracking"]), label, td, th, blockquote {
@@ -85,8 +93,8 @@ p, li, span:not([class*="tracking"]), label, td, th, blockquote {
 }
 
 ::selection {
-  background-color: #E6F4EF;
-  color: #0C1412;
+  background-color: #E8F3EC;
+  color: #1D1D1F;
 }
 
 /* ─── Custom Scrollbars ─── */

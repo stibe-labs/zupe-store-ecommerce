@@ -319,18 +319,18 @@ export default function AboutPage() {
     VOICES_OF_TRUST.length;
 
   return (
-    <div className="min-h-screen bg-white text-neutral-900 flex flex-col justify-between selection:bg-[#E6F4EF] selection:text-[#0C1412] font-mograph">
+    <div className="min-h-screen bg-white text-neutral-900 flex flex-col justify-between selection:bg-[#E8F3EC] selection:text-[#1D1D1F] font-mograph">
       <Navbar />
 
       <main className="flex-1">
         {/* ========================================================
             1. HERO SECTION: BRAND INTRODUCTION
            ======================================================== */}
-        <section className="relative pt-6 sm:pt-12 pb-14 sm:pb-20 bg-gradient-to-b from-[#F3FAF7]/60 via-white to-white border-b border-neutral-100 overflow-hidden">
+        <section className="relative pt-6 sm:pt-12 pb-14 sm:pb-20 bg-gradient-to-b from-[#FAFAFA]/60 via-white to-white border-b border-neutral-100 overflow-hidden">
           {/* Subtle Ambient Background Gradients */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full pointer-events-none overflow-hidden opacity-60">
             <div className="absolute -top-32 left-1/4 w-96 h-96 rounded-full bg-[#10B981]/15 blur-[120px]" />
-            <div className="absolute top-10 right-1/4 w-80 h-80 rounded-full bg-[#E6F4EF]/40 blur-[100px]" />
+            <div className="absolute top-10 right-1/4 w-80 h-80 rounded-full bg-[#E8F3EC]/40 blur-[100px]" />
           </div>
 
           <div className="relative max-w-5xl mx-auto px-4 sm:px-6">
@@ -344,25 +344,25 @@ export default function AboutPage() {
             </nav>
 
             <div className="text-center max-w-3xl mx-auto">
-              {/* Title */}
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#E6F4EF] border border-[#B8DFD1] text-[11px] font-bold uppercase tracking-[0.18em] text-[#074230] mb-4">
+              {/* Tagline Badge */}
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#E8F3EC] border border-[#0B5D44]/20 text-[11px] font-bold uppercase tracking-[0.18em] text-[#0A2E22] mb-4">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#0B5D44]" />
-                100% Original Multi-Brand Marketplace
+                A Lifestyle Beyond Limits.
               </span>
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-[#0C1412] tracking-tight leading-tight font-mograph">
-                Live Better. <span className="text-[#0B5D44]">Shop Original.</span>
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-[#1D1D1F] tracking-tight leading-tight font-display">
+                About <span className="text-[#0B5D44]">Vittal Lifestyle</span>
               </h1>
 
-              {/* Subtitle */}
+              {/* Official Brand Description */}
               <p className="mt-4 text-sm sm:text-base md:text-lg text-neutral-600 leading-relaxed font-normal max-w-2xl mx-auto font-mograph">
-                Vittal Lifestyle is India&apos;s curated multi-brand destination for 100% authentic global nutrition, athletic apparel, royal dates, and gourmet chocolates. Every item is sourced strictly from authorized distributors, seal-checked before packing, and shipped with insured express delivery.
+                Vittal Lifestyle is a curated marketplace bringing together premium lifestyle, wellness and everyday essentials. From global nutrition and athletic apparel to royal dates, nuts and gourmet chocolates, we bring quality products closer to modern consumers.
               </p>
 
               {/* Action Buttons: 1 row in mobile view */}
               <div className="mt-8 flex flex-row items-center justify-center gap-2.5 sm:gap-3 font-mograph w-full max-w-lg mx-auto">
                 <Link
                   href="/products"
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-8 py-3.5 rounded-full bg-[#0B5D44] hover:bg-[#074230] text-white font-bold text-xs xs:text-sm sm:text-base shadow-md shadow-[#0B5D44]/20 hover:shadow-lg transition-all cursor-pointer whitespace-nowrap"
+                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-8 py-3.5 rounded-full bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold text-xs xs:text-sm sm:text-base shadow-md shadow-[#0B5D44]/20 hover:shadow-lg transition-all cursor-pointer whitespace-nowrap"
                 >
                   <span>Explore Catalog</span>
                   <ArrowRight className="w-4 h-4 stroke-[2.5] shrink-0" />
@@ -382,9 +382,33 @@ export default function AboutPage() {
         </section>
 
         {/* ========================================================
+            OFFICIAL MISSION & VISION (VL IDENTITY)
+           ======================================================== */}
+        <section className="py-10 sm:py-12 bg-[#FAFAFA] border-b border-[#D9D9D9]/70">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="rounded-3xl bg-white border border-[#D9D9D9] p-6 sm:p-7 shadow-2xs flex flex-col gap-3">
+              <span className="inline-flex items-center self-start px-3.5 py-1 rounded-full bg-[#0B5D44] text-white text-xs font-bold tracking-wide font-display">
+                Our Mission
+              </span>
+              <p className="text-base sm:text-lg font-semibold text-[#1D1D1F] leading-snug font-display">
+                To bring global wellness and lifestyle products closer to you.
+              </p>
+            </div>
+            <div className="rounded-3xl bg-[#E8F3EC]/70 border border-[#0B5D44]/20 p-6 sm:p-7 shadow-2xs flex flex-col gap-3">
+              <span className="inline-flex items-center self-start px-3.5 py-1 rounded-full bg-[#0A2E22] text-white text-xs font-bold tracking-wide font-display">
+                Our Vision
+              </span>
+              <p className="text-base sm:text-lg font-semibold text-[#1D1D1F] leading-snug font-display">
+                To become India&apos;s most trusted lifestyle marketplace.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ========================================================
             TRUST STRIP (Lab Tested, Outfits, Farm Direct, etc.)
            ======================================================== */}
-        <section className="py-5 sm:py-6 border-b border-neutral-100 bg-[#F3FAF7] shadow-xs overflow-hidden">
+        <section className="py-5 sm:py-6 border-b border-neutral-100 bg-[#FAFAFA] shadow-xs overflow-hidden">
           {/* Desktop View: Clean 5-column grid */}
           <div className="hidden md:block max-w-6xl mx-auto px-4 sm:px-6">
             <div className="grid grid-cols-5 gap-4 lg:gap-6">
@@ -392,8 +416,8 @@ export default function AboutPage() {
                 const Icon = item.icon;
                 return (
                   <div key={item.title} className="flex items-center gap-3">
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#F3FAF7] border border-[#10B981]/30 flex items-center justify-center shrink-0 shadow-xs">
-                      <Icon className="w-5 h-5 text-[#074230]" />
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#FAFAFA] border border-[#10B981]/30 flex items-center justify-center shrink-0 shadow-xs">
+                      <Icon className="w-5 h-5 text-[#0A2E22]" />
                     </div>
                     <div>
                       <h4 className="text-xs sm:text-sm font-bold text-neutral-900 leading-tight">
@@ -418,8 +442,8 @@ export default function AboutPage() {
                   const Icon = item.icon;
                   return (
                     <div key={`m1-${idx}`} className="flex items-center gap-3 shrink-0">
-                      <div className="w-10 h-10 rounded-full bg-[#F3FAF7] border border-[#10B981]/30 flex items-center justify-center shrink-0 shadow-xs">
-                        <Icon className="w-5 h-5 text-[#074230]" />
+                      <div className="w-10 h-10 rounded-full bg-[#FAFAFA] border border-[#10B981]/30 flex items-center justify-center shrink-0 shadow-xs">
+                        <Icon className="w-5 h-5 text-[#0A2E22]" />
                       </div>
                       <div className="whitespace-nowrap">
                         <h4 className="text-xs font-bold text-neutral-900 leading-tight">
@@ -440,8 +464,8 @@ export default function AboutPage() {
                   const Icon = item.icon;
                   return (
                     <div key={`m2-${idx}`} className="flex items-center gap-3 shrink-0">
-                      <div className="w-10 h-10 rounded-full bg-[#F3FAF7] border border-[#10B981]/30 flex items-center justify-center shrink-0 shadow-xs">
-                        <Icon className="w-5 h-5 text-[#074230]" />
+                      <div className="w-10 h-10 rounded-full bg-[#FAFAFA] border border-[#10B981]/30 flex items-center justify-center shrink-0 shadow-xs">
+                        <Icon className="w-5 h-5 text-[#0A2E22]" />
                       </div>
                       <div className="whitespace-nowrap">
                         <h4 className="text-xs font-bold text-neutral-900 leading-tight">
@@ -470,7 +494,7 @@ export default function AboutPage() {
                 <div className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0B5D44] tracking-tight tabular-nums">
                   100%
                 </div>
-                <span className="block mt-2 text-xs sm:text-sm font-bold text-[#0C1412] tracking-tight">
+                <span className="block mt-2 text-xs sm:text-sm font-bold text-[#1D1D1F] tracking-tight">
                   Original Authorized Stock
                 </span>
                 <span className="block mt-0.5 text-[11px] sm:text-xs text-neutral-500 font-medium">
@@ -483,7 +507,7 @@ export default function AboutPage() {
                 <div className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0B5D44] tracking-tight tabular-nums">
                   24–48h
                 </div>
-                <span className="block mt-2 text-xs sm:text-sm font-bold text-[#0C1412] tracking-tight">
+                <span className="block mt-2 text-xs sm:text-sm font-bold text-[#1D1D1F] tracking-tight">
                   Priority Dispatch
                 </span>
                 <span className="block mt-0.5 text-[11px] sm:text-xs text-neutral-500 font-medium">
@@ -496,7 +520,7 @@ export default function AboutPage() {
                 <div className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0B5D44] tracking-tight tabular-nums">
                   ₹1,499+
                 </div>
-                <span className="block mt-2 text-xs sm:text-sm font-bold text-[#0C1412] tracking-tight">
+                <span className="block mt-2 text-xs sm:text-sm font-bold text-[#1D1D1F] tracking-tight">
                   Free Insured Express
                 </span>
                 <span className="block mt-0.5 text-[11px] sm:text-xs text-neutral-500 font-medium">
@@ -509,7 +533,7 @@ export default function AboutPage() {
                 <div className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#0B5D44] tracking-tight tabular-nums">
                   7 Days
                 </div>
-                <span className="block mt-2 text-xs sm:text-sm font-bold text-[#0C1412] tracking-tight">
+                <span className="block mt-2 text-xs sm:text-sm font-bold text-[#1D1D1F] tracking-tight">
                   Easy Protected Returns
                 </span>
                 <span className="block mt-0.5 text-[11px] sm:text-xs text-neutral-500 font-medium">
@@ -554,7 +578,7 @@ export default function AboutPage() {
 
                   {/* Left & Middle: Icon, Category Badge, Title, and Description */}
                   <div className="relative z-10 flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#F3FAF7]/90 border border-[#10B981]/30 text-[#074230] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#FAFAFA]/90 border border-[#10B981]/30 text-[#0A2E22] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
                       <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
                     </div>
 
@@ -582,7 +606,7 @@ export default function AboutPage() {
                   <div className="relative z-10 shrink-0">
                     <Link
                       href={pillar.link}
-                      className="inline-flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#F3FAF7] hover:bg-[#0B5D44] text-[#074230] hover:text-white border border-[#B8DFD1] text-xs font-bold transition-all shadow-xs group/btn whitespace-nowrap"
+                      className="inline-flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#FAFAFA] hover:bg-[#0B5D44] text-[#0A2E22] hover:text-white border border-[#D9D9D9] text-xs font-bold transition-all shadow-xs group/btn whitespace-nowrap"
                     >
                       <span className="hidden sm:inline">Explore {pillar.category}</span>
                       <span className="sm:hidden">Explore</span>
@@ -598,7 +622,7 @@ export default function AboutPage() {
         {/* ========================================================
             4. QUALITY & SOURCING WORKFLOW
            ======================================================== */}
-        <section className="py-12 sm:py-16 bg-[#F3FAF7] border-y border-neutral-100">
+        <section className="py-12 sm:py-16 bg-[#FAFAFA] border-y border-neutral-100">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-16">
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-neutral-950 tracking-tight font-mograph">
@@ -654,7 +678,7 @@ export default function AboutPage() {
         {/* ========================================================
             5. VOICES OF TRUST: CAROUSEL TESTIMONIALS
            ======================================================== */}
-        <section className="py-14 sm:py-20 bg-gradient-to-b from-white via-[#F3FAF7] to-white overflow-hidden border-b border-neutral-100">
+        <section className="py-14 sm:py-20 bg-gradient-to-b from-white via-[#FAFAFA] to-white overflow-hidden border-b border-neutral-100">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="text-center mb-10 max-w-xl mx-auto">
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-neutral-950 tracking-tight font-mograph">
@@ -700,7 +724,7 @@ export default function AboutPage() {
                       className={`rounded-2xl sm:rounded-3xl p-6 sm:p-7 transition-all duration-520 select-none flex flex-col justify-between shrink-0 border ${
                         isCurrent
                           ? "bg-white border-[#10B981] shadow-xl scale-100 opacity-100 ring-2 ring-[#10B981]/30"
-                          : "bg-[#F3FAF7] border-neutral-200/70 shadow-xs scale-[0.93] sm:scale-95 opacity-60 hover:opacity-90 cursor-pointer"
+                          : "bg-[#FAFAFA] border-neutral-200/70 shadow-xs scale-[0.93] sm:scale-95 opacity-60 hover:opacity-90 cursor-pointer"
                       }`}
                       style={{
                         width: `${cardWidth}px`,
@@ -728,14 +752,14 @@ export default function AboutPage() {
                             <span className="font-bold text-neutral-900 text-xs sm:text-sm">
                               {item.author}
                             </span>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F3FAF7] text-[#074230] border border-[#10B981]/30">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FAFAFA] text-[#0A2E22] border border-[#10B981]/30">
                               <CheckCircle2 className="w-2.5 h-2.5" /> Verified Buyer
                             </span>
                           </div>
                           <span className="text-[11px] text-neutral-500 font-normal">{item.location}</span>
                         </div>
 
-                        <span className="text-[11px] font-bold text-[#074230] bg-[#F3FAF7] border border-[#10B981]/30 px-3 py-1 rounded-full self-start sm:self-auto font-mograph tracking-tight">
+                        <span className="text-[11px] font-bold text-[#0A2E22] bg-[#FAFAFA] border border-[#10B981]/30 px-3 py-1 rounded-full self-start sm:self-auto font-mograph tracking-tight">
                           {item.product}
                         </span>
                       </div>

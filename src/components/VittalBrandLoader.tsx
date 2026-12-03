@@ -3,17 +3,10 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { RotateCcw } from "lucide-react";
-import {
-  BRAND_80_THEMES,
-  Logo80AnimatedMark,
-  LOGO80_PATHS,
-} from "@/components/Logo80AnimatedMark";
-
-const EMERALD_THEME = BRAND_80_THEMES[0];
+import { VittalOfficialLogo } from "@/components/VittalOfficialLogo";
 
 // ---------------------------------------------------------------------------
-// 1. Branded Logo #80 Verified Orbital Loader (Light & Dark Surfaces)
-//    - Reduced-motion safe: orbital ring stays spinning while decorative motion calms
+// 1. Official Vittal Lifestyle Branded Loader (Light & Dark Surfaces)
 // ---------------------------------------------------------------------------
 interface VittalBrandLoaderProps {
   label?: string;
@@ -29,7 +22,7 @@ export function VittalBrandLoader({
   sublabel = "",
   surface = "light",
   fullScreen = false,
-  size = 64,
+  size = 56,
   className = "",
 }: VittalBrandLoaderProps) {
   const isDark = surface === "dark";
@@ -41,8 +34,8 @@ export function VittalBrandLoader({
       className={`flex flex-col items-center justify-center text-center font-mograph ${
         fullScreen
           ? isDark
-            ? "min-h-[100dvh] w-full bg-[#09110E] text-white px-4"
-            : "min-h-[100dvh] w-full bg-[#F3FAF7] text-[#0C1412] px-4"
+            ? "min-h-[100dvh] w-full bg-[#0A2E22] text-white px-4"
+            : "min-h-[100dvh] w-full bg-[#FAFAFA] text-[#1D1D1F] px-4"
           : "py-10 px-4"
       } ${className}`}
     >
@@ -50,21 +43,22 @@ export function VittalBrandLoader({
         className={`inline-flex flex-col items-center gap-3.5 ${
           fullScreen
             ? isDark
-              ? "px-8 py-7 rounded-3xl bg-[#101B17]/90 border border-white/10 shadow-2xl"
-              : "px-8 py-7 rounded-3xl bg-white/95 border border-[#B8DFD1]/70 shadow-lg"
+              ? "px-8 py-7 rounded-3xl bg-[#1D1D1F]/70 border border-white/10 shadow-2xl"
+              : "px-8 py-7 rounded-3xl bg-white border border-[#D9D9D9] shadow-lg"
             : ""
         }`}
       >
-        <Logo80AnimatedMark
-          theme={EMERALD_THEME}
-          surface={isDark ? "dark" : "light"}
-          mode="loader"
-          size={size}
-        />
+        <div className="animate-pulse">
+          <VittalOfficialLogo
+            variant="symbol"
+            surface={isDark ? "dark" : "light"}
+            size={size}
+          />
+        </div>
         <div className="space-y-1">
           <p
-            className={`text-sm font-bold tracking-tight ${
-              isDark ? "text-white" : "text-[#0C1412]"
+            className={`text-sm font-bold tracking-tight font-display ${
+              isDark ? "text-white" : "text-[#1D1D1F]"
             }`}
           >
             {label}
@@ -72,7 +66,7 @@ export function VittalBrandLoader({
           {sublabel && (
             <p
               className={`text-[10px] font-mono uppercase tracking-[0.22em] ${
-                isDark ? "text-[#E5C469]/90" : "text-[#0B5D44]"
+                isDark ? "text-[#E8F3EC]/90" : "text-[#0B5D44]"
               }`}
             >
               {sublabel}
@@ -85,7 +79,7 @@ export function VittalBrandLoader({
 }
 
 // ---------------------------------------------------------------------------
-// 2. Branded Logo #80 Shimmer Product Skeleton Grid (GPU transform sweep)
+// 2. Official Shimmer Product Skeleton Grid
 // ---------------------------------------------------------------------------
 interface VittalSkeletonGridProps {
   count?: number;
@@ -102,20 +96,17 @@ export function VittalSkeletonGrid({
     <div
       role="status"
       aria-live="polite"
-      className="min-h-[100dvh] bg-white text-[#0C1412] font-mograph"
+      className="min-h-[100dvh] bg-[#FAFAFA] text-[#1D1D1F] font-mograph"
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16">
-        {/* Compact orbital status header */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-8 mb-8 border-b border-neutral-100">
+        {/* Compact brand status header */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-8 mb-8 border-b border-[#D9D9D9]/70">
           <div className="flex items-center gap-3.5">
-            <Logo80AnimatedMark
-              theme={EMERALD_THEME}
-              surface="light"
-              mode="loader"
-              size={44}
-            />
+            <div className="animate-pulse">
+              <VittalOfficialLogo variant="symbol" surface="light" size={40} />
+            </div>
             <div className="text-left">
-              <p className="text-sm font-bold text-[#0C1412] tracking-tight">
+              <p className="text-sm font-bold text-[#1D1D1F] tracking-tight font-display">
                 {label}
               </p>
               <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#0B5D44]">
@@ -127,7 +118,7 @@ export function VittalSkeletonGrid({
             {[1, 2, 3].map((pill) => (
               <div
                 key={pill}
-                className="relative h-8 w-20 rounded-full bg-[#F3FAF7] border border-[#E6F4EF] overflow-hidden"
+                className="relative h-8 w-20 rounded-full bg-[#E8F3EC] border border-[#0B5D44]/15 overflow-hidden"
               >
                 <div className="vl80-shimmer-bar absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/80 to-transparent" />
               </div>
@@ -140,42 +131,29 @@ export function VittalSkeletonGrid({
           {items.map((_, idx) => (
             <div
               key={idx}
-              className="rounded-2xl border border-neutral-200/80 bg-white overflow-hidden shadow-2xs flex flex-col"
+              className="rounded-2xl border border-[#D9D9D9]/80 bg-white overflow-hidden shadow-2xs flex flex-col"
             >
-              {/* Image placeholder with subtle #80 crest + sweeping emerald shimmer */}
-              <div className="relative aspect-[4/5] bg-[#F3FAF7] flex items-center justify-center overflow-hidden">
-                <svg
-                  width="44"
-                  height="44"
-                  viewBox="0 0 64 64"
-                  fill="none"
-                  aria-hidden="true"
+              {/* Image placeholder with subtle V symbol + sweeping shimmer */}
+              <div className="relative aspect-[4/5] bg-[#E8F3EC]/50 flex items-center justify-center overflow-hidden">
+                <VittalOfficialLogo
+                  variant="symbol"
+                  surface="light"
+                  size={42}
                   className="opacity-20"
-                >
-                  <path
-                    d={LOGO80_PATHS.handle}
-                    stroke="#C59B27"
-                    strokeWidth="4.4"
-                    strokeLinecap="round"
-                  />
-                  <path d={LOGO80_PATHS.bag} fill="#0B5D44" />
-                  <path d={LOGO80_PATHS.checkLeft} fill="#A7F3D0" />
-                  <path d={LOGO80_PATHS.checkRight} fill="#FFFFFF" />
-                  <path d={LOGO80_PATHS.sparkle} fill="#C59B27" />
-                </svg>
+                />
                 <div className="vl80-shimmer-bar absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/75 to-transparent" />
               </div>
 
               {/* Meta lines */}
               <div className="p-3.5 space-y-2.5">
-                <div className="relative h-2.5 w-1/3 rounded-full bg-[#E6F4EF] overflow-hidden">
+                <div className="relative h-2.5 w-1/3 rounded-full bg-[#E8F3EC] overflow-hidden">
                   <div className="vl80-shimmer-bar absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/80 to-transparent" />
                 </div>
                 <div className="relative h-3.5 w-5/6 rounded-full bg-neutral-100 overflow-hidden">
                   <div className="vl80-shimmer-bar absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/80 to-transparent" />
                 </div>
                 <div className="flex items-center justify-between pt-1">
-                  <div className="relative h-4 w-16 rounded-full bg-[#E6F4EF] overflow-hidden">
+                  <div className="relative h-4 w-16 rounded-full bg-[#E8F3EC] overflow-hidden">
                     <div className="vl80-shimmer-bar absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/80 to-transparent" />
                   </div>
                   <div className="relative h-7 w-7 rounded-full bg-neutral-100 overflow-hidden">
@@ -192,7 +170,7 @@ export function VittalSkeletonGrid({
 }
 
 // ---------------------------------------------------------------------------
-// 3. Interactive Logo #80 "100% Original Verified Stamp" (Sonar Ripple)
+// 3. Interactive "100% Original Verified Seal"
 // ---------------------------------------------------------------------------
 interface VittalVerifiedBadgeProps {
   compact?: boolean;
@@ -203,14 +181,12 @@ export function VittalVerifiedBadge({
   compact = false,
   className = "",
 }: VittalVerifiedBadgeProps) {
-  const [replayKey, setReplayKey] = useState(0);
   const [flipKey, setFlipKey] = useState(0);
   const [isFlipping, setIsFlipping] = useState(false);
 
   const handleTriggerFlip = () => {
     setIsFlipping(true);
     setFlipKey((prev) => prev + 1);
-    setReplayKey((k) => k + 1);
   };
 
   if (compact) {
@@ -220,7 +196,7 @@ export function VittalVerifiedBadge({
         onMouseEnter={handleTriggerFlip}
         onClick={handleTriggerFlip}
         aria-label="100% Original Marketplace Guarantee — click to replay verification seal"
-        className={`w-full text-center p-4 rounded-2xl bg-gradient-to-b from-[#F3FAF7] to-[#FAFCF7] border border-[#B8DFD1]/80 shadow-2xs hover:border-[#0B5D44]/40 active:scale-[0.99] transition-all cursor-pointer flex flex-col items-center gap-1.5 min-h-[44px] group ${className}`}
+        className={`w-full text-center p-4 rounded-2xl bg-gradient-to-b from-[#E8F3EC]/70 to-[#FAFAFA] border border-[#0B5D44]/20 shadow-2xs hover:border-[#0B5D44]/50 active:scale-[0.99] transition-all cursor-pointer flex flex-col items-center gap-1.5 min-h-[44px] group ${className}`}
       >
         <motion.div
           key={flipKey}
@@ -244,18 +220,12 @@ export function VittalVerifiedBadge({
           }}
           className="shrink-0 overflow-visible"
         >
-          <Logo80AnimatedMark
-            theme={EMERALD_THEME}
-            surface="light"
-            mode="verified"
-            size={40}
-            replayKey={replayKey}
-          />
+          <VittalOfficialLogo variant="app-icon" size={40} className="rounded-xl" />
         </motion.div>
-        <p className="text-xs font-extrabold text-[#0C1412] uppercase tracking-wide font-mograph">
+        <p className="text-xs font-extrabold text-[#1D1D1F] uppercase tracking-wide font-display">
           100% Original Verified
         </p>
-        <p className="text-[11px] text-[#074230] leading-snug font-normal">
+        <p className="text-[11px] text-[#0A2E22] leading-snug font-normal">
           Authorized brand sourcing, sealed batch checks &amp; insured pan-India express shipping.
         </p>
       </button>
@@ -268,7 +238,7 @@ export function VittalVerifiedBadge({
       onMouseEnter={handleTriggerFlip}
       onClick={handleTriggerFlip}
       aria-label="100% Original Marketplace Guarantee — click to replay authenticity check"
-      className={`w-full text-left rounded-2xl bg-gradient-to-r from-[#F3FAF7] via-white to-[#FBF8EE] border border-[#B8DFD1] hover:border-[#0B5D44]/50 active:scale-[0.99] px-3.5 py-3 flex items-center gap-3.5 shadow-2xs transition-all cursor-pointer min-h-[56px] group ${className}`}
+      className={`w-full text-left rounded-2xl bg-gradient-to-r from-[#E8F3EC]/70 via-white to-[#F5EFE6]/60 border border-[#0B5D44]/20 hover:border-[#0B5D44]/50 active:scale-[0.99] px-3.5 py-3 flex items-center gap-3.5 shadow-2xs transition-all cursor-pointer min-h-[56px] group ${className}`}
     >
       <motion.div
         key={flipKey}
@@ -292,31 +262,25 @@ export function VittalVerifiedBadge({
         }}
         className="shrink-0 overflow-visible"
       >
-        <Logo80AnimatedMark
-          theme={EMERALD_THEME}
-          surface="light"
-          mode="verified"
-          size={44}
-          replayKey={replayKey}
-        />
+        <VittalOfficialLogo variant="app-icon" size={44} className="rounded-xl" />
       </motion.div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs sm:text-sm font-extrabold text-[#0C1412] tracking-tight">
+          <span className="text-xs sm:text-sm font-extrabold text-[#1D1D1F] tracking-tight font-display">
             100% Original Marketplace Seal
           </span>
           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0B5D44] text-white uppercase tracking-wider">
             Verified
           </span>
         </div>
-        <p className="text-[11px] text-[#074230] leading-snug mt-0.5">
+        <p className="text-[11px] text-[#0A2E22] leading-snug mt-0.5">
           Direct authorized partner stock • Tamper-proof quality check before dispatch
         </p>
       </div>
       <motion.span
         animate={isFlipping ? { rotate: -360 } : { rotate: 0 }}
         transition={{ duration: 0.75, ease: "easeInOut" }}
-        className="shrink-0 w-8 h-8 rounded-full bg-white border border-[#B8DFD1] flex items-center justify-center text-[#0B5D44] group-hover:bg-[#E6F4EF] transition-colors"
+        className="shrink-0 w-8 h-8 rounded-full bg-white border border-[#D9D9D9] flex items-center justify-center text-[#0B5D44] group-hover:bg-[#E8F3EC] transition-colors"
         aria-hidden="true"
       >
         <RotateCcw className="w-3.5 h-3.5" />
@@ -345,7 +309,7 @@ export function VittalUnboxingCelebration({
 
   return (
     <div
-      className={`rounded-3xl bg-gradient-to-br from-[#09110E] via-[#0D1E18] to-[#0B5D44]/95 border border-[#C59B27]/40 p-5 sm:p-6 text-white shadow-xl flex flex-col sm:flex-row items-center gap-5 ${className}`}
+      className={`rounded-3xl bg-gradient-to-br from-[#0A2E22] via-[#0B5D44] to-[#0A2E22] border border-[#E8F3EC]/25 p-5 sm:p-6 text-white shadow-xl flex flex-col sm:flex-row items-center gap-5 ${className}`}
     >
       {/* 3D Carton Stage */}
       <button
@@ -353,48 +317,42 @@ export function VittalUnboxingCelebration({
         key={replayKey}
         onClick={() => setReplayKey((k) => k + 1)}
         aria-label="Replay 3D parcel unboxing animation"
-        className="relative w-28 h-28 shrink-0 flex items-end justify-center pb-2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C469] rounded-2xl"
+        className="relative w-28 h-28 shrink-0 flex items-end justify-center pb-2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8F3EC] rounded-2xl"
         style={{ perspective: "800px" }}
       >
-        {/* Rising Logo #80 Mark */}
+        {/* Rising Official Symbol */}
         <div className="vl80-unbox-mark absolute top-1 z-20">
-          <Logo80AnimatedMark
-            theme={EMERALD_THEME}
-            surface="dark"
-            mode="order-success"
-            size={54}
-            replayKey={replayKey}
-          />
+          <VittalOfficialLogo variant="app-icon" size={50} className="rounded-xl shadow-lg" />
         </div>
 
         {/* Parcel Lid (3D rotateX open) */}
         <div
-          className="vl80-unbox-lid absolute bottom-10 w-20 h-4 rounded-t-md bg-gradient-to-r from-[#C59B27] via-[#E5C469] to-[#C59B27] border border-[#F3D37A]/70 z-30 shadow-md"
+          className="vl80-unbox-lid absolute bottom-10 w-20 h-4 rounded-t-md bg-gradient-to-r from-[#E8F3EC] via-[#F5EFE6] to-[#E8F3EC] border border-white/60 z-30 shadow-md"
           style={{ transformStyle: "preserve-3d" }}
         />
 
         {/* Parcel Base */}
-        <div className="relative w-20 h-10 rounded-b-lg bg-[#0B5D44] border border-[#10B981]/60 shadow-inner flex items-center justify-center z-10">
-          <div className="w-3 h-full bg-[#C59B27]/85" />
+        <div className="relative w-20 h-10 rounded-b-lg bg-[#0A2E22] border border-[#E8F3EC]/40 shadow-inner flex items-center justify-center z-10">
+          <div className="w-3 h-full bg-[#E8F3EC]/80" />
         </div>
       </button>
 
       {/* Copy */}
       <div className="text-center sm:text-left flex-1 min-w-0">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#C59B27]/20 border border-[#E5C469]/50 text-[#E5C469] text-[10px] font-mono uppercase tracking-[0.18em] mb-1.5">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-[#E8F3EC]/30 text-[#E8F3EC] text-[10px] font-mono uppercase tracking-[0.18em] mb-1.5">
           <span>100% Original Delivered</span>
           {orderNumber && <span>• {orderNumber}</span>}
         </div>
-        <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
+        <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-white font-display">
           {title}
         </h3>
-        <p className="text-xs text-emerald-100/85 mt-1 leading-relaxed">
+        <p className="text-xs text-[#E8F3EC]/85 mt-1 leading-relaxed">
           {subtitle}
         </p>
         <button
           type="button"
           onClick={() => setReplayKey((k) => k + 1)}
-          className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold text-[#E5C469] transition-colors cursor-pointer"
+          className="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-[11px] font-bold text-[#E8F3EC] transition-colors cursor-pointer"
         >
           <RotateCcw className="w-3 h-3" />
           <span>Replay Unbox</span>

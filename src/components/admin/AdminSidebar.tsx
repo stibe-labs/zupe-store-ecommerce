@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { VittalOfficialLogo } from "@/components/VittalOfficialLogo";
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -161,18 +161,15 @@ export default function AdminSidebar({
         <div>
           <div className="h-16 flex items-center justify-between px-5 border-b border-neutral-100">
             <Link href="/admin" className="flex items-center gap-2.5 group min-w-0">
-              <div className="relative h-9 w-32 flex items-center justify-start group-hover:scale-105 transition-transform overflow-hidden flex-shrink-0">
-                <Image
-                  src="/vl-logo-light.svg"
-                  alt="Vittal Lifestyle"
-                  width={128}
-                  height={36}
-                  className="object-contain w-auto h-8"
-                  priority
+              <div className="relative h-9 flex items-center justify-start group-hover:scale-[1.02] transition-transform flex-shrink-0">
+                <VittalOfficialLogo
+                  variant="horizontal"
+                  surface="light"
+                  size={26}
                 />
               </div>
               <div className="flex flex-col justify-center shrink-0">
-                <span className="text-[9px] uppercase tracking-widest text-[#0B5D44] font-bold bg-[#E6F4EF] border border-[#B8DFD1] px-1.5 py-0.5 rounded-md">
+                <span className="text-[9px] uppercase tracking-widest text-[#0B5D44] font-bold bg-[#E8F3EC] border border-[#0B5D44]/25 px-1.5 py-0.5 rounded-md">
                   ERP
                 </span>
               </div>
@@ -202,14 +199,14 @@ export default function AdminSidebar({
                   onClick={onCloseMobile}
                   className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all group ${
                     isActive
-                      ? "bg-[#10B981] text-[#111111] border-l-4 border-[#7ABF1E] shadow-sm font-bold"
-                      : "text-neutral-500 hover:text-[#111111] hover:bg-[#10B981]/10"
+                      ? "bg-[#E8F3EC] text-[#0A2E22] border-l-4 border-[#0B5D44] shadow-2xs font-bold"
+                      : "text-neutral-500 hover:text-[#1D1D1F] hover:bg-[#E8F3EC]/50"
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <item.icon
                       className={`w-4 h-4 transition-transform group-hover:scale-110 ${
-                        isActive ? "text-[#111111]" : "text-neutral-400 group-hover:text-[#0B5D44]"
+                        isActive ? "text-[#0B5D44]" : "text-neutral-400 group-hover:text-[#0B5D44]"
                       }`}
                     />
                     <span>{item.name}</span>

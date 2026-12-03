@@ -106,8 +106,8 @@ export function MobileBottomNav() {
               aria-label={item.badge > 0 ? `${item.label} (${item.badge})` : item.label}
               className={`relative flex flex-col items-center justify-center min-h-[44px] rounded-full transition-all duration-200 cursor-pointer active:scale-95 ${
                 item.active
-                  ? "bg-[#E6F4EF] text-[#0B5D44]"
-                  : "text-neutral-600 hover:text-[#0C1412]"
+                  ? "bg-[#E8F3EC] text-[#0B5D44]"
+                  : "text-neutral-600 hover:text-[#1D1D1F]"
               }`}
             >
               <div className="relative flex items-center justify-center">
@@ -127,7 +127,7 @@ export function MobileBottomNav() {
               </div>
               <span
                 className={`text-[9.5px] leading-none mt-1 tracking-tight ${
-                  item.active ? "font-bold text-[#074230]" : "font-medium text-neutral-500"
+                  item.active ? "font-bold text-[#0A2E22]" : "font-medium text-neutral-500"
                 }`}
               >
                 {item.label}

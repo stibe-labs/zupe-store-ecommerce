@@ -533,7 +533,7 @@ function CatalogProductImage({ product }: { product: Product }) {
 
   return (
     <div
-      className="relative aspect-square w-full rounded-2xl bg-gradient-to-b from-[#F3FAF7] via-[#F3FAF7] to-[#FFFFFF] p-3 flex items-center justify-center overflow-hidden mb-2.5 group/cardimg"
+      className="relative aspect-square w-full rounded-2xl bg-gradient-to-b from-[#FAFAFA] via-[#FAFAFA] to-[#FFFFFF] p-3 flex items-center justify-center overflow-hidden mb-2.5 group/cardimg"
       onMouseEnter={() => {
         if (hasMultiple) setActiveIdx(1);
       }}
@@ -956,7 +956,7 @@ function ProductsContent() {
   const currentSortOption = SORT_OPTIONS.find((o) => o.value === sortBy) || SORT_OPTIONS[0];
 
   return (
-    <div className="min-h-screen bg-white text-neutral-900 flex flex-col justify-between selection:bg-[#E6F4EF] selection:text-[#0C1412] font-mograph">
+    <div className="min-h-screen bg-white text-neutral-900 flex flex-col justify-between selection:bg-[#E8F3EC] selection:text-[#1D1D1F] font-mograph">
       <Navbar />
 
       {/* ===================================================================== */}
@@ -970,7 +970,7 @@ function ProductsContent() {
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
-            <span className="text-[#0C1412] font-semibold">
+            <span className="text-[#1D1D1F] font-semibold">
               {activeMainCat ? activeMainCat.name : "Shop All"}
             </span>
             {selectedSubcategory !== "All" && (
@@ -983,7 +983,7 @@ function ProductsContent() {
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
             <div>
-              <h1 className="font-movault font-extrabold text-2xl sm:text-3xl md:text-[34px] text-[#0C1412] tracking-[-0.025em] leading-tight">
+              <h1 className="font-movault font-extrabold text-2xl sm:text-3xl md:text-[34px] text-[#1D1D1F] tracking-[-0.025em] leading-tight">
                 {activeMainCat ? activeMainCat.name : "Shop The Collection"}
               </h1>
               <p className="text-xs sm:text-sm text-neutral-500 mt-1 font-medium tabular-nums">
@@ -999,7 +999,7 @@ function ProductsContent() {
                 placeholder="Filter this collection..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-9 py-2 rounded-full bg-white text-[#0C1412] placeholder:text-neutral-400 border border-neutral-200/90 focus:border-[#0B5D44] focus:ring-2 focus:ring-[#0B5D44]/15 text-sm sm:text-xs font-medium transition-all outline-none"
+                className="w-full pl-9 pr-9 py-2 rounded-full bg-white text-[#1D1D1F] placeholder:text-neutral-400 border border-neutral-200/90 focus:border-[#0B5D44] focus:ring-2 focus:ring-[#0B5D44]/15 text-sm sm:text-xs font-medium transition-all outline-none"
               />
               {searchQuery && (
                 <button
@@ -1066,8 +1066,8 @@ function ProductsContent() {
                   onClick={() => handleCategorySelect("All")}
                   className="group flex flex-col items-center shrink-0 cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 focus:outline-none w-[76px] xs:w-[84px] sm:w-[92px] md:w-[102px] lg:w-[112px]"
                 >
-                  <div className="w-full relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-b from-[#E6F4EF] via-[#F4FAF7] to-white transition-all duration-300 flex items-end justify-center border-2 border-[#0B5D44] ring-2 ring-[#0B5D44]/25 shadow-md scale-[1.02]">
-                    <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#0B5D44]/[0.12] via-[#C59B27]/[0.05] to-transparent pointer-events-none" />
+                  <div className="w-full relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-b from-[#E8F3EC] via-[#FAFAFA] to-white transition-all duration-300 flex items-end justify-center border-2 border-[#0B5D44] ring-2 ring-[#0B5D44]/25 shadow-md scale-[1.02]">
+                    <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#0B5D44]/[0.12] via-[#0B5D44]/[0.05] to-transparent pointer-events-none" />
                     <div className="relative z-10 w-full h-[88%] sm:h-[90%] flex items-end justify-center px-1.5 xs:px-2">
                       <Image
                         src="/vittal/cat-icon-all-categories-trans.png"
@@ -1091,8 +1091,8 @@ function ProductsContent() {
                     onClick={() => handleCategorySelect(cat.query)}
                     className="group flex flex-col items-center shrink-0 cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 focus:outline-none w-[76px] xs:w-[84px] sm:w-[92px] md:w-[102px] lg:w-[112px]"
                   >
-                    <div className="w-full relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-b from-[#E6F4EF] via-[#F4FAF7] to-white transition-all duration-300 flex items-end justify-center border border-[#D4E9E0] group-hover:border-[#0B5D44]/55 shadow-2xs group-hover:shadow-md">
-                      <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#0B5D44]/[0.09] via-[#C59B27]/[0.03] to-transparent pointer-events-none" />
+                    <div className="w-full relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-b from-[#E8F3EC] via-[#FAFAFA] to-white transition-all duration-300 flex items-end justify-center border border-[#D9D9D9] group-hover:border-[#0B5D44]/55 shadow-2xs group-hover:shadow-md">
+                      <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#0B5D44]/[0.09] via-[#0B5D44]/[0.03] to-transparent pointer-events-none" />
                       <div className="relative z-10 w-full h-[88%] sm:h-[90%] flex items-end justify-center px-1.5 xs:px-2">
                         <Image
                           src={cat.image}
@@ -1103,7 +1103,7 @@ function ProductsContent() {
                         />
                       </div>
                     </div>
-                    <span className="mt-1.5 text-[10.5px] xs:text-[11px] sm:text-xs text-center line-clamp-1 font-semibold text-[#0C1412] group-hover:text-[#0B5D44] transition-colors">
+                    <span className="mt-1.5 text-[10.5px] xs:text-[11px] sm:text-xs text-center line-clamp-1 font-semibold text-[#1D1D1F] group-hover:text-[#0B5D44] transition-colors">
                       {cat.name}
                     </span>
                   </button>
@@ -1129,17 +1129,17 @@ function ProductsContent() {
                   title={selectedSubcategory !== "All" ? `Show all ${activeMainCat.name}` : "Back to All Categories"}
                 >
                   <div
-                    className={`w-full relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-b from-[#E6F4EF] via-[#F4FAF7] to-white transition-all duration-300 flex items-end justify-center ${
+                    className={`w-full relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-b from-[#E8F3EC] via-[#FAFAFA] to-white transition-all duration-300 flex items-end justify-center ${
                       selectedSubcategory === "All"
                         ? "border-2 border-[#0B5D44] ring-2 ring-[#0B5D44]/25 shadow-md scale-[1.02]"
-                        : "border border-[#D4E9E0] group-hover:border-[#0B5D44]/55 shadow-2xs group-hover:shadow-md"
+                        : "border border-[#D9D9D9] group-hover:border-[#0B5D44]/55 shadow-2xs group-hover:shadow-md"
                     }`}
                   >
-                    <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#0B5D44]/[0.11] via-[#C59B27]/[0.04] to-transparent pointer-events-none" />
+                    <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#0B5D44]/[0.11] via-[#0B5D44]/[0.04] to-transparent pointer-events-none" />
 
                     {/* Subtle Back Badge on top-left of Card 1 */}
-                    <div className="absolute top-1 left-1 z-20 px-1.5 py-0.5 rounded-full bg-[#0C1412]/85 hover:bg-[#0C1412] text-[8.5px] xs:text-[9px] text-white font-bold backdrop-blur-xs flex items-center gap-0.5 shadow-xs transition-colors">
-                      <ArrowLeft className="w-2.5 h-2.5 text-[#E5C469]" />
+                    <div className="absolute top-1 left-1 z-20 px-1.5 py-0.5 rounded-full bg-[#1D1D1F]/85 hover:bg-[#1D1D1F] text-[8.5px] xs:text-[9px] text-white font-bold backdrop-blur-xs flex items-center gap-0.5 shadow-xs transition-colors">
+                      <ArrowLeft className="w-2.5 h-2.5 text-[#E8F3EC]" />
                       <span>All</span>
                     </div>
 
@@ -1161,7 +1161,7 @@ function ProductsContent() {
                     className={`mt-1.5 text-[10.5px] xs:text-[11px] sm:text-xs text-center line-clamp-1 transition-colors ${
                       selectedSubcategory === "All"
                         ? "text-[#0B5D44] font-bold"
-                        : "font-semibold text-[#0C1412] group-hover:text-[#0B5D44]"
+                        : "font-semibold text-[#1D1D1F] group-hover:text-[#0B5D44]"
                     }`}
                   >
                     All {activeMainCat.shortName || activeMainCat.name}
@@ -1182,13 +1182,13 @@ function ProductsContent() {
                       className="group flex flex-col items-center shrink-0 cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 focus:outline-none w-[76px] xs:w-[84px] sm:w-[92px] md:w-[102px] lg:w-[112px]"
                     >
                       <div
-                        className={`w-full relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-b from-[#E6F4EF] via-[#F4FAF7] to-white transition-all duration-300 flex items-end justify-center ${
+                        className={`w-full relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-b from-[#E8F3EC] via-[#FAFAFA] to-white transition-all duration-300 flex items-end justify-center ${
                           isSubSelected
                             ? "border-2 border-[#0B5D44] ring-2 ring-[#0B5D44]/25 shadow-md scale-[1.02]"
-                            : "border border-[#D4E9E0] group-hover:border-[#0B5D44]/55 shadow-2xs group-hover:shadow-md"
+                            : "border border-[#D9D9D9] group-hover:border-[#0B5D44]/55 shadow-2xs group-hover:shadow-md"
                         }`}
                       >
-                        <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#0B5D44]/[0.09] via-[#C59B27]/[0.03] to-transparent pointer-events-none" />
+                        <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#0B5D44]/[0.09] via-[#0B5D44]/[0.03] to-transparent pointer-events-none" />
                         <div className="relative z-10 w-full h-[88%] sm:h-[90%] flex items-end justify-center px-1.5 xs:px-2">
                           <Image
                             src={subcat.image}
@@ -1292,7 +1292,7 @@ function ProductsContent() {
                         }}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                           sortBy === opt.value
-                            ? "bg-[#E6F4EF] text-[#074230]"
+                            ? "bg-[#E8F3EC] text-[#0A2E22]"
                             : "text-neutral-700 hover:bg-neutral-50"
                         }`}
                       >
@@ -1300,7 +1300,7 @@ function ProductsContent() {
                           {opt.icon}
                           <span>{opt.label}</span>
                         </div>
-                        {sortBy === opt.value && <Check className="w-3.5 h-3.5 text-[#074230]" />}
+                        {sortBy === opt.value && <Check className="w-3.5 h-3.5 text-[#0A2E22]" />}
                       </button>
                     ))}
                   </motion.div>
@@ -1312,7 +1312,7 @@ function ProductsContent() {
 
         {/* Active Filters Chips Bar */}
         {totalAppliedFiltersCount > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-4 p-2 sm:p-2.5 rounded-2xl bg-[#F3FAF7] border border-[#E6F4EF]">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-4 p-2 sm:p-2.5 rounded-2xl bg-[#FAFAFA] border border-[#E8F3EC]">
             <span className="text-[11px] sm:text-xs font-bold text-neutral-600 mr-1 flex items-center gap-1">
               <SlidersHorizontal className="w-3 h-3 text-[#0B5D44]" />
               Active:
@@ -1334,7 +1334,7 @@ function ProductsContent() {
 
             {/* Subcategory Chip */}
             {selectedSubcategory && selectedSubcategory !== "All" && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E6F4EF] border border-[#0B5D44]/40 text-[#2C4815] text-xs font-bold shadow-2xs">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E8F3EC] border border-[#0B5D44]/40 text-[#2C4815] text-xs font-bold shadow-2xs">
                 <span>{selectedSubcategory}</span>
                 <button
                   onClick={() => handleSubcategorySelect("All")}
@@ -1393,7 +1393,7 @@ function ProductsContent() {
               values.map((val) => (
                 <span
                   key={`${facetId}-${val}`}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E6F4EF] text-[#074230] border border-[#B8DFD1] text-xs font-semibold shadow-2xs"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E8F3EC] text-[#0A2E22] border border-[#D9D9D9] text-xs font-semibold shadow-2xs"
                 >
                   <span>{val}</span>
                   <button
@@ -1452,7 +1452,7 @@ function ProductsContent() {
                 <label className="text-xs font-bold text-neutral-800 uppercase tracking-wide font-mograph">
                   Max Budget
                 </label>
-                <span className="text-xs font-bold text-[#074230] font-mono px-2 py-0.5 rounded-full bg-[#E6F4EF]">
+                <span className="text-xs font-bold text-[#0A2E22] font-mono px-2 py-0.5 rounded-full bg-[#E8F3EC]">
                   ₹{maxPrice.toLocaleString("en-IN")}
                 </span>
               </div>
@@ -1513,7 +1513,7 @@ function ProductsContent() {
                         onClick={() => handleCategorySelect(cat.query)}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer text-left ${
                           isCatSelected && selectedSubcategory === "All"
-                            ? "bg-[#E6F4EF] text-[#074230] font-bold shadow-2xs"
+                            ? "bg-[#E8F3EC] text-[#0A2E22] font-bold shadow-2xs"
                             : isCatSelected
                             ? "bg-neutral-100 text-neutral-900 font-semibold"
                             : "text-neutral-600 hover:text-neutral-950 hover:bg-neutral-50 font-medium"
@@ -1521,7 +1521,7 @@ function ProductsContent() {
                       >
                         <span>{cat.name}</span>
                         {isCatSelected && selectedSubcategory === "All" && (
-                          <Check className="w-3.5 h-3.5 text-[#074230]" />
+                          <Check className="w-3.5 h-3.5 text-[#0A2E22]" />
                         )}
                       </button>
 
@@ -1571,7 +1571,7 @@ function ProductsContent() {
                     <span className="uppercase tracking-wide">{group.name}</span>
                     <div className="flex items-center gap-1.5">
                       {selectedValuesInGroup.length > 0 && (
-                        <span className="w-4 h-4 rounded-full bg-[#E6F4EF] text-[#074230] text-[10px] font-bold flex items-center justify-center">
+                        <span className="w-4 h-4 rounded-full bg-[#E8F3EC] text-[#0A2E22] text-[10px] font-bold flex items-center justify-center">
                           {selectedValuesInGroup.length}
                         </span>
                       )}
@@ -1604,7 +1604,7 @@ function ProductsContent() {
                                 key={opt.value}
                                 className={`flex items-center justify-between px-2 py-1.5 rounded-lg cursor-pointer transition-colors text-xs select-none ${
                                   isChecked
-                                    ? "bg-[#F4F9EE] text-[#074230] font-semibold"
+                                    ? "bg-[#F4F9EE] text-[#0A2E22] font-semibold"
                                     : "text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900"
                                 }`}
                               >
@@ -1642,7 +1642,7 @@ function ProductsContent() {
           <main className="lg:col-span-3">
             {filteredProducts.length === 0 ? (
               <div className="bg-white rounded-3xl border border-neutral-200/80 p-12 text-center shadow-xs text-neutral-900">
-                <div className="w-16 h-16 mx-auto rounded-2xl bg-[#F3FAF7] flex items-center justify-center mb-4 text-[#0B5D44]">
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-[#FAFAFA] flex items-center justify-center mb-4 text-[#0B5D44]">
                   <Search className="w-8 h-8" />
                 </div>
                 <h3 className="text-lg font-bold text-neutral-950 mb-1 font-mograph">
@@ -1722,20 +1722,20 @@ function ProductsContent() {
                             {shortCategory}
                           </span>
                           <span className="inline-flex items-center gap-0.5 text-[10.5px] font-bold text-neutral-700 tabular-nums shrink-0">
-                            <Star className="w-3 h-3 fill-[#C59B27] text-[#C59B27]" />
+                            <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
                             {(product.rating ?? 4.8).toFixed(1)}
                           </span>
                         </div>
 
                         <Link href={`/products/${product.id || product.slug}`} className="block">
-                          <h3 className="font-mograph font-semibold text-xs sm:text-sm text-[#0C1412] group-hover:text-[#0B5D44] transition-colors leading-snug line-clamp-2 min-h-[34px] sm:min-h-[38px] mb-1.5">
+                          <h3 className="font-mograph font-semibold text-xs sm:text-sm text-[#1D1D1F] group-hover:text-[#0B5D44] transition-colors leading-snug line-clamp-2 min-h-[34px] sm:min-h-[38px] mb-1.5">
                             {product.name}
                           </h3>
                         </Link>
 
                         {/* Price Row */}
                         <div className="flex items-baseline gap-1.5 mb-2.5 tabular-nums">
-                          <span className="font-mograph text-sm sm:text-base font-extrabold text-[#0C1412]">
+                          <span className="font-mograph text-sm sm:text-base font-extrabold text-[#1D1D1F]">
                             ₹{product.price.toLocaleString("en-IN")}
                           </span>
                           {product.mrp && product.mrp > product.price && (
@@ -1748,7 +1748,7 @@ function ProductsContent() {
                         {/* Discount Badge & Add to Cart Button */}
                         <div className="flex items-center justify-between gap-2">
                           {discountPercent ? (
-                            <span className="bg-[#E6F4EF] text-[#074230] text-[10px] sm:text-[11px] font-bold tabular-nums px-2.5 py-0.5 rounded-full inline-flex items-center">
+                            <span className="bg-[#E8F3EC] text-[#0A2E22] text-[10px] sm:text-[11px] font-bold tabular-nums px-2.5 py-0.5 rounded-full inline-flex items-center">
                               {discountPercent}% OFF
                             </span>
                           ) : (
@@ -1818,7 +1818,7 @@ function ProductsContent() {
                   <label className="text-xs font-bold text-neutral-800 uppercase tracking-wide font-mograph">
                     Max Budget
                   </label>
-                  <span className="text-xs font-bold text-[#074230] font-mono px-2 py-0.5 rounded-full bg-[#E6F4EF]">
+                  <span className="text-xs font-bold text-[#0A2E22] font-mono px-2 py-0.5 rounded-full bg-[#E8F3EC]">
                     ₹{maxPrice.toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -1938,7 +1938,7 @@ function ProductsContent() {
                             key={opt.value}
                             className={`flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer text-xs transition-colors ${
                               isChecked
-                                ? "bg-[#E6F4EF] text-[#074230] font-bold"
+                                ? "bg-[#E8F3EC] text-[#0A2E22] font-bold"
                                 : "bg-neutral-50 text-neutral-700 hover:bg-neutral-100"
                             }`}
                           >

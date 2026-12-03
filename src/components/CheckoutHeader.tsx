@@ -3,10 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Lock } from "lucide-react";
-import {
-  BRAND_80_THEMES,
-  Logo80AnimatedMark,
-} from "@/components/Logo80AnimatedMark";
+import { VittalOfficialLogo } from "@/components/VittalOfficialLogo";
 
 interface CheckoutHeaderProps {
   /** 2 = Delivery & Payment (default), 3 = Confirmed, 1 = Empty Bag / Return */
@@ -35,28 +32,19 @@ export function CheckoutHeader({
           </Link>
         </div>
 
-        {/* CENTER: Pure Flagship Logo #80 + vittal lifestyle wordmark (Zero tagline) */}
+        {/* CENTER: Official Vittal Lifestyle Horizontal Logo */}
         <div className="absolute left-1/2 -translate-x-1/2 z-10 shrink-0">
           <Link
             href="/"
-            className="vl80-root vl80-hover-trigger inline-flex items-center gap-1.5 sm:gap-2.5 group py-1"
+            className="inline-flex items-center justify-center group py-1 hover:opacity-90 transition-opacity"
             aria-label="Vittal Lifestyle — Home"
           >
-            <Logo80AnimatedMark
-              theme={BRAND_80_THEMES[0]}
+            <VittalOfficialLogo
+              variant="horizontal"
               surface="light"
-              size={34}
-              className="scale-[0.85] sm:scale-100"
+              size={28}
+              className="sm:h-[32px] h-[25px] w-auto"
             />
-            <span
-              className="inline-flex items-center leading-none select-none"
-              style={{ fontFamily: "'Manrope', sans-serif" }}
-            >
-              <span className="text-[17px] sm:text-[22px] font-bold tracking-[-0.03em] text-[#0C1412] whitespace-nowrap">
-                vittal{" "}
-                <span className="font-normal text-[#0B5D44]">lifestyle</span>
-              </span>
-            </span>
           </Link>
         </div>
 

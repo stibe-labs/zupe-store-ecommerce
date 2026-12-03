@@ -15,7 +15,7 @@ import {
   AlertCircle,
   ChevronLeft,
 } from "lucide-react";
-import { BRAND_80_THEMES, Logo80AnimatedMark } from "@/components/Logo80AnimatedMark";
+import { VittalOfficialLogo } from "@/components/VittalOfficialLogo";
 import { VittalBrandLoader } from "@/components/VittalBrandLoader";
 
 function AdminLoginForm() {
@@ -81,15 +81,15 @@ function AdminLoginForm() {
       )}
 
       {/* Card */}
-      <div className="bg-[#141416]/95 backdrop-blur-xl border border-white/10 rounded-3xl p-7 sm:p-9 shadow-2xl relative overflow-hidden">
+      <div className="bg-[#1D1D1F]/95 backdrop-blur-xl border border-white/10 rounded-3xl p-7 sm:p-9 shadow-2xl relative overflow-hidden">
         {/* Glow accent */}
-        <div className="absolute top-0 right-0 w-48 h-48 bg-[#D4AF37]/10 rounded-full blur-3xl pointer-events-none -mr-16 -mt-16" />
-        <div className="absolute bottom-0 left-0 w-48 h-48 bg-[#D4A373]/10 rounded-full blur-3xl pointer-events-none -ml-16 -mb-16" />
+        <div className="absolute top-0 right-0 w-48 h-48 bg-[#0B5D44]/20 rounded-full blur-3xl pointer-events-none -mr-16 -mt-16" />
+        <div className="absolute bottom-0 left-0 w-48 h-48 bg-[#0B5D44]/15 rounded-full blur-3xl pointer-events-none -ml-16 -mb-16" />
 
         {/* Header */}
         <div className="text-center mb-7 relative z-10">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#18181C] text-[#D4AF37] border border-[#D4AF37]/30 shadow-lg shadow-black/50 mb-4">
-            <Shield className="w-7 h-7" />
+          <div className="inline-flex items-center justify-center mb-4">
+            <VittalOfficialLogo variant="app-icon" size={56} className="rounded-2xl shadow-lg" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-white tracking-tight">
             Admin Portal
@@ -156,10 +156,10 @@ function AdminLoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 py-3.5 px-4 rounded-xl bg-[#D4A373] hover:bg-[#c29263] text-black font-black text-sm uppercase tracking-wider shadow-lg shadow-[#D4A373]/20 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer active:scale-[0.99]"
+            className="w-full mt-2 py-3.5 px-4 rounded-xl bg-[#0B5D44] hover:bg-[#0D7052] text-white font-bold text-sm uppercase tracking-wider shadow-lg shadow-[#0B5D44]/30 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer active:scale-[0.99]"
           >
             {loading ? (
-              <Loader2 className="w-5 h-5 animate-spin text-black" />
+              <Loader2 className="w-5 h-5 animate-spin text-white" />
             ) : (
               <>
                 <span>Sign In to Dashboard</span>
@@ -172,7 +172,7 @@ function AdminLoginForm() {
         {/* Security Notice */}
         <div className="mt-6 pt-5 border-t border-white/10 text-center">
           <p className="text-[11px] text-neutral-400 flex items-center justify-center gap-1.5">
-            <Lock className="w-3 h-3 text-[#D4AF37]" />
+            <Lock className="w-3 h-3 text-[#E8F3EC]" />
             <span>Authorized access only. All sessions are logged & audited.</span>
           </p>
         </div>
@@ -194,19 +194,13 @@ function AdminLoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <div className="min-h-screen bg-[#09110E] flex flex-col justify-between selection:bg-[#C59B27] text-white selection:text-[#09110E]">
+    <div className="min-h-screen bg-[#0A2E22] flex flex-col justify-between selection:bg-[#E8F3EC] text-white selection:text-[#1D1D1F]">
       {/* Header */}
-      <header className="w-full border-b border-white/10 bg-[#0B1511]/90 backdrop-blur-md py-4">
+      <header className="w-full border-b border-white/10 bg-[#0A2E22]/90 backdrop-blur-md py-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group" aria-label="Vittal Lifestyle — Home">
-            <Logo80AnimatedMark
-              theme={BRAND_80_THEMES[0]}
-              surface="dark"
-              mode="hover-press"
-              size={36}
-              withWordmark
-            />
-            <span className="text-xs uppercase font-mono px-2 py-0.5 rounded bg-[#0B5D44]/40 text-[#E5C469] border border-[#C59B27]/40">
+            <VittalOfficialLogo variant="horizontal" surface="dark" size={30} />
+            <span className="text-xs uppercase font-mono px-2 py-0.5 rounded bg-[#0B5D44] text-[#E8F3EC] border border-[#E8F3EC]/25">
               ERP
             </span>
           </Link>

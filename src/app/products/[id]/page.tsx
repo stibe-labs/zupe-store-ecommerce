@@ -636,7 +636,7 @@ export default function ProductDetailPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-neutral-900 font-mograph selection:bg-[#E6F4EF] selection:text-[#0C1412] pb-24 md:pb-12">
+    <div className="min-h-screen bg-white text-neutral-900 font-mograph selection:bg-[#E8F3EC] selection:text-[#1D1D1F] pb-24 md:pb-12">
       {/* 1. Global Navigation Bar */}
       <Navbar />
 
@@ -677,7 +677,7 @@ export default function ProductDetailPage() {
                 </>
               )}
               <ChevronRight className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
-              <span className="text-[#0C1412] font-semibold truncate">
+              <span className="text-[#1D1D1F] font-semibold truncate">
                 {activeProduct.name}
               </span>
             </nav>
@@ -687,7 +687,7 @@ export default function ProductDetailPage() {
             <button
               type="button"
               onClick={handleShare}
-              className="h-8 px-3 rounded-full bg-white hover:bg-[#F3FAF7] border border-neutral-200/90 hover:border-[#0B5D44]/40 text-neutral-700 hover:text-[#0B5D44] flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
+              className="h-8 px-3 rounded-full bg-white hover:bg-[#FAFAFA] border border-neutral-200/90 hover:border-[#0B5D44]/40 text-neutral-700 hover:text-[#0B5D44] flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
               title="Share Product"
               aria-label="Share product"
             >
@@ -735,7 +735,7 @@ export default function ProductDetailPage() {
                   onClick={() => setSelectedImageIndex(idx)}
                   className={`relative w-13 h-13 sm:w-16 sm:h-16 rounded-2xl p-1.5 transition-all flex items-center justify-center overflow-hidden shrink-0 cursor-pointer ${
                     selectedImageIndex === idx
-                      ? "bg-[#F3FAF7] border-2 border-[#0B5D44] shadow-xs"
+                      ? "bg-[#FAFAFA] border-2 border-[#0B5D44] shadow-xs"
                       : "bg-[#F7F8FA] hover:bg-[#EFF1F4] border border-neutral-200/80 opacity-80 hover:opacity-100"
                   }`}
                   aria-label={`View image ${idx + 1}`}
@@ -750,7 +750,7 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Main Stage Image (Transparent Cutout floating on soft light backdrop) */}
-            <div className="relative flex-1 aspect-square max-h-[calc(100vh-8rem)] rounded-3xl bg-gradient-to-b from-[#F3FAF7] via-[#F3FAF7] to-[#FFFFFF] border border-neutral-200/80 flex items-center justify-center p-6 sm:p-10 overflow-hidden group select-none shadow-[0_2px_16px_rgba(0,0,0,0.04)]">
+            <div className="relative flex-1 aspect-square max-h-[calc(100vh-8rem)] rounded-3xl bg-gradient-to-b from-[#FAFAFA] via-[#FAFAFA] to-[#FFFFFF] border border-neutral-200/80 flex items-center justify-center p-6 sm:p-10 overflow-hidden group select-none shadow-[0_2px_16px_rgba(0,0,0,0.04)]">
               {/* Expand Fullscreen Button */}
               <button
                 onClick={() => setIsLightboxOpen(true)}
@@ -873,7 +873,7 @@ export default function ProductDetailPage() {
                 </span>
               )}
               {discountPercent > 0 && (
-                <span className="bg-[#E6F4EF] text-[#074230] border border-[#B8DFD1]/60 text-xs font-bold px-3 py-0.5 rounded-full">
+                <span className="bg-[#E8F3EC] text-[#0A2E22] border border-[#D9D9D9]/60 text-xs font-bold px-3 py-0.5 rounded-full">
                   {discountPercent}% OFF
                 </span>
               )}
@@ -890,7 +890,7 @@ export default function ProductDetailPage() {
             <div className="grid grid-cols-2 gap-x-4 sm:gap-x-6 gap-y-2.5 py-3.5 my-2 border-y border-neutral-200/80">
               {categoryHighlights.slice(0, 4).map((hl, idx) => (
                 <div key={idx} className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#074230] shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#0A2E22] shrink-0" />
                   <span className="font-mograph text-xs sm:text-sm text-neutral-800 font-semibold">
                     {hl.label}
                   </span>
@@ -924,7 +924,7 @@ export default function ProductDetailPage() {
                         }}
                         className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                           isColorSelected
-                            ? "border-2 border-[#0B5D44] bg-[#F3FAF7] text-[#074230] shadow-xs"
+                            ? "border-2 border-[#0B5D44] bg-[#FAFAFA] text-[#0A2E22] shadow-xs"
                             : "border border-neutral-200 bg-[#F7F8FA] hover:bg-[#EFF1F4] text-neutral-700"
                         }`}
                       >
@@ -955,10 +955,10 @@ export default function ProductDetailPage() {
                     <button
                       type="button"
                       onClick={() => setIsSizeGuideOpen(true)}
-                      className="text-xs text-[#074230] hover:text-[#0C1412] font-bold flex items-center gap-1.5 transition-colors cursor-pointer bg-[#E6F4EF]/60 hover:bg-[#E6F4EF] px-3 py-1 rounded-full border border-[#B8DFD1]/70"
+                      className="text-xs text-[#0A2E22] hover:text-[#1D1D1F] font-bold flex items-center gap-1.5 transition-colors cursor-pointer bg-[#E8F3EC]/60 hover:bg-[#E8F3EC] px-3 py-1 rounded-full border border-[#D9D9D9]/70"
                     >
                       <span>{variantsConfig.guideLabel || "Size Guide"}</span>
-                      <Ruler className="w-3.5 h-3.5 text-[#074230]" />
+                      <Ruler className="w-3.5 h-3.5 text-[#0A2E22]" />
                     </button>
                   )}
                 </div>
@@ -978,7 +978,7 @@ export default function ProductDetailPage() {
                         }}
                         className={`font-mograph text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
                           isSelected
-                            ? "border-2 border-[#0B5D44] bg-[#F3FAF7] text-[#074230] font-bold shadow-xs"
+                            ? "border-2 border-[#0B5D44] bg-[#FAFAFA] text-[#0A2E22] font-bold shadow-xs"
                             : "border border-neutral-200 bg-[#F7F8FA] hover:bg-[#EFF1F4] text-neutral-700 hover:text-neutral-950"
                         }`}
                       >
@@ -1029,7 +1029,7 @@ export default function ProductDetailPage() {
                   <span>Out of Stock</span>
                 </div>
               ) : (
-                <div className="flex items-center gap-1.5 bg-[#E6F4EF] border border-[#B8DFD1]/70 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#074230]">
+                <div className="flex items-center gap-1.5 bg-[#E8F3EC] border border-[#D9D9D9]/70 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#0A2E22]">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#0B5D44] shrink-0" />
                   <span>
                     {effectiveStock > 0 && effectiveStock <= 5
@@ -1050,7 +1050,7 @@ export default function ProductDetailPage() {
                     {bundleConfig.headerTitle || "Buy More Save More"}
                   </h3>
                   {maxDiscountPercent > 0 && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#E6F4EF] text-[#074230] border border-[#B8DFD1]/60 shadow-xs">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#E8F3EC] text-[#0A2E22] border border-[#D9D9D9]/60 shadow-xs">
                       Save up to {maxDiscountPercent}% OFF
                     </span>
                   )}
@@ -1083,8 +1083,8 @@ export default function ProductDetailPage() {
                       ? tier.badge.toLowerCase().includes("popular")
                         ? "bg-[#0B5D44] text-white font-bold"
                         : tier.badge.toLowerCase().includes("deal")
-                        ? "bg-[#FEF8E6] text-[#8F6B0F] border border-[#C59B27]/50 font-extrabold"
-                        : "bg-[#0C1412] text-white font-bold"
+                        ? "bg-[#F5EFE6] text-[#0A2E22] border border-[#0B5D44]/50 font-extrabold"
+                        : "bg-[#1D1D1F] text-white font-bold"
                       : "";
 
                     return (
@@ -1093,7 +1093,7 @@ export default function ProductDetailPage() {
                         onClick={() => setQuantity(tier.qty)}
                         className={`relative p-3.5 sm:p-4 rounded-2xl transition-all cursor-pointer flex items-center justify-between gap-3 ${
                           isSelected
-                            ? "border-2 border-[#0B5D44] bg-[#F3FAF7] shadow-xs ring-1 ring-[#0B5D44]/20"
+                            ? "border-2 border-[#0B5D44] bg-[#FAFAFA] shadow-xs ring-1 ring-[#0B5D44]/20"
                             : "border border-neutral-200 bg-white hover:border-neutral-300 hover:bg-[#FBFBFC]"
                         }`}
                       >
@@ -1127,14 +1127,14 @@ export default function ProductDetailPage() {
                               </span>
 
                               {tagText && (
-                                <span className="border border-[#B8DFD1] text-[#074230] bg-[#E6F4EF]/70 rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-tight">
+                                <span className="border border-[#D9D9D9] text-[#0A2E22] bg-[#E8F3EC]/70 rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-tight">
                                   {tagText}
                                 </span>
                               )}
                             </div>
 
                             {savings > 0 && (
-                              <div className="text-xs font-bold text-[#074230] mt-0.5">
+                              <div className="text-xs font-bold text-[#0A2E22] mt-0.5">
                                 You save ₹{savings.toLocaleString("en-IN")}
                               </div>
                             )}
@@ -1143,7 +1143,7 @@ export default function ProductDetailPage() {
 
                         {/* Right: Total Price */}
                         <div className="text-right shrink-0 tabular-nums">
-                          <div className="font-mograph text-base sm:text-lg font-extrabold text-[#0C1412]">
+                          <div className="font-mograph text-base sm:text-lg font-extrabold text-[#1D1D1F]">
                             ₹{tierTotal.toLocaleString("en-IN")}
                           </div>
                           {savings > 0 && (
@@ -1166,7 +1166,7 @@ export default function ProductDetailPage() {
               <button
                 onClick={handleAddToCart}
                 disabled={isOutOfStock}
-                className="bg-[#0C1412] hover:bg-black active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 min-h-[48px] rounded-2xl flex items-center justify-center gap-2 shadow-md transition-all text-sm sm:text-base cursor-pointer hover:-translate-y-0.5"
+                className="bg-[#1D1D1F] hover:bg-black active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 min-h-[48px] rounded-2xl flex items-center justify-center gap-2 shadow-md transition-all text-sm sm:text-base cursor-pointer hover:-translate-y-0.5"
               >
                 <ShoppingBag className="w-4 h-4 stroke-[2.2]" />
                 <span>{isOutOfStock ? "Out of Stock" : "Add to Cart"}</span>
@@ -1175,7 +1175,7 @@ export default function ProductDetailPage() {
               <button
                 onClick={handleBuyNow}
                 disabled={isOutOfStock}
-                className="btn-shimmer relative overflow-hidden bg-[#0B5D44] hover:bg-[#074230] active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 min-h-[48px] rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-[#0B5D44]/20 transition-all text-sm sm:text-base cursor-pointer hover:-translate-y-0.5"
+                className="btn-shimmer relative overflow-hidden bg-[#0B5D44] hover:bg-[#0A2E22] active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 min-h-[48px] rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-[#0B5D44]/20 transition-all text-sm sm:text-base cursor-pointer hover:-translate-y-0.5"
               >
                 <span>{isOutOfStock ? "Unavailable" : "Buy Now"}</span>
               </button>
@@ -1259,7 +1259,7 @@ export default function ProductDetailPage() {
                   )}
 
                   {!pincodeDetectingLive && detectedPlaceLive && (
-                    <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-[#074230] font-semibold">
+                    <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-[#0A2E22] font-semibold">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#0B5D44] shrink-0" />
                       <span>Detected: {detectedPlaceLive}</span>
                     </div>
@@ -1289,7 +1289,7 @@ export default function ProductDetailPage() {
                     Express Doorstep Delivery in 5–7 Days
                   </span>
                 </div>
-                <span className="bg-[#E6F4EF] text-[#074230] font-bold px-2 py-0.5 rounded text-[10px]">
+                <span className="bg-[#E8F3EC] text-[#0A2E22] font-bold px-2 py-0.5 rounded text-[10px]">
                   FREE
                 </span>
               </div>
@@ -1506,7 +1506,7 @@ export default function ProductDetailPage() {
 
                   <Link
                     href={`/products/${prod.id || prod.slug}`}
-                    className="relative aspect-square w-full rounded-2xl bg-gradient-to-b from-[#F3FAF7] via-[#F3FAF7] to-[#FFFFFF] p-3 flex items-center justify-center overflow-hidden mb-2.5"
+                    className="relative aspect-square w-full rounded-2xl bg-gradient-to-b from-[#FAFAFA] via-[#FAFAFA] to-[#FFFFFF] p-3 flex items-center justify-center overflow-hidden mb-2.5"
                   >
                     <img
                       src={prod.poster_image || "/vittal/product-whey-protein-jar.png"}
@@ -1543,7 +1543,7 @@ export default function ProductDetailPage() {
                       {/* Discount Badge & Add to Cart Button */}
                       <div className="flex items-center justify-between gap-2 pt-1 border-t border-neutral-100">
                         {relDiscount ? (
-                          <span className="bg-[#E6F4EF] text-[#074230] text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full inline-flex items-center">
+                          <span className="bg-[#E8F3EC] text-[#0A2E22] text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full inline-flex items-center">
                             {relDiscount}% OFF
                           </span>
                         ) : (
@@ -1623,7 +1623,7 @@ export default function ProductDetailPage() {
               </button>
               <button
                 onClick={handleBuyNow}
-                className="btn-shimmer relative overflow-hidden bg-[#0B5D44] hover:bg-[#074230] text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
+                className="btn-shimmer relative overflow-hidden bg-[#0B5D44] hover:bg-[#0A2E22] text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
               >
                 <span>Buy Now</span>
               </button>
@@ -1652,7 +1652,7 @@ export default function ProductDetailPage() {
               {/* Modal Header */}
               <div className="flex items-center justify-between pb-4 border-b border-neutral-100">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#E6F4EF] text-[#074230] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#E8F3EC] text-[#0A2E22] flex items-center justify-center shrink-0">
                     <Ruler className="w-5 h-5 stroke-[2.2]" />
                   </div>
                   <div>
@@ -1719,7 +1719,7 @@ export default function ProductDetailPage() {
               {/* Standard Apparel Size Table */}
               <div className="overflow-x-auto rounded-2xl border border-neutral-200 shadow-xs mb-4">
                 <table className="w-full text-left text-xs font-mograph">
-                  <thead className="bg-[#F3FAF7] text-neutral-700 uppercase tracking-wider text-[11px] font-extrabold border-b border-neutral-200">
+                  <thead className="bg-[#FAFAFA] text-neutral-700 uppercase tracking-wider text-[11px] font-extrabold border-b border-neutral-200">
                     <tr>
                       <th className="py-2.5 px-3.5">Size</th>
                       <th className="py-2.5 px-3">Chest ({sizeUnit})</th>
@@ -1747,7 +1747,7 @@ export default function ProductDetailPage() {
                           }}
                           className={`cursor-pointer transition-colors ${
                             isRowSelected
-                              ? "bg-[#E6F4EF]/50 font-bold text-[#074230]"
+                              ? "bg-[#E8F3EC]/50 font-bold text-[#0A2E22]"
                               : "hover:bg-neutral-50 text-neutral-800"
                           }`}
                         >
@@ -1862,7 +1862,7 @@ export default function ProductDetailPage() {
               Qty {quantity} • {tierPricing.tierSavings > 0 ? `Save ₹${tierPricing.tierSavings.toLocaleString("en-IN")}` : "100% Original"}
             </div>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-base font-extrabold text-[#0C1412] leading-tight">
+              <span className="text-base font-extrabold text-[#1D1D1F] leading-tight">
                 ₹{tierPricing.tierTotal.toLocaleString("en-IN")}
               </span>
               {((activeMrp && activeMrp * quantity > tierPricing.tierTotal) || tierPricing.tierSavings > 0) && (
@@ -1877,7 +1877,7 @@ export default function ProductDetailPage() {
               type="button"
               onClick={handleAddToCart}
               disabled={isOutOfStock}
-              className="px-3.5 min-h-[44px] rounded-xl bg-[#0C1412] active:scale-95 disabled:opacity-40 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
+              className="px-3.5 min-h-[44px] rounded-xl bg-[#1D1D1F] active:scale-95 disabled:opacity-40 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
               aria-label="Add to Cart"
             >
               <ShoppingBag className="w-3.5 h-3.5 stroke-[2.2]" />

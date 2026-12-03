@@ -1384,7 +1384,7 @@ export default function AdminProductsPage() {
 
             <button
               onClick={openAddModal}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-bold rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-amber-500/20 active:scale-[0.98]"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-[#0B5D44]/20 active:scale-[0.98]"
             >
               <Plus className="w-4 h-4" />
               <span>Add New Product</span>
@@ -1453,7 +1453,7 @@ export default function AdminProductsPage() {
                   placeholder="Search by title, category, or slug..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                  className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                 />
                 {search && (
                   <button
@@ -1469,7 +1469,7 @@ export default function AdminProductsPage() {
               <select
                 value={stockFilter}
                 onChange={(e) => setStockFilter(e.target.value)}
-                className="w-full sm:w-auto px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 font-medium focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62] focus:outline-none"
+                className="w-full sm:w-auto px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 font-medium focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44] focus:outline-none"
               >
                 <option value="all">All Stock Status</option>
                 <option value="in_stock">In Stock Only</option>
@@ -1497,7 +1497,7 @@ export default function AdminProductsPage() {
                 onClick={() => setCategoryFilter("all")}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                   categoryFilter === "all"
-                    ? "bg-[#FFBE00] text-slate-950 text-white shadow-sm shadow-amber-500/20"
+                    ? "bg-[#0B5D44] text-white shadow-sm shadow-[#0B5D44]/20"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
@@ -1509,7 +1509,7 @@ export default function AdminProductsPage() {
                   onClick={() => setCategoryFilter(cat)}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                     categoryFilter === cat
-                      ? "bg-[#FFBE00] text-slate-950 text-white shadow-sm shadow-amber-500/20"
+                      ? "bg-[#0B5D44] text-white shadow-sm shadow-[#0B5D44]/20"
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                   }`}
                 >
@@ -1732,14 +1732,14 @@ export default function AdminProductsPage() {
                                 target="_blank"
                                 rel="noreferrer"
                                 title="View Live Product Page"
-                                className="p-1.5 text-slate-400 hover:text-[#002D62] rounded-lg hover:bg-orange-50 transition-colors"
+                                className="p-1.5 text-slate-400 hover:text-[#0B5D44] rounded-lg hover:bg-[#E8F3EC] transition-colors"
                               >
                                 <ExternalLink className="w-4 h-4" />
                               </a>
                               <button
                                 onClick={() => openEditModal(prod)}
                                 title="Edit All Product Details"
-                                className="p-1.5 text-slate-400 hover:text-[#002D62] rounded-lg hover:bg-orange-50 transition-colors"
+                                className="p-1.5 text-slate-400 hover:text-[#0B5D44] rounded-lg hover:bg-[#E8F3EC] transition-colors"
                               >
                                 <Edit2 className="w-4 h-4" />
                               </button>
@@ -1808,7 +1808,7 @@ export default function AdminProductsPage() {
             {/* 1. Modal Header (shrink-0) */}
             <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-orange-50 text-[#002D62] flex items-center justify-center font-bold shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-[#E8F3EC] text-[#0B5D44] flex items-center justify-center font-bold shrink-0">
                   {editingProduct ? <Edit2 className="w-4 h-4" /> : <Plus className="w-5 h-5" />}
                 </div>
                 <div>
@@ -1842,7 +1842,7 @@ export default function AdminProductsPage() {
                     href={`/products/${editingProduct.slug ? editingProduct.slug.toLowerCase().replace(/[\s_]+/g, "-") : editingProduct.id}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#002D62] bg-orange-50 hover:bg-orange-100 rounded-lg transition-all"
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0B5D44] bg-orange-50 hover:bg-orange-100 rounded-lg transition-all"
                   >
                     <span>View Live</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -1868,7 +1868,7 @@ export default function AdminProductsPage() {
                 onClick={() => setActiveTab("basic")}
                 className={`py-3 px-3 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   activeTab === "basic"
-                    ? "border-[#FF7A00] text-[#002D62]"
+                    ? "border-[#0B5D44] text-[#0B5D44]"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -1881,7 +1881,7 @@ export default function AdminProductsPage() {
                 onClick={() => setActiveTab("pricing")}
                 className={`py-3 px-3 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   activeTab === "pricing"
-                    ? "border-[#FF7A00] text-[#002D62]"
+                    ? "border-[#0B5D44] text-[#0B5D44]"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -1894,7 +1894,7 @@ export default function AdminProductsPage() {
                 onClick={() => setActiveTab("media")}
                 className={`py-3 px-3 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   activeTab === "media"
-                    ? "border-[#FF7A00] text-[#002D62]"
+                    ? "border-[#0B5D44] text-[#0B5D44]"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -1907,7 +1907,7 @@ export default function AdminProductsPage() {
                 onClick={() => setActiveTab("colors")}
                 className={`py-3 px-3 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   activeTab === "colors"
-                    ? "border-[#FF7A00] text-[#002D62]"
+                    ? "border-[#0B5D44] text-[#0B5D44]"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -1923,7 +1923,7 @@ export default function AdminProductsPage() {
                 onClick={() => setActiveTab("overview")}
                 className={`py-3 px-3 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   activeTab === "overview"
-                    ? "border-[#FF7A00] text-[#002D62]"
+                    ? "border-[#0B5D44] text-[#0B5D44]"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -1936,7 +1936,7 @@ export default function AdminProductsPage() {
                 onClick={() => setActiveTab("specs")}
                 className={`py-3 px-3 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   activeTab === "specs"
-                    ? "border-[#FF7A00] text-[#002D62]"
+                    ? "border-[#0B5D44] text-[#0B5D44]"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -1992,7 +1992,7 @@ export default function AdminProductsPage() {
                       value={formName}
                       onChange={(e) => setFormName(e.target.value)}
                       placeholder="e.g. Whey Protein Isolate"
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                     />
                   </div>
 
@@ -2006,7 +2006,7 @@ export default function AdminProductsPage() {
                         value={formSubtitle}
                         onChange={(e) => setFormSubtitle(e.target.value)}
                         placeholder="e.g. Ultra-Filtered 100% Pure Whey Protein Isolate | 27g Protein"
-                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                       />
                     </div>
 
@@ -2019,7 +2019,7 @@ export default function AdminProductsPage() {
                         value={formSlug}
                         onChange={(e) => setFormSlug(e.target.value)}
                         placeholder="e.g. whey-protein-isolate"
-                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                       />
                       <p className="text-[10px] text-slate-400 mt-0.5">
                         Leave blank to auto-generate from Product Name.
@@ -2051,7 +2051,7 @@ export default function AdminProductsPage() {
                           }
                           setFormSizeGuideEnabled(isApparelProduct({ category: newCat, name: formName }));
                         }}
-                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62] cursor-pointer"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44] cursor-pointer"
                       >
                         <option value="" disabled>
                           Select Category...
@@ -2087,7 +2087,7 @@ export default function AdminProductsPage() {
                       <select
                         value={formSubcategory}
                         onChange={(e) => setFormSubcategory(e.target.value)}
-                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62] cursor-pointer"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44] cursor-pointer"
                       >
                         <option value="">None / General</option>
                         {(() => {
@@ -2125,7 +2125,7 @@ export default function AdminProductsPage() {
                         value={formTagline}
                         onChange={(e) => setFormTagline(e.target.value)}
                         placeholder="e.g. Pure Muscle Recovery. 27g Protein per scoop."
-                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                       />
                     </div>
                     <div>
@@ -2137,7 +2137,7 @@ export default function AdminProductsPage() {
                         value={formBadge}
                         onChange={(e) => setFormBadge(e.target.value)}
                         placeholder="e.g. 29% OFF or Best Seller"
-                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                       />
                     </div>
                   </div>
@@ -2276,7 +2276,7 @@ export default function AdminProductsPage() {
                       value={formDescription}
                       onChange={(e) => setFormDescription(e.target.value)}
                       placeholder="Provide full details about the product, materials, operations, and benefits..."
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62] leading-relaxed"
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44] leading-relaxed"
                     />
                   </div>
                 </div>
@@ -2303,7 +2303,7 @@ export default function AdminProductsPage() {
                           value={formPrice}
                           onChange={(e) => setFormPrice(e.target.value)}
                           placeholder="799"
-                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                         />
                       </div>
 
@@ -2316,7 +2316,7 @@ export default function AdminProductsPage() {
                           value={formMrp}
                           onChange={(e) => setFormMrp(e.target.value)}
                           placeholder="1149"
-                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                         />
                       </div>
 
@@ -2329,7 +2329,7 @@ export default function AdminProductsPage() {
                           value={formCost}
                           onChange={(e) => setFormCost(e.target.value)}
                           placeholder="280"
-                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-amber-700 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-amber-700 focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                         />
                       </div>
                     </div>
@@ -2375,7 +2375,7 @@ export default function AdminProductsPage() {
                         value={formStock}
                         onChange={(e) => setFormStock(e.target.value)}
                         placeholder="92"
-                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                       />
                       <p className="text-[10px] text-slate-400 mt-1">
                         Displayed to customer as "In Stock (XX units available)".
@@ -2422,13 +2422,13 @@ export default function AdminProductsPage() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 pb-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="p-1 rounded-md bg-orange-100 text-[#002D62]">
+                          <span className="p-1 rounded-md bg-[#E8F3EC] text-[#0B5D44]">
                             <Sparkles className="w-3.5 h-3.5" />
                           </span>
                           <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                             Buy More Save More Offers
                           </span>
-                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-50 text-[#002D62] border border-orange-200">
+                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#E8F3EC] text-[#0B5D44] border border-[#0B5D44]/25">
                             Customizable Tiers
                           </span>
                         </div>
@@ -2483,7 +2483,7 @@ export default function AdminProductsPage() {
                                 }))
                               }
                               placeholder="Buy More Save More"
-                              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                             />
                             <p className="text-[10px] text-slate-400 mt-1">
                               Title displayed above the bundle cards on the product page.
@@ -2502,7 +2502,7 @@ export default function AdminProductsPage() {
                             <button
                               type="button"
                               onClick={addBundleTier}
-                              className="px-3 py-2 rounded-xl text-xs font-semibold text-white bg-[#FFBE00] hover:bg-[#E5AA00] shadow-sm shadow-amber-500/20 transition-colors flex items-center gap-1.5"
+                              className="px-3 py-2 rounded-xl text-xs font-semibold text-white bg-[#0B5D44] hover:bg-[#0A2E22] shadow-sm shadow-[#0B5D44]/20 transition-colors flex items-center gap-1.5"
                             >
                               <Plus className="w-3.5 h-3.5" />
                               <span>Add Tier</span>
@@ -2565,7 +2565,7 @@ export default function AdminProductsPage() {
                                         onChange={(e) =>
                                           updateBundleTier(idx, "enabled", e.target.checked)
                                         }
-                                        className="rounded border-slate-300 text-[#002D62] focus:ring-[#002D62] w-3.5 h-3.5"
+                                        className="rounded border-slate-300 text-[#0B5D44] focus:ring-[#0B5D44] w-3.5 h-3.5"
                                       />
                                       <span>Active</span>
                                     </label>
@@ -2596,7 +2596,7 @@ export default function AdminProductsPage() {
                                       onChange={(e) =>
                                         updateBundleTier(idx, "qty", Math.max(1, parseInt(e.target.value) || 1))
                                       }
-                                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#002D62] focus:border-[#002D62]"
+                                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#0B5D44] focus:border-[#0B5D44]"
                                     />
                                   </div>
 
@@ -2612,7 +2612,7 @@ export default function AdminProductsPage() {
                                         updateBundleTier(idx, "badge", e.target.value)
                                       }
                                       placeholder="e.g. BEST PRICE"
-                                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#002D62] focus:border-[#002D62]"
+                                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#0B5D44] focus:border-[#0B5D44]"
                                     />
                                   </div>
 
@@ -2631,7 +2631,7 @@ export default function AdminProductsPage() {
                                           updateBundleTier(idx, "discountPercent", parseInt(e.target.value) || 0)
                                         }
                                         placeholder="15"
-                                        className="w-full px-2.5 py-1.5 pr-6 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#002D62] focus:border-[#002D62]"
+                                        className="w-full px-2.5 py-1.5 pr-6 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#0B5D44] focus:border-[#0B5D44]"
                                       />
                                       <span className="absolute right-2 top-1.5 text-xs text-slate-400 font-bold">
                                         %
@@ -2656,7 +2656,7 @@ export default function AdminProductsPage() {
                                         )
                                       }
                                       placeholder="Overrides %"
-                                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#002D62] focus:border-[#002D62]"
+                                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#0B5D44] focus:border-[#0B5D44]"
                                     />
                                   </div>
 
@@ -2672,7 +2672,7 @@ export default function AdminProductsPage() {
                                         updateBundleTier(idx, "tagText", e.target.value)
                                       }
                                       placeholder="Extra 15% OFF"
-                                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#002D62] focus:border-[#002D62]"
+                                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#0B5D44] focus:border-[#0B5D44]"
                                     />
                                   </div>
                                 </div>
@@ -2756,7 +2756,7 @@ export default function AdminProductsPage() {
                           }
                         }}
                         placeholder="https://... or click Upload File"
-                        className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                        className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                       />
                       <label
                         className="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0"
@@ -2810,7 +2810,7 @@ export default function AdminProductsPage() {
                                     setFormGalleryImages((prev) => [trimmed, ...prev.filter((x) => x !== trimmed)]);
                                   }
                                 }}
-                                className="inline-flex items-center gap-1 text-[10px] font-bold text-[#002D62] hover:underline mt-0.5 cursor-pointer"
+                                className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0B5D44] hover:underline mt-0.5 cursor-pointer"
                               >
                                 + Add to gallery images
                               </button>
@@ -2878,10 +2878,10 @@ export default function AdminProductsPage() {
                               }}
                               className={`relative group w-20 h-20 rounded-xl overflow-visible border bg-white shrink-0 shadow-xs cursor-grab active:cursor-grabbing transition-all select-none ${
                                 isDragging
-                                  ? "opacity-30 scale-90 border-dashed border-[#FF7A00]"
+                                  ? "opacity-30 scale-90 border-dashed border-[#0B5D44]"
                                   : isDragOver
-                                  ? "ring-2 ring-[#FF7A00] ring-offset-2 scale-105 border-[#FF7A00]"
-                                  : "border-slate-200 hover:border-[#FF7A00]/60 hover:shadow-md"
+                                  ? "ring-2 ring-[#0B5D44] ring-offset-2 scale-105 border-[#0B5D44]"
+                                  : "border-slate-200 hover:border-[#0B5D44]/60 hover:shadow-md"
                               }`}
                               title="Click & drag to move order position"
                             >
@@ -2916,7 +2916,7 @@ export default function AdminProductsPage() {
                                         e.stopPropagation();
                                         reorderGalleryImage(gIdx, gIdx - 1);
                                       }}
-                                      className="w-4 h-4 bg-black/80 hover:bg-[#FFBE00] text-slate-950 text-white rounded flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+                                      className="w-4 h-4 bg-black/80 hover:bg-[#0B5D44] text-white rounded flex items-center justify-center shadow-xs transition-colors cursor-pointer"
                                       title="Move earlier"
                                     >
                                       <ChevronLeft className="w-3 h-3" />
@@ -2932,7 +2932,7 @@ export default function AdminProductsPage() {
                                         e.stopPropagation();
                                         reorderGalleryImage(gIdx, gIdx + 1);
                                       }}
-                                      className="w-4 h-4 bg-black/80 hover:bg-[#FFBE00] text-slate-950 text-white rounded flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+                                      className="w-4 h-4 bg-black/80 hover:bg-[#0B5D44] text-white rounded flex items-center justify-center shadow-xs transition-colors cursor-pointer"
                                       title="Move later"
                                     >
                                       <ChevronRight className="w-3 h-3" />
@@ -2965,7 +2965,7 @@ export default function AdminProductsPage() {
                         value={newGalleryInput}
                         onChange={(e) => setNewGalleryInput(e.target.value)}
                         placeholder="Paste image URL (e.g. /vittal/product-whey-protein-jar.png)"
-                        className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                        className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
                             e.preventDefault();
@@ -2993,7 +2993,7 @@ export default function AdminProductsPage() {
                       <button
                         type="button"
                         onClick={addGalleryImage}
-                        className="px-4 py-2 bg-orange-50 hover:bg-orange-100 text-[#002D62] rounded-xl text-xs font-semibold shrink-0 transition-colors"
+                        className="px-4 py-2 bg-[#E8F3EC] hover:bg-[#D5EAD9] text-[#0A2E22] rounded-xl text-xs font-semibold shrink-0 transition-colors"
                       >
                         + Add Image
                       </button>
@@ -3327,7 +3327,7 @@ export default function AdminProductsPage() {
                             ]);
                           }
                         }}
-                        className="mt-3.5 px-3.5 py-1.5 bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-bold rounded-lg text-xs font-semibold shadow-xs transition-colors"
+                        className="mt-3.5 px-3.5 py-1.5 bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold rounded-lg text-xs font-semibold shadow-xs transition-colors"
                       >
                         Enable Color Variants
                       </button>
@@ -3343,7 +3343,7 @@ export default function AdminProductsPage() {
                         <button
                           type="button"
                           onClick={addColorVariant}
-                          className="px-3 py-1.5 bg-orange-50 hover:bg-orange-100 text-[#002D62] rounded-lg text-xs font-semibold flex items-center gap-1 transition-all"
+                          className="px-3 py-1.5 bg-[#E8F3EC] hover:bg-[#D5EAD9] text-[#0A2E22] rounded-lg text-xs font-semibold flex items-center gap-1 transition-all"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Add Color Variant</span>
@@ -3357,7 +3357,7 @@ export default function AdminProductsPage() {
                           <button
                             type="button"
                             onClick={addColorVariant}
-                            className="mt-3 px-3 py-1.5 bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-bold rounded-lg text-xs font-semibold shadow-sm shadow-amber-500/20"
+                            className="mt-3 px-3 py-1.5 bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold rounded-lg text-xs font-semibold shadow-sm shadow-[#0B5D44]/20"
                           >
                             Add First Color
                           </button>
@@ -3400,7 +3400,7 @@ export default function AdminProductsPage() {
                                   updateColorField(cIdx, "name", e.target.value)
                                 }
                                 placeholder="e.g. Soft Pink, Pearl White"
-                                className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                                className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                               />
                             </div>
 
@@ -3424,7 +3424,7 @@ export default function AdminProductsPage() {
                                     updateColorField(cIdx, "colorHex", e.target.value)
                                   }
                                   placeholder="#F9A8D4"
-                                  className="flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                                  className="flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                                 />
                               </div>
                             </div>
@@ -3441,7 +3441,7 @@ export default function AdminProductsPage() {
                                     updateColorField(cIdx, "image", e.target.value)
                                   }
                                   placeholder="/products/... or https://..."
-                                  className="flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                                  className="flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                                 />
                                 <label
                                   className="p-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg cursor-pointer transition-colors shrink-0"
@@ -3528,10 +3528,10 @@ export default function AdminProductsPage() {
                                     }}
                                     className={`relative group w-16 h-16 rounded-xl overflow-visible border bg-white shrink-0 shadow-xs cursor-grab active:cursor-grabbing transition-all select-none ${
                                       isDragging
-                                        ? "opacity-30 scale-90 border-dashed border-[#FF7A00]"
+                                        ? "opacity-30 scale-90 border-dashed border-[#0B5D44]"
                                         : isDragOver
-                                        ? "ring-2 ring-[#FF7A00] ring-offset-2 scale-105 border-[#FF7A00]"
-                                        : "border-slate-200 hover:border-[#FF7A00]/60 hover:shadow-md"
+                                        ? "ring-2 ring-[#0B5D44] ring-offset-2 scale-105 border-[#0B5D44]"
+                                        : "border-slate-200 hover:border-[#0B5D44]/60 hover:shadow-md"
                                     }`}
                                     title="Click & drag to reorder"
                                   >
@@ -3559,7 +3559,7 @@ export default function AdminProductsPage() {
                                               e.stopPropagation();
                                               reorderAnglePhoto(cIdx, aIdx, aIdx - 1);
                                             }}
-                                            className="w-3.5 h-3.5 bg-black/80 hover:bg-[#FFBE00] text-slate-950 text-white rounded flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+                                            className="w-3.5 h-3.5 bg-black/80 hover:bg-[#0B5D44] text-white rounded flex items-center justify-center shadow-xs transition-colors cursor-pointer"
                                             title="Move Left"
                                           >
                                             <ChevronLeft className="w-2.5 h-2.5" />
@@ -3574,7 +3574,7 @@ export default function AdminProductsPage() {
                                               e.stopPropagation();
                                               reorderAnglePhoto(cIdx, aIdx, aIdx + 1);
                                             }}
-                                            className="w-3.5 h-3.5 bg-black/80 hover:bg-[#FFBE00] text-slate-950 text-white rounded flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+                                            className="w-3.5 h-3.5 bg-black/80 hover:bg-[#0B5D44] text-white rounded flex items-center justify-center shadow-xs transition-colors cursor-pointer"
                                             title="Move Right"
                                           >
                                             <ChevronRight className="w-2.5 h-2.5" />
@@ -3606,7 +3606,7 @@ export default function AdminProductsPage() {
                                 type="text"
                                 id={`angle-input-${cIdx}`}
                                 placeholder="Paste image path / URL (e.g. /vittal/catalog/red-vl-athletic-tee.png)"
-                                className="flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                                className="flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                                 onKeyDown={(e) => {
                                   if (e.key === "Enter") {
                                     e.preventDefault();
@@ -3644,7 +3644,7 @@ export default function AdminProductsPage() {
                                     el.value = "";
                                   }
                                 }}
-                                className="px-3 py-1.5 bg-orange-50 hover:bg-orange-100 text-[#002D62] rounded-lg text-xs font-semibold transition-colors shrink-0"
+                                className="px-3 py-1.5 bg-[#E8F3EC] hover:bg-[#D5EAD9] text-[#0A2E22] rounded-lg text-xs font-semibold transition-colors shrink-0"
                               >
                                 + Add Angle Photo
                               </button>
@@ -3670,13 +3670,13 @@ export default function AdminProductsPage() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="p-1 rounded-md bg-orange-100 text-[#002D62]">
+                        <span className="p-1 rounded-md bg-[#E8F3EC] text-[#0B5D44]">
                           <FileText className="w-3.5 h-3.5" />
                         </span>
                         <h4 className="font-bold text-slate-800 text-xs sm:text-sm">
                           Product Details & Overview (Open Landing Story)
                         </h4>
-                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-50 text-[#002D62] border border-orange-200">
+                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#E8F3EC] text-[#0B5D44] border border-[#0B5D44]/25">
                           {formOverviewBlocks.length} {formOverviewBlocks.length === 1 ? "Section" : "Sections"}
                         </span>
                       </div>
@@ -3689,7 +3689,7 @@ export default function AdminProductsPage() {
                       <button
                         type="button"
                         onClick={() => addOverviewBlock(false)}
-                        className="px-3 py-1.5 bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-bold rounded-lg text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors"
+                        className="px-3 py-1.5 bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold rounded-lg text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Add Story Section</span>
@@ -3708,7 +3708,7 @@ export default function AdminProductsPage() {
                   {/* Empty State */}
                   {formOverviewBlocks.length === 0 ? (
                     <div className="p-8 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
-                      <div className="w-12 h-12 rounded-full bg-orange-50 text-[#002D62] flex items-center justify-center mx-auto mb-3 border border-orange-100">
+                      <div className="w-12 h-12 rounded-full bg-[#E8F3EC] text-[#0B5D44] flex items-center justify-center mx-auto mb-3 border border-[#0B5D44]/20">
                         <FileText className="w-6 h-6" />
                       </div>
                       <h5 className="text-xs sm:text-sm font-bold text-slate-800">
@@ -3721,7 +3721,7 @@ export default function AdminProductsPage() {
                         <button
                           type="button"
                           onClick={() => addOverviewBlock(false)}
-                          className="px-4 py-2 bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-bold rounded-xl text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors"
+                          className="px-4 py-2 bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold rounded-xl text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors"
                         >
                           <Plus className="w-4 h-4" />
                           <span>Add First Story Section</span>
@@ -3747,7 +3747,7 @@ export default function AdminProductsPage() {
                                 },
                               ]);
                             }}
-                            className="px-3.5 py-2 bg-orange-50 hover:bg-orange-100 text-[#002D62] rounded-xl text-xs font-semibold transition-colors"
+                            className="px-3.5 py-2 bg-[#E8F3EC] hover:bg-[#D5EAD9] text-[#0A2E22] rounded-xl text-xs font-semibold transition-colors"
                           >
                             Convert Basic Description to Story
                           </button>
@@ -3825,7 +3825,7 @@ export default function AdminProductsPage() {
                                 updateOverviewBlock(block.id, "heading", e.target.value)
                               }
                               placeholder="e.g. 27g Ultra-Pure Isolate – Lab Tested for Purity"
-                              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                             />
                             <p className="text-[10px] text-slate-400 mt-1">
                               Bold title displayed prominently above the description details for this section.
@@ -3844,7 +3844,7 @@ export default function AdminProductsPage() {
                                 updateOverviewBlock(block.id, "details", e.target.value)
                               }
                               placeholder="Describe your product story, ingredients, or benefits... or bullet points like:&#10;• 27g Ultra-Pure Isolate – Fast muscle absorption&#10;• Zero Added Sugar – Clean daily nutrition"
-                              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62] leading-relaxed"
+                              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44] leading-relaxed"
                             />
                             <p className="text-[10px] text-slate-400 mt-0.5">
                               Enter paragraphs or bullet points. Linebreaks and bullet points are preserved on the storefront.
@@ -3864,7 +3864,7 @@ export default function AdminProductsPage() {
                                   updateOverviewBlock(block.id, "media_url", e.target.value)
                                 }
                                 placeholder="Paste image or GIF URL (e.g. https://... or /products/fan.gif)"
-                                className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                                className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                               />
                               <label
                                 className="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0"
@@ -3931,7 +3931,7 @@ export default function AdminProductsPage() {
                         <button
                           type="button"
                           onClick={() => addOverviewBlock(false)}
-                          className="px-4 py-2 bg-orange-50 hover:bg-orange-100 text-[#002D62] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                          className="px-4 py-2 bg-[#E8F3EC] hover:bg-[#D5EAD9] text-[#0A2E22] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>+ Add Another Story Section</span>
@@ -3950,7 +3950,7 @@ export default function AdminProductsPage() {
                       <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-orange-50/20 border border-slate-200/90 space-y-4">
                         <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
                           <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-[#FFBE00] text-slate-950 animate-pulse" />
+                            <span className="w-2 h-2 rounded-full bg-[#0B5D44] text-slate-950 animate-pulse" />
                             <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                               Live Storefront Story Preview
                             </span>
@@ -4015,7 +4015,7 @@ export default function AdminProductsPage() {
                           value={formVolume}
                           onChange={(e) => setFormVolume(e.target.value)}
                           placeholder="e.g. 1 kg / Rich Chocolate Fudge or Athletic Fit / S-XXL"
-                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                         />
                       </div>
 
@@ -4028,7 +4028,7 @@ export default function AdminProductsPage() {
                           value={formMaterial}
                           onChange={(e) => setFormMaterial(e.target.value)}
                           placeholder="e.g. 100% Pure Whey Isolate or 240 GSM Combed Cotton"
-                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                         />
                       </div>
                     </div>
@@ -4155,14 +4155,14 @@ export default function AdminProductsPage() {
                             value={s.key}
                             onChange={(e) => updateSpecKey(idx, e.target.value)}
                             placeholder="Spec Name (e.g. Dimensions)"
-                            className="w-1/3 px-2 py-1 bg-slate-50/50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 focus:bg-white focus:border-[#002D62] focus:outline-none"
+                            className="w-1/3 px-2 py-1 bg-slate-50/50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 focus:bg-white focus:border-[#0B5D44] focus:outline-none"
                           />
                           <input
                             type="text"
                             value={s.val}
                             onChange={(e) => updateSpecVal(idx, e.target.value)}
                             placeholder="Spec Value (e.g. 12 cm × 12 cm × 13 cm)"
-                            className="flex-1 px-2 py-1 bg-slate-50/50 border border-slate-200 rounded-lg text-xs text-slate-700 focus:bg-white focus:border-[#002D62] focus:outline-none"
+                            className="flex-1 px-2 py-1 bg-slate-50/50 border border-slate-200 rounded-lg text-xs text-slate-700 focus:bg-white focus:border-[#0B5D44] focus:outline-none"
                           />
                           <button
                             type="button"
@@ -4187,19 +4187,19 @@ export default function AdminProductsPage() {
                           placeholder="Spec Name (e.g. Protein Per Serving)"
                           value={newSpecKey}
                           onChange={(e) => setNewSpecKey(e.target.value)}
-                          className="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                          className="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                         />
                         <input
                           type="text"
                           placeholder="Spec Value (e.g. 27g)"
                           value={newSpecVal}
                           onChange={(e) => setNewSpecVal(e.target.value)}
-                          className="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                          className="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                         />
                         <button
                           type="button"
                           onClick={addSpec}
-                          className="px-3 py-1.5 bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-bold rounded-xl text-xs font-semibold transition-colors shadow-sm shadow-amber-500/20 active:scale-[0.98]"
+                          className="px-3 py-1.5 bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold rounded-xl text-xs font-semibold transition-colors shadow-sm shadow-[#0B5D44]/20 active:scale-[0.98]"
                         >
                           + Add Spec Row
                         </button>
@@ -4222,13 +4222,13 @@ export default function AdminProductsPage() {
                           key={bIdx}
                           className="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-200 shadow-xs hover:border-slate-300 transition-colors"
                         >
-                          <Check className="w-4 h-4 text-[#002D62] shrink-0" />
+                          <Check className="w-4 h-4 text-[#0B5D44] shrink-0" />
                           <input
                             type="text"
                             value={boxItem}
                             onChange={(e) => updateBoxItem(bIdx, e.target.value)}
                             placeholder="Edit box item..."
-                            className="flex-1 px-2 py-1 bg-slate-50/50 border border-slate-200 rounded-lg text-xs text-slate-700 focus:bg-white focus:border-[#002D62] focus:outline-none"
+                            className="flex-1 px-2 py-1 bg-slate-50/50 border border-slate-200 rounded-lg text-xs text-slate-700 focus:bg-white focus:border-[#0B5D44] focus:outline-none"
                           />
                           <button
                             type="button"
@@ -4248,7 +4248,7 @@ export default function AdminProductsPage() {
                         value={newBoxInput}
                         onChange={(e) => setNewBoxInput(e.target.value)}
                         placeholder="e.g. 1 × Precision Measuring Scoop (33g)"
-                        className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                        className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
                             e.preventDefault();
@@ -4259,7 +4259,7 @@ export default function AdminProductsPage() {
                       <button
                         type="button"
                         onClick={addBoxItem}
-                        className="px-4 py-2 bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-bold rounded-xl text-xs font-semibold shrink-0 transition-colors shadow-sm shadow-amber-500/20 active:scale-[0.98]"
+                        className="px-4 py-2 bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold rounded-xl text-xs font-semibold shrink-0 transition-colors shadow-sm shadow-[#0B5D44]/20 active:scale-[0.98]"
                       >
                         + Add Box Item
                       </button>
@@ -4268,9 +4268,9 @@ export default function AdminProductsPage() {
 
                   {/* Real Reviews & Social Proof Auto-Sync Notice */}
                   <div className="pt-3 border-t border-slate-200">
-                    <div className="p-4 rounded-2xl bg-orange-50/70 border border-orange-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="p-4 rounded-2xl bg-[#E8F3EC]/60 border border-[#0B5D44]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-orange-500/10 text-[#002D62] flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-[#E8F3EC] text-[#0B5D44] flex items-center justify-center shrink-0">
                           <Star className="w-5 h-5 fill-current" />
                         </div>
                         <div>
@@ -4284,7 +4284,7 @@ export default function AdminProductsPage() {
                       </div>
                       <Link
                         href="/admin/reviews"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#FF7A00] text-xs font-bold text-slate-700 hover:text-[#002D62] shrink-0 transition-colors shadow-xs"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#0B5D44] text-xs font-bold text-slate-700 hover:text-[#0B5D44] shrink-0 transition-colors shadow-xs"
                       >
                         <span>Manage Reviews</span>
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -4365,7 +4365,7 @@ export default function AdminProductsPage() {
                     key={`btn-step-${activeTab}`}
                     type="button"
                     onClick={(e) => handleNextTab(e)}
-                    className="px-6 py-2.5 bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-bold rounded-xl font-semibold text-xs transition-all shadow-sm shadow-amber-500/20 flex items-center gap-2 active:scale-[0.98]"
+                    className="px-6 py-2.5 bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold rounded-xl font-semibold text-xs transition-all shadow-sm shadow-[#0B5D44]/20 flex items-center gap-2 active:scale-[0.98]"
                   >
                     <span>Next</span>
                     <ChevronRight className="w-4 h-4" />
@@ -4376,7 +4376,7 @@ export default function AdminProductsPage() {
                     type="button"
                     onClick={(e) => handleSaveProduct(e)}
                     disabled={isSubmitting}
-                    className="px-6 py-2.5 bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-bold rounded-xl font-semibold text-xs transition-all shadow-sm shadow-amber-500/20 flex items-center gap-2 disabled:opacity-50 active:scale-[0.98]"
+                    className="px-6 py-2.5 bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold rounded-xl font-semibold text-xs transition-all shadow-sm shadow-[#0B5D44]/20 flex items-center gap-2 disabled:opacity-50 active:scale-[0.98]"
                   >
                     {isSubmitting ? (
                       <>

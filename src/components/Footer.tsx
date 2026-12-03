@@ -15,10 +15,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { siteConfig } from "@/config/siteConfig";
-import {
-  BRAND_80_THEMES,
-  Logo80AnimatedMark,
-} from "@/components/Logo80AnimatedMark";
+import { VittalOfficialLogo } from "@/components/VittalOfficialLogo";
 
 export function Footer() {
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
@@ -84,16 +81,16 @@ export function Footer() {
   ];
 
   return (
-    <footer className="relative bg-[#071410] text-white/80 rounded-t-[32px] sm:rounded-t-[40px] md:rounded-t-[48px] overflow-hidden pt-5 sm:pt-12 pb-24 md:pb-14 font-mograph border-t border-[#C59B27]/30 shadow-2xl">
-      {/* Subtle Champagne Gold top shimmer line */}
+    <footer className="relative bg-[#0A2E22] text-white/85 rounded-t-[32px] sm:rounded-t-[40px] md:rounded-t-[48px] overflow-hidden pt-5 sm:pt-12 pb-24 md:pb-14 font-mograph border-t border-[#0B5D44]/60 shadow-2xl">
+      {/* Subtle Sage Green top shimmer line */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-10 sm:inset-x-24 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#E5C469]/75 to-transparent"
+        className="absolute inset-x-10 sm:inset-x-24 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#E8F3EC]/50 to-transparent"
       />
 
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* ================================================================= */}
-        {/* INTEGRATED EMERALD-GLASS TRUST STRIP                              */}
+        {/* INTEGRATED DEEP GREEN TRUST STRIP                                 */}
         {/* ================================================================= */}
         <div className="rounded-2xl md:rounded-3xl bg-white/[0.04] border border-white/10 backdrop-blur-sm py-4 px-3 sm:py-5 sm:px-6 mb-10 sm:mb-12">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
@@ -104,7 +101,7 @@ export function Footer() {
                   key={item.label}
                   className="flex items-center gap-3 text-left"
                 >
-                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#0B5D44]/45 border border-[#34D399]/25 flex items-center justify-center shrink-0 text-[#E5C469]">
+                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#0B5D44]/60 border border-[#E8F3EC]/20 flex items-center justify-center shrink-0 text-[#E8F3EC]">
                     <Icon className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
@@ -131,26 +128,28 @@ export function Footer() {
               className="inline-flex items-center group"
               aria-label={siteConfig.name}
             >
-              <Logo80AnimatedMark
-                theme={BRAND_80_THEMES[0]}
+              <VittalOfficialLogo
+                variant="horizontal"
                 surface="dark"
-                mode="hover-press"
-                size={44}
-                withWordmark
+                size={36}
               />
             </Link>
 
-            <p className="text-white/65 text-xs sm:text-sm leading-relaxed max-w-sm">
-              India&apos;s curated multi-brand marketplace for 100% original global nutrition, athletic apparel, royal dates, and gourmet chocolates — backed by direct authorized sourcing and insured express delivery.
+            <p className="text-[#E8F3EC] text-xs font-semibold tracking-wide uppercase">
+              A Lifestyle Beyond Limits.
+            </p>
+
+            <p className="text-white/70 text-xs sm:text-sm leading-relaxed max-w-sm">
+              Vittal Lifestyle is a curated marketplace bringing together premium lifestyle, wellness and everyday essentials — from global nutrition and athletic apparel to royal dates, nuts and gourmet chocolates.
             </p>
 
             {/* Direct Support Contact Strip */}
             <div className="pt-1 space-y-2 text-xs">
               <a
                 href={`mailto:${siteConfig.supportEmail}`}
-                className="flex items-center gap-2 text-white/80 hover:text-[#E5C469] transition-colors"
+                className="flex items-center gap-2 text-white/85 hover:text-[#E8F3EC] transition-colors"
               >
-                <Mail className="w-3.5 h-3.5 text-[#E5C469] shrink-0" />
+                <Mail className="w-3.5 h-3.5 text-[#E8F3EC] shrink-0" />
                 <span className="font-semibold">{siteConfig.supportEmail}</span>
               </a>
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -158,14 +157,14 @@ export function Footer() {
                   href={`https://wa.me/${siteConfig.whatsappNumber}?text=Hi%2C%20I%20need%20help%20with%20Vittal%20Lifestyle`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B5D44] hover:bg-[#0F7657] text-white font-bold text-[11px] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B5D44] hover:bg-[#0D7052] text-white font-bold text-[11px] transition-colors"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
                   <span>WhatsApp Concierge</span>
                 </a>
                 <Link
                   href="/order-tracking"
-                  className="inline-flex items-center gap-1 text-[#E5C469] hover:text-white transition-colors font-semibold text-xs"
+                  className="inline-flex items-center gap-1 text-[#E8F3EC] hover:text-[#F5EFE6] transition-colors font-semibold text-xs"
                 >
                   <span>Track Order</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -176,7 +175,7 @@ export function Footer() {
 
           {/* Desktop Column 1: Shop */}
           <div className="hidden md:block md:col-span-3">
-            <h4 className="text-white text-xs font-bold uppercase tracking-[0.18em] mb-4 text-[#E5C469]">
+            <h4 className="text-xs font-bold uppercase tracking-[0.18em] mb-4 text-[#E8F3EC]">
               Shop Departments
             </h4>
             <ul className="space-y-2.5 text-sm">
@@ -195,7 +194,7 @@ export function Footer() {
 
           {/* Desktop Column 2: Customer Care */}
           <div className="hidden md:block md:col-span-3">
-            <h4 className="text-white text-xs font-bold uppercase tracking-[0.18em] mb-4 text-[#E5C469]">
+            <h4 className="text-xs font-bold uppercase tracking-[0.18em] mb-4 text-[#E8F3EC]">
               Customer Care
             </h4>
             <ul className="space-y-2.5 text-sm">
@@ -214,7 +213,7 @@ export function Footer() {
 
           {/* Desktop Column 3: Company */}
           <div className="hidden md:block md:col-span-2">
-            <h4 className="text-white text-xs font-bold uppercase tracking-[0.18em] mb-4 text-[#E5C469]">
+            <h4 className="text-xs font-bold uppercase tracking-[0.18em] mb-4 text-[#E8F3EC]">
               Company
             </h4>
             <ul className="space-y-2.5 text-sm">
@@ -249,9 +248,9 @@ export function Footer() {
                 >
                   <span>{section.title}</span>
                   {openSections[section.key] ? (
-                    <Minus className="w-4 h-4 text-[#E5C469]" />
+                    <Minus className="w-4 h-4 text-[#E8F3EC]" />
                   ) : (
-                    <Plus className="w-4 h-4 text-[#E5C469]" />
+                    <Plus className="w-4 h-4 text-[#E8F3EC]" />
                   )}
                 </button>
                 {openSections[section.key] && (
@@ -260,7 +259,7 @@ export function Footer() {
                       <Link
                         key={link.label}
                         href={link.href}
-                        className="block py-1 text-white/70 hover:text-[#E5C469] transition-colors"
+                        className="block py-1 text-white/70 hover:text-[#E8F3EC] transition-colors"
                       >
                         {link.label}
                       </Link>

@@ -1385,11 +1385,11 @@ function CheckoutContent() {
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", damping: 15 }}
-              className="w-20 h-20 mx-auto mb-6 rounded-full bg-[#F3FAF7] flex items-center justify-center text-[#0B5D44] shadow-lg shadow-[#10B981]/15 border border-[#10B981]/30"
+              className="w-20 h-20 mx-auto mb-6 rounded-full bg-[#FAFAFA] flex items-center justify-center text-[#0B5D44] shadow-lg shadow-[#10B981]/15 border border-[#10B981]/30"
             >
               <CheckCircle2 className="w-10 h-10" />
             </motion.div>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#F3FAF7] text-[#074230] mb-2 border border-[#10B981]/40 font-mograph">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#FAFAFA] text-[#0A2E22] mb-2 border border-[#10B981]/40 font-mograph">
               ✓ Switched to Prepaid &amp; Saved ₹49
             </span>
             <h1 className="text-3xl font-bold text-neutral-950 mb-2 font-mograph tracking-tight">
@@ -1406,7 +1406,7 @@ function CheckoutContent() {
               </div>
               <div className="flex justify-between items-center py-1.5 border-b border-neutral-100">
                 <span className="text-neutral-500">Payment Mode:</span>
-                <span className="font-semibold text-[#074230] bg-[#F3FAF7] px-2 py-0.5 rounded border border-[#10B981]/30">
+                <span className="font-semibold text-[#0A2E22] bg-[#FAFAFA] px-2 py-0.5 rounded border border-[#10B981]/30">
                   Prepaid (Paid Online)
                 </span>
               </div>
@@ -1427,7 +1427,7 @@ function CheckoutContent() {
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
                 href={`/order-tracking?query=${encodeURIComponent(switchSuccessOrderId)}`}
-                className="flex-1 py-3.5 px-6 rounded-full bg-[#0B5D44] hover:bg-[#074230] text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-sm font-mograph"
+                className="flex-1 py-3.5 px-6 rounded-full bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-sm font-mograph"
               >
                 <Truck className="w-4 h-4" />
                 <span>Track Order</span>
@@ -1454,7 +1454,7 @@ function CheckoutContent() {
 
         <main className="max-w-xl mx-auto py-8 px-4 w-full">
           {/* Header Banner */}
-          <div className="bg-gradient-to-r from-[#071410] via-[#0B221A] to-[#071410] rounded-3xl p-6 text-white text-center shadow-lg border border-[#C59B27]/30 mb-6 relative overflow-hidden">
+          <div className="bg-gradient-to-r from-[#0A2E22] via-[#0B221A] to-[#0A2E22] rounded-3xl p-6 text-white text-center shadow-lg border border-[#0B5D44]/30 mb-6 relative overflow-hidden">
             <div className="absolute top-0 right-0 translate-x-4 -translate-y-4 w-28 h-28 bg-[#0B5D44]/30 rounded-full blur-xl pointer-events-none" />
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-[#0B5D44] text-white border border-[#34D399]/30 mb-3 shadow-xs font-mograph">
               ⚡ Instant ₹49 Prepaid Benefit
@@ -1496,7 +1496,7 @@ function CheckoutContent() {
                     {switchOrder.display_id || switchOrder.id}
                   </span>
                 </div>
-                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F3FAF7] text-[#074230] border border-[#10B981]/40 font-mograph">
+                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#FAFAFA] text-[#0A2E22] border border-[#10B981]/40 font-mograph">
                   Current: Cash on Delivery
                 </span>
               </div>
@@ -1547,7 +1547,7 @@ function CheckoutContent() {
                         <span>Doorstep Balance Due (COD):</span>
                         <span className="line-through text-neutral-400 font-semibold">₹{doorstepDue.toLocaleString()}</span>
                       </div>
-                      <div className="flex justify-between text-[#074230] font-bold">
+                      <div className="flex justify-between text-[#0A2E22] font-bold">
                         <span className="flex items-center gap-1.5">
                           <Sparkles className="w-4 h-4 text-[#0B5D44]" />
                           <span>Prepaid Switch Discount (Free Shipping):</span>
@@ -1557,7 +1557,7 @@ function CheckoutContent() {
                       <div className="pt-3 border-t border-neutral-200 flex justify-between items-center text-base sm:text-lg">
                         <span className="font-bold text-neutral-900">Final Amount to Pay Online:</span>
                         <div className="text-right">
-                          <span className="font-extrabold text-[#074230] text-xl">
+                          <span className="font-extrabold text-[#0A2E22] text-xl">
                             ₹{finalPayable.toLocaleString()}
                           </span>
                           <span className="block text-[10px] text-[#0B5D44] font-bold">You Save ₹49 • ₹0 at Delivery</span>
@@ -1570,7 +1570,7 @@ function CheckoutContent() {
                       type="button"
                       onClick={handlePayForCodOrder}
                       disabled={switchPaying}
-                      className="w-full py-4 px-6 rounded-full bg-[#0B5D44] hover:bg-[#074230] text-white font-bold text-base shadow-lg shadow-[#0B5D44]/25 transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 mt-4 font-mograph"
+                      className="w-full py-4 px-6 rounded-full bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold text-base shadow-lg shadow-[#0B5D44]/25 transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 mt-4 font-mograph"
                     >
                       {switchPaying ? (
                         <>
@@ -1611,7 +1611,7 @@ function CheckoutContent() {
           ) : !switchLoading ? (
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/90 shadow-sm space-y-5">
               <div className="text-center">
-                <div className="w-12 h-12 rounded-xl bg-[#F3FAF7] text-[#074230] border border-[#10B981]/30 flex items-center justify-center mx-auto mb-2">
+                <div className="w-12 h-12 rounded-xl bg-[#FAFAFA] text-[#0A2E22] border border-[#10B981]/30 flex items-center justify-center mx-auto mb-2">
                   <ShoppingBag className="w-6 h-6" />
                 </div>
                 <h3 className="font-bold text-neutral-900 text-base">Find Your Cash on Delivery Order</h3>
@@ -1643,7 +1643,7 @@ function CheckoutContent() {
                 <button
                   type="submit"
                   disabled={switchLoading || !switchQuery.trim()}
-                  className="w-full py-3.5 px-6 rounded-full bg-[#0B5D44] hover:bg-[#074230] text-white font-bold text-sm transition-all shadow-md shadow-[#0B5D44]/20 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 font-mograph"
+                  className="w-full py-3.5 px-6 rounded-full bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold text-sm transition-all shadow-md shadow-[#0B5D44]/20 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 font-mograph"
                 >
                   <Search className="w-4 h-4 stroke-[2.5]" />
                   <span>Find Order &amp; Claim ₹49 Discount</span>
@@ -1674,7 +1674,7 @@ function CheckoutContent() {
 
         <main className="max-w-lg mx-auto py-12 px-4 text-center">
           {/* Logo #80 Order Placed Celebration (8-particle Emerald & Gold burst + verified check lock) */}
-          <div className="w-28 h-28 mx-auto mb-5 rounded-3xl flex items-center justify-center bg-white border border-[#B8DFD1] shadow-lg shadow-[#0B5D44]/10">
+          <div className="w-28 h-28 mx-auto mb-5 rounded-3xl flex items-center justify-center bg-white border border-[#D9D9D9] shadow-lg shadow-[#0B5D44]/10">
             <Logo80AnimatedMark
               theme={BRAND_80_THEMES[0]}
               surface="light"
@@ -1684,7 +1684,7 @@ function CheckoutContent() {
           </div>
 
           {/* Status Badge */}
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-[#F3FAF7] text-[#074230] mb-2 border border-[#10B981]/40 font-mograph">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold bg-[#FAFAFA] text-[#0A2E22] mb-2 border border-[#10B981]/40 font-mograph">
             {confirmedPaymentId.includes("Cash on Delivery") ? "✓ COD Order Confirmed (₹1 Advance Paid)" : "✓ Paid Online & Confirmed"}
           </span>
 
@@ -1699,7 +1699,7 @@ function CheckoutContent() {
               <>Your online payment was successful and your order has been placed! You saved ₹49 on shipping and your package is being prioritized for <strong>Fast Express Dispatch</strong>.</>
             )}
             {email.trim() && (
-              <span className="block mt-2 font-medium text-[#074230] bg-[#F3FAF7] py-1.5 px-3 rounded-lg border border-[#10B981]/40 text-xs">
+              <span className="block mt-2 font-medium text-[#0A2E22] bg-[#FAFAFA] py-1.5 px-3 rounded-lg border border-[#10B981]/40 text-xs">
                 📧 Order receipt &amp; live tracking link sent to <strong>{email.trim()}</strong>
               </span>
             )}
@@ -1714,7 +1714,7 @@ function CheckoutContent() {
             {email.trim() && (
               <div className="flex justify-between items-center py-1.5 border-b border-neutral-100">
                 <span className="text-neutral-500">Order Updates Email:</span>
-                <span className="font-semibold text-[#074230]">{email.trim()}</span>
+                <span className="font-semibold text-[#0A2E22]">{email.trim()}</span>
               </div>
             )}
             <div className="flex justify-between items-center py-1.5 border-b border-neutral-100">
@@ -1762,7 +1762,7 @@ function CheckoutContent() {
                 {confirmedPaymentId.includes("Cash on Delivery") ? "Payable at Doorstep:" : "Total Paid:"}
               </span>
               <div className="text-right">
-                <span className="font-extrabold text-[#074230] text-lg block">
+                <span className="font-extrabold text-[#0A2E22] text-lg block">
                   ₹{confirmedPaymentId.includes("Cash on Delivery")
                     ? Math.max(0, (confirmedTotal || grandTotal) - 1).toLocaleString()
                     : (confirmedTotal || grandTotal).toLocaleString()}
@@ -1779,7 +1779,7 @@ function CheckoutContent() {
           <div className="flex flex-col sm:flex-row gap-3 font-mograph">
             <Link
               href={`/order-tracking?query=${encodeURIComponent(confirmedOrderId)}`}
-              className="flex-1 py-3.5 px-6 rounded-full bg-[#0B5D44] text-white font-bold text-sm hover:bg-[#074230] transition-colors flex items-center justify-center gap-2 shadow-sm font-mograph"
+              className="flex-1 py-3.5 px-6 rounded-full bg-[#0B5D44] text-white font-bold text-sm hover:bg-[#0A2E22] transition-colors flex items-center justify-center gap-2 shadow-sm font-mograph"
             >
               <Truck className="w-4 h-4 stroke-[2.5]" />
               <span>Track Order</span>
@@ -1808,10 +1808,10 @@ function CheckoutContent() {
 
         <main className="max-w-md mx-auto py-20 px-4 text-center font-mograph">
           <div className="bg-white rounded-[28px] p-8 sm:p-10 border border-neutral-200/80 shadow-[0_8px_30px_rgba(7,20,16,0.04)]">
-            <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-[#F3FAF7] border border-[#B8DFD1] flex items-center justify-center text-[#0B5D44]">
+            <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-[#FAFAFA] border border-[#D9D9D9] flex items-center justify-center text-[#0B5D44]">
               <ShoppingBag className="w-8 h-8" />
             </div>
-            <h2 className="text-2xl font-bold text-[#0C1412] mb-2 font-mograph tracking-tight">
+            <h2 className="text-2xl font-bold text-[#1D1D1F] mb-2 font-mograph tracking-tight">
               Your Shopping Bag is Empty
             </h2>
             <p className="text-sm text-neutral-600 mb-7 font-normal leading-relaxed">
@@ -1820,14 +1820,14 @@ function CheckoutContent() {
             <div className="flex flex-col sm:flex-row gap-2.5 justify-center">
               <Link
                 href="/products"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#0B5D44] hover:bg-[#074230] text-white font-bold text-sm shadow-md shadow-[#0B5D44]/20 transition-colors font-mograph"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold text-sm shadow-md shadow-[#0B5D44]/20 transition-colors font-mograph"
               >
                 <span>Explore Collection</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/cart"
-                className="inline-flex items-center justify-center px-6 py-3.5 rounded-full bg-white hover:bg-[#F5F8F6] text-[#0C1412] border border-neutral-300 font-semibold text-sm transition-colors font-mograph"
+                className="inline-flex items-center justify-center px-6 py-3.5 rounded-full bg-white hover:bg-[#F5F8F6] text-[#1D1D1F] border border-neutral-300 font-semibold text-sm transition-colors font-mograph"
               >
                 View Bag
               </Link>
@@ -1843,19 +1843,19 @@ function CheckoutContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFBF9] font-mograph text-neutral-900 antialiased selection:bg-[#E6F4EF] selection:text-[#0C1412]">
+    <div className="min-h-screen bg-[#FAFBF9] font-mograph text-neutral-900 antialiased selection:bg-[#E8F3EC] selection:text-[#1D1D1F]">
       {/* 1. FLAGSHIP SINGLE-BAR CHECKOUT HEADER */}
       <CheckoutHeader step={2} backHref="/cart" backLabel="Back to Bag" />
 
       {/* 2. MAIN CHECKOUT GRID */}
       <main className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-9">
         {recoveredBanner && (
-          <div className="mb-6 p-4 rounded-2xl bg-[#F3FAF7] border border-[#B8DFD1] text-[#074230] text-xs sm:text-sm flex items-center justify-between gap-3 shadow-xs">
+          <div className="mb-6 p-4 rounded-2xl bg-[#FAFAFA] border border-[#D9D9D9] text-[#0A2E22] text-xs sm:text-sm flex items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-2.5">
               <CheckCircle2 className="w-5 h-5 text-[#0B5D44] shrink-0" />
               <div>
-                <p className="font-bold text-[#0C1412]">{recoveredBanner}</p>
-                <p className="text-[11px] text-[#074230]/80 mt-0.5">
+                <p className="font-bold text-[#1D1D1F]">{recoveredBanner}</p>
+                <p className="text-[11px] text-[#0A2E22]/80 mt-0.5">
                   Your cart items and saved delivery information are ready. Complete your order below.
                 </p>
               </div>
@@ -1863,7 +1863,7 @@ function CheckoutContent() {
             <button
               type="button"
               onClick={() => setRecoveredBanner(null)}
-              className="text-[#074230] hover:text-black font-bold text-xs p-1 cursor-pointer"
+              className="text-[#0A2E22] hover:text-black font-bold text-xs p-1 cursor-pointer"
             >
               ✕
             </button>
@@ -1885,7 +1885,7 @@ function CheckoutContent() {
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#0B5D44] hover:bg-[#074230] text-white font-bold text-xs transition-colors shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold text-xs transition-colors shrink-0"
             >
               <MessageCircle className="w-3.5 h-3.5" />
               <span>Order via WhatsApp Concierge</span>
@@ -1904,7 +1904,7 @@ function CheckoutContent() {
                 className="w-full p-3.5 flex items-center justify-between gap-3 text-left bg-neutral-50/70 hover:bg-neutral-50 transition-colors cursor-pointer"
               >
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-[#F3FAF7] border border-[#10B981]/30 flex items-center justify-center text-[#074230] shrink-0">
+                  <div className="w-8 h-8 rounded-xl bg-[#FAFAFA] border border-[#10B981]/30 flex items-center justify-center text-[#0A2E22] shrink-0">
                     <ShoppingBag className="w-4 h-4" />
                   </div>
                   <div>
@@ -1973,7 +1973,7 @@ function CheckoutContent() {
                                   <span>{item.offer_label || `Saved ₹${itemSaving.toLocaleString()}`}</span>
                                 </span>
                               ) : itemSaving > 0 ? (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#F3FAF7] border border-[#10B981]/40 text-[#074230] text-[10px] font-bold">
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#FAFAFA] border border-[#10B981]/40 text-[#0A2E22] text-[10px] font-bold">
                                   <Tag className="w-2.5 h-2.5 text-[#0B5D44]" />
                                   <span>You&apos;re saving ₹{itemSaving.toLocaleString()}</span>
                                 </span>
@@ -2011,7 +2011,7 @@ function CheckoutContent() {
                           type="button"
                           onClick={handleApplyPromo}
                           disabled={promoLoading}
-                          className="px-4 py-2.5 rounded-xl bg-[#0B5D44] hover:bg-[#074230] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1 cursor-pointer shrink-0 disabled:opacity-60 font-mograph"
+                          className="px-4 py-2.5 rounded-xl bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1 cursor-pointer shrink-0 disabled:opacity-60 font-mograph"
                         >
                           {promoLoading ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
@@ -2122,14 +2122,14 @@ function CheckoutContent() {
                 </div>
 
                 {/* WhatsApp Notification Card */}
-                <div className="p-3 rounded-xl bg-[#F3FAF7] border border-[#10B981]/30 flex items-start gap-2.5 shadow-2xs">
+                <div className="p-3 rounded-xl bg-[#FAFAFA] border border-[#10B981]/30 flex items-start gap-2.5 shadow-2xs">
                   <div className="w-5 h-5 rounded-full bg-[#25D366]/20 text-[#25D366] flex items-center justify-center shrink-0 mt-0.5">
                     <svg className="w-3.5 h-3.5 fill-[#25D366]" viewBox="0 0 24 24">
                       <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.007c.106.005.249-.04.39.299.144.347.491 1.2.534 1.287.043.087.072.188.014.303-.058.116-.087.188-.173.289l-.26.302c-.087.087-.179.18-.077.355.101.174.449.741.964 1.201.662.591 1.221.774 1.394.861.174.086.275.072.376-.044.101-.116.433-.506.549-.68.116-.173.231-.144.39-.086s1.011.477 1.184.564.289.13.332.202c.044.073.044.419-.1.824z" />
                     </svg>
                   </div>
                   <p className="text-xs text-neutral-700 leading-relaxed font-normal">
-                    We&apos;ll send your <span className="font-bold text-[#074230]">order confirmation</span> and <span className="font-bold text-[#074230]">delivery updates</span> to this number.
+                    We&apos;ll send your <span className="font-bold text-[#0A2E22]">order confirmation</span> and <span className="font-bold text-[#0A2E22]">delivery updates</span> to this number.
                   </p>
                 </div>
 
@@ -2165,7 +2165,7 @@ function CheckoutContent() {
                     type="button"
                     onClick={handleFetchCurrentLocation}
                     disabled={locationLoading}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-[#074230] bg-[#F3FAF7] hover:bg-[#E6F4EF] border border-[#10B981]/40 transition-all cursor-pointer shadow-2xs disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-[#0A2E22] bg-[#FAFAFA] hover:bg-[#E8F3EC] border border-[#10B981]/40 transition-all cursor-pointer shadow-2xs disabled:opacity-50"
                     title="Auto-fetch address using GPS current location"
                   >
                     {locationLoading ? (
@@ -2185,7 +2185,7 @@ function CheckoutContent() {
                     <button
                       type="button"
                       onClick={handleUseNewAddress}
-                      className="text-xs font-bold text-[#074230] hover:text-[#0B5D44] hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-bold text-[#0A2E22] hover:text-[#0B5D44] hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>{isUsingNewAddress ? "Entering New Address" : "Use New Address"}</span>
@@ -2249,7 +2249,7 @@ function CheckoutContent() {
 
               {/* India Post Detected Localities Chips */}
               {detectedPostOffices.length > 0 && (
-                <div className="p-3 bg-[#F3FAF7] border border-[#10B981]/30 rounded-xl space-y-1.5 animate-in fade-in duration-200">
+                <div className="p-3 bg-[#FAFAFA] border border-[#10B981]/30 rounded-xl space-y-1.5 animate-in fade-in duration-200">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold text-gray-800 flex items-center gap-1 font-mograph tracking-tight">
                       <MapPin className="w-3.5 h-3.5 text-[#0B5D44]" />
@@ -2273,7 +2273,7 @@ function CheckoutContent() {
                             setAddress((prev) => (prev ? `${prev}, ${poName}` : poName));
                           }
                         }}
-                        className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white border border-[#10B981]/40 text-gray-800 hover:border-[#10B981] hover:text-[#074230] transition-colors shadow-2xs cursor-pointer flex items-center gap-1"
+                        className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white border border-[#10B981]/40 text-gray-800 hover:border-[#10B981] hover:text-[#0A2E22] transition-colors shadow-2xs cursor-pointer flex items-center gap-1"
                       >
                         <span>+ {poName}</span>
                       </button>
@@ -2284,7 +2284,7 @@ function CheckoutContent() {
 
               {/* Saved Delivery Addresses Selection Cards */}
               {savedAddresses.length > 0 && !isUsingNewAddress && (
-                <div className="bg-[#F3FAF7] p-3.5 rounded-xl border border-neutral-200 space-y-2.5">
+                <div className="bg-[#FAFAFA] p-3.5 rounded-xl border border-neutral-200 space-y-2.5">
                   <p className="text-xs font-bold text-neutral-800 tracking-tight flex items-center gap-1.5 font-mograph">
                     <MapPin className="w-3.5 h-3.5 text-[#0B5D44]" />
                     Saved Addresses ({savedAddresses.length})
@@ -2298,7 +2298,7 @@ function CheckoutContent() {
                           onClick={() => handleSelectSavedAddress(addr)}
                           className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
                             isSelected
-                              ? "border-[#10B981] bg-[#F3FAF7] ring-1 ring-[#10B981]"
+                              ? "border-[#10B981] bg-[#FAFAFA] ring-1 ring-[#10B981]"
                               : "border-neutral-200 bg-white hover:border-neutral-300"
                           }`}
                         >
@@ -2355,7 +2355,7 @@ function CheckoutContent() {
                   />
                 </div>
                 {name.trim().length >= 2 && (
-                  <p className="text-[11px] font-semibold text-[#074230] flex items-center gap-1 pl-1 pt-0.5">
+                  <p className="text-[11px] font-semibold text-[#0A2E22] flex items-center gap-1 pl-1 pt-0.5">
                     <CheckCircle2 className="w-3 h-3 text-[#0B5D44] shrink-0" />
                     <span>Looks good!</span>
                   </p>
@@ -2432,7 +2432,7 @@ function CheckoutContent() {
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0B5D44]" />
                     )}
                     {pincodeDetected && (
-                      <span className="px-2 py-0.5 rounded-full bg-[#F3FAF7] text-[#074230] border border-[#10B981]/40 text-[10px] font-bold flex items-center gap-1 shrink-0">
+                      <span className="px-2 py-0.5 rounded-full bg-[#FAFAFA] text-[#0A2E22] border border-[#10B981]/40 text-[10px] font-bold flex items-center gap-1 shrink-0">
                         <Check className="w-3 h-3 text-[#0B5D44]" /> Serviceable
                       </span>
                     )}
@@ -2570,7 +2570,7 @@ function CheckoutContent() {
                         const el = document.getElementById("name-input");
                         if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
                       }}
-                      className="text-[#074230] hover:text-[#0B5D44] font-bold text-xs hover:underline cursor-pointer shrink-0 ml-2 font-mograph tracking-tight"
+                      className="text-[#0A2E22] hover:text-[#0B5D44] font-bold text-xs hover:underline cursor-pointer shrink-0 ml-2 font-mograph tracking-tight"
                     >
                       Edit Address
                     </button>
@@ -2608,7 +2608,7 @@ function CheckoutContent() {
                       onClick={() => setPaymentMethod("prepaid")}
                       className={`relative p-4 sm:p-5 pt-6 rounded-2xl cursor-pointer transition-all ${
                         paymentMethod === "prepaid"
-                          ? "border-2 border-[#10B981] bg-[#F3FAF7] shadow-sm ring-1 ring-[#10B981]/30"
+                          ? "border-2 border-[#10B981] bg-[#FAFAFA] shadow-sm ring-1 ring-[#10B981]/30"
                           : "border border-neutral-200 bg-white hover:border-neutral-300"
                       }`}
                     >
@@ -2630,7 +2630,7 @@ function CheckoutContent() {
                             )}
                           </div>
 
-                          <div className="w-10 h-10 rounded-xl bg-[#F3FAF7] border border-[#10B981]/30 flex items-center justify-center text-[#074230] shrink-0">
+                          <div className="w-10 h-10 rounded-xl bg-[#FAFAFA] border border-[#10B981]/30 flex items-center justify-center text-[#0A2E22] shrink-0">
                             <Smartphone className="w-5 h-5" />
                           </div>
 
@@ -2651,12 +2651,12 @@ function CheckoutContent() {
                       </div>
 
                       {/* Delivery Details Strip */}
-                      <div className="mt-3.5 p-2.5 rounded-xl bg-[#F3FAF7] border border-[#10B981]/30 flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-1.5 text-[#074230] font-bold font-mograph">
+                      <div className="mt-3.5 p-2.5 rounded-xl bg-[#FAFAFA] border border-[#10B981]/30 flex items-center justify-between text-xs">
+                        <div className="flex items-center gap-1.5 text-[#0A2E22] font-bold font-mograph">
                           <Truck className="w-3.5 h-3.5 text-[#0B5D44]" />
                           <span className="tracking-tight text-xs">Priority Express Courier</span>
                         </div>
-                        <span className="text-[11px] font-semibold text-[#074230]">3–5 Days • FREE Delivery (Saved ₹49)</span>
+                        <span className="text-[11px] font-semibold text-[#0A2E22]">3–5 Days • FREE Delivery (Saved ₹49)</span>
                       </div>
 
                       {/* Payable Now Row */}
@@ -2667,7 +2667,7 @@ function CheckoutContent() {
                             ₹{(paymentMethod === "prepaid" ? grandTotal : Math.max(0, grandTotal - 49)).toLocaleString()}
                           </p>
                         </div>
-                        <div className="px-3 py-1.5 rounded-full bg-[#F3FAF7] border border-[#10B981]/40 text-[#074230] text-xs font-bold flex items-center gap-1.5">
+                        <div className="px-3 py-1.5 rounded-full bg-[#FAFAFA] border border-[#10B981]/40 text-[#0A2E22] text-xs font-bold flex items-center gap-1.5">
                           <Lock className="w-3.5 h-3.5 text-[#0B5D44]" />
                           <span>100% Secure via Razorpay &amp; UPI</span>
                         </div>
@@ -2680,7 +2680,7 @@ function CheckoutContent() {
                       onClick={() => setPaymentMethod("cod")}
                       className={`relative p-4 sm:p-5 pt-6 rounded-2xl cursor-pointer transition-all ${
                         paymentMethod === "cod"
-                          ? "border-2 border-[#10B981] bg-[#F3FAF7] shadow-sm ring-1 ring-[#10B981]/30"
+                          ? "border-2 border-[#10B981] bg-[#FAFAFA] shadow-sm ring-1 ring-[#10B981]/30"
                           : "border border-neutral-200 bg-white hover:border-neutral-300"
                       }`}
                     >
@@ -2729,7 +2729,7 @@ function CheckoutContent() {
                       {/* Payment Split Row (Pay ₹1 Now + Balance at Doorstep) */}
                       <div className="grid grid-cols-2 gap-3 pt-3.5 mt-3.5 border-t border-neutral-200/80">
                         <div className="p-2.5 rounded-xl bg-white border border-[#10B981]/50 shadow-2xs">
-                          <p className="text-[10px] text-[#074230] font-bold uppercase tracking-wider">Pay Now (Advance)</p>
+                          <p className="text-[10px] text-[#0A2E22] font-bold uppercase tracking-wider">Pay Now (Advance)</p>
                           <p className="text-lg sm:text-xl font-black text-neutral-950 mt-0.5">₹1</p>
                           <span className="text-[10px] text-neutral-500 block mt-0.5">Instant online via UPI</span>
                         </div>
@@ -2854,7 +2854,7 @@ function CheckoutContent() {
                         <p className="text-sm font-bold text-gray-900">
                           {isCod ? "Total Order Value (COD)" : "Total Payable (Pay Online)"}
                         </p>
-                        <p className="text-[11px] text-[#074230] font-medium">
+                        <p className="text-[11px] text-[#0A2E22] font-medium">
                           {isCod ? "₹1 Online Advance + Balance at Doorstep" : "Pay via UPI, Cards, Netbanking"}
                         </p>
                       </div>
@@ -2872,7 +2872,7 @@ function CheckoutContent() {
                         <span>₹1 Online Verification • Remaining ₹{Math.max(0, grandTotal - 1).toLocaleString()} at Doorstep</span>
                       </div>
                     ) : (
-                      <div className="p-2.5 rounded-xl bg-[#F3FAF7] text-[#074230] text-xs font-semibold flex items-center gap-2 border border-[#B8DFD1]">
+                      <div className="p-2.5 rounded-xl bg-[#FAFAFA] text-[#0A2E22] text-xs font-semibold flex items-center gap-2 border border-[#D9D9D9]">
                         <div className="w-5 h-5 rounded-full bg-[#0B5D44] text-white flex items-center justify-center shrink-0 text-xs font-bold">
                           ✓
                         </div>
@@ -2893,7 +2893,7 @@ function CheckoutContent() {
                       className={`w-full py-4 px-6 rounded-full font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer font-mograph tracking-tight ${
                         loading || hasOutOfStockItems
                           ? "bg-neutral-300 text-neutral-500 cursor-not-allowed opacity-80"
-                          : "bg-[#0B5D44] hover:bg-[#074230] active:bg-[#063628] text-white shadow-[#0B5D44]/25 hover:shadow-xl active:scale-[0.99]"
+                          : "bg-[#0B5D44] hover:bg-[#0A2E22] active:bg-[#063628] text-white shadow-[#0B5D44]/25 hover:shadow-xl active:scale-[0.99]"
                       }`}
                     >
                       {loading ? (
@@ -3110,7 +3110,7 @@ function CheckoutContent() {
                     type="button"
                     onClick={handleApplyPromo}
                     disabled={promoLoading}
-                    className="px-5 py-2.5 rounded-xl bg-[#0B5D44] hover:bg-[#074230] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1 cursor-pointer shrink-0 disabled:opacity-60 font-mograph tracking-tight"
+                    className="px-5 py-2.5 rounded-xl bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1 cursor-pointer shrink-0 disabled:opacity-60 font-mograph tracking-tight"
                   >
                     {promoLoading ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
@@ -3235,7 +3235,7 @@ function CheckoutContent() {
 
                 {isCod && (
                   <div className="pt-2 border-t border-emerald-200/60 flex items-center justify-between text-xs font-semibold">
-                    <span className="text-[#074230]">
+                    <span className="text-[#0A2E22]">
                       Pay Now (Advance): <strong className="text-neutral-950 font-bold">₹1</strong>
                     </span>
                     <span className="text-neutral-700">
@@ -3254,7 +3254,7 @@ function CheckoutContent() {
                   <span>Pay ₹1 online advance now • Balance ₹{Math.max(0, grandTotal - 1).toLocaleString()} upon delivery</span>
                 </div>
               ) : (
-                <div className="p-2.5 rounded-xl bg-[#F3FAF7] text-[#074230] text-xs font-semibold flex items-center gap-2 border border-[#10B981]/40">
+                <div className="p-2.5 rounded-xl bg-[#FAFAFA] text-[#0A2E22] text-xs font-semibold flex items-center gap-2 border border-[#10B981]/40">
                   <div className="w-5 h-5 rounded-full bg-[#0B5D44] text-white flex items-center justify-center shrink-0 text-xs font-bold">
                     ✓
                   </div>
@@ -3274,7 +3274,7 @@ function CheckoutContent() {
                     {availableUpsells.slice(0, 2).map((item) => (
                       <div
                         key={item.id}
-                        className="p-2.5 rounded-xl border border-neutral-200 bg-[#F3FAF7] flex items-center justify-between gap-2.5 hover:border-[#10B981]/50 transition-colors"
+                        className="p-2.5 rounded-xl border border-neutral-200 bg-[#FAFAFA] flex items-center justify-between gap-2.5 hover:border-[#10B981]/50 transition-colors"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className="relative w-12 h-12 rounded-lg bg-white border border-neutral-200 shrink-0 overflow-hidden">
@@ -3301,7 +3301,7 @@ function CheckoutContent() {
                         <button
                           type="button"
                           onClick={() => addToCart(item, 1)}
-                          className="px-3.5 py-1.5 rounded-full bg-[#0B5D44] hover:bg-[#074230] text-white text-xs font-bold font-mograph tracking-tight transition-colors shrink-0 flex items-center gap-1 cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-full bg-[#0B5D44] hover:bg-[#0A2E22] text-white text-xs font-bold font-mograph tracking-tight transition-colors shrink-0 flex items-center gap-1 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                           <span>Add</span>

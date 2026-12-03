@@ -199,13 +199,10 @@ export function AuthCard({
         {/* Top Header with Logo & Close Button (clean white background, no black bar) */}
         <div className="pt-6 sm:pt-7 pb-2 px-6 relative flex items-center justify-center">
           <div className="flex items-center justify-center">
-            <Image
-              src={siteConfig.logoUrl}
+            <img
+              src="/brand/vl-logo-light-bg.png"
               alt={siteConfig.name}
-              width={140}
-              height={42}
               className="h-8 sm:h-9 w-auto object-contain"
-              priority
             />
           </div>
 
@@ -226,7 +223,7 @@ export function AuthCard({
         <div className="px-6 pb-6 pt-2 sm:px-7 sm:pb-7 relative font-mograph">
           {/* Header */}
           <div className="text-center mb-6">
-            <h2 className="text-xl sm:text-2xl font-bold text-neutral-950 tracking-tight font-mograph">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#1D1D1F] tracking-tight font-display">
               {step === "phone" ? (
                 <>Welcome to {siteConfig.name}</>
               ) : (

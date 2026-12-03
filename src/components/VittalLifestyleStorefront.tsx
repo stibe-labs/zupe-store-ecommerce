@@ -431,7 +431,7 @@ export function VittalLifestyleStorefront({
   };
 
   return (
-    <div className="bg-white text-neutral-900 font-mograph min-h-screen selection:bg-[#E6F4EF] selection:text-[#0C1412] pb-2 sm:pb-6 md:pb-12">
+    <div className="bg-white text-neutral-900 font-mograph min-h-screen selection:bg-[#E8F3EC] selection:text-[#1D1D1F] pb-2 sm:pb-6 md:pb-12">
       {/* ===================================================================== */}
       {/* 1. LARGE ROUNDED SEARCH BAR WITH FILTER ICON (Mobile only, hidden on desktop) */}
       {/* ===================================================================== */}
@@ -478,10 +478,10 @@ export function VittalLifestyleStorefront({
               }`}
             >
               {/* Refined Gallery Alabaster Tile with subtle Imperial Emerald mist & gold rim */}
-              <div className="w-full relative aspect-square rounded-2xl md:rounded-[20px] overflow-hidden bg-gradient-to-b from-[#E6F4EF] via-[#F4FAF7] to-white border border-[#D4E9E0] group-hover:border-[#0B5D44]/55 shadow-[0_2px_10px_rgba(11,93,68,0.05)] group-hover:shadow-[0_10px_24px_rgba(11,93,68,0.12)] transition-all duration-300 flex items-end justify-center">
+              <div className="w-full relative aspect-square rounded-2xl md:rounded-[20px] overflow-hidden bg-gradient-to-b from-[#E8F3EC] via-[#FAFAFA] to-white border border-[#D9D9D9] group-hover:border-[#0B5D44]/55 shadow-[0_2px_10px_rgba(11,93,68,0.05)] group-hover:shadow-[0_10px_24px_rgba(11,93,68,0.12)] transition-all duration-300 flex items-end justify-center">
                 {/* Soft Top Emerald-Gold Studio Glow */}
-                <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#0B5D44]/[0.11] via-[#C59B27]/[0.04] to-transparent pointer-events-none" />
-                <div className="absolute inset-x-3 top-0 h-[2px] rounded-b-full bg-gradient-to-r from-transparent via-[#C59B27]/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#0B5D44]/[0.11] via-[#0B5D44]/[0.04] to-transparent pointer-events-none" />
+                <div className="absolute inset-x-3 top-0 h-[2px] rounded-b-full bg-gradient-to-r from-transparent via-[#0B5D44]/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
                 {/* Product Cutout Icon */}
                 <div className="relative z-10 w-full h-[88%] sm:h-[90%] md:h-[85%] flex items-end justify-center px-1.5 sm:px-2">
@@ -497,7 +497,7 @@ export function VittalLifestyleStorefront({
 
               {/* Clean Legible Category Label */}
               <div className="w-full mt-1.5 sm:mt-2 text-center">
-                <span className="font-mograph font-semibold text-[10px] sm:text-[11px] md:text-[12px] text-[#0C1412] group-hover:text-[#0B5D44] transition-colors leading-tight line-clamp-1 block w-full px-0.5">
+                <span className="font-mograph font-semibold text-[10px] sm:text-[11px] md:text-[12px] text-[#1D1D1F] group-hover:text-[#0B5D44] transition-colors leading-tight line-clamp-1 block w-full px-0.5">
                   {cat.name}
                 </span>
               </div>
@@ -619,7 +619,7 @@ export function VittalLifestyleStorefront({
                 {/* Crisp Ivory Pill CTA with Imperial Emerald Disc Arrow */}
                 <Link
                   href={ctaBtnLink}
-                  className="inline-flex items-center gap-2.5 sm:gap-3 bg-white hover:bg-[#F5FAF8] active:scale-[0.98] text-[#0C1412] font-bold text-xs sm:text-sm pl-4 pr-1.5 py-1.5 sm:pl-5 sm:pr-2 sm:py-2 rounded-full transition-all duration-200 shadow-[0_8px_24px_rgba(4,29,21,0.28)] hover:shadow-[0_12px_28px_rgba(4,29,21,0.38)] group min-h-[40px] sm:min-h-[44px]"
+                  className="inline-flex items-center gap-2.5 sm:gap-3 bg-white hover:bg-[#E8F3EC] active:scale-[0.98] text-[#1D1D1F] font-bold text-xs sm:text-sm pl-4 pr-1.5 py-1.5 sm:pl-5 sm:pr-2 sm:py-2 rounded-full transition-all duration-200 shadow-[0_8px_24px_rgba(4,29,21,0.28)] hover:shadow-[0_12px_28px_rgba(4,29,21,0.38)] group min-h-[40px] sm:min-h-[44px]"
                 >
                   <span>{ctaBtnText}</span>
                   <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#0B5D44] text-white flex items-center justify-center shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">
@@ -679,11 +679,11 @@ export function VittalLifestyleStorefront({
             const Icon = item.icon;
             return (
               <div key={item.title} className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-white border border-[#D4E9E0] flex items-center justify-center text-[#0B5D44] shrink-0 shadow-2xs">
+                <div className="w-8 h-8 rounded-xl bg-white border border-[#D9D9D9] flex items-center justify-center text-[#0B5D44] shrink-0 shadow-2xs">
                   <Icon className="w-4 h-4 stroke-[2.2]" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] sm:text-xs font-bold text-[#0C1412] leading-tight truncate">
+                  <p className="text-[11px] sm:text-xs font-bold text-[#1D1D1F] leading-tight truncate">
                     {item.title}
                   </p>
                   <p className="text-[10px] sm:text-[11px] text-slate-600 leading-tight truncate">
@@ -706,8 +706,8 @@ export function VittalLifestyleStorefront({
         <div className="rounded-2xl bg-white border border-neutral-200/80 px-4 py-3.5 sm:px-6 sm:py-4 shadow-[0_2px_12px_rgba(7,20,16,0.025)]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#C59B27]" aria-hidden="true" />
-              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#074230]">
+              <span className="w-2 h-2 rounded-full bg-[#0B5D44]" aria-hidden="true" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0A2E22]">
                 Authorized &amp; Curated Global Brands
               </span>
             </div>
@@ -728,12 +728,12 @@ export function VittalLifestyleStorefront({
       {/* ===================================================================== */}
       <section className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pt-1 sm:pt-2 pb-6 sm:pb-8">
         <div className="flex items-center justify-between mb-3.5 sm:mb-5">
-          <h2 className="font-movault text-lg sm:text-xl md:text-2xl font-extrabold text-[#0C1412] tracking-[-0.02em]">
+          <h2 className="font-movault text-lg sm:text-xl md:text-2xl font-extrabold text-[#1D1D1F] tracking-[-0.02em]">
             New Arrivals
           </h2>
           <Link
             href="/products"
-            className="text-xs sm:text-sm font-bold text-[#0B5D44] hover:text-[#074230] flex items-center gap-0.5 transition-colors"
+            className="text-xs sm:text-sm font-bold text-[#0B5D44] hover:text-[#0A2E22] flex items-center gap-0.5 transition-colors"
           >
             <span>See all</span>
             <ChevronRight className="w-4 h-4" />
@@ -800,7 +800,7 @@ export function VittalLifestyleStorefront({
                       {product.category || "Original"}
                     </span>
                     <span className="inline-flex items-center gap-0.5 text-[10.5px] font-bold text-neutral-700 tabular-nums shrink-0">
-                      <Star className="w-3 h-3 fill-[#C59B27] text-[#C59B27]" />
+                      <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
                       {(product.rating ?? 4.8).toFixed(1)}
                     </span>
                   </div>
@@ -808,14 +808,14 @@ export function VittalLifestyleStorefront({
                     href={`/products/${product.id || product.slug}`}
                     className="block"
                   >
-                    <h3 className="font-semibold text-xs sm:text-[13.5px] text-[#0C1412] group-hover:text-[#0B5D44] transition-colors leading-snug line-clamp-2 min-h-[34px] sm:min-h-[38px] mb-1.5">
+                    <h3 className="font-semibold text-xs sm:text-[13.5px] text-[#1D1D1F] group-hover:text-[#0B5D44] transition-colors leading-snug line-clamp-2 min-h-[34px] sm:min-h-[38px] mb-1.5">
                       {product.name}
                     </h3>
                   </Link>
 
                   {/* Tabular Price Row */}
                   <div className="flex items-baseline gap-1.5 mb-2.5 tabular-nums">
-                    <span className="text-sm sm:text-base font-extrabold text-[#0C1412]">
+                    <span className="text-sm sm:text-base font-extrabold text-[#1D1D1F]">
                       ₹{product.price.toLocaleString("en-IN")}
                     </span>
                     {product.mrp && product.mrp > product.price && (
@@ -828,7 +828,7 @@ export function VittalLifestyleStorefront({
                   {/* Unified Discount Pill & Obsidian-to-Emerald Add Button */}
                   <div className="flex items-center justify-between gap-2">
                     {discountPercent ? (
-                      <span className="bg-[#E6F4EF] text-[#074230] text-[10px] sm:text-[11px] font-bold tabular-nums px-2.5 py-0.5 rounded-full inline-flex items-center">
+                      <span className="bg-[#E8F3EC] text-[#0A2E22] text-[10px] sm:text-[11px] font-bold tabular-nums px-2.5 py-0.5 rounded-full inline-flex items-center">
                         {discountPercent}% OFF
                       </span>
                     ) : (
@@ -889,11 +889,11 @@ export function VittalLifestyleStorefront({
         return (
           <section className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
             {/* Editorial Obsidian Pine & Champagne Gold Sportswear Banner */}
-            <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-r from-[#061812] via-[#09241B] to-[#0B5D44] border border-[#C59B27]/30 p-5 sm:p-7 md:p-8 text-center mb-3.5 sm:mb-5 shadow-[0_12px_32px_rgba(6,24,18,0.16)]">
-              <div aria-hidden="true" className="absolute inset-x-12 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#E5C469]/60 to-transparent" />
+            <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-r from-[#0A2E22] via-[#0A2E22] to-[#0B5D44] border border-[#0B5D44]/30 p-5 sm:p-7 md:p-8 text-center mb-3.5 sm:mb-5 shadow-[0_12px_32px_rgba(6,24,18,0.16)]">
+              <div aria-hidden="true" className="absolute inset-x-12 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#E8F3EC]/60 to-transparent" />
               <h3 className="relative font-movault text-2xl sm:text-3xl md:text-4xl lg:text-[42px] font-extrabold text-white tracking-[-0.02em] mb-1.5">
                 {sportswearCampaign.bannerHeadingPrefix ?? "Fresh"}{" "}
-                <span className="font-mograph italic font-bold text-[#E5C469]">
+                <span className="font-mograph italic font-bold text-[#E8F3EC]">
                   {sportswearCampaign.bannerHeadingHighlight ?? "Sportswear"}
                 </span>{" "}
                 {sportswearCampaign.bannerHeadingSuffix ?? "Drops"}
@@ -1182,7 +1182,7 @@ export function VittalLifestyleStorefront({
               <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-[#111111] tracking-tight">
                 Best Sellers
               </h2>
-              <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#E6F4EF] text-[#074230] border border-[#0B5D44]/30">
+              <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#E8F3EC] text-[#0A2E22] border border-[#0B5D44]/30">
                 Top Trending
               </span>
             </div>
@@ -1255,7 +1255,7 @@ export function VittalLifestyleStorefront({
                         {product.category || "Original"}
                       </span>
                       <span className="inline-flex items-center gap-0.5 text-[10.5px] font-bold text-neutral-700 tabular-nums shrink-0">
-                        <Star className="w-3 h-3 fill-[#C59B27] text-[#C59B27]" />
+                        <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
                         {(product.rating ?? 4.8).toFixed(1)}
                       </span>
                     </div>
@@ -1263,14 +1263,14 @@ export function VittalLifestyleStorefront({
                       href={`/products/${product.id || product.slug}`}
                       className="block"
                     >
-                      <h3 className="font-semibold text-xs sm:text-[13.5px] text-[#0C1412] group-hover:text-[#0B5D44] transition-colors leading-snug line-clamp-2 min-h-[34px] sm:min-h-[38px] mb-1.5">
+                      <h3 className="font-semibold text-xs sm:text-[13.5px] text-[#1D1D1F] group-hover:text-[#0B5D44] transition-colors leading-snug line-clamp-2 min-h-[34px] sm:min-h-[38px] mb-1.5">
                         {product.name}
                       </h3>
                     </Link>
 
                     {/* Tabular Price Row */}
                     <div className="flex items-baseline gap-1.5 mb-2.5 tabular-nums">
-                      <span className="text-sm sm:text-base font-extrabold text-[#0C1412]">
+                      <span className="text-sm sm:text-base font-extrabold text-[#1D1D1F]">
                         ₹{product.price.toLocaleString("en-IN")}
                       </span>
                       {product.mrp && product.mrp > product.price && (
@@ -1283,7 +1283,7 @@ export function VittalLifestyleStorefront({
                     {/* Unified Discount Pill & Obsidian-to-Emerald Add Button */}
                     <div className="flex items-center justify-between gap-2">
                       {discountPercent ? (
-                        <span className="text-[10px] sm:text-[11px] font-bold tabular-nums text-[#074230] bg-[#E6F4EF] px-2.5 py-0.5 rounded-full">
+                        <span className="text-[10px] sm:text-[11px] font-bold tabular-nums text-[#0A2E22] bg-[#E8F3EC] px-2.5 py-0.5 rounded-full">
                           {discountPercent}% OFF
                         </span>
                       ) : (
@@ -1320,7 +1320,7 @@ export function VittalLifestyleStorefront({
         aria-labelledby="vittal-authenticity-guarantee"
         className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pt-2 sm:pt-4 pb-1.5 sm:pb-6 md:pb-8"
       >
-        <div className="relative rounded-[28px] sm:rounded-[34px] overflow-hidden bg-white border border-neutral-200/80 px-4.5 py-6 sm:px-10 sm:py-11 text-[#0C1412] shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+        <div className="relative rounded-[28px] sm:rounded-[34px] overflow-hidden bg-white border border-neutral-200/80 px-4.5 py-6 sm:px-10 sm:py-11 text-[#1D1D1F] shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-5 mb-5 sm:pb-7 sm:mb-7 border-b border-neutral-200/70">
             <div className="max-w-2xl">
               <span className="block text-[#0B5D44] text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] mb-2.5">
@@ -1328,7 +1328,7 @@ export function VittalLifestyleStorefront({
               </span>
               <h2
                 id="vittal-authenticity-guarantee"
-                className="font-movault text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#0C1412] leading-tight"
+                className="font-movault text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#1D1D1F] leading-tight"
               >
                 Every Order Backed by Our{" "}
                 <span className="text-[#0B5D44]">100% Original Guarantee</span>
@@ -1341,14 +1341,14 @@ export function VittalLifestyleStorefront({
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5 shrink-0 w-full sm:w-auto">
               <Link
                 href="/order-tracking"
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-5 sm:py-3 rounded-full bg-[#0B5D44] hover:bg-[#074230] text-white text-[11.5px] sm:text-sm font-bold transition-colors shadow-sm text-center whitespace-nowrap min-w-0"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-5 sm:py-3 rounded-full bg-[#0B5D44] hover:bg-[#0A2E22] text-white text-[11.5px] sm:text-sm font-bold transition-colors shadow-sm text-center whitespace-nowrap min-w-0"
               >
                 <span className="truncate">Live Order Tracking</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-white shrink-0" />
               </Link>
               <Link
                 href="/about"
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-5 sm:py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 text-[#0C1412] border border-neutral-200 text-[11.5px] sm:text-sm font-semibold transition-colors text-center whitespace-nowrap min-w-0"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-5 sm:py-3 rounded-full bg-neutral-100 hover:bg-neutral-200 text-[#1D1D1F] border border-neutral-200 text-[11.5px] sm:text-sm font-semibold transition-colors text-center whitespace-nowrap min-w-0"
               >
                 <span className="truncate">Our Story &amp; Sourcing</span>
               </Link>
@@ -1376,14 +1376,14 @@ export function VittalLifestyleStorefront({
                       backgroundPosition: "0 0, 14px 14px",
                     }}
                   />
-                  <div className="relative z-10 w-10 h-10 rounded-xl bg-white/12 backdrop-blur-xs border border-white/20 text-[#B8DFD1] flex items-center justify-center shrink-0 shadow-xs">
+                  <div className="relative z-10 w-10 h-10 rounded-xl bg-white/12 backdrop-blur-xs border border-white/20 text-[#D9D9D9] flex items-center justify-center shrink-0 shadow-xs">
                     <Icon className="w-5 h-5 text-white" />
                   </div>
                   <div className="relative z-10">
                     <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
                       {pillar.title}
                     </h3>
-                    <p className="text-xs text-[#E6F4EF]/90 leading-relaxed mt-1">
+                    <p className="text-xs text-[#E8F3EC]/90 leading-relaxed mt-1">
                       {pillar.desc}
                     </p>
                   </div>
@@ -1423,14 +1423,14 @@ export function VittalLifestyleStorefront({
                             backgroundPosition: "0 0, 14px 14px",
                           }}
                         />
-                        <div className="relative z-10 w-10 h-10 rounded-xl bg-white/12 backdrop-blur-xs border border-white/20 text-[#B8DFD1] flex items-center justify-center shrink-0 shadow-xs">
+                        <div className="relative z-10 w-10 h-10 rounded-xl bg-white/12 backdrop-blur-xs border border-white/20 text-[#D9D9D9] flex items-center justify-center shrink-0 shadow-xs">
                           <Icon className="w-5 h-5 text-white" />
                         </div>
                         <div className="relative z-10">
                           <h3 className="text-sm font-bold text-white leading-snug">
                             {pillar.title}
                           </h3>
-                          <p className="text-xs text-[#E6F4EF]/90 leading-relaxed mt-1">
+                          <p className="text-xs text-[#E8F3EC]/90 leading-relaxed mt-1">
                             {pillar.desc}
                           </p>
                         </div>
