@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
       type: "text",
       text: {
         preview_url: false,
-        body: "🧪 Turkiye Jam WhatsApp Test\n\nIf you received this message, WhatsApp messaging is working correctly!\n\nTimestamp: " + new Date().toISOString(),
+        body: "🧪 Vittal Lifestyle WhatsApp Test\n\nIf you received this message, WhatsApp messaging is working correctly!\n\nTimestamp: " + new Date().toISOString(),
       },
     };
 

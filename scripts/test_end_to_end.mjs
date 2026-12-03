@@ -1,406 +1,559 @@
-import crypto from "crypto";
+/**
+ * Vittal Lifestyle — Automated Enterprise End-to-End QA & Regression Suite
+ *
+ * Usage:
+ *   node scripts/test_end_to_end.mjs
+ *   BASE_URL=https://vittallifestyle.com ADMIN_URL=https://admin.vittallifestyle.com node scripts/test_end_to_end.mjs
+ *   node scripts/test_end_to_end.mjs --create-order   # Opt-in: tests order creation + immediate cancellation
+ */
 
-const BASE_URL = "https://zupe-store.stibelabs.workers.dev";
-const RAZORPAY_KEY_SECRET = "cmw5Lw6uCwUPwyf48Jxdz5Pt";
+import fs from "node:fs";
+import path from "node:path";
 
-const reports = [];
-
-function logResult(step, success, details, error, data) {
-  reports.push({ step, success, details, error, data });
-  const icon = success ? "✅" : "❌";
-  console.log(`${icon} [${step}] ${details}`);
-  if (error) console.error(`   Error: ${error}`);
+function loadWranglerVars() {
+  try {
+    const wranglerPath = path.resolve(process.cwd(), "wrangler.json");
+    if (fs.existsSync(wranglerPath)) {
+      const cfg = JSON.parse(fs.readFileSync(wranglerPath, "utf-8"));
+      return cfg?.vars || {};
+    }
+  } catch {
+    // Ignore parse errors
+  }
+  return {};
 }
 
-async function runEndToEndTests() {
-  console.log("==========================================================");
-  console.log("   ZUPE STORE - COMPLETE END-TO-END WORKFLOW TEST RUN     ");
-  console.log("   Target: " + BASE_URL);
-  console.log("==========================================================\n");
+const wranglerVars = loadWranglerVars();
 
-  let orderIdUser1 = "";
-  let orderIdUser2 = "";
-  let user1Cookie = "";
-  let adminCookie = "";
+const BASE_URL = (
+  process.env.BASE_URL ||
+  wranglerVars.NEXT_PUBLIC_SITE_URL ||
+  "https://vittallifestyle.com"
+).replace(/\/+$/, "");
 
-  // ----------------------------------------------------------------------
-  // SCENARIO 1: User 1 - WhatsApp Phone Login & Cash on Delivery (COD) Checkout
-  // ----------------------------------------------------------------------
-  console.log("--- 1. Testing User 1 (WhatsApp Phone Login -> COD Checkout) ---");
+const ADMIN_URL = (
+  process.env.ADMIN_URL ||
+  "https://admin.vittallifestyle.com"
+).replace(/\/+$/, "");
 
-  // Step 1.1: Customer logs in via WhatsApp OTP service
-  try {
-    const authRes = await fetch(`${BASE_URL}/api/auth/whatsapp/verify-otp`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        phone: "9847123456",
-        otp: "123456",
-        name: "Ijas Ahmed",
-      }),
-    });
-    const authData = await authRes.json();
-    user1Cookie = authRes.headers.get("set-cookie") || "";
-    logResult(
-      "User 1: WhatsApp Login / Account Verification",
-      authRes.ok && authData.success,
-      `User logged in: ${authData.user?.name || "Ijas Ahmed"} (${authData.user?.phone || "9847123456"}) | Token issued: ${Boolean(authData.token)}`
-    );
-  } catch (err) {
-    logResult("User 1: WhatsApp Login", false, "Failed to connect to auth API", err.message);
+const ADMIN_EMAIL =
+  process.env.ADMIN_EMAIL ||
+  wranglerVars.ADMIN_EMAIL ||
+  "admin@vittallifestyle.com";
+
+const ADMIN_PASSWORD =
+  process.env.ADMIN_PASSWORD || wranglerVars.ADMIN_PASSWORD || "";
+
+const WA_VERIFY_TOKEN =
+  process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN ||
+  wranglerVars.WHATSAPP_WEBHOOK_VERIFY_TOKEN ||
+  "";
+
+const EXPECTED_RZP_KEY =
+  process.env.RAZORPAY_KEY_ID || wranglerVars.RAZORPAY_KEY_ID || "";
+
+const CREATE_ORDER_MODE = process.argv.includes("--create-order");
+const UA = "Vittal-QA-E2E/1.0";
+
+const results = [];
+let adminCookieHeader = "";
+
+function record(phase, name, ok, detail = "") {
+  results.push({ phase, name, ok, detail });
+  const icon = ok ? "PASS" : "FAIL";
+  console.log(`  [${icon}] (${phase}) ${name}${detail ? ` — ${detail}` : ""}`);
+}
+
+async function req(url, options = {}) {
+  const {
+    method = "GET",
+    headers = {},
+    body = undefined,
+    redirect = "manual",
+    cookie = "",
+  } = options;
+
+  const finalHeaders = {
+    "User-Agent": UA,
+    ...headers,
+  };
+  if (cookie) {
+    finalHeaders["Cookie"] = cookie;
+  }
+  if (body !== undefined && !finalHeaders["Content-Type"]) {
+    finalHeaders["Content-Type"] = "application/json";
   }
 
-  // Step 1.2: User 1 places Cash on Delivery order
+  const res = await fetch(url, {
+    method,
+    headers: finalHeaders,
+    body:
+      body !== undefined && typeof body !== "string"
+        ? JSON.stringify(body)
+        : body,
+    redirect,
+  });
+
+  const text = await res.text();
+  let json = null;
   try {
-    const codPayload = {
-      customer_name: "Ijas Ahmed",
-      customer_email: "ijas.test@zupestore.com",
-      customer_phone: "+91 9847123456",
-      shipping_address: "Zupe Towers, Marine Drive, Ernakulam",
-      city: "Kochi, Kerala",
-      postal_code: "682011",
-      total_amount: 650,
-      discount_amount: 0,
-      payment_method: "Cash on Delivery",
-      items: [
-        {
-          product_id: "water-ripple-lamp",
-          name: "Dynamic Water Ripple Night Light",
-          price: 650,
-          quantity: 1,
-          image: "/products/ripple/ripple-amber.jpg",
-        },
-      ],
-    };
+    json = JSON.parse(text);
+  } catch {
+    // Non-JSON response (e.g. HTML)
+  }
 
-    const orderRes = await fetch(`${BASE_URL}/api/orders`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(user1Cookie ? { Cookie: user1Cookie } : {}),
-      },
-      body: JSON.stringify(codPayload),
-    });
-
-    const orderData = await orderRes.json();
-    if (orderRes.ok && orderData.success && orderData.order?.id) {
-      orderIdUser1 = orderData.order.id;
-      logResult(
-        "User 1: COD Order Submission",
-        true,
-        `Order created successfully! ID: ${orderIdUser1}, Payment: ${orderData.order.payment_method}, Status: ${orderData.order.payment_status}`,
-        undefined,
-        orderData.order
-      );
-    } else {
-      logResult(
-        "User 1: COD Order Submission",
-        false,
-        `Order failed with status ${orderRes.status}`,
-        orderData.error || JSON.stringify(orderData)
-      );
+  // Extract cookies when present
+  let setCookie = "";
+  if (typeof res.headers.getSetCookie === "function") {
+    const arr = res.headers.getSetCookie();
+    if (arr.length > 0) {
+      setCookie = arr.map((c) => c.split(";")[0]).join("; ");
     }
-  } catch (err) {
-    logResult("User 1: COD Order Submission", false, "Exception during order creation", err.message);
+  } else {
+    const raw = res.headers.get("set-cookie");
+    if (raw) {
+      setCookie = raw.split(";")[0];
+    }
   }
 
-  // ----------------------------------------------------------------------
-  // SCENARIO 2: User 2 - Direct "Buy Now" (Guest) & UPI / Online Payment
-  // ----------------------------------------------------------------------
-  console.log("\n--- 2. Testing User 2 (Direct Buy -> UPI / Online Gateway) ---");
+  return {
+    status: res.status,
+    headers: res.headers,
+    location: res.headers.get("location") || "",
+    setCookie,
+    text,
+    json,
+  };
+}
 
-  // Step 2.1: User 2 initializes Razorpay order directly for Mini Steam Iron
-  let rzpOrderId = "";
-  try {
-    const rzpRes = await fetch(`${BASE_URL}/api/razorpay/create-order`, {
+async function runPhaseSmokeAndBrand() {
+  console.log("\n=== PHASE 1: Storefront Smoke & Brand Identity ===");
+  const pages = [
+    "/",
+    "/products",
+    "/products/whey-protein-isolate",
+    "/products/red-vl-athletic-tee",
+    "/cart",
+    "/wishlist",
+    "/checkout",
+    "/order-tracking",
+    "/about",
+    "/brand",
+    "/contact",
+    "/privacy",
+    "/terms-and-conditions",
+    "/return",
+    "/shipping-and-delivery",
+  ];
+
+  for (const p of pages) {
+    const res = await req(`${BASE_URL}${p}`);
+    record("SMOKE", `GET ${p}`, res.status === 200, `HTTP ${res.status}`);
+  }
+
+  const home = await req(`${BASE_URL}/`);
+  const hasBrandLogos =
+    home.text.includes("vl-logo-light-bg.png") ||
+    home.text.includes("vl-app-icon.png");
+  const hasFonts =
+    home.text.includes("Outfit") || home.text.includes("Poppins");
+  const hasTagline = home.text.includes("A Lifestyle Beyond Limits");
+  const noLegacyJam =
+    !home.text.includes("Turkiye Jam") && !home.text.toLowerCase().includes("zupestore");
+  record("UI", "Home official logo & favicon markers", hasBrandLogos);
+  record("UI", "Home Outfit/Poppins font tokens", hasFonts);
+  record("UI", "Home official tagline present", hasTagline);
+  record("UI", "No Turkiye Jam / Zupe strings on /", noLegacyJam);
+
+  const about = await req(`${BASE_URL}/about`);
+  record(
+    "UI",
+    "/about Mission & Vision present",
+    about.text.includes("Mission") && about.text.includes("Vision")
+  );
+
+  const pdp = await req(`${BASE_URL}/products/whey-protein-isolate`);
+  record(
+    "UI",
+    "PDP Whey Protein Isolate + Select Weight label",
+    pdp.text.includes("Whey Protein Isolate") && pdp.text.includes("Select Weight")
+  );
+
+  // Catalog & storefront APIs
+  const prods = await req(`${BASE_URL}/api/products`);
+  record(
+    "FUNC",
+    "GET /api/products (D1 source)",
+    prods.status === 200 &&
+      prods.json?.success === true &&
+      prods.json?.source === "cloudflare-d1" &&
+      Array.isArray(prods.json?.products) &&
+      prods.json.products.length > 0,
+    `source=${prods.json?.source}, count=${prods.json?.products?.length ?? 0}`
+  );
+
+  for (const ep of [
+    "/api/content/banners",
+    "/api/content/categories",
+    "/api/inventory/check?ids=whey-protein-isolate",
+    "/api/reviews?productId=whey-protein-isolate",
+  ]) {
+    const r = await req(`${BASE_URL}${ep}`);
+    record("FUNC", `GET ${ep}`, r.status === 200, `HTTP ${r.status}`);
+  }
+
+  const pin = await req(`${BASE_URL}/api/location/pincode?pincode=680001`);
+  record(
+    "FUNC",
+    "GET /api/location/pincode?pincode=680001",
+    pin.status === 200 &&
+      JSON.stringify(pin.json || {}).toLowerCase().includes("thrissur"),
+    `HTTP ${pin.status}`
+  );
+}
+
+async function runPhaseAuthAndRbac() {
+  console.log("\n=== PHASE 2: Auth & RBAC Security Guards ===");
+
+  const subdomainGuards = [
+    `${ADMIN_URL}/orders`,
+    `${ADMIN_URL}/products`,
+  ];
+  for (const url of subdomainGuards) {
+    const r = await req(url);
+    const ok = r.status === 307 && r.location.includes("/admin/login");
+    record("AUTH", `Unauth subdomain ${url.replace(ADMIN_URL, "")}`, ok, `HTTP ${r.status} -> ${r.location}`);
+  }
+
+  const mainGuards = [
+    { path: "/admin/orders", expectLoc: "/admin/login" },
+    { path: "/account", expectLoc: "/signin" },
+    { path: "/orders", expectLoc: "/signin" },
+  ];
+  for (const g of mainGuards) {
+    const r = await req(`${BASE_URL}${g.path}`);
+    const ok = r.status === 307 && r.location.includes(g.expectLoc);
+    record("AUTH", `Unauth ${g.path}`, ok, `HTTP ${r.status} -> ${r.location}`);
+  }
+
+  const protectedApis = [
+    { method: "GET", path: "/api/admin/orders" },
+    { method: "GET", path: "/api/admin/customers" },
+    { method: "GET", path: "/api/admin/rto-ledger" },
+    { method: "GET", path: "/api/admin/abandoned-checkouts" },
+    { method: "POST", path: "/api/products", body: { name: "Blocked" } },
+    { method: "DELETE", path: "/api/products?id=nonexistent" },
+  ];
+  for (const a of protectedApis) {
+    const r = await req(`${BASE_URL}${a.path}`, {
+      method: a.method,
+      body: a.body,
+    });
+    record("AUTH", `Unauth ${a.method} ${a.path} -> 401`, r.status === 401, `HTTP ${r.status}`);
+  }
+}
+
+async function runPhasePayments() {
+  console.log("\n=== PHASE 3: Razorpay & Payment Verification ===");
+
+  const invalidAmt = await req(`${BASE_URL}/api/razorpay/create-order`, {
+    method: "POST",
+    body: { amount: 0 },
+  });
+  record("PAY", "Razorpay create-order amount=0 rejected", invalidAmt.status === 400, `HTTP ${invalidAmt.status}`);
+
+  const validInit = await req(`${BASE_URL}/api/razorpay/create-order`, {
+    method: "POST",
+    body: { amount: 1, receipt: `qa_probe_${Date.now()}`, notes: { qa: "e2e" } },
+  });
+  const initOk =
+    validInit.status === 200 &&
+    validInit.json?.success === true &&
+    typeof validInit.json?.orderId === "string" &&
+    validInit.json.orderId.startsWith("order_") &&
+    (!EXPECTED_RZP_KEY || validInit.json?.keyId === EXPECTED_RZP_KEY);
+  record(
+    "PAY",
+    "Razorpay live create-order initializes cleanly",
+    initOk,
+    `HTTP ${validInit.status} orderId=${validInit.json?.orderId || validInit.json?.error || "none"} keyId=${validInit.json?.keyId || ""}`
+  );
+
+  const badSig = await req(`${BASE_URL}/api/razorpay/verify-payment`, {
+    method: "POST",
+    body: {
+      razorpay_order_id: "order_test_123",
+      razorpay_payment_id: "pay_test_123",
+      razorpay_signature: "invalid_sig",
+    },
+  });
+  record("PAY", "Razorpay tampered signature rejected", badSig.status === 400, `HTTP ${badSig.status}`);
+
+  const badCashfree = await req(`${BASE_URL}/api/cashfree/verify-payment`, {
+    method: "POST",
+    body: {},
+  });
+  record("PAY", "Cashfree missing order_id rejected", badCashfree.status === 400, `HTTP ${badCashfree.status}`);
+}
+
+async function runPhaseWhatsApp() {
+  console.log("\n=== PHASE 4: WhatsApp Webhooks & OTP Guards ===");
+
+  if (WA_VERIFY_TOKEN) {
+    const okVerify = await req(
+      `${BASE_URL}/api/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=${encodeURIComponent(WA_VERIFY_TOKEN)}&hub.challenge=qa_challenge_777`
+    );
+    record(
+      "WA",
+      "Webhook GET verification valid token",
+      okVerify.status === 200 && okVerify.text === "qa_challenge_777",
+      `HTTP ${okVerify.status}`
+    );
+  } else {
+    record("WA", "Webhook GET verification valid token (skipped: no token env)", true, "skipped");
+  }
+
+  const badVerify = await req(
+    `${BASE_URL}/api/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=wrong_token&hub.challenge=qa_challenge_777`
+  );
+  record("WA", "Webhook GET invalid token rejected (403)", badVerify.status === 403, `HTTP ${badVerify.status}`);
+
+  const benignPost = await req(`${BASE_URL}/api/webhooks/whatsapp`, {
+    method: "POST",
+    body: { object: "whatsapp_business_account", entry: [] },
+  });
+  record(
+    "WA",
+    "Webhook POST benign payload -> EVENT_RECEIVED",
+    benignPost.status === 200 && benignPost.json?.success === true,
+    `HTTP ${benignPost.status}`
+  );
+
+  const waMissingPhone = await req(`${BASE_URL}/api/whatsapp-test`);
+  record("WA", "/api/whatsapp-test missing phone rejected", waMissingPhone.status === 400, `HTTP ${waMissingPhone.status}`);
+
+  const badOtp = await req(`${BASE_URL}/api/auth/whatsapp/verify-otp`, {
+    method: "POST",
+    body: { phone: "9999900000", code: "000000" },
+  });
+  record("WA", "Invalid OTP verification rejected", badOtp.status === 400, `HTTP ${badOtp.status}`);
+}
+
+async function runPhaseLogisticsAndAdmin() {
+  console.log("\n=== PHASE 5 & 6: Tracking, Promos, Admin ERP & D1 Product CRUD ===");
+
+  const trackEmpty = await req(`${BASE_URL}/api/orders/track`);
+  record("LOG", "Track API missing query -> 400", trackEmpty.status === 400, `HTTP ${trackEmpty.status}`);
+
+  const trackMissing = await req(`${BASE_URL}/api/orders/track?query=VL-NONEXISTENT-9999`);
+  record("LOG", "Track API unknown ID -> 404", trackMissing.status === 404, `HTTP ${trackMissing.status}`);
+
+  const badPromo = await req(`${BASE_URL}/api/promo-codes/validate`, {
+    method: "POST",
+    body: { code: "INVALID_QA_CODE_999", subtotal: 2499 },
+  });
+  record(
+    "FUNC",
+    "Invalid promo code returns valid:false",
+    badPromo.status === 200 && badPromo.json?.valid === false,
+    `HTTP ${badPromo.status}`
+  );
+
+  if (!ADMIN_PASSWORD) {
+    record("ADM", "Admin login & ERP checks", false, "ADMIN_PASSWORD not set");
+    return;
+  }
+
+  const loginRes = await req(`${BASE_URL}/api/admin/auth/login`, {
+    method: "POST",
+    body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
+  });
+  adminCookieHeader = loginRes.setCookie;
+  record(
+    "ADM",
+    "POST /api/admin/auth/login",
+    loginRes.status === 200 && loginRes.json?.success === true && Boolean(adminCookieHeader),
+    `HTTP ${loginRes.status}`
+  );
+
+  if (!adminCookieHeader) return;
+
+  const erpRoutes = [
+    "/api/admin/orders",
+    "/api/admin/promo-codes",
+    "/api/admin/rto-ledger",
+    "/api/admin/customers",
+    "/api/admin/reports",
+    "/api/admin/whatsapp",
+    "/api/admin/abandoned-checkouts",
+    "/api/admin/suppliers",
+    "/api/admin/expenses",
+  ];
+  for (const r of erpRoutes) {
+    const res = await req(`${BASE_URL}${r}`, { cookie: adminCookieHeader });
+    record(
+      "ADM",
+      `Authenticated GET ${r}`,
+      res.status === 200 && res.json?.success === true,
+      `HTTP ${res.status}`
+    );
+  }
+
+  // Promo lifecycle: Create -> Validate -> Delete
+  const testCode = `QAE2E_${Date.now().toString().slice(-4)}`;
+  const promoCreate = await req(`${BASE_URL}/api/admin/promo-codes`, {
+    method: "POST",
+    cookie: adminCookieHeader,
+    body: {
+      code: testCode,
+      description: "Automated E2E test coupon",
+      discount_type: "FLAT",
+      discount_value: 50,
+      min_order_amount: 500,
+      is_active: true,
+    },
+  });
+  const couponId = promoCreate.json?.coupon?.id;
+  record("ADM", "Create QA promo code", promoCreate.status === 200 && Boolean(couponId), `id=${couponId}`);
+
+  if (couponId) {
+    const promoVal = await req(`${BASE_URL}/api/promo-codes/validate`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        amount: 599,
+      body: { code: testCode, subtotal: 2499 },
+    });
+    record(
+      "FUNC",
+      "Validate created QA promo code",
+      promoVal.status === 200 && promoVal.json?.valid === true && Number(promoVal.json?.discount) === 50,
+      `discount=${promoVal.json?.discount}`
+    );
+
+    const promoDel = await req(`${BASE_URL}/api/admin/promo-codes?id=${encodeURIComponent(couponId)}`, {
+      method: "DELETE",
+      cookie: adminCookieHeader,
+    });
+    record("ADM", "Cleanup QA promo code", promoDel.status === 200 && promoDel.json?.success === true);
+  }
+
+  // Product D1 CRUD lifecycle: Create -> Read -> Update -> Delete
+  const qaSlug = `qa-e2e-item-${Date.now()}`;
+  const prodCreate = await req(`${BASE_URL}/api/products`, {
+    method: "POST",
+    cookie: adminCookieHeader,
+    body: {
+      name: "[QA_TEST] Automated E2E Supplement",
+      slug: qaSlug,
+      subtitle: "Automated QA E2E Test Product",
+      description: "Temporary QA test record — cleaned up automatically",
+      price: 999,
+      mrp: 1499,
+      category: "Supplements",
+      subcategory: "Whey Protein",
+      stock_count: 5,
+      variant_label: "Select Weight",
+      features: ["QA Point 1", "QA Point 2"],
+      variants: [{ label: "500 g", price: 999, mrp: 1499, stock_count: 5 }],
+    },
+  });
+  const prodId = prodCreate.json?.product?.id;
+  record("ADM", "Create QA product in D1", prodCreate.status === 200 && Boolean(prodId), `id=${prodId}`);
+
+  if (prodId) {
+    const prodRead = await req(`${BASE_URL}/api/products?id=${encodeURIComponent(prodId)}`);
+    const readOk =
+      prodRead.status === 200 &&
+      prodRead.json?.product?.id === prodId &&
+      prodRead.json?.product?.subcategory === "Whey Protein" &&
+      Array.isArray(prodRead.json?.product?.variants) &&
+      prodRead.json.product.variants.length === 1;
+    record("ADM", "Read back QA product from D1 (subcategory & variants intact)", readOk, `HTTP ${prodRead.status} source=${prodRead.json?.source}`);
+
+    const prodUpdate = await req(`${BASE_URL}/api/products`, {
+      method: "PUT",
+      cookie: adminCookieHeader,
+      body: { id: prodId, price: 1099 },
+    });
+    record(
+      "ADM",
+      "Update QA product preserves existing name/slug",
+      prodUpdate.status === 200 &&
+        prodUpdate.json?.product?.name === "[QA_TEST] Automated E2E Supplement" &&
+        Number(prodUpdate.json?.product?.price) === 1099,
+      `price=${prodUpdate.json?.product?.price}`
+    );
+
+    const prodDel = await req(`${BASE_URL}/api/products?id=${encodeURIComponent(prodId)}`, {
+      method: "DELETE",
+      cookie: adminCookieHeader,
+    });
+    record("ADM", "Cleanup QA product from D1", prodDel.status === 200 && prodDel.json?.success === true);
+  }
+
+  if (CREATE_ORDER_MODE) {
+    console.log("\n=== OPTIONAL: Storefront COD Order Create + Immediate Cancel ===");
+    const ordCreate = await req(`${BASE_URL}/api/orders`, {
+      method: "POST",
+      body: {
+        customer_name: "[QA_TEST] Automation Runner",
+        customer_email: "qa-automation@vittallifestyle.com",
+        customer_phone: "9999900001",
+        shipping_address: "QA Test Address, Thrissur",
+        city: "Thrissur",
+        postal_code: "680001",
+        total_amount: 2548,
+        payment_method: "Cash on Delivery",
         items: [
           {
-            product_id: "mini-portable-steam-iron",
-            name: "Mini Portable Steam Iron",
-            price: 599,
+            product_id: "whey-protein-isolate",
+            name: "Whey Protein Isolate",
+            price: 2499,
             quantity: 1,
           },
         ],
-        notes: {
-          customer_name: "Priya Sharma",
-          customer_email: "priya.sharma@example.com",
-          customer_phone: "+91 8089732385",
-          payment_type: "upi",
-        },
-      }),
+      },
     });
+    const createdOrderId = ordCreate.json?.order?.id;
+    record("FUNC", "Opt-in COD order creation", ordCreate.status === 200 && Boolean(createdOrderId), `orderId=${createdOrderId}`);
 
-    const rzpData = await rzpRes.json();
-    if (rzpRes.ok && rzpData.success && rzpData.orderId) {
-      rzpOrderId = rzpData.orderId;
-      logResult(
-        "User 2: Razorpay Order Creation",
-        true,
-        `Gateway order generated: ${rzpOrderId}, Amount: ₹${rzpData.amount / 100}, Currency: ${rzpData.currency}`
-      );
-    } else {
-      logResult(
-        "User 2: Razorpay Order Creation",
-        false,
-        `Failed to create Razorpay order`,
-        rzpData.error || JSON.stringify(rzpData)
-      );
-    }
-  } catch (err) {
-    logResult("User 2: Razorpay Order Creation", false, "Exception creating gateway order", err.message);
-  }
-
-  // Step 2.2: Cryptographic Signature Verification & Order Confirmation
-  if (rzpOrderId) {
-    try {
-      const mockPaymentId = `pay_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-      // Generate authentic HMAC SHA-256 signature
-      const validSignature = crypto
-        .createHmac("sha256", RAZORPAY_KEY_SECRET)
-        .update(`${rzpOrderId}|${mockPaymentId}`)
-        .digest("hex");
-
-      const verifyRes = await fetch(`${BASE_URL}/api/razorpay/verify-payment`, {
+    if (createdOrderId) {
+      const ordCancel = await req(`${BASE_URL}/api/orders/cancel`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          razorpay_order_id: rzpOrderId,
-          razorpay_payment_id: mockPaymentId,
-          razorpay_signature: validSignature,
-          order_payload: {
-            customer_name: "Priya Sharma",
-            customer_email: "priya.sharma@example.com",
-            customer_phone: "+91 8089732385",
-            shipping_address: "402, Green Valley Apartments, Indiranagar",
-            city: "Bengaluru, Karnataka",
-            postal_code: "560038",
-            total_amount: 599,
-            discount_amount: 0,
-            payment_method: "UPI Instant",
-            items: [
-              {
-                product_id: "mini-portable-steam-iron",
-                name: "Mini Portable Steam Iron",
-                price: 599,
-                quantity: 1,
-                image: "/products/iron/iron-teal-1.jpg",
-              },
-            ],
-          },
-        }),
+        body: { orderId: createdOrderId, reason: "Automated QA E2E cleanup" },
       });
-
-      const verifyData = await verifyRes.json();
-      if (verifyRes.ok && verifyData.success && verifyData.order?.id) {
-        orderIdUser2 = verifyData.order.id;
-        logResult(
-          "User 2: Payment Verification & Order Placement",
-          true,
-          `Online Order verified! ID: ${orderIdUser2}, Payment ID: ${mockPaymentId}, Status: ${verifyData.order.payment_status}`,
-          undefined,
-          verifyData.order
-        );
-      } else {
-        logResult(
-          "User 2: Payment Verification & Order Placement",
-          false,
-          `Verification failed with status ${verifyRes.status}`,
-          verifyData.error || JSON.stringify(verifyData)
-        );
-      }
-    } catch (err) {
-      logResult(
-        "User 2: Payment Verification & Order Placement",
-        false,
-        "Exception during verification",
-        err.message
-      );
+      record("FUNC", "Opt-in order immediate cancellation cleanup", ordCancel.status === 200, `HTTP ${ordCancel.status}`);
     }
-  }
-
-  // ----------------------------------------------------------------------
-  // SCENARIO 3: Admin Portal - Check Orders, Shipment, and Payment Status
-  // ----------------------------------------------------------------------
-  console.log("\n--- 3. Testing Admin Portal (Login -> Verify Orders -> Update Shipment) ---");
-
-  // Step 3.1: Admin Authentication
-  try {
-    const adminLoginRes = await fetch(`${BASE_URL}/api/admin/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: "admin@zupestore.com",
-        password: "ZupeAdmin@2026",
-      }),
-    });
-
-    const adminLoginData = await adminLoginRes.json();
-    const setCookie = adminLoginRes.headers.get("set-cookie") || "";
-
-    if (adminLoginRes.ok && adminLoginData.success) {
-      adminCookie = setCookie;
-      logResult(
-        "Admin: Authentication",
-        true,
-        `Admin logged in successfully: ${adminLoginData.user?.email || "admin@zupestore.com"}`
-      );
-    } else {
-      logResult(
-        "Admin: Authentication",
-        false,
-        `Admin login failed (${adminLoginRes.status})`,
-        adminLoginData.error || JSON.stringify(adminLoginData)
-      );
-    }
-  } catch (err) {
-    logResult("Admin: Authentication", false, "Exception during admin login", err.message);
-  }
-
-  // Step 3.2: Fetch Admin Orders List & Verify Both Orders
-  try {
-    const ordersRes = await fetch(`${BASE_URL}/api/admin/orders`, {
-      headers: adminCookie ? { Cookie: adminCookie } : {},
-    });
-
-    const ordersData = await ordersRes.json();
-    if (ordersRes.ok && ordersData.success && Array.isArray(ordersData.orders)) {
-      const allOrders = ordersData.orders;
-      logResult(
-        "Admin: Fetch Orders List",
-        true,
-        `Successfully retrieved ${allOrders.length} orders from ERP / D1 database.`
-      );
-
-      // Verify User 1 Order
-      const foundOrder1 = allOrders.find(
-        (o) =>
-          o.id === orderIdUser1 ||
-          o.guest_email === "ijas.test@zupestore.com" ||
-          o.customer_name === "Ijas Ahmed"
-      );
-
-      if (foundOrder1) {
-        logResult(
-          "Admin: Verify User 1 (COD Order)",
-          true,
-          `Found User 1 Order: #${foundOrder1.shopify_order_id || foundOrder1.id} | Customer: ${foundOrder1.customer_name} | Phone: ${foundOrder1.customer_phone} | Payment: ${foundOrder1.payment_method} (Status: ${foundOrder1.payment_status}) | Delivery: ${foundOrder1.delivery_status || foundOrder1.status}`
-        );
-      } else {
-        logResult(
-          "Admin: Verify User 1 (COD Order)",
-          false,
-          `User 1 order (${orderIdUser1}) was not found in the admin order list`
-        );
-      }
-
-      // Verify User 2 Order
-      const foundOrder2 = allOrders.find(
-        (o) =>
-          o.id === orderIdUser2 ||
-          o.guest_email === "priya.sharma@example.com" ||
-          o.customer_name === "Priya Sharma"
-      );
-
-      if (foundOrder2) {
-        logResult(
-          "Admin: Verify User 2 (UPI / Prepaid Order)",
-          true,
-          `Found User 2 Order: #${foundOrder2.shopify_order_id || foundOrder2.id} | Customer: ${foundOrder2.customer_name} | Phone: ${foundOrder2.customer_phone} | Payment: ${foundOrder2.payment_method} (Status: ${foundOrder2.payment_status}) | Delivery: ${foundOrder2.delivery_status || foundOrder2.status}`
-        );
-      } else {
-        logResult(
-          "Admin: Verify User 2 (UPI / Prepaid Order)",
-          false,
-          `User 2 order (${orderIdUser2}) was not found in the admin order list`
-        );
-      }
-
-      // Step 3.3: Admin updates shipment details for User 1 Order
-      const targetToUpdate = foundOrder1 || allOrders[0];
-      if (targetToUpdate) {
-        const patchRes = await fetch(`${BASE_URL}/api/admin/orders`, {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            ...(adminCookie ? { Cookie: adminCookie } : {}),
-          },
-          body: JSON.stringify({
-            order_id: targetToUpdate.id,
-            delivery_status: "In Transit",
-            courier_partner: "Delhivery",
-            shiprocket_awb: "SR-TEST-AWB-998811",
-          }),
-        });
-
-        const patchData = await patchRes.json();
-        if (patchRes.ok && patchData.success) {
-          logResult(
-            "Admin: Update Shipment & Courier Status",
-            true,
-            `Order #${targetToUpdate.shopify_order_id || targetToUpdate.id} successfully updated to 'In Transit' with Courier: Delhivery, AWB: SR-TEST-AWB-998811.`
-          );
-        } else {
-          logResult(
-            "Admin: Update Shipment & Courier Status",
-            false,
-            `Failed to patch order (${patchRes.status})`,
-            patchData.error || JSON.stringify(patchData)
-          );
-        }
-      }
-    } else {
-      logResult(
-        "Admin: Fetch Orders List",
-        false,
-        `Failed to retrieve admin orders (${ordersRes.status})`,
-        ordersData.error || JSON.stringify(ordersData)
-      );
-    }
-  } catch (err) {
-    logResult("Admin: Orders Verification", false, "Exception fetching admin orders", err.message);
-  }
-
-  // ----------------------------------------------------------------------
-  // SCENARIO 4: Customer Order Tracking Verification
-  // ----------------------------------------------------------------------
-  console.log("\n--- 4. Customer Order Tracking Check ---");
-  const testTrackId = orderIdUser1 || "ord_1058";
-  try {
-    const trackRes = await fetch(`${BASE_URL}/api/orders/track?query=${encodeURIComponent(testTrackId)}`);
-    const trackData = await trackRes.json();
-    const orderObj = trackData.order || (trackData.orders && trackData.orders[0]);
-    logResult(
-      "Customer: Order Tracking",
-      trackRes.ok && trackData.success && Boolean(orderObj),
-      `Tracked order: ${testTrackId}, Customer: ${orderObj?.customer_name || "N/A"}, Status: ${orderObj?.status || orderObj?.delivery_status || "Not Found"}`
-    );
-  } catch (err) {
-    logResult("Customer: Order Tracking", false, "Exception tracking order", err.message);
-  }
-
-  // Print Summary
-  console.log("\n==========================================================");
-  console.log("                  TEST SUMMARY RESULTS                    ");
-  console.log("==========================================================");
-  const total = reports.length;
-  const passed = reports.filter((r) => r.success).length;
-  const failed = total - passed;
-  console.log(`Total Steps: ${total} | Passed: ${passed} | Failed: ${failed}`);
-
-  if (failed > 0) {
-    console.log("\nIssues Found:");
-    reports.filter((r) => !r.success).forEach((r) => {
-      console.log(`❌ [${r.step}]: ${r.error || r.details}`);
-    });
-  } else {
-    console.log("\n🎉 ALL END-TO-END WORKFLOW TESTS PASSED PERFECTLY!");
   }
 }
 
-runEndToEndTests().catch((err) => {
-  console.error("Fatal test runner error:", err);
+async function main() {
+  console.log(`Vittal Lifestyle E2E QA Suite`);
+  console.log(`Target Storefront : ${BASE_URL}`);
+  console.log(`Target Admin      : ${ADMIN_URL}`);
+  console.log(`Create Order Mode : ${CREATE_ORDER_MODE ? "ENABLED" : "SAFE (non-destructive)"}`);
+
+  await runPhaseSmokeAndBrand();
+  await runPhaseAuthAndRbac();
+  await runPhasePayments();
+  await runPhaseWhatsApp();
+  await runPhaseLogisticsAndAdmin();
+
+  const total = results.length;
+  const passed = results.filter((r) => r.ok).length;
+  const failed = results.filter((r) => !r.ok);
+
+  console.log("\n========================================");
+  console.log(`QA SUMMARY: ${passed}/${total} checks passed (${failed.length} failed)`);
+  if (failed.length > 0) {
+    console.log("FAILED CHECKS:");
+    for (const f of failed) {
+      console.log(`  - [${f.phase}] ${f.name}: ${f.detail}`);
+    }
+    process.exit(1);
+  }
+  console.log("ALL AUTOMATED E2E CHECKS PASSED.");
+}
+
+main().catch((err) => {
+  console.error("E2E Suite Fatal Error:", err);
+  process.exit(1);
 });

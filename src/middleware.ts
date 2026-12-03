@@ -26,6 +26,8 @@ export async function middleware(req: NextRequest) {
   const isAdminSubdomain =
     host.startsWith("admin.") || host.startsWith("admin.localhost");
 
+  let rewritePath: string | null = null;
+
   // Handle Admin Subdomain (e.g. admin.vittallifestyle.com or admin.localhost)
   if (isAdminSubdomain) {
     // If accessing root "/" on admin subdomain
@@ -79,15 +81,16 @@ export async function middleware(req: NextRequest) {
 
     const firstSegment = pathname.split("/")[1];
     if (adminSections.includes(firstSegment)) {
-      url.pathname = `/admin${pathname}`;
-      return applySecurityHeaders(NextResponse.rewrite(url));
+      rewritePath = `/admin${pathname}`;
     }
   }
 
+  const effectivePathname = rewritePath || pathname;
+
   // -- 1. Protect Admin Portal Pages (/admin, /admin/*) --
-  if (pathname.startsWith("/admin")) {
+  if (effectivePathname.startsWith("/admin")) {
     // Dedicated Admin Login Page
-    if (pathname === "/admin/login") {
+    if (effectivePathname === "/admin/login") {
       const adminToken = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
       if (adminToken) {
         const session = await verifyAdminSessionToken(adminToken);
@@ -116,6 +119,11 @@ export async function middleware(req: NextRequest) {
       const res = NextResponse.redirect(url);
       res.cookies.delete(ADMIN_COOKIE_NAME);
       return applySecurityHeaders(res);
+    }
+
+    if (rewritePath) {
+      url.pathname = rewritePath;
+      return applySecurityHeaders(NextResponse.rewrite(url));
     }
 
     return applySecurityHeaders(NextResponse.next());

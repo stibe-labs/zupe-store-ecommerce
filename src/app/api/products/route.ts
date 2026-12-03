@@ -645,15 +645,17 @@ export async function POST(req: NextRequest) {
       } catch (initialErr: any) {
         const errMsg = String(initialErr?.message || "").toLowerCase();
         let migrated = false;
-        if (errMsg.includes("variant")) {
-          try {
-            await executeD1Query("ALTER TABLE products ADD COLUMN variant_label TEXT;");
-            migrated = true;
-          } catch {}
-          try {
-            await executeD1Query("ALTER TABLE products ADD COLUMN variants TEXT;");
-            migrated = true;
-          } catch {}
+        if (errMsg.includes("subcategory") || errMsg.includes("variant") || errMsg.includes("no such column") || errMsg.includes("has no column")) {
+          for (const alterSql of [
+            "ALTER TABLE products ADD COLUMN subcategory TEXT;",
+            "ALTER TABLE products ADD COLUMN variant_label TEXT;",
+            "ALTER TABLE products ADD COLUMN variants TEXT;",
+          ]) {
+            try {
+              await executeD1Query(alterSql);
+              migrated = true;
+            } catch {}
+          }
         }
         if (errMsg.includes("video_ids")) {
           try {

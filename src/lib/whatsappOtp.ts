@@ -324,7 +324,7 @@ export async function sendWhatsAppOTP(rawPhone: string): Promise<WhatsAppOTPResu
     );
 
     // 2. Fallback: Direct text message
-    const messageBody = `🛍️ *Vittal Digital Verification Code*\n\nYour one-time login code is: *${otp}*\n\nUse this code to access your Vittal Digital account. Valid for 3 minutes.\n\n_For your safety, never share this code with anyone._`;
+    const messageBody = `🛍️ *Vittal Lifestyle Verification Code*\n\nYour one-time login code is: *${otp}*\n\nUse this code to access your Vittal Lifestyle account. Valid for 3 minutes.\n\n_For your safety, never share this code with anyone._`;
 
     const response = await fetch(url, {
       method: "POST",

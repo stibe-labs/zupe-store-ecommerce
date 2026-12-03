@@ -1,8 +1,8 @@
 import crypto from "crypto";
 
 export const RAZORPAY_KEY_ID =
-  process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
   process.env.RAZORPAY_KEY_ID ||
+  process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ||
   "rzp_live_U6jG2kGmcutJwo";
 
 export const RAZORPAY_KEY_SECRET =
