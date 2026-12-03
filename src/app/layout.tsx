@@ -28,13 +28,13 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   icons: {
     icon: [
-      { url: "/favicon.ico" },
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/icon.png", sizes: "512x512", type: "image/png" },
+      { url: "/brand/vl-app-icon.png?v=vl2", sizes: "512x512", type: "image/png" },
+      { url: "/favicon-32x32.png?v=vl2", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png?v=vl2", sizes: "16x16", type: "image/png" },
+      { url: "/favicon.ico?v=vl2" },
     ],
-    shortcut: "/favicon.ico",
-    apple: "/apple-touch-icon.png",
+    shortcut: "/favicon-32x32.png?v=vl2",
+    apple: "/apple-touch-icon.png?v=vl2",
   },
 };
 
@@ -46,10 +46,11 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <link rel="icon" type="image/png" sizes="512x512" href="/brand/vl-app-icon.png?v=vl2" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=vl2" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=vl2" />
+        <link rel="shortcut icon" href="/favicon.ico?v=vl2" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=vl2" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

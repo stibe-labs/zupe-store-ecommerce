@@ -86,7 +86,7 @@ export const siteConfig: SiteConfig = {
 
   logoUrl: process.env.NEXT_PUBLIC_LOGO_URL || "/brand/vl-logo-light-bg.png",
   logoPng: process.env.NEXT_PUBLIC_LOGO_PNG || "/brand/vl-logo-light-bg.png",
-  faviconUrl: process.env.NEXT_PUBLIC_FAVICON_URL || "/favicon.ico",
+  faviconUrl: process.env.NEXT_PUBLIC_FAVICON_URL || "/favicon.ico?v=vl2",
 
   supportEmail:
     process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@vittallifestyle.com",
