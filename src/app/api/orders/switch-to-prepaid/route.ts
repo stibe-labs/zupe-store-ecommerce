@@ -5,38 +5,6 @@ import { createRazorpayOrder, getRazorpayCredentials, RAZORPAY_KEY_ID } from "@/
 
 export const dynamic = "force-dynamic";
 
-function computeCodSwitchBreakdown(order: {
-  total_amount?: number | string;
-  items?: any;
-  advance_paid?: number | string;
-  balance_due?: number | string;
-  promo_code?: string;
-}) {
-  const rawItems = Array.isArray(order.items)
-    ? order.items
-    : typeof order.items === "string"
-    ? JSON.parse(order.items || "[]")
-    : [];
-  const productSubtotal = rawItems.reduce(
-    (sum: number, it: any) => sum + (Number(it.unit_price || it.price) || 0) * (Number(it.quantity) || 1),
-    0
-  );
-
-  let originalTotal = Number(order.total_amount) || 0;
-  const codFee = (productSubtotal || originalTotal) < 500 ? 19 : 49;
-  if (productSubtotal > 0 && originalTotal <= productSubtotal && !order.promo_code) {
-    originalTotal = productSubtotal + codFee;
-  }
-  const advancePaid = Number(order.advance_paid) || codFee;
-  const doorstepBalance =
-    order.balance_due !== undefined
-      ? Number(order.balance_due)
-      : Math.max(0, originalTotal - advancePaid);
-  const discountedAmount = Math.max(1, doorstepBalance - advancePaid);
-
-  return { originalTotal, advancePaid, doorstepBalance, discountedAmount };
-}
-
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
@@ -109,8 +77,26 @@ export async function GET(req: NextRequest) {
         );
       }
 
-      const { originalTotal, advancePaid, doorstepBalance, discountedAmount } =
-        computeCodSwitchBreakdown(sfMatched as any);
+      const rawItems = Array.isArray(sfMatched.items)
+        ? sfMatched.items
+        : typeof sfMatched.items === "string"
+        ? JSON.parse(sfMatched.items || "[]")
+        : [];
+      const productSubtotal = rawItems.reduce(
+        (sum: number, it: any) => sum + (Number(it.price || it.unit_price) || 0) * (Number(it.quantity) || 1),
+        0
+      );
+
+      let originalTotal = Number(sfMatched.total_amount) || 0;
+      const codFee = (productSubtotal || originalTotal) < 500 ? 19 : 49;
+      if (productSubtotal > 0 && originalTotal <= productSubtotal) {
+        originalTotal = productSubtotal + codFee;
+      }
+      const advancePaid = Number((sfMatched as any).advance_paid) || codFee;
+      const doorstepBalance = (sfMatched as any).balance_due !== undefined
+        ? Number((sfMatched as any).balance_due)
+        : Math.max(0, originalTotal - advancePaid);
+      const discountedAmount = Math.max(1, doorstepBalance - advancePaid);
 
       return NextResponse.json({
         success: true,
@@ -153,8 +139,26 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const { originalTotal, advancePaid, doorstepBalance, discountedAmount } =
-      computeCodSwitchBreakdown(matched as any);
+    const rawItems = Array.isArray(matched.items)
+      ? matched.items
+      : typeof matched.items === "string"
+      ? JSON.parse(matched.items || "[]")
+      : [];
+    const productSubtotal = rawItems.reduce(
+      (sum: number, it: any) => sum + (Number(it.unit_price || it.price) || 0) * (Number(it.quantity) || 1),
+      0
+    );
+
+    let originalTotal = Number(matched.total_amount) || 0;
+    const codFee = (productSubtotal || originalTotal) < 500 ? 19 : 49;
+    if (productSubtotal > 0 && originalTotal <= productSubtotal) {
+      originalTotal = productSubtotal + codFee;
+    }
+    const advancePaid = Number((matched as any).advance_paid) || codFee;
+    const doorstepBalance = (matched as any).balance_due !== undefined
+      ? Number((matched as any).balance_due)
+      : Math.max(0, originalTotal - advancePaid);
+    const discountedAmount = Math.max(1, doorstepBalance - advancePaid);
 
     return NextResponse.json({
       success: true,
@@ -198,25 +202,46 @@ export async function POST(req: NextRequest) {
     }
 
     const order = await getOrderById(orderId);
-    let targetOrder: any = order;
+    let originalTotal = order ? Number(order.total_amount) : 0;
+    let orderItems: any[] = (order?.items as any[]) || [];
 
-    if (!targetOrder) {
+    if (!order) {
       const sfOrders = getOrders();
-      targetOrder = sfOrders.find((o) => o.id === orderId) || null;
+      const sfMatched = sfOrders.find((o) => o.id === orderId);
+      if (sfMatched) {
+        originalTotal = Number(sfMatched.total_amount);
+        orderItems = (sfMatched.items as any[]) || [];
+      }
     }
 
-    const rawTotal = targetOrder ? Number(targetOrder.total_amount) : 0;
-    const rawOrderItems: any[] = targetOrder?.items || [];
-
-    if (!targetOrder || (rawTotal <= 0 && (!rawOrderItems || rawOrderItems.length === 0))) {
+    if (originalTotal <= 0 && (!orderItems || orderItems.length === 0)) {
       return NextResponse.json(
         { success: false, error: "Order not found or invalid amount" },
         { status: 404 }
       );
     }
 
-    const { advancePaid, doorstepBalance, discountedAmount: payableAmount } =
-      computeCodSwitchBreakdown(targetOrder);
+    const rawItems = Array.isArray(orderItems)
+      ? orderItems
+      : typeof orderItems === "string"
+      ? JSON.parse(orderItems || "[]")
+      : [];
+    const productSubtotal = rawItems.reduce(
+      (sum: number, it: any) => sum + (Number(it.unit_price || it.price) || 0) * (Number(it.quantity) || 1),
+      0
+    );
+
+    if (productSubtotal > 0 && originalTotal <= productSubtotal) {
+      originalTotal = productSubtotal + 49;
+    }
+
+    const codFee = (productSubtotal || originalTotal) < 500 ? 19 : 49;
+    const advancePaid = Number((order as any)?.advance_paid) || codFee;
+    const doorstepBalance = (order as any)?.balance_due !== undefined
+      ? Number((order as any).balance_due)
+      : Math.max(0, originalTotal - advancePaid);
+    // Apply the COD discount from doorstep balance for switching to prepaid
+    const payableAmount = Math.max(1, doorstepBalance - advancePaid);
 
     // Initialize Razorpay order
     const rzpOrder = await createRazorpayOrder({
@@ -226,7 +251,7 @@ export async function POST(req: NextRequest) {
       notes: {
         switch_from_cod: "true",
         original_order_id: orderId,
-        discount_applied: advancePaid.toString(),
+        discount_applied: "49",
         doorstep_balance: doorstepBalance.toString(),
       },
     });

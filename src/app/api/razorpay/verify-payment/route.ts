@@ -106,12 +106,12 @@ export async function POST(req: NextRequest) {
                razorpay_payment_id = ?,
                razorpay_order_id = ?,
                total_amount = ?,
-               discount_amount = COALESCE(discount_amount, 0) + ?,
+               discount_amount = COALESCE(discount_amount, 0) + 49,
                shipping_cost = 0,
                remittance_status = 'Settled',
                net_profit = ?
            WHERE id = ? OR shopify_order_id = ?`,
-          [razorpay_payment_id, razorpay_order_id, discountedAmount, advancePaid, newNetProfit, existingOrderId, existingOrderId]
+          [razorpay_payment_id, razorpay_order_id, discountedAmount, newNetProfit, existingOrderId, existingOrderId]
         );
       } catch (d1Err) {
         console.warn("D1 update order switch error:", d1Err);
@@ -167,8 +167,8 @@ export async function POST(req: NextRequest) {
             city: (existingOrder as any)?.city || order_payload?.city || "",
             postalCode: (existingOrder as any)?.postal_code || order_payload?.postal_code || "",
             totalAmount: discountedAmount,
-            discountAmount: (existingOrder?.discount_amount || 0) + advancePaid,
-            paymentMethod: `Prepaid (Switched to Online - Saved ₹${advancePaid})`,
+            discountAmount: (existingOrder?.discount_amount || 0) + 49,
+            paymentMethod: "Prepaid (Switched to Online - Saved ₹49)",
             paymentStatus: "paid",
             items: orderItems.map((it: any) => ({
               name: it.product_name || it.name,
