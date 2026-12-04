@@ -90,6 +90,12 @@ export default function AdminInfluencersPage() {
   const [deletingLink, setDeletingLink] = useState(false);
   const [deleteLinkError, setDeleteLinkError] = useState("");
 
+  // Delete Influencer Confirmation Modal
+  const [influencerToDelete, setInfluencerToDelete] =
+    useState<InfluencerAggregatedStats | null>(null);
+  const [deletingInfluencer, setDeletingInfluencer] = useState(false);
+  const [deleteInfluencerError, setDeleteInfluencerError] = useState("");
+
   // Mark Paid Modal
   const [showMarkPaidModal, setShowMarkPaidModal] = useState<InfluencerAggregatedStats | null>(null);
   const [paymentNotes, setPaymentNotes] = useState("");
@@ -342,6 +348,36 @@ export default function AdminInfluencersPage() {
       setDeleteLinkError(err.message || "Network error while deleting link.");
     } finally {
       setDeletingLink(false);
+    }
+  };
+
+  // Handle Delete Influencer
+  const handleDeleteInfluencerConfirm = async () => {
+    if (!influencerToDelete) return;
+    setDeletingInfluencer(true);
+    setDeleteInfluencerError("");
+
+    try {
+      const res = await fetch(
+        `/api/admin/influencers?id=${encodeURIComponent(influencerToDelete.id)}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json();
+      if (data.success) {
+        setInfluencerToDelete(null);
+        setExpandedIds((prev) => {
+          const next = new Set(prev);
+          next.delete(influencerToDelete.id);
+          return next;
+        });
+        fetchInfluencers(true);
+      } else {
+        setDeleteInfluencerError(data.error || "Failed to delete influencer.");
+      }
+    } catch (err: any) {
+      setDeleteInfluencerError(err.message || "Network error while deleting influencer.");
+    } finally {
+      setDeletingInfluencer(false);
     }
   };
 
@@ -1287,6 +1323,20 @@ export default function AdminInfluencersPage() {
                                     <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
                                   )}
                                 </button>
+
+                                {/* Delete Influencer */}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setDeleteInfluencerError("");
+                                    setInfluencerToDelete(inf);
+                                  }}
+                                  title="Delete Influencer"
+                                  aria-label={`Delete influencer ${inf.name}`}
+                                  className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition-colors cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
                               </div>
                             </td>
                           </tr>
@@ -1540,6 +1590,146 @@ export default function AdminInfluencersPage() {
                   <>
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Delete Link</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 0B: DELETE INFLUENCER CONFIRMATION MODAL */}
+      {influencerToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl border border-rose-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base">
+                    Delete Influencer?
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    {influencerToDelete.name} (@{influencerToDelete.insta_id})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={deletingInfluencer}
+                onClick={() => setInfluencerToDelete(null)}
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer disabled:opacity-50"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Creator Summary */}
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-500 font-medium">Creator:</span>
+                <span className="font-bold text-slate-900">
+                  {influencerToDelete.name} (@{influencerToDelete.insta_id})
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-500 font-medium">Tracking Links:</span>
+                <span className="font-semibold text-slate-800">
+                  {influencerToDelete.links.length} link(s)
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-500 font-medium">Period Performance:</span>
+                <span className="font-semibold text-slate-800">
+                  {influencerToDelete.clicks} clicks · {influencerToDelete.orders} orders · ₹
+                  {influencerToDelete.revenue.toLocaleString("en-IN")}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-500 font-medium">Pending Payout:</span>
+                <span
+                  className={`font-bold ${
+                    influencerToDelete.pending_amount > 0 ? "text-amber-600" : "text-emerald-600"
+                  }`}
+                >
+                  ₹{influencerToDelete.pending_amount.toLocaleString("en-IN")}
+                </span>
+              </div>
+            </div>
+
+            {/* Clear Explanation of What Deleting Does */}
+            <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200/80 space-y-2 text-xs text-slate-700">
+              <p className="font-bold text-rose-900 flex items-center gap-1.5">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>What clicking &quot;Delete Influencer&quot; will do:</span>
+              </p>
+              <ul className="space-y-1.5 pl-5 list-disc text-[11px] leading-relaxed text-slate-700">
+                <li>
+                  <strong className="text-slate-900">Permanently removes this creator &amp; all links:</strong>{" "}
+                  Deletes {influencerToDelete.name} and all {influencerToDelete.links.length} tracking
+                  link(s). This cannot be undone.
+                </li>
+                <li>
+                  <strong className="text-slate-900">Deactivates all creator URLs:</strong>{" "}
+                  Anyone clicking their old <span className="font-mono">/r/...</span> links will be
+                  sent to the store homepage without recording clicks or commissions.
+                </li>
+                <li>
+                  <strong className="text-slate-900">Clears affiliate records for this creator:</strong>{" "}
+                  Removes their click logs, affiliate attributions, commission totals, and payout
+                  history from this Influencer dashboard.
+                </li>
+                <li>
+                  <strong className="text-slate-900">Customer store orders stay safe:</strong>{" "}
+                  Actual customer orders in <strong>Admin → Orders</strong> are NOT deleted or
+                  changed.
+                </li>
+              </ul>
+            </div>
+
+            {influencerToDelete.pending_amount > 0 && (
+              <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 font-medium flex items-start gap-2">
+                <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <span>
+                  This creator still has{" "}
+                  <strong>₹{influencerToDelete.pending_amount.toLocaleString("en-IN")}</strong> in
+                  unpaid pending commission, which will be removed if you delete them.
+                </span>
+              </div>
+            )}
+
+            {deleteInfluencerError && (
+              <div className="p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-xs text-rose-800 font-semibold">
+                {deleteInfluencerError}
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={deletingInfluencer}
+                onClick={() => setInfluencerToDelete(null)}
+                className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletingInfluencer}
+                onClick={handleDeleteInfluencerConfirm}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm transition-all disabled:opacity-60 cursor-pointer flex items-center gap-1.5"
+              >
+                {deletingInfluencer ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>Deleting Influencer...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete Influencer</span>
                   </>
                 )}
               </button>

@@ -385,6 +385,72 @@ export async function deleteInfluencerLink(
 }
 
 /**
+ * Deletes an influencer profile, all of their tracking links, and their affiliate tracking/payout records.
+ * Storefront customer orders in the main `orders` table are not affected.
+ */
+export async function deleteInfluencer(
+  influencerId: string
+): Promise<{ deleted: boolean; influencer?: InfluencerRecord; removedLinks: number }> {
+  await ensureInfluencerSchema();
+
+  const cleanId = influencerId.trim();
+  if (!cleanId) return { deleted: false, removedLinks: 0 };
+
+  let existing: InfluencerRecord | undefined = memoryInfluencers.find((i) => i.id === cleanId);
+  let linkIdsToRemove = new Set<string>(
+    memoryLinks.filter((l) => l.influencer_id === cleanId).map((l) => l.id)
+  );
+
+  try {
+    const rows = await executeD1Query<InfluencerRecord>(
+      `SELECT * FROM influencers WHERE id = ? LIMIT 1`,
+      [cleanId]
+    );
+    if (rows && rows.length > 0) {
+      existing = rows[0];
+    }
+
+    const linkRows = await executeD1Query<{ id: string }>(
+      `SELECT id FROM influencer_links WHERE influencer_id = ?`,
+      [cleanId]
+    );
+    if (linkRows) {
+      for (const lr of linkRows) linkIdsToRemove.add(lr.id);
+    }
+  } catch (err) {
+    console.warn("D1 lookup error in deleteInfluencer:", err);
+  }
+
+  if (!existing) {
+    return { deleted: false, removedLinks: 0 };
+  }
+
+  // Remove from memory fallbacks
+  memoryInfluencers = memoryInfluencers.filter((i) => i.id !== cleanId);
+  memoryLinks = memoryLinks.filter((l) => l.influencer_id !== cleanId);
+  memoryClicks = memoryClicks.filter(
+    (c) => c.influencer_id !== cleanId && !linkIdsToRemove.has(c.link_id)
+  );
+  memoryOrders = memoryOrders.filter(
+    (o) => o.influencer_id !== cleanId && !linkIdsToRemove.has(o.link_id)
+  );
+  memoryPayments = memoryPayments.filter((p) => p.influencer_id !== cleanId);
+
+  try {
+    await executeD1Query(`DELETE FROM influencer_clicks WHERE influencer_id = ?`, [cleanId]);
+    await executeD1Query(`DELETE FROM influencer_orders WHERE influencer_id = ?`, [cleanId]);
+    await executeD1Query(`DELETE FROM influencer_payments WHERE influencer_id = ?`, [cleanId]);
+    await executeD1Query(`DELETE FROM influencer_links WHERE influencer_id = ?`, [cleanId]);
+    await executeD1Query(`DELETE FROM influencers WHERE id = ?`, [cleanId]);
+  } catch (err) {
+    console.error("Failed to delete influencer from D1:", err);
+    throw err;
+  }
+
+  return { deleted: true, influencer: existing, removedLinks: linkIdsToRemove.size };
+}
+
+/**
  * Updates an influencer profile (name, insta_id, notes, product_cost, commission, active status).
  */
 export async function updateInfluencer(
