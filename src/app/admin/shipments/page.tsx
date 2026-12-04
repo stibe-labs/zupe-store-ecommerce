@@ -32,6 +32,7 @@ export default function AdminShipmentsPage() {
   const [editCourier, setEditCourier] = useState("Delhivery");
   const [editAWB, setEditAWB] = useState("");
   const [editNDR, setEditNDR] = useState("None");
+  const [editShippingCost, setEditShippingCost] = useState("0");
   const [isSaving, setIsSaving] = useState(false);
   const [modalMsg, setModalMsg] = useState<{ text: string; type: "success" | "error" } | null>(null);
 
@@ -60,6 +61,7 @@ export default function AdminShipmentsPage() {
       setEditCourier(selectedShipment.courier_partner || "Delhivery");
       setEditAWB(selectedShipment.shiprocket_awb || "");
       setEditNDR(selectedShipment.ndr_status || "None");
+      setEditShippingCost(String(Number(selectedShipment.shipping_cost) || 0));
       setModalMsg(null);
 
       document.body.classList.add("modal-open");
@@ -88,6 +90,7 @@ export default function AdminShipmentsPage() {
           courier_partner: editCourier,
           shiprocket_awb: editAWB,
           ndr_status: editNDR,
+          shipping_cost: Math.max(0, Number(editShippingCost) || 0),
         }),
       });
       const data = await res.json();
@@ -125,6 +128,7 @@ export default function AdminShipmentsPage() {
         setEditAWB(data.awb);
         setEditDeliveryStatus(data.delivery_status || "In Transit");
         if (data.courier) setEditCourier(data.courier);
+        if (data.shipping_cost !== undefined) setEditShippingCost(String(data.shipping_cost));
 
         // Update in orders list
         setOrders((prev) =>
@@ -135,6 +139,7 @@ export default function AdminShipmentsPage() {
                   shiprocket_awb: data.awb,
                   tracking_number: data.awb,
                   courier_partner: data.courier || o.courier_partner,
+                  ...(data.shipping_cost !== undefined ? { shipping_cost: data.shipping_cost } : {}),
                   delivery_status: data.delivery_status || "In Transit",
                   status: data.delivery_status || "In Transit",
                 }
@@ -150,6 +155,7 @@ export default function AdminShipmentsPage() {
                   shiprocket_awb: data.awb,
                   tracking_number: data.awb,
                   courier_partner: data.courier || prev.courier_partner,
+                  ...(data.shipping_cost !== undefined ? { shipping_cost: data.shipping_cost } : {}),
                   delivery_status: data.delivery_status || "In Transit",
                   status: data.delivery_status || "In Transit",
                 }
@@ -425,7 +431,32 @@ export default function AdminShipmentsPage() {
                         )}
                       </td>
                       <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
-                        ₹{item.shipping_cost}
+                        {(() => {
+                          const hasValidAwb = Boolean(
+                            item.shiprocket_awb &&
+                              !item.shiprocket_awb.includes("PENDING") &&
+                              !item.shiprocket_awb.startsWith("SR-AWB-")
+                          );
+                          const isDispatched =
+                            hasValidAwb ||
+                            (Boolean(item.delivery_status) && item.delivery_status !== "Processing") ||
+                            (Boolean(item.courier_partner) && item.courier_partner !== "Awaiting Dispatch");
+
+                          if (!isDispatched) {
+                            return (
+                              <span
+                                className="text-slate-400 font-medium text-xs"
+                                title="Freight fee updates once shipped / AWB is assigned in Shiprocket"
+                              >
+                                Pending
+                              </span>
+                            );
+                          }
+                          if (!item.shipping_cost || Number(item.shipping_cost) <= 0) {
+                            return <span className="text-slate-400 font-medium">—</span>;
+                          }
+                          return `₹${Number(item.shipping_cost).toLocaleString("en-IN")}`;
+                        })()}
                       </td>
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
@@ -567,6 +598,21 @@ export default function AdminShipmentsPage() {
                   onChange={(e) => setEditAWB(e.target.value)}
                   placeholder="e.g. DEL-82910384"
                   className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  Freight Fee (₹)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={editShippingCost}
+                  onChange={(e) => setEditShippingCost(e.target.value)}
+                  placeholder="0"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
                 />
               </div>
 

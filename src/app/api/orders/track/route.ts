@@ -147,7 +147,7 @@ export async function GET(req: NextRequest) {
         guest_email: so.customer_email,
         total_amount: so.total_amount,
         product_cost: Math.round(so.total_amount * 0.45),
-        shipping_cost: 80,
+        shipping_cost: 0,
         rto_shipping_charge: 0,
         ad_spend_attributed: 120,
         net_profit: Math.round(so.total_amount * 0.35),

@@ -1270,7 +1270,13 @@ function AdminOrdersContent() {
                         <td className="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">
                           <span>Cost: ₹{ord.product_cost}</span>
                           <span className="block text-[11px] text-slate-400">
-                            Ship: ₹{ord.shipping_cost}
+                            {Boolean(
+                              ord.shiprocket_awb &&
+                                !ord.shiprocket_awb.includes("PENDING") &&
+                                !ord.shiprocket_awb.startsWith("SR-AWB-")
+                            ) || (Boolean(ord.delivery_status) && ord.delivery_status !== "Processing")
+                              ? `Ship: ₹${ord.shipping_cost || 0}`
+                              : "Ship: Pending"}
                           </span>
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">

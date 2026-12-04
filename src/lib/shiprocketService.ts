@@ -7,10 +7,37 @@ export interface ShiprocketAWBResult {
   awb?: string;
   courier?: string;
   shipmentId?: string | number;
+  shipping_cost?: number;
   delivery_status?: string;
   isSimulated?: boolean;
   message?: string;
   error?: string;
+}
+
+/**
+ * Extracts real courier freight charge from Shiprocket API / webhook payloads.
+ */
+function extractShiprocketFreight(source: any): number | undefined {
+  if (!source || typeof source !== "object") return undefined;
+  const candidates = [
+    source.freight_charges,
+    source.freight_charge,
+    source.applied_weight_amount,
+    source.courier_freight,
+    source.total_freight,
+    source.shipping_charges_courier,
+    source.freight,
+    source.rate,
+    source.charge,
+  ];
+  for (const raw of candidates) {
+    if (raw === undefined || raw === null || raw === "") continue;
+    const num = Number(raw);
+    if (Number.isFinite(num) && num > 0) {
+      return Math.round(num * 100) / 100;
+    }
+  }
+  return undefined;
 }
 
 export interface LiveTrackingCheckpoint {
@@ -391,6 +418,7 @@ export async function dispatchShiprocketOrder(
         const awbData = (await awbRes.json()) as any;
         const awbCode = awbData?.response?.data?.awb_code;
         const courierName = awbData?.response?.data?.courier_name;
+        const freightCost = extractShiprocketFreight(awbData?.response?.data);
 
         if (awbCode) {
           await executeD1Query(
@@ -398,21 +426,33 @@ export async function dispatchShiprocketOrder(
              SET shiprocket_awb = ?,
                  tracking_number = ?,
                  courier_partner = ?,
+                 shipping_cost = COALESCE(NULLIF(?, 0), shipping_cost),
                  delivery_status = 'Processing',
                  status = 'Processing'
              WHERE id = ? OR shopify_order_id = ?;`,
-            [awbCode, awbCode, courierName || "", order.id, (order as any).shopify_order_id || order.id]
+            [
+              awbCode,
+              awbCode,
+              courierName || "",
+              freightCost || 0,
+              order.id,
+              (order as any).shopify_order_id || order.id,
+            ]
           );
 
           (order as any).shiprocket_awb = awbCode;
           (order as any).tracking_number = awbCode;
           (order as any).courier_partner = courierName;
+          if (freightCost && freightCost > 0) {
+            (order as any).shipping_cost = freightCost;
+          }
 
           return {
             success: true,
             awb: awbCode,
             courier: courierName,
             shipmentId,
+            shipping_cost: freightCost,
             delivery_status: "Processing",
             isSimulated: false,
             message: `Live AWB ${awbCode} generated via ${courierName}. Ready for dispatch.`,
@@ -463,6 +503,7 @@ export async function syncShiprocketOrderById(orderId: string): Promise<{
   success: boolean;
   awb?: string;
   courier?: string;
+  shipping_cost?: number;
   status?: string;
   delivery_status?: string;
   message: string;
@@ -520,6 +561,32 @@ export async function syncShiprocketOrderById(orderId: string): Promise<{
     const rawStatus = (shipment?.current_status || srOrder?.status || "").toString().trim();
     const statusCode = shipment?.current_status_id || srOrder?.status_code;
 
+    let freightCost =
+      extractShiprocketFreight(shipment) ??
+      extractShiprocketFreight(srOrder?.others);
+
+    // If AWB is assigned and freight wasn't on the order summary, query the shipment details endpoint
+    if (awbCode && !awbCode.startsWith("SR-AWB-") && !freightCost && shipment?.id) {
+      try {
+        const shipRes = await fetch(
+          `https://apiv2.shiprocket.in/v1/external/shipments/${shipment.id}`,
+          {
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            signal: AbortSignal.timeout(5000),
+          }
+        );
+        if (shipRes.ok) {
+          const shipData = (await shipRes.json()) as any;
+          freightCost = extractShiprocketFreight(shipData?.data || shipData);
+        }
+      } catch {
+        // Non-fatal
+      }
+    }
+
     const mapped = mapShiprocketStatus(rawStatus, statusCode);
 
     if (awbCode && !awbCode.startsWith("SR-AWB-")) {
@@ -529,10 +596,20 @@ export async function syncShiprocketOrderById(orderId: string): Promise<{
            SET shiprocket_awb = ?,
                tracking_number = ?,
                courier_partner = ?,
+               shipping_cost = COALESCE(NULLIF(?, 0), shipping_cost),
                delivery_status = ?,
                status = ?
            WHERE id = ? OR shopify_order_id = ?;`,
-          [awbCode, awbCode, courierName, mapped.deliveryStatus, mapped.orderStatus, cleanId, cleanId]
+          [
+            awbCode,
+            awbCode,
+            courierName,
+            freightCost || 0,
+            mapped.deliveryStatus,
+            mapped.orderStatus,
+            cleanId,
+            cleanId,
+          ]
         );
       } catch (dbErr) {
         console.warn("Could not sync Shiprocket order to D1:", dbErr);
@@ -543,6 +620,7 @@ export async function syncShiprocketOrderById(orderId: string): Promise<{
         await updateERPOrder(cleanId, {
           shiprocket_awb: awbCode,
           courier_partner: courierName,
+          ...(freightCost && freightCost > 0 ? { shipping_cost: freightCost } : {}),
           delivery_status: mapped.deliveryStatus,
           status: mapped.orderStatus,
         });
@@ -554,6 +632,7 @@ export async function syncShiprocketOrderById(orderId: string): Promise<{
         success: true,
         awb: awbCode,
         courier: courierName,
+        shipping_cost: freightCost,
         status: rawStatus,
         delivery_status: mapped.deliveryStatus,
         message: `Synced with Shiprocket: Courier ${courierName}, AWB ${awbCode}, Status ${mapped.deliveryStatus}`,
@@ -872,6 +951,10 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
   if (awb && !targetOrder.shiprocket_awb) {
     updates.shiprocket_awb = awb;
   }
+  const webhookFreight = extractShiprocketFreight(payload);
+  if (webhookFreight && webhookFreight > 0) {
+    updates.shipping_cost = webhookFreight;
+  }
 
   // Handle NDR
   if (mapped.isNDR) {
@@ -988,7 +1071,7 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
 
         // Recalculate net profit on RTO:
         // Net profit = 0 (revenue lost) - forward freight - RTO charge - ad spend + supplier credit
-        const shipCost = targetOrder.shipping_cost || 75;
+        const shipCost = updates.shipping_cost ?? (Number(targetOrder.shipping_cost) || 0);
         const rtoCharge = targetOrder.rto_shipping_charge || 65;
         const adSpend = targetOrder.ad_spend_attributed || 0;
         updates.net_profit = 0 - shipCost - rtoCharge - adSpend + creditAmount;
@@ -1070,6 +1153,9 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
     if (!ord.shiprocket_awb) continue;
 
     if (!isMock) {
+      if (!ord.shipping_cost || Number(ord.shipping_cost) <= 0) {
+        await syncShiprocketOrderById(ord.id).catch(() => {});
+      }
       // Live Shiprocket Tracking API
       try {
         const trackUrl = `https://apiv2.shiprocket.in/v1/external/courier/track/awb/${ord.shiprocket_awb}`;

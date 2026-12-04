@@ -1086,7 +1086,7 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     : Math.round(total * 0.42);
   const shipCost = orderData.shipping_cost !== undefined
     ? Number(orderData.shipping_cost)
-    : 75;
+    : 0;
   const rtoCharge = Number(orderData.rto_shipping_charge || 0);
   const adSpend = orderData.ad_spend_attributed !== undefined
     ? Number(orderData.ad_spend_attributed)
@@ -1720,7 +1720,15 @@ export async function getDashboardKPIs(
   const deliveredOrders = deliveredOrdList.length;
   const ndrOrders = orders.filter((o) => o.delivery_status === "NDR").length;
   const rtoOrders = orders.filter((o) => o.delivery_status === "RTO Delivered" || o.delivery_status === "RTO Initiated" || o.delivery_status === "RTO In Transit").length;
-  const isOrderDispatched = (o: any) => o.status !== "Cancelled";
+  const isOrderDispatched = (o: any) =>
+    o.status !== "Cancelled" &&
+    o.delivery_status !== "Cancelled" &&
+    (Boolean(
+      o.shiprocket_awb &&
+        !String(o.shiprocket_awb).startsWith("SR-AWB-") &&
+        !String(o.shiprocket_awb).includes("PENDING")
+    ) ||
+      (Boolean(o.delivery_status) && o.delivery_status !== "Processing"));
 
   // Delivered-Only Realized Profit Formula:
   // Revenue = Delivered orders only (RTO earned ₹0)
