@@ -829,6 +829,92 @@ export async function addRemittance(payload: {
 // ==========================================
 // 5. ORDERS & 360 TRACKING SERVICES
 // ==========================================
+function matchesERPOrderFilters(
+  o: ERPOrder,
+  filters?: {
+    delivery_status?: string;
+    payment_method?: string;
+    courier_partner?: string;
+    search?: string;
+    whatsapp_status?: string;
+  }
+): boolean {
+  if (!filters) return true;
+
+  if (filters.whatsapp_status && filters.whatsapp_status !== "all") {
+    if (o.whatsapp_confirm_status !== filters.whatsapp_status) return false;
+  }
+
+  if (filters.delivery_status && filters.delivery_status !== "all") {
+    if (filters.delivery_status === "Pending WhatsApp") {
+      if (o.whatsapp_confirm_status !== "pending_whatsapp") return false;
+    } else if (filters.delivery_status === "NDR") {
+      const isNdr =
+        o.delivery_status === "NDR" ||
+        o.status === "NDR" ||
+        (Boolean(o.ndr_status) && o.ndr_status !== "None" && o.ndr_status !== "-");
+      if (!isNdr) return false;
+    } else if (filters.delivery_status === "RTO Delivered" || filters.delivery_status === "RTO") {
+      const isRto =
+        o.delivery_status?.toLowerCase().includes("rto") ||
+        o.status?.toLowerCase().includes("rto") ||
+        (Boolean(o.rto_status) && o.rto_status !== "None" && o.rto_status !== "-");
+      if (!isRto) return false;
+    } else if (
+      o.delivery_status !== filters.delivery_status &&
+      o.status !== filters.delivery_status
+    ) {
+      return false;
+    }
+  }
+
+  if (filters.payment_method && filters.payment_method !== "all") {
+    const pm = (o.payment_method || "").toLowerCase();
+    const ps = (o.payment_status || "").toLowerCase();
+    const isCodMethod = pm.includes("cod") || pm.includes("cash on delivery");
+
+    if (filters.payment_method === "Prepaid") {
+      const isPrepaidMethod =
+        !isCodMethod &&
+        (pm.includes("prepaid") ||
+          pm.includes("upi") ||
+          pm.includes("online") ||
+          pm.includes("card") ||
+          pm.includes("razorpay") ||
+          pm.includes("net"));
+      if (!isPrepaidMethod) return false;
+    } else if (
+      filters.payment_method === "COD" ||
+      filters.payment_method.toLowerCase().includes("cash")
+    ) {
+      if (!isCodMethod) return false;
+    } else if (filters.payment_method === "Refunded") {
+      if (ps !== "refunded") return false;
+    } else if (o.payment_method !== filters.payment_method) {
+      return false;
+    }
+  }
+
+  if (filters.courier_partner && filters.courier_partner !== "all") {
+    const cp = (o.courier_partner || "").toLowerCase();
+    if (!cp.includes(filters.courier_partner.toLowerCase())) return false;
+  }
+
+  if (filters.search && filters.search.trim()) {
+    const s = filters.search.trim().toLowerCase();
+    const matched =
+      o.id.toLowerCase().includes(s) ||
+      o.shopify_order_id.toLowerCase().includes(s) ||
+      o.customer_name.toLowerCase().includes(s) ||
+      (o.customer_phone && o.customer_phone.toLowerCase().includes(s)) ||
+      (o.guest_email && o.guest_email.toLowerCase().includes(s)) ||
+      (o.shiprocket_awb && o.shiprocket_awb.toLowerCase().includes(s));
+    if (!matched) return false;
+  }
+
+  return true;
+}
+
 export async function getERPOrders(filters?: {
   delivery_status?: string;
   payment_method?: string;
@@ -859,76 +945,34 @@ export async function getERPOrders(filters?: {
     }
     if (filters?.payment_method && filters.payment_method !== "all") {
       if (filters.payment_method === "Prepaid") {
-        sql += " AND (payment_method = 'Prepaid' OR payment_method LIKE '%UPI%' OR payment_method = 'Credit Card' OR payment_method = 'Online')";
+        sql +=
+          " AND LOWER(COALESCE(payment_method, '')) NOT LIKE '%cod%' AND LOWER(COALESCE(payment_method, '')) NOT LIKE '%cash on delivery%' AND (LOWER(COALESCE(payment_method, '')) LIKE '%prepaid%' OR LOWER(COALESCE(payment_method, '')) LIKE '%upi%' OR LOWER(COALESCE(payment_method, '')) LIKE '%online%' OR LOWER(COALESCE(payment_method, '')) LIKE '%card%' OR LOWER(COALESCE(payment_method, '')) LIKE '%razorpay%' OR LOWER(COALESCE(payment_method, '')) LIKE '%net%')";
       } else if (filters.payment_method === "COD" || filters.payment_method.toLowerCase().includes("cash")) {
-        sql += " AND (payment_method = 'COD' OR payment_method LIKE '%Cash on Delivery%')";
+        sql += " AND (LOWER(COALESCE(payment_method, '')) LIKE '%cod%' OR LOWER(COALESCE(payment_method, '')) LIKE '%cash on delivery%')";
       } else if (filters.payment_method === "Refunded") {
-        sql += " AND (payment_status = 'Refunded' OR payment_status = 'refunded')";
+        sql += " AND LOWER(COALESCE(payment_status, '')) = 'refunded'";
       } else {
         sql += " AND payment_method = ?";
         params.push(filters.payment_method);
       }
     }
     if (filters?.courier_partner && filters.courier_partner !== "all") {
-      sql += " AND courier_partner = ?";
-      params.push(filters.courier_partner);
+      sql += " AND LOWER(COALESCE(courier_partner, '')) LIKE ?";
+      params.push(`%${filters.courier_partner.trim().toLowerCase()}%`);
     }
     if (filters?.search && filters.search.trim()) {
-      sql += " AND (id LIKE ? OR shopify_order_id LIKE ? OR customer_name LIKE ? OR shiprocket_awb LIKE ? OR customer_phone LIKE ?)";
+      sql += " AND (id LIKE ? OR shopify_order_id LIKE ? OR customer_name LIKE ? OR shiprocket_awb LIKE ? OR customer_phone LIKE ? OR guest_email LIKE ?)";
       const term = `%${filters.search.trim()}%`;
-      params.push(term, term, term, term, term);
+      params.push(term, term, term, term, term, term);
     }
     sql += " ORDER BY created_at DESC";
 
     const rows = await executeD1Query<ERPOrder>(sql, params);
     if (rows && rows.length > 0) {
       const d1Ids = new Set(rows.map((r) => r.id));
-      let memoryOnly = inMemoryERPOrders.filter((m) => !d1Ids.has(m.id));
-
-      if (filters?.delivery_status && filters.delivery_status !== "all") {
-        if (filters.delivery_status === "NDR") {
-          memoryOnly = memoryOnly.filter(
-            (o) =>
-              o.delivery_status === "NDR" ||
-              o.status === "NDR" ||
-              (Boolean(o.ndr_status) && o.ndr_status !== "None" && o.ndr_status !== "-")
-          );
-        } else if (filters.delivery_status === "RTO Delivered" || filters.delivery_status === "RTO") {
-          memoryOnly = memoryOnly.filter(
-            (o) =>
-              o.delivery_status?.toLowerCase().includes("rto") ||
-              o.status?.toLowerCase().includes("rto") ||
-              (Boolean(o.rto_status) && o.rto_status !== "None" && o.rto_status !== "-")
-          );
-        } else {
-          memoryOnly = memoryOnly.filter(
-            (o) => o.delivery_status === filters.delivery_status || o.status === filters.delivery_status
-          );
-        }
-      }
-      if (filters?.payment_method && filters.payment_method !== "all") {
-        if (filters.payment_method === "Prepaid") {
-          memoryOnly = memoryOnly.filter((o) => o.payment_method !== "COD");
-        } else if (filters.payment_method === "Refunded") {
-          memoryOnly = memoryOnly.filter((o) => o.payment_status?.toLowerCase() === "refunded");
-        } else {
-          memoryOnly = memoryOnly.filter((o) => o.payment_method === filters.payment_method);
-        }
-      }
-      if (filters?.courier_partner && filters.courier_partner !== "all") {
-        memoryOnly = memoryOnly.filter((o) => o.courier_partner === filters.courier_partner);
-      }
-      if (filters?.search && filters.search.trim()) {
-        const s = filters.search.toLowerCase();
-        memoryOnly = memoryOnly.filter(
-          (o) =>
-            o.id.toLowerCase().includes(s) ||
-            o.shopify_order_id.toLowerCase().includes(s) ||
-            o.customer_name.toLowerCase().includes(s) ||
-            (o.customer_phone && o.customer_phone.toLowerCase().includes(s)) ||
-            (o.shiprocket_awb && o.shiprocket_awb.toLowerCase().includes(s))
-        );
-      }
+      const memoryOnly = inMemoryERPOrders.filter(
+        (m) => !d1Ids.has(m.id) && matchesERPOrderFilters(m, filters)
+      );
 
       const combined = [...rows, ...memoryOnly].map((row) => {
         let items = row.items;
@@ -972,57 +1016,7 @@ export async function getERPOrders(filters?: {
     console.warn("D1 getERPOrders fallback:", err);
   }
 
-  let res = [...inMemoryERPOrders];
-  if (filters?.whatsapp_status && filters.whatsapp_status !== "all") {
-    res = res.filter((o) => o.whatsapp_confirm_status === filters.whatsapp_status);
-  }
-  if (filters?.delivery_status && filters.delivery_status !== "all") {
-    if (filters.delivery_status === "Pending WhatsApp") {
-      res = res.filter((o) => o.whatsapp_confirm_status === "pending_whatsapp");
-    } else if (filters.delivery_status === "NDR") {
-      res = res.filter(
-        (o) =>
-          o.delivery_status === "NDR" ||
-          o.status === "NDR" ||
-          (Boolean(o.ndr_status) && o.ndr_status !== "None" && o.ndr_status !== "-")
-      );
-    } else if (filters.delivery_status === "RTO Delivered" || filters.delivery_status === "RTO") {
-      res = res.filter(
-        (o) =>
-          o.delivery_status?.toLowerCase().includes("rto") ||
-          o.status?.toLowerCase().includes("rto") ||
-          (Boolean(o.rto_status) && o.rto_status !== "None" && o.rto_status !== "-")
-      );
-    } else {
-      res = res.filter(
-        (o) => o.delivery_status === filters.delivery_status || o.status === filters.delivery_status
-      );
-    }
-  }
-  if (filters?.payment_method && filters.payment_method !== "all") {
-    if (filters.payment_method === "Prepaid") {
-      res = res.filter((o) => o.payment_method !== "COD");
-    } else if (filters.payment_method === "Refunded") {
-      res = res.filter((o) => o.payment_status?.toLowerCase() === "refunded");
-    } else {
-      res = res.filter((o) => o.payment_method === filters.payment_method);
-    }
-  }
-  if (filters?.courier_partner && filters.courier_partner !== "all") {
-    res = res.filter((o) => o.courier_partner === filters.courier_partner);
-  }
-  if (filters?.search && filters.search.trim()) {
-    const s = filters.search.toLowerCase();
-    res = res.filter(
-      (o) =>
-        o.id.toLowerCase().includes(s) ||
-        o.shopify_order_id.toLowerCase().includes(s) ||
-        o.customer_name.toLowerCase().includes(s) ||
-        (o.customer_phone && o.customer_phone.toLowerCase().includes(s)) ||
-        (o.shiprocket_awb && o.shiprocket_awb.toLowerCase().includes(s))
-    );
-  }
-  return res;
+  return inMemoryERPOrders.filter((o) => matchesERPOrderFilters(o, filters));
 }
 
 export function registerERPOrderInMemory(order: ERPOrder) {
