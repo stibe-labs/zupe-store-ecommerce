@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
         : Math.max(0, Number(existingOrder?.total_amount || 0) - advancePaid);
       const discountedAmount = Number(
         order_payload.discounted_amount ||
-          (existingOrder ? Math.max(1, doorstepDue - advancePaid) : 0)
+        (existingOrder ? Math.max(1, doorstepDue - advancePaid) : 0)
       );
 
       const prodCost = Number(existingOrder?.product_cost || 0);
@@ -127,7 +127,7 @@ export async function POST(req: NextRequest) {
           whatsapp_confirm_status: "confirmed",
           total_amount: discountedAmount,
         });
-      } catch {}
+      } catch { }
 
       const custName = existingOrder?.customer_name || order_payload.customer_name || "Customer";
       const custPhone = existingOrder?.customer_phone || order_payload.customer_phone || "";
@@ -331,21 +331,9 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Push prepaid order to Shiprocket as 'NEW' so it appears on Shiprocket dashboard with "Ship Now" button
-    let liveAwb: string | undefined;
-    let liveCourier: string | undefined;
+    // Orders stay in Processing without auto-pushing to Shiprocket; admin pushes manually from Shipments
     if (!isCodPartial) {
       try {
-        const { dispatchShiprocketOrder } = await import("@/lib/shiprocketService");
-        const dispatchResult = await dispatchShiprocketOrder(newOrder);
-        if (dispatchResult.success && dispatchResult.awb && !dispatchResult.isSimulated) {
-          liveAwb = dispatchResult.awb;
-          liveCourier = dispatchResult.courier;
-          (newOrder as any).shiprocket_awb = liveAwb;
-          (newOrder as any).tracking_number = liveAwb;
-          (newOrder as any).courier_partner = liveCourier;
-        }
-
         (newOrder as any).delivery_status = "Processing";
         newOrder.order_status = "processing";
 
@@ -355,12 +343,9 @@ export async function POST(req: NextRequest) {
           whatsapp_token_used: false,
           status: "Processing",
           delivery_status: "Processing",
-          shiprocket_awb: liveAwb || "",
-          tracking_number: liveAwb || "",
-          courier_partner: liveCourier || "",
         });
-      } catch (dispatchErr) {
-        console.warn("[Verify Payment] Shiprocket push error:", dispatchErr);
+      } catch (erpErr) {
+        console.warn("[Verify Payment] ERP processing status update error:", erpErr);
       }
     }
 

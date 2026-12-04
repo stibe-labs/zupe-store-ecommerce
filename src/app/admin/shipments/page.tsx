@@ -15,6 +15,7 @@ import {
   X,
   RefreshCw,
   Zap,
+  Send,
 } from "lucide-react";
 import { ERPOrder } from "@/lib/erpStore";
 
@@ -26,7 +27,9 @@ export default function AdminShipmentsPage() {
   const [statusFilter, setStatusFilter] = useState("all");
 
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isPushingShiprocket, setIsPushingShiprocket] = useState<string | null>(null);
   const [isGeneratingAWB, setIsGeneratingAWB] = useState<string | null>(null);
+  const [pageNotice, setPageNotice] = useState<{ text: string; type: "success" | "error" } | null>(null);
   const [selectedShipment, setSelectedShipment] = useState<ERPOrder | null>(null);
   const [editDeliveryStatus, setEditDeliveryStatus] = useState("In Transit");
   const [editCourier, setEditCourier] = useState("Delhivery");
@@ -107,6 +110,53 @@ export default function AdminShipmentsPage() {
       setModalMsg({ text: err.message || "Network error", type: "error" });
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handlePushToShiprocket = async (orderId: string) => {
+    setIsPushingShiprocket(orderId);
+    setPageNotice(null);
+    try {
+      const res = await fetch("/api/admin/sync/shiprocket", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "push_order",
+          order_id: orderId,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setOrders((prev) =>
+          prev.map((o) =>
+            o.id === orderId
+              ? {
+                  ...o,
+                  ...(data.shipmentId ? { shiprocket_shipment_id: String(data.shipmentId) } : {}),
+                  ...(data.awb ? { shiprocket_awb: data.awb, tracking_number: data.awb } : {}),
+                  ...(data.courier ? { courier_partner: data.courier } : {}),
+                  ...(data.shipping_cost !== undefined ? { shipping_cost: data.shipping_cost } : {}),
+                }
+              : o
+          )
+        );
+        setPageNotice({
+          text: data.message || "Order pushed to Shiprocket successfully!",
+          type: "success",
+        });
+      } else {
+        setPageNotice({
+          text: data.error || data.message || "Failed to push order to Shiprocket",
+          type: "error",
+        });
+      }
+    } catch (err: any) {
+      setPageNotice({
+        text: err.message || "Network error while pushing to Shiprocket",
+        type: "error",
+      });
+    } finally {
+      setIsPushingShiprocket(null);
     }
   };
 
@@ -264,6 +314,33 @@ export default function AdminShipmentsPage() {
           </div>
 
           {/* Filters Bar */}
+          {pageNotice && (
+            <div
+              className={`p-3.5 rounded-2xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 ${
+                pageNotice.type === "success"
+                  ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                  : "bg-rose-50 text-rose-800 border-rose-200"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                {pageNotice.type === "success" ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                ) : (
+                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                )}
+                <span>{pageNotice.text}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPageNotice(null)}
+                className="p-1 rounded-lg hover:bg-black/5 cursor-pointer"
+                aria-label="Dismiss notice"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
           <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
             <div className="relative w-full md:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -439,8 +516,7 @@ export default function AdminShipmentsPage() {
                           );
                           const isDispatched =
                             hasValidAwb ||
-                            (Boolean(item.delivery_status) && item.delivery_status !== "Processing") ||
-                            (Boolean(item.courier_partner) && item.courier_partner !== "Awaiting Dispatch");
+                            (Boolean(item.delivery_status) && item.delivery_status !== "Processing");
 
                           if (!isDispatched) {
                             return (
@@ -460,26 +536,52 @@ export default function AdminShipmentsPage() {
                       </td>
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
-                          {(!item.shiprocket_awb || item.shiprocket_awb.includes("PENDING")) && (
-                            <button
-                              type="button"
-                              onClick={() => handleGenerateAWB(item.id, item.courier_partner)}
-                              disabled={isGeneratingAWB === item.id}
-                              className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold rounded-lg transition-all flex items-center gap-1 disabled:opacity-50"
-                              title="Generate Shiprocket AWB"
-                            >
-                              {isGeneratingAWB === item.id ? (
-                                <RefreshCw className="w-3 h-3 animate-spin" />
+                          {(!item.shiprocket_awb || item.shiprocket_awb.includes("PENDING") || item.shiprocket_awb.startsWith("SR-AWB-")) && (
+                            <>
+                              {!item.shiprocket_shipment_id ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handlePushToShiprocket(item.id)}
+                                  disabled={isPushingShiprocket === item.id || isGeneratingAWB === item.id}
+                                  className="px-2.5 py-1 bg-orange-50 hover:bg-orange-100 text-[#FF7A00] border border-orange-200 text-xs font-semibold rounded-lg transition-all flex items-center gap-1 disabled:opacity-50 cursor-pointer"
+                                  title="Push order to Shiprocket dashboard (manual courier selection)"
+                                >
+                                  {isPushingShiprocket === item.id ? (
+                                    <RefreshCw className="w-3 h-3 animate-spin" />
+                                  ) : (
+                                    <Send className="w-3 h-3" />
+                                  )}
+                                  <span>{isPushingShiprocket === item.id ? "Pushing..." : "Push to Shiprocket"}</span>
+                                </button>
                               ) : (
-                                <Zap className="w-3 h-3 text-amber-600" />
+                                <span
+                                  className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold inline-flex items-center gap-1"
+                                  title={`Shiprocket Shipment ID: ${item.shiprocket_shipment_id}`}
+                                >
+                                  <CheckCircle2 className="w-3 h-3" />
+                                  <span>Pushed</span>
+                                </span>
                               )}
-                              <span>AWB</span>
-                            </button>
+                              <button
+                                type="button"
+                                onClick={() => handleGenerateAWB(item.id, item.courier_partner)}
+                                disabled={isGeneratingAWB === item.id || isPushingShiprocket === item.id}
+                                className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold rounded-lg transition-all flex items-center gap-1 disabled:opacity-50 cursor-pointer"
+                                title="Generate Shiprocket AWB"
+                              >
+                                {isGeneratingAWB === item.id ? (
+                                  <RefreshCw className="w-3 h-3 animate-spin" />
+                                ) : (
+                                  <Zap className="w-3 h-3 text-amber-600" />
+                                )}
+                                <span>AWB</span>
+                              </button>
+                            </>
                           )}
                           <button
                             type="button"
                             onClick={() => setSelectedShipment(item)}
-                            className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-lg transition-all"
+                            className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-lg transition-all cursor-pointer"
                           >
                             Update
                           </button>

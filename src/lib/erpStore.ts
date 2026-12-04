@@ -80,6 +80,7 @@ export interface ERPOrder {
   payment_status: string;
   shipping_address: string;
   shiprocket_awb?: string;
+  shiprocket_shipment_id?: string;
   tracking_number?: string;
   courier_partner?: string;
   delivery_status: "Processing" | "In Transit" | "Out for Delivery" | "Delivered" | "NDR" | "RTO Initiated" | "RTO In Transit" | "RTO Delivered" | "Cancelled";
@@ -1388,6 +1389,11 @@ export async function updateERPOrder(
       values.push(updates.shiprocket_awb);
       fieldsToUpdate.push("tracking_number = ?");
       values.push(updates.shiprocket_awb);
+    }
+    if (updates.shiprocket_shipment_id !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN shiprocket_shipment_id TEXT`).catch(() => {});
+      fieldsToUpdate.push("shiprocket_shipment_id = ?");
+      values.push(updates.shiprocket_shipment_id);
     }
     if (updates.payment_method !== undefined) {
       fieldsToUpdate.push("payment_method = ?");

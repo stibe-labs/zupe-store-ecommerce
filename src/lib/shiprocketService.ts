@@ -364,39 +364,48 @@ export async function dispatchShiprocketOrder(
       });
 
       const orderData = (await orderRes.json()) as any;
+      let shipmentId: any = orderData.shipment_id || orderData.order_id;
       if (!orderRes.ok || (orderData.status_code && orderData.status_code >= 400)) {
         if (orderData.message && orderData.message.toLowerCase().includes("already exist")) {
           // Order already exists in Shiprocket, fetch current status
           const syncRes = await syncShiprocketOrderById(order.id);
+          shipmentId = syncRes.shipmentId || shipmentId;
+          if (!options?.assignAwb || syncRes.awb) {
+            return {
+              success: true,
+              shipmentId,
+              awb: syncRes.awb,
+              courier: syncRes.courier,
+              shipping_cost: syncRes.shipping_cost,
+              delivery_status: syncRes.delivery_status || "Processing",
+              isSimulated: false,
+              message: `Order #${order.id} already exists in Shiprocket. Synced status.`,
+            };
+          }
+        } else {
+          console.warn("[Shiprocket Live API] Order creation error:", orderData);
           return {
-            success: true,
-            shipmentId: syncRes.awb ? undefined : (orderData.shipment_id || orderData.order_id),
-            awb: syncRes.awb,
-            courier: syncRes.courier,
+            success: false,
             delivery_status: "Processing",
-            isSimulated: false,
-            message: `Order #${order.id} already exists in Shiprocket. Synced status.`,
+            error:
+              orderData.message ||
+              (typeof orderData.errors === "object"
+                ? JSON.stringify(orderData.errors)
+                : "Shiprocket API rejected order creation"),
           };
         }
-
-        console.warn("[Shiprocket Live API] Order creation error:", orderData);
-        return {
-          success: false,
-          delivery_status: "Processing",
-          error:
-            orderData.message ||
-            (typeof orderData.errors === "object"
-              ? JSON.stringify(orderData.errors)
-              : "Shiprocket API rejected order creation"),
-        };
       }
 
-      const shipmentId = orderData.shipment_id || orderData.order_id;
       if (shipmentId) {
+        await executeD1Query(`ALTER TABLE orders ADD COLUMN shiprocket_shipment_id TEXT`).catch(() => {});
         await executeD1Query(
           `UPDATE orders SET shiprocket_shipment_id = ? WHERE id = ? OR shopify_order_id = ?`,
           [String(shipmentId), order.id, (order as any).shopify_order_id || order.id]
         ).catch(() => {});
+        try {
+          const { updateERPOrder } = await import("@/lib/erpStore");
+          await updateERPOrder(order.id, { shiprocket_shipment_id: String(shipmentId) });
+        } catch {}
       }
 
       // Only assign AWB immediately if explicitly requested by Admin action
@@ -501,6 +510,7 @@ export async function generateShiprocketAWB(
  */
 export async function syncShiprocketOrderById(orderId: string): Promise<{
   success: boolean;
+  shipmentId?: string;
   awb?: string;
   courier?: string;
   shipping_cost?: number;
@@ -588,6 +598,19 @@ export async function syncShiprocketOrderById(orderId: string): Promise<{
     }
 
     const mapped = mapShiprocketStatus(rawStatus, statusCode);
+    const resolvedShipmentId = String(shipment?.id || srOrder?.id || "").trim();
+
+    if (resolvedShipmentId) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN shiprocket_shipment_id TEXT`).catch(() => {});
+      await executeD1Query(
+        `UPDATE orders SET shiprocket_shipment_id = ? WHERE id = ? OR shopify_order_id = ?`,
+        [resolvedShipmentId, cleanId, cleanId]
+      ).catch(() => {});
+      try {
+        const { updateERPOrder } = await import("@/lib/erpStore");
+        await updateERPOrder(cleanId, { shiprocket_shipment_id: resolvedShipmentId });
+      } catch {}
+    }
 
     if (awbCode && !awbCode.startsWith("SR-AWB-")) {
       try {
@@ -630,6 +653,7 @@ export async function syncShiprocketOrderById(orderId: string): Promise<{
 
       return {
         success: true,
+        shipmentId: resolvedShipmentId || undefined,
         awb: awbCode,
         courier: courierName,
         shipping_cost: freightCost,
@@ -641,6 +665,7 @@ export async function syncShiprocketOrderById(orderId: string): Promise<{
 
     return {
       success: true,
+      shipmentId: resolvedShipmentId || undefined,
       status: rawStatus || "NEW",
       delivery_status: mapped.deliveryStatus,
       message: `Order in Shiprocket is ${rawStatus || "NEW"} (waiting for Ship Now courier selection).`,

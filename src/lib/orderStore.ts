@@ -55,6 +55,7 @@ async function ensureOrderSchema(): Promise<void> {
     await executeD1Query(`ALTER TABLE orders ADD COLUMN whatsapp_token_used INTEGER DEFAULT 0`).catch(() => {});
     await executeD1Query(`ALTER TABLE orders ADD COLUMN whatsapp_confirmation_sent INTEGER DEFAULT 0`).catch(() => {});
     await executeD1Query(`ALTER TABLE orders ADD COLUMN confirmation_email_sent INTEGER DEFAULT 0`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN shiprocket_shipment_id TEXT`).catch(() => {});
   } catch (err) {
     // Non-fatal if columns already exist or D1 offline
   }
@@ -381,7 +382,8 @@ export async function confirmWhatsAppOrder(token: string, orderId: string): Prom
     (ord as any).delivery_status = "Processing";
   }
 
-  // 1. Immediately persist confirmed status in D1 / ERP so verification is locked in without delay
+  // 1. Immediately persist confirmed status in D1 / ERP so verification is locked in without delay.
+  // Note: Orders are NOT auto-pushed to Shiprocket on confirmation; admin pushes selected orders manually from Shipments.
   try {
     await updateERPOrder(normId, {
       whatsapp_confirm_status: "confirmed",
@@ -393,36 +395,8 @@ export async function confirmWhatsAppOrder(token: string, orderId: string): Prom
     console.warn("ERP update on WhatsApp confirm error:", e);
   }
 
-  // 2. Push order to Shiprocket as 'NEW' with timeout guard (max 3.5s) so it never blocks or hangs
-  const targetOrder: any = ord || erpOrd || (await getOrderById(normId));
-  let finalAwb = targetOrder?.shiprocket_awb || "";
-  let finalCourier = targetOrder?.courier_partner || "";
-
-  try {
-    const { dispatchShiprocketOrder } = await import("@/lib/shiprocketService");
-    const dispatchPromise = dispatchShiprocketOrder(targetOrder);
-    const timeoutPromise = new Promise<{ success: boolean }>((resolve) =>
-      setTimeout(() => resolve({ success: false }), 3500)
-    );
-    const dispatchRes = (await Promise.race([dispatchPromise, timeoutPromise])) as any;
-    if (dispatchRes?.success && dispatchRes.awb && !dispatchRes.isSimulated) {
-      finalAwb = dispatchRes.awb;
-      finalCourier = dispatchRes.courier || finalCourier;
-      if (ord) {
-        (ord as any).shiprocket_awb = finalAwb;
-        (ord as any).courier_partner = finalCourier;
-      }
-      await updateERPOrder(normId, {
-        shiprocket_awb: finalAwb,
-        courier_partner: finalCourier,
-      }).catch(() => {});
-    }
-  } catch (dispatchErr) {
-    console.warn("Shiprocket push on WhatsApp confirm error:", dispatchErr);
-  }
-
   // Retrieve full order record (from memory or D1) so downstream confirmation messages have full details
-  const finalOrd = ord || (await getOrderById(normId));
+  const finalOrd = ord || erpOrd || (await getOrderById(normId));
 
   return {
     success: true,

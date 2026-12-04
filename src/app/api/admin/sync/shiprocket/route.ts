@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getERPOrders } from "@/lib/erpStore";
 import {
+  dispatchShiprocketOrder,
   generateShiprocketAWB,
   processShiprocketWebhook,
   syncShiprocketTrackingForActiveOrders,
@@ -46,7 +47,27 @@ export async function POST(req: NextRequest) {
       body = {};
     }
 
-    // 1. Generate AWB on-demand action from Admin Dashboard
+    // 1. Push order to Shiprocket on-demand (creates NEW order without auto-assigning AWB)
+    if (body.action === "push_order" && body.order_id) {
+      const orders = await getERPOrders();
+      const target = orders.find(
+        (o) => o.id === body.order_id || o.shopify_order_id.toLowerCase() === body.order_id.toLowerCase()
+      );
+
+      if (!target) {
+        return NextResponse.json(
+          { success: false, error: `Order ${body.order_id} not found` },
+          { status: 404 }
+        );
+      }
+
+      const result = await dispatchShiprocketOrder(target, { assignAwb: false });
+      return NextResponse.json(result, {
+        status: result.success ? 200 : 400,
+      });
+    }
+
+    // 2. Generate AWB on-demand action from Admin Dashboard
     if (body.action === "generate_awb" && body.order_id) {
       const orders = await getERPOrders();
       const target = orders.find(
