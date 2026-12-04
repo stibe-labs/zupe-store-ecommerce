@@ -34,6 +34,7 @@ import { useCart } from "@/context/CartContext";
 import { loadRazorpayScript, RAZORPAY_KEY_ID } from "@/lib/razorpay";
 import { cleanCityName } from "@/lib/pincodeService";
 import { trackInitiateCheckout, trackPurchase } from "@/lib/metaPixel";
+import { buildWhatsAppSupportUrl, SupportOrderMessageInput } from "@/lib/whatsappSupportMessage";
 
 export interface QuickBuyAuthDrawerProps {
   isOpen: boolean;
@@ -155,6 +156,8 @@ export function QuickBuyAuthDrawer({
   const [confirmedAmount, setConfirmedAmount] = useState<number>(0);
   const [confirmedDoorstepDue, setConfirmedDoorstepDue] = useState<number>(0);
   const [confirmedPaymentMethod, setConfirmedPaymentMethod] = useState<string>("online");
+  const [confirmedSupportInfo, setConfirmedSupportInfo] =
+    useState<SupportOrderMessageInput | null>(null);
 
   // Input & Scroll Refs
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -748,11 +751,28 @@ export function QuickBuyAuthDrawer({
             setIsPlacingOrder(false);
 
             if (verifyData.success) {
-              const assignedOrderId = verifyData.orderId || orderData.orderId;
+              const rawOrderId = String(
+                verifyData.order?.shopify_order_id ||
+                  verifyData.orderId ||
+                  verifyData.order?.id ||
+                  orderData.orderId
+              );
+              const assignedOrderId = rawOrderId.replace(/^#+/, "");
               setConfirmedOrderId(assignedOrderId);
               setConfirmedAmount(payableNow);
               setConfirmedDoorstepDue(doorstepBalance);
               setConfirmedPaymentMethod(paymentMethod);
+              setConfirmedSupportInfo({
+                orderNumber: assignedOrderId,
+                items: orderItems.map((it) => ({ name: it.name, quantity: it.quantity })),
+                isCod,
+                totalAmount: grandTotal,
+                codFee: isCod ? codFee : 0,
+                doorstepBalance: isCod ? doorstepBalance : 0,
+                city: city.trim(),
+                pincode: postalCode.trim(),
+                customerName: name.trim(),
+              });
               setStep("confirmed");
               if (items && items.length > 0) {
                 clearCart();
@@ -1638,9 +1658,22 @@ export function QuickBuyAuthDrawer({
                   {/* WhatsApp Updates Button */}
                   <div className="pt-2 space-y-2">
                     <a
-                      href={`https://wa.me/919744122853?text=${encodeURIComponent(
-                        `Hi, I just placed order #${confirmedOrderId} on Zupe Store. Please share tracking updates!`
-                      )}`}
+                      href={buildWhatsAppSupportUrl(
+                        confirmedSupportInfo || {
+                          orderNumber: confirmedOrderId,
+                          items: orderItems.map((it) => ({ name: it.name, quantity: it.quantity })),
+                          isCod: confirmedPaymentMethod === "cod",
+                          totalAmount:
+                            confirmedPaymentMethod === "cod"
+                              ? confirmedDoorstepDue + confirmedAmount
+                              : confirmedAmount,
+                          codFee: confirmedPaymentMethod === "cod" ? confirmedAmount : 0,
+                          doorstepBalance: confirmedDoorstepDue,
+                          city: city.trim(),
+                          pincode: postalCode.trim(),
+                          customerName: name.trim(),
+                        }
+                      )}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full py-3.5 px-4 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-extrabold text-sm shadow-md shadow-emerald-500/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2"

@@ -35,6 +35,7 @@ import {
   Mail,
   Clock,
   X,
+  MessageCircle,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
@@ -43,6 +44,7 @@ import { deduplicateAddresses, normalizeAddressKey } from "@/lib/addressUtils";
 import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
 import { cleanCityName } from "@/lib/pincodeService";
 import { trackInitiateCheckout, trackPurchase } from "@/lib/metaPixel";
+import { buildWhatsAppSupportUrl } from "@/lib/whatsappSupportMessage";
 
 // Recommended Bump / Upsell Products
 const BUMP_PRODUCTS = [
@@ -192,6 +194,8 @@ function CheckoutContent() {
   const [confirmedPaymentId, setConfirmedPaymentId] = useState<string>("");
   const [confirmedTotal, setConfirmedTotal] = useState<number>(0);
   const [confirmedItems, setConfirmedItems] = useState<any[]>([]);
+  const [confirmedCodFee, setConfirmedCodFee] = useState<number>(0);
+  const [confirmedDoorstepDue, setConfirmedDoorstepDue] = useState<number>(0);
   const [errorMessage, setErrorMessage] = useState("");
   const [recoveredBanner, setRecoveredBanner] = useState<string | null>(null);
   const [isRestoringCart, setIsRestoringCart] = useState<boolean>(() => {
@@ -248,6 +252,8 @@ function CheckoutContent() {
           setConfirmedTotal(snap.totalAmount || 0);
           setConfirmedPaymentId(snap.paymentId || "");
           setConfirmedItems(snap.items || []);
+          setConfirmedCodFee(Number(snap.shippingFee || 0));
+          setConfirmedDoorstepDue(Number(snap.doorstepBalance || 0));
           if (snap.customerName) setName(snap.customerName);
           if (snap.customerPhone) setPhone(snap.customerPhone);
           if (snap.customerEmail) setEmail(snap.customerEmail);
@@ -1396,7 +1402,9 @@ function CheckoutContent() {
             const verifyData = await verifyRes.json();
             if (verifyData.success && verifyData.order) {
               const placedOrder = verifyData.order;
-              const finalOrderId = String(placedOrder.id || `ord_${Date.now()}`);
+              const finalOrderId = String(
+                placedOrder.shopify_order_id || placedOrder.id || `ord_${Date.now()}`
+              );
               const finalAmount = Number(placedOrder.total_amount) || grandTotal;
               const currentCartItems = [...cart];
               const productIds = currentCartItems.map((c) => String(c.id)).filter(Boolean);
@@ -1440,6 +1448,8 @@ function CheckoutContent() {
               setConfirmedOrderId(finalOrderId);
               setConfirmedPaymentId(response.razorpay_payment_id);
               setConfirmedItems(currentCartItems);
+              setConfirmedCodFee(isCod ? shippingFee || codFee : 0);
+              setConfirmedDoorstepDue(isCod ? doorstepBalance : 0);
               setOrderComplete(true);
               clearCart();
               if (isCod) {
@@ -2025,7 +2035,7 @@ function CheckoutContent() {
                 <div className="flex justify-between items-center py-1.5 border-b border-gray-100">
                   <span className="text-gray-500">COD Handling Fee:</span>
                   <span className="font-semibold text-[#FF7A00]">
-                    ₹{shippingFee || codFee} (Paid Online)
+                    ₹{confirmedCodFee || shippingFee || codFee} (Paid Online)
                   </span>
                 </div>
                 <div className="flex justify-between items-center py-1.5 border-b border-gray-100">
@@ -2036,10 +2046,10 @@ function CheckoutContent() {
                   <span className="font-bold text-gray-900">Pay at Delivery:</span>
                   <div className="text-right">
                     <span className="font-extrabold text-[#FF7A00] text-lg block">
-                      ₹{doorstepBalance.toLocaleString()}
+                      ₹{(confirmedDoorstepDue || doorstepBalance).toLocaleString()}
                     </span>
                     <span className="text-[10px] font-bold block text-amber-600">
-                      ₹{shippingFee || codFee} paid · Pay ₹{doorstepBalance.toLocaleString()} at delivery
+                      ₹{confirmedCodFee || shippingFee || codFee} paid · Pay ₹{(confirmedDoorstepDue || doorstepBalance).toLocaleString()} at delivery
                     </span>
                   </div>
                 </div>
@@ -2066,35 +2076,57 @@ function CheckoutContent() {
                   Special Prepaid Switch Offer
                 </span>
                 <p className="text-sm font-bold text-gray-900 mt-0.5">
-                  Switch to Prepaid &amp; Save ₹{shippingFee || codFee}!
+                  Switch to Prepaid &amp; Save ₹{confirmedCodFee || shippingFee || codFee}!
                 </p>
                 <p className="text-xs text-gray-600 mt-0.5">
-                  Pay only ₹{Math.max(1, doorstepBalance - (shippingFee || codFee)).toLocaleString()} online now instead of ₹{doorstepBalance.toLocaleString()} at delivery.
+                  Pay only ₹{Math.max(1, (confirmedDoorstepDue || doorstepBalance) - (confirmedCodFee || shippingFee || codFee)).toLocaleString()} online now instead of ₹{(confirmedDoorstepDue || doorstepBalance).toLocaleString()} at delivery.
                 </p>
               </div>
               <Link
                 href={`/checkout?method=prepaid&switch=cod&orderId=${encodeURIComponent(confirmedOrderId)}`}
                 className="px-4 py-2.5 rounded-xl bg-[#FF7A00] hover:bg-[#E66E00] text-white font-bold text-xs shrink-0 text-center transition-colors shadow-xs"
               >
-                Pay ₹{Math.max(1, doorstepBalance - (shippingFee || codFee)).toLocaleString()} Now (Save ₹{shippingFee || codFee}) →
+                Pay ₹{Math.max(1, (confirmedDoorstepDue || doorstepBalance) - (confirmedCodFee || shippingFee || codFee)).toLocaleString()} Now (Save ₹{confirmedCodFee || shippingFee || codFee}) →
               </Link>
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Link
-              href={`/order-tracking?query=${encodeURIComponent(confirmedOrderId)}`}
-              className="flex-1 py-3.5 px-6 rounded-xl bg-[#FF7A00] text-white font-semibold text-sm hover:bg-[#E66E00] transition-colors flex items-center justify-center gap-2 shadow-xs"
+          <div className="space-y-3">
+            <a
+              href={buildWhatsAppSupportUrl({
+                orderNumber: confirmedOrderId,
+                items: confirmedItems,
+                isCod: paymentMethod === "cod",
+                totalAmount: confirmedTotal || grandTotal,
+                codFee: confirmedCodFee || shippingFee || codFee,
+                doorstepBalance: confirmedDoorstepDue || doorstepBalance,
+                city: city.trim(),
+                pincode: postalCode.trim(),
+                customerName: name.trim(),
+              })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3.5 px-6 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-xs"
             >
-              <Truck className="w-4 h-4" />
-              <span>Track Order</span>
-            </Link>
-            <Link
-              href="/"
-              className="flex-1 py-3.5 px-6 rounded-xl bg-gray-100 text-gray-800 font-semibold text-sm hover:bg-gray-200 transition-colors flex items-center justify-center"
-            >
-              Continue Shopping
-            </Link>
+              <MessageCircle className="w-4 h-4 fill-white" />
+              <span>Get updates on WhatsApp</span>
+            </a>
+
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Link
+                href={`/order-tracking?query=${encodeURIComponent(confirmedOrderId)}`}
+                className="flex-1 py-3.5 px-6 rounded-xl bg-[#FF7A00] text-white font-semibold text-sm hover:bg-[#E66E00] transition-colors flex items-center justify-center gap-2 shadow-xs"
+              >
+                <Truck className="w-4 h-4" />
+                <span>Track Order</span>
+              </Link>
+              <Link
+                href="/"
+                className="flex-1 py-3.5 px-6 rounded-xl bg-gray-100 text-gray-800 font-semibold text-sm hover:bg-gray-200 transition-colors flex items-center justify-center"
+              >
+                Continue Shopping
+              </Link>
+            </div>
           </div>
         </main>
 

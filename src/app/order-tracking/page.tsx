@@ -37,6 +37,10 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ERPOrder } from "@/lib/erpStore";
 import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
+import {
+  buildWhatsAppSupportUrl,
+  extractCityAndPincode,
+} from "@/lib/whatsappSupportMessage";
 
 interface TrackingCheckpoint {
   title: string;
@@ -1532,17 +1536,39 @@ function OrderTrackingContent() {
       </div>
 
       <div className="space-y-2.5 pt-1">
-        <a
-          href={`https://wa.me/919744122853?text=${encodeURIComponent(
-            `Hi Zupe Store, I need help with my Order #${cleanOrderId}`
-          )}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-[#10B981] hover:bg-[#059669] text-white font-extrabold text-sm transition-all shadow-md active:scale-[0.99] cursor-pointer"
-        >
-          <WhatsAppIcon className="w-4 h-4" />
-          <span>Chat on WhatsApp</span>
-        </a>
+        {(() => {
+          const totalAmt = Number(selectedOrder?.total_amount || 0);
+          const codFeeAmt =
+            Number((selectedOrder as any)?.advance_paid) || (totalAmt < 500 ? 19 : 49);
+          const doorstepAmt = Math.max(0, totalAmt - codFeeAmt);
+          const { city: parsedCity, pincode: parsedPin } = extractCityAndPincode(
+            selectedOrder?.shipping_address,
+            (selectedOrder as any)?.city,
+            (selectedOrder as any)?.postal_code
+          );
+          const supportUrl = buildWhatsAppSupportUrl({
+            orderNumber: cleanOrderId,
+            items: orderItems,
+            isCod,
+            totalAmount: totalAmt,
+            codFee: isCod ? codFeeAmt : 0,
+            doorstepBalance: isCod ? doorstepAmt : 0,
+            city: parsedCity,
+            pincode: parsedPin,
+            customerName: selectedOrder?.customer_name,
+          });
+          return (
+            <a
+              href={supportUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-[#10B981] hover:bg-[#059669] text-white font-extrabold text-sm transition-all shadow-md active:scale-[0.99] cursor-pointer"
+            >
+              <WhatsAppIcon className="w-4 h-4" />
+              <span>Chat on WhatsApp</span>
+            </a>
+          );
+        })()}
 
         <a
           href="tel:+919744122853"

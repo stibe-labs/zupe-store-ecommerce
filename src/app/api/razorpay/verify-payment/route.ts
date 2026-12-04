@@ -469,6 +469,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
+      orderId: (newOrder as any).shopify_order_id || newOrder.id,
       order: newOrder,
       paymentId: razorpay_payment_id,
     });
