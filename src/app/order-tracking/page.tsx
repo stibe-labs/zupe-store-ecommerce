@@ -970,8 +970,21 @@ function OrderTrackingContent() {
 
     if (!isCodPending) return null;
 
-    const baseAmount = Number(selectedOrder.total_amount) || 0;
-    const discounted = Math.max(0, baseAmount - 49);
+    const productSubtotal = orderItems.reduce(
+      (sum: number, it: any) => sum + (Number(it.unit_price || it.price) || 0) * (Number(it.quantity) || 1),
+      0
+    );
+    let baseAmount = Number(selectedOrder.total_amount) || 0;
+    const codFee = (productSubtotal || baseAmount) < 500 ? 19 : 49;
+    if (productSubtotal > 0 && baseAmount <= productSubtotal && !selectedOrder.promo_code) {
+      baseAmount = productSubtotal + codFee;
+    }
+    const advancePaid = Number((selectedOrder as any).advance_paid) || codFee;
+    const doorstepBalance =
+      (selectedOrder as any).balance_due !== undefined
+        ? Number((selectedOrder as any).balance_due)
+        : Math.max(0, baseAmount - advancePaid);
+    const discounted = Math.max(1, doorstepBalance - advancePaid);
 
     return (
       <div className="p-4 rounded-2xl bg-gradient-to-r from-orange-500/10 via-amber-500/10 to-orange-500/10 border-2 border-[#FF7A00]/40 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs">
@@ -982,14 +995,14 @@ function OrderTrackingContent() {
           <div>
             <div className="flex items-center gap-1.5">
               <h4 className="font-extrabold text-gray-900 text-xs sm:text-sm">
-                Switch to Prepaid &amp; Save ₹49!
+                Switch to Prepaid &amp; Save ₹{advancePaid}!
               </h4>
               <span className="text-[9px] uppercase font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
                 Discount
               </span>
             </div>
             <p className="text-[11px] text-gray-600 mt-0.5">
-              Pay ₹{discounted.toLocaleString()} online now instead of cash. Free shipping included!
+              Pay ₹{discounted.toLocaleString()} online now instead of ₹{doorstepBalance.toLocaleString()} cash. Free shipping included!
             </p>
           </div>
         </div>

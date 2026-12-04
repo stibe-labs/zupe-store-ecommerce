@@ -384,6 +384,7 @@ function CheckoutContent() {
   const [switchSuccess, setSwitchSuccess] = useState(false);
   const [switchSuccessOrderId, setSwitchSuccessOrderId] = useState("");
   const [switchSuccessAmount, setSwitchSuccessAmount] = useState(0);
+  const [switchSuccessDiscount, setSwitchSuccessDiscount] = useState(49);
 
   const lookupCodOrder = async (term: string) => {
     const trimmed = term.trim();
@@ -524,13 +525,16 @@ function CheckoutContent() {
       }
 
       const payableAmount = data.amount;
+      const switchDiscountAmt =
+        Number((switchOrder as any).advance_paid) ||
+        (Number(switchOrder.total_amount) < 500 ? 19 : 49);
 
       const options = {
         key: data.key_id || RAZORPAY_KEY_ID,
         amount: Math.round(payableAmount * 100),
         currency: "INR",
         name: "Zupe Store",
-        description: `Order ${switchOrder.display_id || switchOrder.id} - Switch to Prepaid (Save ₹49)`, 
+        description: `Order ${switchOrder.display_id || switchOrder.id} - Switch to Prepaid (Save ₹${switchDiscountAmt})`, 
         image: "/zupe-logo.webp",
         order_id: data.razorpay_order_id,
         prefill: {
@@ -562,6 +566,7 @@ function CheckoutContent() {
                   is_cod_switch: true,
                   existing_order_id: switchOrder.id,
                   discounted_amount: payableAmount,
+                  advance_paid: switchDiscountAmt,
                   customer_name: switchOrder.customer_name,
                   customer_phone: switchOrder.customer_phone,
                   items: switchOrder.items,
@@ -574,6 +579,7 @@ function CheckoutContent() {
               setSwitchSuccess(true);
               setSwitchSuccessOrderId(switchOrder.id);
               setSwitchSuccessAmount(payableAmount);
+              setSwitchSuccessDiscount(switchDiscountAmt);
             } else {
               setSwitchError(verifyData.error || "Payment verification failed. Please contact support.");
             }
@@ -1642,11 +1648,11 @@ function CheckoutContent() {
               </div>
               <div className="flex justify-between items-center py-1.5 border-b border-gray-100">
                 <span className="text-gray-500">Prepaid Discount:</span>
-                <span className="font-bold text-emerald-600">-₹49 Applied</span>
+                <span className="font-bold text-emerald-600">-₹{switchSuccessDiscount} Applied</span>
               </div>
               <div className="flex justify-between items-center py-1.5 border-b border-gray-100">
                 <span className="text-gray-500">COD Handling Charge:</span>
-                <span className="font-bold text-[#FF7A00]">Free (Saved ₹49)</span>
+                <span className="font-bold text-[#FF7A00]">Free (Saved ₹{switchSuccessDiscount})</span>
               </div>
               <div className="flex justify-between items-center pt-2 text-sm">
                 <span className="font-bold text-gray-900">Total Paid:</span>
