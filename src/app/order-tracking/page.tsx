@@ -265,8 +265,10 @@ function buildTrackingCheckpoints(order: ERPOrder, liveTracking?: any): Tracking
   const courier = order.courier_partner || (hasAwb ? "Courier Partner" : "");
   const status = (order.delivery_status || "Processing").toLowerCase();
   const orderStatus = (order.order_status || "").toLowerCase();
+  const rawStatus = (order.status || "").toLowerCase();
   const paymentStatus = (order.payment_status || "").toLowerCase();
-  const isCancelled = status.includes("cancel") || orderStatus.includes("cancel");
+  const isCancelled =
+    status.includes("cancel") || orderStatus.includes("cancel") || rawStatus.includes("cancel");
   const isRefunded = paymentStatus.includes("refund");
 
   // If Cancelled or Refunded
@@ -564,6 +566,9 @@ function getStatusTitle(status?: string, liveCurrentStatus?: string, order?: ERP
   const liveNorm = (liveCurrentStatus || "").toLowerCase();
   const payNorm = (order?.payment_status || "").toLowerCase();
   const ordNorm = (order?.order_status || "").toLowerCase();
+  const rawStatusNorm = (order?.status || "").toLowerCase();
+  const isOrdCancelled =
+    norm.includes("cancel") || ordNorm.includes("cancel") || rawStatusNorm.includes("cancel");
 
   if (payNorm === "refunded") {
     return "Refund Completed (Order Cancelled)";
@@ -571,10 +576,10 @@ function getStatusTitle(status?: string, liveCurrentStatus?: string, order?: ERP
   if (payNorm.includes("reject")) {
     return "Refund Ineligible (Order Cancelled)";
   }
-  if (payNorm.includes("refund") || (payNorm.includes("pending") && (norm.includes("cancel") || ordNorm.includes("cancel")))) {
+  if (payNorm === "refund_pending" || payNorm === "refund pending" || (payNorm.includes("refund") && isOrdCancelled) || (payNorm.includes("pending") && isOrdCancelled)) {
     return "Refund Processing (Order Cancelled)";
   }
-  if (norm.includes("cancel") || ordNorm.includes("cancel")) {
+  if (isOrdCancelled) {
     return "Order Cancelled";
   }
   if (norm.includes("deliver") && !norm.includes("rto")) {
@@ -1246,15 +1251,21 @@ function OrderTrackingContent() {
         {/* Payment Method & Refund / COD Status */}
         {(() => {
           const payStr = (selectedOrder.payment_status || "").toLowerCase();
+          const isOrderCancelled =
+            (selectedOrder.delivery_status || "").toLowerCase().includes("cancel") ||
+            (selectedOrder.status || "").toLowerCase().includes("cancel") ||
+            (selectedOrder.order_status || "").toLowerCase().includes("cancel");
           const isRefundCompleted = payStr === "refunded";
-          const isRefundPending = payStr.includes("pending") || payStr.includes("refund");
+          const isRefundRejected = payStr.includes("reject");
+          const isRefundPending =
+            !isRefundCompleted &&
+            !isRefundRejected &&
+            (payStr === "refund_pending" ||
+              payStr === "refund pending" ||
+              (isOrderCancelled && payStr.includes("pending")));
           const defaultCodFee = Number(selectedOrder.total_amount) < 500 ? 19 : 49;
           const codAdvanceFee = Number((selectedOrder as any).advance_paid) || defaultCodFee;
           const doorstepBalance = Math.max(0, (Number(selectedOrder.total_amount) || 0) - codAdvanceFee);
-          const isOrderCancelled =
-            (selectedOrder.delivery_status || "").toLowerCase() === "cancelled" ||
-            (selectedOrder.status || "").toLowerCase() === "cancelled" ||
-            (selectedOrder.order_status || "").toLowerCase() === "cancelled";
 
           return (
             <>
@@ -1266,6 +1277,8 @@ function OrderTrackingContent() {
                 <span className={`font-bold px-2.5 py-1 rounded-full border flex items-center gap-1 ${
                   isRefundCompleted
                     ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+                    : isRefundRejected
+                    ? "text-rose-700 bg-rose-50 border-rose-200"
                     : isRefundPending
                     ? "text-amber-800 bg-amber-50 border-amber-200"
                     : isCod
@@ -1276,6 +1289,8 @@ function OrderTrackingContent() {
                   <span>
                     {isRefundCompleted
                       ? `Refunded (${isCod ? `₹${codAdvanceFee} COD Advance` : `₹${Number(selectedOrder.total_amount).toLocaleString()}`})`
+                      : isRefundRejected
+                      ? "Refund Ineligible (Order Cancelled)"
                       : isRefundPending
                       ? `Refund Processing (${isCod ? `₹${codAdvanceFee} COD Advance` : `₹${Number(selectedOrder.total_amount).toLocaleString()}`})`
                       : isCod
@@ -1298,9 +1313,9 @@ function OrderTrackingContent() {
               {isCod && (
                 <div className="pt-2 flex items-center justify-between text-xs">
                   <span className="text-gray-500 font-medium">
-                    {isRefundCompleted || isOrderCancelled ? "Doorstep Balance (Waived)" : "Doorstep Balance Due (COD)"}
+                    {isRefundCompleted || isRefundPending || isRefundRejected || isOrderCancelled ? "Doorstep Balance (Waived)" : "Doorstep Balance Due (COD)"}
                   </span>
-                  <span className={`font-bold ${isRefundCompleted || isOrderCancelled ? "text-gray-400 line-through" : "text-gray-900"}`}>
+                  <span className={`font-bold ${isRefundCompleted || isRefundPending || isRefundRejected || isOrderCancelled ? "text-gray-400 line-through" : "text-gray-900"}`}>
                     ₹{doorstepBalance.toLocaleString()}
                   </span>
                 </div>
