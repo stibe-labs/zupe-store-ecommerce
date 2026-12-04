@@ -344,6 +344,47 @@ export async function addInfluencerLink(params: {
 }
 
 /**
+ * Deletes an influencer tracking link while preserving historical click, order, and payout records.
+ */
+export async function deleteInfluencerLink(
+  linkId: string
+): Promise<{ deleted: boolean; link?: InfluencerLinkRecord }> {
+  await ensureInfluencerSchema();
+
+  const cleanId = linkId.trim();
+  if (!cleanId) return { deleted: false };
+
+  let existing: InfluencerLinkRecord | undefined = memoryLinks.find((l) => l.id === cleanId);
+
+  try {
+    const rows = await executeD1Query<InfluencerLinkRecord>(
+      `SELECT * FROM influencer_links WHERE id = ? LIMIT 1`,
+      [cleanId]
+    );
+    if (rows && rows.length > 0) {
+      existing = rows[0];
+    }
+  } catch (err) {
+    console.warn("D1 lookup error in deleteInfluencerLink:", err);
+  }
+
+  if (!existing) {
+    return { deleted: false };
+  }
+
+  memoryLinks = memoryLinks.filter((l) => l.id !== cleanId);
+
+  try {
+    await executeD1Query(`DELETE FROM influencer_links WHERE id = ?`, [cleanId]);
+  } catch (err) {
+    console.error("Failed to delete influencer link from D1:", err);
+    throw err;
+  }
+
+  return { deleted: true, link: existing };
+}
+
+/**
  * Updates an influencer profile (name, insta_id, notes, product_cost, commission, active status).
  */
 export async function updateInfluencer(

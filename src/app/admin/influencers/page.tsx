@@ -34,6 +34,7 @@ import {
   BookOpen,
   HelpCircle,
   Info,
+  Trash2,
 } from "lucide-react";
 import { InfluencerAggregatedStats, InfluencerRecord } from "@/lib/influencerService";
 
@@ -80,6 +81,14 @@ export default function AdminInfluencersPage() {
   const [newLinkDestination, setNewLinkDestination] = useState("home");
   const [newLinkCustomCode, setNewLinkCustomCode] = useState("");
   const [addingLink, setAddingLink] = useState(false);
+
+  // Delete Link Confirmation Modal
+  const [linkToDelete, setLinkToDelete] = useState<{
+    influencer: InfluencerAggregatedStats;
+    link: InfluencerAggregatedStats["links"][number];
+  } | null>(null);
+  const [deletingLink, setDeletingLink] = useState(false);
+  const [deleteLinkError, setDeleteLinkError] = useState("");
 
   // Mark Paid Modal
   const [showMarkPaidModal, setShowMarkPaidModal] = useState<InfluencerAggregatedStats | null>(null);
@@ -308,6 +317,31 @@ export default function AdminInfluencersPage() {
       alert("Error: " + err.message);
     } finally {
       setAddingLink(false);
+    }
+  };
+
+  // Handle Delete Link
+  const handleDeleteLinkConfirm = async () => {
+    if (!linkToDelete) return;
+    setDeletingLink(true);
+    setDeleteLinkError("");
+
+    try {
+      const res = await fetch(
+        `/api/admin/influencers/links?id=${encodeURIComponent(linkToDelete.link.id)}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json();
+      if (data.success) {
+        setLinkToDelete(null);
+        fetchInfluencers(true);
+      } else {
+        setDeleteLinkError(data.error || "Failed to delete tracking link.");
+      }
+    } catch (err: any) {
+      setDeleteLinkError(err.message || "Network error while deleting link.");
+    } finally {
+      setDeletingLink(false);
     }
   };
 
@@ -1293,59 +1327,83 @@ export default function AdminInfluencersPage() {
                                           <th className="py-2 px-3">Orders</th>
                                           <th className="py-2 px-3">Conv %</th>
                                           <th className="py-2 px-3 text-right">Revenue ₹</th>
+                                          <th className="py-2 px-3 text-right">Actions</th>
                                         </tr>
                                       </thead>
                                       <tbody className="divide-y divide-slate-100">
-                                        {inf.links.map((link) => {
-                                          const fullUrl = `${getStoreBaseUrl()}/r/${link.code}`;
-                                          const isCopied = copiedKey === `link_${link.id}`;
+                                        {inf.links.length === 0 ? (
+                                          <tr>
+                                            <td colSpan={8} className="py-4 px-3 text-center text-slate-400">
+                                              No tracking links left for this creator. Click &quot;Add Link&quot; above to create a new one.
+                                            </td>
+                                          </tr>
+                                        ) : (
+                                          inf.links.map((link) => {
+                                            const fullUrl = `${getStoreBaseUrl()}/r/${link.code}`;
+                                            const isCopied = copiedKey === `link_${link.id}`;
 
-                                          return (
-                                            <tr key={link.id} className="hover:bg-slate-50">
-                                              <td className="py-2 px-3 font-bold text-slate-900">
-                                                {link.name}
-                                              </td>
-                                              <td className="py-2 px-3">
-                                                <button
-                                                  onClick={() => handleCopy(fullUrl, `link_${link.id}`)}
-                                                  className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-slate-100 hover:bg-purple-50 hover:text-purple-700 font-mono text-[11px] text-slate-700 transition-colors cursor-pointer"
-                                                >
-                                                  {isCopied ? (
-                                                    <Check className="w-3 h-3 text-emerald-600" />
-                                                  ) : (
-                                                    <Copy className="w-3 h-3 text-slate-400" />
-                                                  )}
-                                                  <span>zupestore.in/r/{link.code}</span>
-                                                </button>
-                                              </td>
-                                              <td className="py-2 px-3 text-slate-600">
-                                                {link.destination === "home" || !link.destination
-                                                  ? "Homepage"
-                                                  : `Product: ${
-                                                      products.find(
-                                                        (p) =>
-                                                          p.slug.toLowerCase() === link.destination.toLowerCase() ||
-                                                          p.id.toLowerCase() === link.destination.toLowerCase() ||
-                                                          p.slug.toLowerCase() ===
-                                                            link.destination.replace(/^products\//, "").toLowerCase()
-                                                      )?.name || link.destination
-                                                    }`}
-                                              </td>
-                                              <td className="py-2 px-3 font-semibold text-slate-700">
-                                                {link.clicks}
-                                              </td>
-                                              <td className="py-2 px-3 font-black text-slate-900">
-                                                {link.orders}
-                                              </td>
-                                              <td className="py-2 px-3 font-bold text-slate-700">
-                                                {link.conversion_rate}%
-                                              </td>
-                                              <td className="py-2 px-3 text-right font-bold text-slate-900">
-                                                ₹{link.revenue.toLocaleString("en-IN")}
-                                              </td>
-                                            </tr>
-                                          );
-                                        })}
+                                            return (
+                                              <tr key={link.id} className="hover:bg-slate-50">
+                                                <td className="py-2 px-3 font-bold text-slate-900">
+                                                  {link.name}
+                                                </td>
+                                                <td className="py-2 px-3">
+                                                  <button
+                                                    onClick={() => handleCopy(fullUrl, `link_${link.id}`)}
+                                                    className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-slate-100 hover:bg-purple-50 hover:text-purple-700 font-mono text-[11px] text-slate-700 transition-colors cursor-pointer"
+                                                  >
+                                                    {isCopied ? (
+                                                      <Check className="w-3 h-3 text-emerald-600" />
+                                                    ) : (
+                                                      <Copy className="w-3 h-3 text-slate-400" />
+                                                    )}
+                                                    <span>zupestore.in/r/{link.code}</span>
+                                                  </button>
+                                                </td>
+                                                <td className="py-2 px-3 text-slate-600">
+                                                  {link.destination === "home" || !link.destination
+                                                    ? "Homepage"
+                                                    : `Product: ${
+                                                        products.find(
+                                                          (p) =>
+                                                            p.slug.toLowerCase() === link.destination.toLowerCase() ||
+                                                            p.id.toLowerCase() === link.destination.toLowerCase() ||
+                                                            p.slug.toLowerCase() ===
+                                                              link.destination.replace(/^products\//, "").toLowerCase()
+                                                        )?.name || link.destination
+                                                      }`}
+                                                </td>
+                                                <td className="py-2 px-3 font-semibold text-slate-700">
+                                                  {link.clicks}
+                                                </td>
+                                                <td className="py-2 px-3 font-black text-slate-900">
+                                                  {link.orders}
+                                                </td>
+                                                <td className="py-2 px-3 font-bold text-slate-700">
+                                                  {link.conversion_rate}%
+                                                </td>
+                                                <td className="py-2 px-3 text-right font-bold text-slate-900">
+                                                  ₹{link.revenue.toLocaleString("en-IN")}
+                                                </td>
+                                                <td className="py-2 px-3 text-right">
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                      setDeleteLinkError("");
+                                                      setLinkToDelete({ influencer: inf, link });
+                                                    }}
+                                                    title="Delete tracking link"
+                                                    aria-label={`Delete link ${link.name}`}
+                                                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer font-semibold text-[11px]"
+                                                  >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                    <span>Delete</span>
+                                                  </button>
+                                                </td>
+                                              </tr>
+                                            );
+                                          })
+                                        )}
                                       </tbody>
                                     </table>
                                   </div>
@@ -1363,6 +1421,132 @@ export default function AdminInfluencersPage() {
           </div>
         </main>
       </div>
+
+      {/* MODAL 0: DELETE TRACKING LINK CONFIRMATION MODAL */}
+      {linkToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl border border-rose-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base">
+                    Delete Tracking Link?
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    For {linkToDelete.influencer.name} (@{linkToDelete.influencer.insta_id})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={deletingLink}
+                onClick={() => setLinkToDelete(null)}
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer disabled:opacity-50"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Target Link Summary */}
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-500 font-medium">Link Name:</span>
+                <span className="font-bold text-slate-900">{linkToDelete.link.name}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-500 font-medium">Short URL:</span>
+                <span className="font-mono text-[11px] font-semibold text-purple-700">
+                  zupestore.in/r/{linkToDelete.link.code}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-500 font-medium">Recorded Stats:</span>
+                <span className="font-semibold text-slate-800">
+                  {linkToDelete.link.clicks} clicks · {linkToDelete.link.orders} orders · ₹
+                  {linkToDelete.link.revenue.toLocaleString("en-IN")}
+                </span>
+              </div>
+            </div>
+
+            {/* Clear Explanation of What Deleting Does */}
+            <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200/80 space-y-2 text-xs text-slate-700">
+              <p className="font-bold text-rose-900 flex items-center gap-1.5">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>What clicking &quot;Delete Link&quot; will do:</span>
+              </p>
+              <ul className="space-y-1.5 pl-5 list-disc text-[11px] leading-relaxed text-slate-700">
+                <li>
+                  <strong className="text-slate-900">Permanently removes this link:</strong>{" "}
+                  <span className="font-mono">zupestore.in/r/{linkToDelete.link.code}</span> will be
+                  deleted from {linkToDelete.influencer.name}&apos;s list (links:{" "}
+                  {linkToDelete.influencer.links.length} →{" "}
+                  {Math.max(0, linkToDelete.influencer.links.length - 1)}). This cannot be undone.
+                </li>
+                <li>
+                  <strong className="text-slate-900">Stops tracking &amp; target redirect:</strong>{" "}
+                  Anyone opening this old link will no longer record clicks or earn commission, and
+                  will be sent to the store homepage instead of the target page.
+                </li>
+                <li>
+                  <strong className="text-slate-900">Keeps past orders &amp; payouts safe:</strong>{" "}
+                  Historical clicks ({linkToDelete.link.clicks}), attributed orders (
+                  {linkToDelete.link.orders}), revenue (₹
+                  {linkToDelete.link.revenue.toLocaleString("en-IN")}), and earned commissions/payouts
+                  already on this creator&apos;s account are preserved.
+                </li>
+              </ul>
+            </div>
+
+            {linkToDelete.influencer.links.length <= 1 && (
+              <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 font-medium flex items-start gap-2">
+                <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <span>
+                  This is {linkToDelete.influencer.name}&apos;s only tracking link. You can add a new
+                  link anytime using <strong>+ Add Link</strong>.
+                </span>
+              </div>
+            )}
+
+            {deleteLinkError && (
+              <div className="p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-xs text-rose-800 font-semibold">
+                {deleteLinkError}
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={deletingLink}
+                onClick={() => setLinkToDelete(null)}
+                className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletingLink}
+                onClick={handleDeleteLinkConfirm}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm transition-all disabled:opacity-60 cursor-pointer flex items-center gap-1.5"
+              >
+                {deletingLink ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>Deleting Link...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete Link</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MODAL 1: ADD EXTRA LINK MODAL */}
       {showAddLinkModal && (
