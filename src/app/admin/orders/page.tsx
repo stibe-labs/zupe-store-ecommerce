@@ -35,6 +35,7 @@ import {
   Minus,
   Lock,
   ShieldAlert,
+  Copy,
 } from "lucide-react";
 import { ERPOrder } from "@/lib/erpStore";
 
@@ -54,6 +55,21 @@ function AdminOrdersContent() {
   const [courierFilter, setCourierFilter] = useState("all");
   const [selectedOrder, setSelectedOrder] = useState<ERPOrder | null>(null);
   const [itemsPreviewOrder, setItemsPreviewOrder] = useState<ERPOrder | null>(null);
+  const [copiedCustomerField, setCopiedCustomerField] = useState<
+    "all" | "name" | "phone" | "email" | "address" | null
+  >(null);
+
+  const handleCopyCustomerField = (
+    text: string,
+    field: "all" | "name" | "phone" | "email" | "address"
+  ) => {
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    setCopiedCustomerField(field);
+    setTimeout(() => {
+      setCopiedCustomerField((prev) => (prev === field ? null : prev));
+    }, 2000);
+  };
 
   const isFiltered =
     search.trim() !== "" ||
@@ -1616,26 +1632,128 @@ function AdminOrdersContent() {
               )}
 
               {/* Customer details card */}
-              <div className="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200/80 space-y-1.5">
-                <div className="flex justify-between">
-                  <span className="text-slate-500 font-medium">Customer:</span>
-                  <span className="font-bold text-slate-900">{selectedOrder.customer_name}</span>
+              <div className="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200/80 space-y-2">
+                <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/70">
+                  <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                    <User className="w-3.5 h-3.5 text-[#FF7A00]" />
+                    Customer Details
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const lines = [
+                        `Name: ${selectedOrder.customer_name || ""}`,
+                        `Phone: ${selectedOrder.customer_phone || ""}`,
+                        selectedOrder.guest_email ? `Email: ${selectedOrder.guest_email}` : "",
+                        `Address: ${selectedOrder.shipping_address || ""}`,
+                      ].filter(Boolean);
+                      handleCopyCustomerField(lines.join("\n"), "all");
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-orange-50 border border-slate-200 hover:border-orange-200 text-[11px] font-bold text-slate-700 hover:text-[#FF7A00] transition-colors cursor-pointer shadow-2xs"
+                    title="Copy customer name, phone, email & address"
+                  >
+                    {copiedCustomerField === "all" ? (
+                      <>
+                        <Check className="w-3 h-3 text-emerald-600" />
+                        <span className="text-emerald-700">Copied All!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3 h-3" />
+                        <span>Copy All</span>
+                      </>
+                    )}
+                  </button>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500 font-medium">Phone:</span>
-                  <a href={`tel:${selectedOrder.customer_phone}`} className="font-bold text-[#FF7A00] hover:underline">
-                    {selectedOrder.customer_phone}
-                  </a>
+
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500 font-medium shrink-0">Customer:</span>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="font-bold text-slate-900 truncate">{selectedOrder.customer_name}</span>
+                    {selectedOrder.customer_name && (
+                      <button
+                        type="button"
+                        onClick={() => handleCopyCustomerField(selectedOrder.customer_name, "name")}
+                        className="p-1 rounded-md text-slate-400 hover:text-[#FF7A00] hover:bg-white transition-colors cursor-pointer shrink-0"
+                        title="Copy customer name"
+                        aria-label="Copy customer name"
+                      >
+                        {copiedCustomerField === "name" ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    )}
+                  </div>
                 </div>
+
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-500 font-medium shrink-0">Phone:</span>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <a href={`tel:${selectedOrder.customer_phone}`} className="font-bold text-[#FF7A00] hover:underline">
+                      {selectedOrder.customer_phone}
+                    </a>
+                    {selectedOrder.customer_phone && (
+                      <button
+                        type="button"
+                        onClick={() => handleCopyCustomerField(selectedOrder.customer_phone || "", "phone")}
+                        className="p-1 rounded-md text-slate-400 hover:text-[#FF7A00] hover:bg-white transition-colors cursor-pointer shrink-0"
+                        title="Copy phone number"
+                        aria-label="Copy phone number"
+                      >
+                        {copiedCustomerField === "phone" ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
                 {selectedOrder.guest_email && (
-                  <div className="flex justify-between">
-                    <span className="text-slate-500 font-medium">Email:</span>
-                    <span className="text-slate-700">{selectedOrder.guest_email}</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-500 font-medium shrink-0">Email:</span>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="text-slate-700 truncate">{selectedOrder.guest_email}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyCustomerField(selectedOrder.guest_email || "", "email")}
+                        className="p-1 rounded-md text-slate-400 hover:text-[#FF7A00] hover:bg-white transition-colors cursor-pointer shrink-0"
+                        title="Copy email"
+                        aria-label="Copy email"
+                      >
+                        {copiedCustomerField === "email" ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
                   </div>
                 )}
-                <div className="flex justify-between">
-                  <span className="text-slate-500 font-medium">Address:</span>
-                  <span className="text-slate-700 text-right max-w-xs">{selectedOrder.shipping_address}</span>
+
+                <div className="flex items-start justify-between gap-2">
+                  <span className="text-slate-500 font-medium shrink-0 pt-0.5">Address:</span>
+                  <div className="flex items-start gap-1.5 min-w-0">
+                    <span className="text-slate-700 text-right max-w-xs">{selectedOrder.shipping_address}</span>
+                    {selectedOrder.shipping_address && (
+                      <button
+                        type="button"
+                        onClick={() => handleCopyCustomerField(selectedOrder.shipping_address || "", "address")}
+                        className="p-1 rounded-md text-slate-400 hover:text-[#FF7A00] hover:bg-white transition-colors cursor-pointer shrink-0"
+                        title="Copy address"
+                        aria-label="Copy address"
+                      >
+                        {copiedCustomerField === "address" ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 
