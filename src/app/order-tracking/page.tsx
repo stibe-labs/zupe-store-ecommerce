@@ -701,13 +701,6 @@ function OrderTrackingContent() {
     }
   };
 
-  const handleSelectSample = (sampleId: string) => {
-    setInputTerm(sampleId);
-    setActiveTab("order");
-    router.push(`/order-tracking?query=${encodeURIComponent(sampleId)}`);
-    fetchTracking(sampleId, true);
-  };
-
   const copyToClipboard = (text: string, type: "awb" | "id") => {
     navigator.clipboard.writeText(text);
     if (type === "awb") {
@@ -718,13 +711,6 @@ function OrderTrackingContent() {
       setTimeout(() => setCopiedOrderId(false), 2000);
     }
   };
-
-  const sampleTags = [
-    { label: "#1054", note: "Out for Delivery", id: "1054" },
-    { label: "#1055", note: "In Transit", id: "1055" },
-    { label: "#1057", note: "Delivered", id: "1057" },
-    { label: "#1058", note: "RTO Return", id: "1058" },
-  ];
 
   const faqs = [
     {
@@ -1680,21 +1666,6 @@ function OrderTrackingContent() {
                 <ShieldCheck className="w-4 h-4 text-emerald-600" />
                 <span>Secure &amp; Real-Time Tracking</span>
               </div>
-            </div>
-
-            {/* Quick Test Demo Suggestions */}
-            <div className="mt-3.5 flex flex-wrap items-center justify-center gap-1.5 text-xs text-gray-500">
-              <span className="font-semibold text-gray-400 text-[11px]">Quick Test:</span>
-              {sampleTags.map((tag) => (
-                <button
-                  key={tag.id}
-                  type="button"
-                  onClick={() => handleSelectSample(tag.id)}
-                  className="px-2.5 py-1 rounded-full bg-white hover:bg-orange-50 border border-gray-200 hover:border-[#FF7A00]/40 text-gray-700 hover:text-[#FF7A00] transition-all cursor-pointer font-bold text-[11px]"
-                >
-                  {tag.label} <span className="text-[10px] text-gray-400 font-normal">({tag.note})</span>
-                </button>
-              ))}
             </div>
           </div>
         </div>
