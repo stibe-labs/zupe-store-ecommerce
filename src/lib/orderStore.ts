@@ -56,6 +56,7 @@ async function ensureOrderSchema(): Promise<void> {
     await executeD1Query(`ALTER TABLE orders ADD COLUMN whatsapp_confirmation_sent INTEGER DEFAULT 0`).catch(() => {});
     await executeD1Query(`ALTER TABLE orders ADD COLUMN confirmation_email_sent INTEGER DEFAULT 0`).catch(() => {});
     await executeD1Query(`ALTER TABLE orders ADD COLUMN shiprocket_shipment_id TEXT`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN sent_to_customer INTEGER DEFAULT 0`).catch(() => {});
   } catch (err) {
     // Non-fatal if columns already exist or D1 offline
   }

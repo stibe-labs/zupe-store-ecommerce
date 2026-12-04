@@ -92,6 +92,7 @@ export interface ERPOrder {
   whatsapp_confirm_token?: string;
   whatsapp_token_used?: boolean;
   confirmation_email_sent?: boolean;
+  sent_to_customer?: boolean | number;
   razorpay_payment_id?: string;
   razorpay_order_id?: string;
   advance_paid?: number;
@@ -953,6 +954,7 @@ export async function getERPOrders(filters?: {
 
         return {
           ...row,
+          sent_to_customer: Number(row.sent_to_customer) === 1 || row.sent_to_customer === true,
           net_profit: netProfit,
           items: Array.isArray(items) ? items : [],
         };
@@ -1458,6 +1460,11 @@ export async function updateERPOrder(
     if (updates.whatsapp_token_used !== undefined) {
       fieldsToUpdate.push("whatsapp_token_used = ?");
       values.push(updates.whatsapp_token_used ? 1 : 0);
+    }
+    if (updates.sent_to_customer !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN sent_to_customer INTEGER DEFAULT 0`).catch(() => {});
+      fieldsToUpdate.push("sent_to_customer = ?");
+      values.push(updates.sent_to_customer ? 1 : 0);
     }
 
     if (fieldsToUpdate.length > 0) {

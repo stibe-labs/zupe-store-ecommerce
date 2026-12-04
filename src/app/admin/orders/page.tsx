@@ -786,6 +786,48 @@ function AdminOrdersContent() {
     }
   };
 
+  const handleToggleSentToCustomer = async (ord: ERPOrder) => {
+    const prevVal = Boolean(ord.sent_to_customer);
+    const nextVal = !prevVal;
+
+    setOrders((prev) =>
+      prev.map((o) => (o.id === ord.id ? { ...o, sent_to_customer: nextVal } : o))
+    );
+    if (selectedOrder && selectedOrder.id === ord.id) {
+      setSelectedOrder((prev) => (prev ? { ...prev, sent_to_customer: nextVal } : null));
+    }
+
+    try {
+      const res = await fetch("/api/admin/orders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          order_id: ord.id,
+          sent_to_customer: nextVal,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to update status");
+      }
+      showToast(
+        "success",
+        `Order ${ord.shopify_order_id || ord.id} ${
+          nextVal ? 'marked as "Sent to Customer"' : 'unmarked from "Sent to Customer"'
+        }`
+      );
+    } catch (err: any) {
+      // Revert optimistic update on failure
+      setOrders((prev) =>
+        prev.map((o) => (o.id === ord.id ? { ...o, sent_to_customer: prevVal } : o))
+      );
+      if (selectedOrder && selectedOrder.id === ord.id) {
+        setSelectedOrder((prev) => (prev ? { ...prev, sent_to_customer: prevVal } : null));
+      }
+      showToast("error", err.message || "Failed to update Sent to Customer status");
+    }
+  };
+
   const handleCreditToSupplier = async () => {
     if (!selectedOrder) return;
     setIsCreditingSupplier(true);
@@ -1353,6 +1395,11 @@ function AdminOrdersContent() {
                               ✓ WA Confirmed
                             </span>
                           )}
+                          {Boolean(ord.sent_to_customer) && (
+                            <span className="block text-[10px] text-sky-600 font-bold mt-0.5">
+                              ✓ Sent to Customer
+                            </span>
+                          )}
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           {(() => {
@@ -1553,6 +1600,22 @@ function AdminOrdersContent() {
                                   )}
 
                                   {hasActionButtons && <div className="my-1 border-t border-slate-100" />}
+
+                                  {/* Sent to Customer Admin Marker Checkbox */}
+                                  <label className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors cursor-pointer select-none">
+                                    <input
+                                      type="checkbox"
+                                      checked={Boolean(ord.sent_to_customer)}
+                                      onChange={() => handleToggleSentToCustomer(ord)}
+                                      className="w-4 h-4 rounded border-slate-300 text-[#FF7A00] focus:ring-[#FF7A00] cursor-pointer shrink-0 accent-[#FF7A00]"
+                                    />
+                                    <div>
+                                      <p className="font-bold text-slate-800">Sent to Customer</p>
+                                      <p className="text-[10px] text-slate-400 font-normal">Internal admin marker</p>
+                                    </div>
+                                  </label>
+
+                                  <div className="my-1 border-t border-slate-100" />
 
                                   {/* 4. Details Option */}
                                   <button
