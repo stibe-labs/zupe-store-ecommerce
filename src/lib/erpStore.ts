@@ -229,6 +229,25 @@ export async function updateSupplier(
   return supMem || getSupplierById(id);
 }
 
+export async function deleteSupplier(
+  id: string
+): Promise<{ deleted: boolean; supplier?: Supplier }> {
+  const existing = await getSupplierById(id);
+  if (!existing) return { deleted: false };
+
+  inMemorySuppliers = inMemorySuppliers.filter((s) => s.id !== id);
+  inMemoryLedger = inMemoryLedger.filter((item) => item.supplier_id !== id);
+
+  try {
+    await executeD1Query(`DELETE FROM rto_credit_ledger WHERE supplier_id = ?`, [id]);
+    await executeD1Query(`DELETE FROM suppliers WHERE id = ?`, [id]);
+  } catch (err) {
+    console.warn("D1 deleteSupplier error:", err);
+  }
+
+  return { deleted: true, supplier: existing };
+}
+
 // ==========================================
 // 2. RTO REFUND BALANCE & LEDGER SERVICES
 // ==========================================
@@ -451,6 +470,210 @@ export async function useRTOCredit(payload: {
   }
 
   return { success: true, entry: newEntry };
+}
+
+interface SupplierBalanceDelta {
+  availableDelta: number;
+  addedDelta: number;
+  usedDelta: number;
+  pendingDelta: number;
+}
+
+function getSupplierDeltaForRTOEntry(
+  type: RTOLedgerEntry["type"],
+  status: RTOLedgerEntry["status"],
+  amount: number,
+  sign: 1 | -1 = 1
+): SupplierBalanceDelta {
+  const absAmt = Math.abs(Number(amount) || 0);
+  if (type === "Credit Used") {
+    return {
+      availableDelta: -absAmt * sign,
+      addedDelta: 0,
+      usedDelta: absAmt * sign,
+      pendingDelta: 0,
+    };
+  }
+  if (status === "Pending") {
+    return {
+      availableDelta: 0,
+      addedDelta: 0,
+      usedDelta: 0,
+      pendingDelta: absAmt * sign,
+    };
+  }
+  return {
+    availableDelta: absAmt * sign,
+    addedDelta: absAmt * sign,
+    usedDelta: 0,
+    pendingDelta: 0,
+  };
+}
+
+async function applySupplierBalanceDelta(
+  supplierId: string,
+  delta: SupplierBalanceDelta
+): Promise<void> {
+  if (
+    delta.availableDelta === 0 &&
+    delta.addedDelta === 0 &&
+    delta.usedDelta === 0 &&
+    delta.pendingDelta === 0
+  ) {
+    return;
+  }
+
+  const supMem = inMemorySuppliers.find((s) => s.id === supplierId);
+  if (supMem) {
+    supMem.available_rto_balance = Math.max(0, Number(supMem.available_rto_balance || 0) + delta.availableDelta);
+    supMem.total_credits_added = Math.max(0, Number(supMem.total_credits_added || 0) + delta.addedDelta);
+    supMem.total_credits_used = Math.max(0, Number(supMem.total_credits_used || 0) + delta.usedDelta);
+    supMem.pending_credits = Math.max(0, Number(supMem.pending_credits || 0) + delta.pendingDelta);
+  }
+
+  try {
+    await executeD1Query(
+      `UPDATE suppliers
+       SET available_rto_balance = MAX(0, available_rto_balance + ?),
+           total_credits_added = MAX(0, total_credits_added + ?),
+           total_credits_used = MAX(0, total_credits_used + ?),
+           pending_credits = MAX(0, pending_credits + ?)
+       WHERE id = ?`,
+      [
+        delta.availableDelta,
+        delta.addedDelta,
+        delta.usedDelta,
+        delta.pendingDelta,
+        supplierId,
+      ]
+    );
+  } catch (err) {
+    console.warn("D1 applySupplierBalanceDelta error:", err);
+  }
+}
+
+export async function getRTOLedgerEntryById(id: string): Promise<RTOLedgerEntry | null> {
+  try {
+    const rows = await executeD1Query<RTOLedgerEntry>(
+      `SELECT l.*, s.name as supplier_name
+       FROM rto_credit_ledger l
+       LEFT JOIN suppliers s ON l.supplier_id = s.id
+       WHERE l.id = ?
+       LIMIT 1`,
+      [id]
+    );
+    if (rows && rows.length > 0) return rows[0];
+  } catch (err) {
+    console.warn("D1 getRTOLedgerEntryById fallback:", err);
+  }
+  return inMemoryLedger.find((item) => item.id === id) || null;
+}
+
+export async function updateRTOCreditEntry(
+  id: string,
+  updates: {
+    order_id?: string;
+    product_name?: string;
+    amount?: number;
+    status?: RTOLedgerEntry["status"];
+    used_against_order_id?: string | null;
+    date?: string;
+    notes?: string;
+  }
+): Promise<RTOLedgerEntry | null> {
+  const existing = await getRTOLedgerEntryById(id);
+  if (!existing) return null;
+
+  const nextStatus = updates.status || existing.status;
+  const rawNewAmount =
+    updates.amount !== undefined ? Math.abs(Number(updates.amount) || 0) : Math.abs(Number(existing.amount) || 0);
+  const nextStoredAmount = existing.type === "Credit Used" ? -rawNewAmount : rawNewAmount;
+
+  const oldDelta = getSupplierDeltaForRTOEntry(existing.type, existing.status, existing.amount, -1);
+  const newDelta = getSupplierDeltaForRTOEntry(existing.type, nextStatus, nextStoredAmount, 1);
+  const netDelta: SupplierBalanceDelta = {
+    availableDelta: oldDelta.availableDelta + newDelta.availableDelta,
+    addedDelta: oldDelta.addedDelta + newDelta.addedDelta,
+    usedDelta: oldDelta.usedDelta + newDelta.usedDelta,
+    pendingDelta: oldDelta.pendingDelta + newDelta.pendingDelta,
+  };
+
+  await applySupplierBalanceDelta(existing.supplier_id, netDelta);
+
+  const nextRunningBalance = Math.max(
+    0,
+    Number(existing.running_balance || 0) + netDelta.availableDelta
+  );
+
+  const updatedEntry: RTOLedgerEntry = {
+    ...existing,
+    order_id: updates.order_id !== undefined ? updates.order_id : existing.order_id,
+    product_name: updates.product_name !== undefined ? updates.product_name : existing.product_name,
+    amount: nextStoredAmount,
+    running_balance: nextRunningBalance,
+    status: nextStatus,
+    used_against_order_id:
+      updates.used_against_order_id !== undefined
+        ? updates.used_against_order_id
+        : existing.used_against_order_id,
+    date: updates.date !== undefined ? updates.date : existing.date,
+    notes: updates.notes !== undefined ? updates.notes : existing.notes,
+  };
+
+  const memIdx = inMemoryLedger.findIndex((item) => item.id === id);
+  if (memIdx >= 0) {
+    inMemoryLedger[memIdx] = updatedEntry;
+  }
+
+  try {
+    await executeD1Query(
+      `UPDATE rto_credit_ledger
+       SET order_id = ?,
+           product_name = ?,
+           amount = ?,
+           running_balance = ?,
+           status = ?,
+           used_against_order_id = ?,
+           date = ?,
+           notes = ?
+       WHERE id = ?`,
+      [
+        updatedEntry.order_id,
+        updatedEntry.product_name,
+        updatedEntry.amount,
+        updatedEntry.running_balance,
+        updatedEntry.status,
+        updatedEntry.used_against_order_id || null,
+        updatedEntry.date,
+        updatedEntry.notes || "",
+        id,
+      ]
+    );
+  } catch (err) {
+    console.warn("D1 updateRTOCreditEntry error:", err);
+  }
+
+  return updatedEntry;
+}
+
+export async function deleteRTOCreditEntry(
+  id: string
+): Promise<{ deleted: boolean; entry?: RTOLedgerEntry }> {
+  const existing = await getRTOLedgerEntryById(id);
+  if (!existing) return { deleted: false };
+
+  const reverseDelta = getSupplierDeltaForRTOEntry(existing.type, existing.status, existing.amount, -1);
+  await applySupplierBalanceDelta(existing.supplier_id, reverseDelta);
+
+  inMemoryLedger = inMemoryLedger.filter((item) => item.id !== id);
+
+  try {
+    await executeD1Query(`DELETE FROM rto_credit_ledger WHERE id = ?`, [id]);
+  } catch (err) {
+    console.warn("D1 deleteRTOCreditEntry error:", err);
+  }
+
+  return { deleted: true, entry: existing };
 }
 
 // ==========================================

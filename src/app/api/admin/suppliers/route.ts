@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSuppliers, addSupplier, updateSupplier } from "@/lib/erpStore";
+import { getSuppliers, addSupplier, updateSupplier, deleteSupplier } from "@/lib/erpStore";
 
 export async function GET(req: NextRequest) {
   try {
@@ -50,8 +50,62 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    const updated = await updateSupplier(id, updates);
+    const sanitizedUpdates: Record<string, any> = { ...updates };
+    for (const numField of [
+      "available_rto_balance",
+      "total_credits_added",
+      "total_credits_used",
+      "pending_credits",
+    ]) {
+      if (sanitizedUpdates[numField] !== undefined) {
+        const val = Number(sanitizedUpdates[numField]);
+        if (Number.isNaN(val) || val < 0) {
+          return NextResponse.json(
+            { success: false, error: `${numField} must be a non-negative number.` },
+            { status: 400 }
+          );
+        }
+        sanitizedUpdates[numField] = val;
+      }
+    }
+
+    const updated = await updateSupplier(id, sanitizedUpdates);
     return NextResponse.json({ success: true, supplier: updated });
+  } catch (err: any) {
+    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    let id = (searchParams.get("id") || "").trim();
+
+    if (!id) {
+      try {
+        const body = await req.json();
+        id = (body?.id || "").trim();
+      } catch {
+        // No JSON body provided
+      }
+    }
+
+    if (!id) {
+      return NextResponse.json(
+        { success: false, error: "Supplier ID is required." },
+        { status: 400 }
+      );
+    }
+
+    const result = await deleteSupplier(id);
+    if (!result.deleted) {
+      return NextResponse.json(
+        { success: false, error: "Supplier not found." },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ success: true, deleted: true, supplier: result.supplier });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }

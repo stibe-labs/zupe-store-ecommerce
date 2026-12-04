@@ -22,6 +22,10 @@ import {
   ArrowRight,
   TrendingUp,
   Info,
+  Edit2,
+  Trash2,
+  AlertCircle,
+  RefreshCw,
 } from "lucide-react";
 import { RTOLedgerEntry, Supplier } from "@/lib/erpStore";
 
@@ -46,6 +50,37 @@ export default function RTORefundBalancePage() {
   const [showUseCreditModal, setShowUseCreditModal] = useState(false);
   const [showHowItWorksModal, setShowHowItWorksModal] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState<RTOLedgerEntry | null>(null);
+
+  // Floating 3-dots Action Menu
+  const [openActionMenu, setOpenActionMenu] = useState<{
+    kind: "ledger" | "supplier";
+    id: string;
+    top: number;
+    right: number;
+  } | null>(null);
+
+  // Edit / Delete Ledger Entry State
+  const [editingEntry, setEditingEntry] = useState<RTOLedgerEntry | null>(null);
+  const [editEntryOrderId, setEditEntryOrderId] = useState("");
+  const [editEntryProduct, setEditEntryProduct] = useState("");
+  const [editEntryAmount, setEditEntryAmount] = useState("");
+  const [editEntryStatus, setEditEntryStatus] = useState<RTOLedgerEntry["status"]>("Credited");
+  const [editEntryDate, setEditEntryDate] = useState("");
+  const [editEntryUsedAgainst, setEditEntryUsedAgainst] = useState("");
+  const [editEntryNotes, setEditEntryNotes] = useState("");
+  const [deletingEntry, setDeletingEntry] = useState<RTOLedgerEntry | null>(null);
+  const [entrySubmitting, setEntrySubmitting] = useState(false);
+  const [entryActionError, setEntryActionError] = useState("");
+
+  // Edit Balance / Delete Supplier State
+  const [editingSupplier, setEditingSupplier] = useState<Supplier | null>(null);
+  const [editSupAvailable, setEditSupAvailable] = useState("");
+  const [editSupAdded, setEditSupAdded] = useState("");
+  const [editSupUsed, setEditSupUsed] = useState("");
+  const [editSupPending, setEditSupPending] = useState("");
+  const [deletingSupplier, setDeletingSupplier] = useState<Supplier | null>(null);
+  const [supplierSubmitting, setSupplierSubmitting] = useState(false);
+  const [supplierActionError, setSupplierActionError] = useState("");
 
   // Form state for Add Credit
   const [formSupplierId, setFormSupplierId] = useState("sup-a");
@@ -103,9 +138,35 @@ export default function RTORefundBalancePage() {
     fetchData();
   }, [supplierFilter, statusFilter, searchQuery]);
 
+  // Close floating 3-dots menu on outside click or Escape
+  useEffect(() => {
+    if (!openActionMenu) return;
+    const closeMenu = () => setOpenActionMenu(null);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeMenu();
+    };
+    window.addEventListener("click", closeMenu);
+    window.addEventListener("scroll", closeMenu, true);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("click", closeMenu);
+      window.removeEventListener("scroll", closeMenu, true);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openActionMenu]);
+
   // Lock background scroll when modals are open
   useEffect(() => {
-    if (showAddCreditModal || showUseCreditModal || showHowItWorksModal || Boolean(selectedEntry)) {
+    if (
+      showAddCreditModal ||
+      showUseCreditModal ||
+      showHowItWorksModal ||
+      Boolean(selectedEntry) ||
+      Boolean(editingEntry) ||
+      Boolean(deletingEntry) ||
+      Boolean(editingSupplier) ||
+      Boolean(deletingSupplier)
+    ) {
       document.body.classList.add("modal-open");
       document.documentElement.classList.add("modal-open");
       const originalOverflow = document.body.style.overflow;
@@ -116,7 +177,16 @@ export default function RTORefundBalancePage() {
         document.body.style.overflow = originalOverflow;
       };
     }
-  }, [showAddCreditModal, showUseCreditModal, showHowItWorksModal, selectedEntry]);
+  }, [
+    showAddCreditModal,
+    showUseCreditModal,
+    showHowItWorksModal,
+    selectedEntry,
+    editingEntry,
+    deletingEntry,
+    editingSupplier,
+    deletingSupplier,
+  ]);
 
   // Handle Add RTO Credit submit
   const handleAddCredit = async (e: React.FormEvent) => {
@@ -193,6 +263,167 @@ export default function RTORefundBalancePage() {
       }
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  // Open 3-dots dropdown anchored cleanly to viewport
+  const toggleActionMenu = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    kind: "ledger" | "supplier",
+    id: string
+  ) => {
+    e.stopPropagation();
+    if (openActionMenu && openActionMenu.kind === kind && openActionMenu.id === id) {
+      setOpenActionMenu(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const menuHeight = kind === "ledger" ? 132 : 96;
+    const openUpward = rect.bottom + menuHeight > window.innerHeight - 12;
+    setOpenActionMenu({
+      kind,
+      id,
+      top: openUpward ? Math.max(8, rect.top - menuHeight - 6) : rect.bottom + 6,
+      right: Math.max(8, window.innerWidth - rect.right),
+    });
+  };
+
+  const openEditEntryModal = (row: RTOLedgerEntry) => {
+    setEntryActionError("");
+    setEditingEntry(row);
+    setEditEntryOrderId(row.order_id || "");
+    setEditEntryProduct(row.product_name || "");
+    setEditEntryAmount(String(Math.abs(Number(row.amount) || 0)));
+    setEditEntryStatus(row.status);
+    setEditEntryDate(row.date || "");
+    setEditEntryUsedAgainst(row.used_against_order_id || "");
+    setEditEntryNotes(row.notes || "");
+  };
+
+  const handleSaveEditEntry = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingEntry) return;
+    setEntrySubmitting(true);
+    setEntryActionError("");
+
+    try {
+      const res = await fetch("/api/admin/rto-ledger", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: editingEntry.id,
+          order_id: editEntryOrderId.trim(),
+          product_name: editEntryProduct.trim(),
+          amount: Number(editEntryAmount),
+          status: editEntryStatus,
+          date: editEntryDate.trim(),
+          used_against_order_id: editEntryUsedAgainst.trim() || null,
+          notes: editEntryNotes.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setEditingEntry(null);
+        fetchData();
+      } else {
+        setEntryActionError(data.error || "Failed to update ledger entry.");
+      }
+    } catch (err: any) {
+      setEntryActionError(err.message || "Network error while updating entry.");
+    } finally {
+      setEntrySubmitting(false);
+    }
+  };
+
+  const handleConfirmDeleteEntry = async () => {
+    if (!deletingEntry) return;
+    setEntrySubmitting(true);
+    setEntryActionError("");
+
+    try {
+      const res = await fetch(
+        `/api/admin/rto-ledger?id=${encodeURIComponent(deletingEntry.id)}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json();
+      if (data.success) {
+        setDeletingEntry(null);
+        fetchData();
+      } else {
+        setEntryActionError(data.error || "Failed to delete ledger entry.");
+      }
+    } catch (err: any) {
+      setEntryActionError(err.message || "Network error while deleting entry.");
+    } finally {
+      setEntrySubmitting(false);
+    }
+  };
+
+  const openEditSupplierBalanceModal = (sup: Supplier) => {
+    setSupplierActionError("");
+    setEditingSupplier(sup);
+    setEditSupAvailable(String(Number(sup.available_rto_balance) || 0));
+    setEditSupAdded(String(Number(sup.total_credits_added) || 0));
+    setEditSupUsed(String(Number(sup.total_credits_used) || 0));
+    setEditSupPending(String(Number(sup.pending_credits) || 0));
+  };
+
+  const handleSaveEditSupplierBalance = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingSupplier) return;
+    setSupplierSubmitting(true);
+    setSupplierActionError("");
+
+    try {
+      const res = await fetch("/api/admin/suppliers", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: editingSupplier.id,
+          available_rto_balance: Number(editSupAvailable || 0),
+          total_credits_added: Number(editSupAdded || 0),
+          total_credits_used: Number(editSupUsed || 0),
+          pending_credits: Number(editSupPending || 0),
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setEditingSupplier(null);
+        fetchData();
+      } else {
+        setSupplierActionError(data.error || "Failed to update supplier balance.");
+      }
+    } catch (err: any) {
+      setSupplierActionError(err.message || "Network error while updating supplier balance.");
+    } finally {
+      setSupplierSubmitting(false);
+    }
+  };
+
+  const handleConfirmDeleteSupplier = async () => {
+    if (!deletingSupplier) return;
+    setSupplierSubmitting(true);
+    setSupplierActionError("");
+
+    try {
+      const res = await fetch(
+        `/api/admin/suppliers?id=${encodeURIComponent(deletingSupplier.id)}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json();
+      if (data.success) {
+        setDeletingSupplier(null);
+        if (supplierFilter === deletingSupplier.id) {
+          setSupplierFilter("all");
+        }
+        fetchData();
+      } else {
+        setSupplierActionError(data.error || "Failed to delete supplier.");
+      }
+    } catch (err: any) {
+      setSupplierActionError(err.message || "Network error while deleting supplier.");
+    } finally {
+      setSupplierSubmitting(false);
     }
   };
 
@@ -703,119 +934,203 @@ export default function RTORefundBalancePage() {
             </div>
           </div>
 
-          {/* Ledger Table (Matching Image 3) */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm text-slate-700">
-                <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  <tr>
-                    <th className="py-3.5 px-4 sm:px-6">Date</th>
-                    <th className="py-3.5 px-4">Order ID</th>
-                    <th className="py-3.5 px-4">Supplier</th>
-                    <th className="py-3.5 px-4">Product</th>
-                    <th className="py-3.5 px-4">Type</th>
-                    <th className="py-3.5 px-4">Amount (₹)</th>
-                    <th className="py-3.5 px-4">Balance (₹)</th>
-                    <th className="py-3.5 px-4">Status</th>
-                    <th className="py-3.5 px-4">Used Against</th>
-                    <th className="py-3.5 px-4 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 font-medium">
-                  {filteredLedger.length === 0 ? (
+          {/* Ledger Table or Supplier-wise Table */}
+          {activeTab === "suppliers" ? (
+            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs sm:text-sm text-slate-700">
+                  <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     <tr>
-                      <td colSpan={10} className="py-8 text-center text-slate-400">
-                        No RTO ledger entries found matching your criteria.
-                      </td>
+                      <th className="py-3.5 px-4 sm:px-6">Supplier</th>
+                      <th className="py-3.5 px-4">Code</th>
+                      <th className="py-3.5 px-4">Contact</th>
+                      <th className="py-3.5 px-4">Credits Added (₹)</th>
+                      <th className="py-3.5 px-4">Credits Used (₹)</th>
+                      <th className="py-3.5 px-4">Pending (₹)</th>
+                      <th className="py-3.5 px-4">Available Balance (₹)</th>
+                      <th className="py-3.5 px-4 text-right">Action</th>
                     </tr>
-                  ) : (
-                    filteredLedger.map((row) => (
-                      <tr
-                        key={row.id}
-                        className="hover:bg-slate-50/70 transition-colors"
-                      >
-                        <td className="py-3.5 px-4 sm:px-6 text-slate-600 whitespace-nowrap">
-                          {row.date}
-                        </td>
-                        <td className="py-3.5 px-4 font-bold text-[#FF7A00] hover:underline cursor-pointer whitespace-nowrap">
-                          {row.order_id}
-                        </td>
-                        <td className="py-3.5 px-4 text-slate-700 font-semibold whitespace-nowrap">
-                          {row.supplier_name || row.supplier_id}
-                        </td>
-                        <td className="py-3.5 px-4 text-slate-900 font-medium max-w-[200px] truncate">
-                          {row.product_name}
-                        </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          {row.type === "RTO Credit" ? (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-                              RTO Credit
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-medium">
+                    {suppliers
+                      .filter((s) => {
+                        if (supplierFilter !== "all" && s.id !== supplierFilter) return false;
+                        if (!searchQuery.trim()) return true;
+                        const q = searchQuery.toLowerCase();
+                        return (
+                          s.name.toLowerCase().includes(q) ||
+                          s.code.toLowerCase().includes(q) ||
+                          (s.contact_person && s.contact_person.toLowerCase().includes(q))
+                        );
+                      })
+                      .map((sup) => (
+                        <tr key={sup.id} className="hover:bg-slate-50/70 transition-colors">
+                          <td className="py-3.5 px-4 sm:px-6 font-bold text-slate-900 whitespace-nowrap">
+                            {sup.name}
+                          </td>
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[11px] font-bold">
+                              {sup.code}
                             </span>
-                          ) : (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/60">
-                              Credit Used
-                            </span>
-                          )}
-                        </td>
-                        <td
-                          className={`py-3.5 px-4 font-bold whitespace-nowrap ${
-                            row.amount > 0 ? "text-emerald-600" : "text-rose-600"
-                          }`}
-                        >
-                          {row.amount > 0 ? `+${row.amount}` : row.amount}
-                        </td>
-                        <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
-                          {row.running_balance.toLocaleString("en-IN")}
-                        </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          {row.status === "Credited" && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/70 text-emerald-700">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> Credited
-                            </span>
-                          )}
-                          {row.status === "Used" && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100/70 text-sky-700">
-                              <span className="w-1.5 h-1.5 rounded-full bg-sky-600" /> Used
-                            </span>
-                          )}
-                          {row.status === "Partially Used" && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100/70 text-[#FF7A00]">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#FF7A00]" /> Partially Used
-                            </span>
-                          )}
-                          {row.status === "Pending" && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100/70 text-amber-700">
-                              <span className="w-1.5 h-1.5 rounded-full bg-amber-600" /> Pending
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4 text-slate-500 whitespace-nowrap font-medium">
-                          {row.used_against_order_id ? (
-                            <span className="text-[#FF7A00] font-semibold">
-                              {row.used_against_order_id}
-                            </span>
-                          ) : (
-                            "-"
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                          <button
-                            onClick={() => setSelectedEntry(row)}
-                            className="text-[#FF7A00] font-semibold hover:text-[#E66E00] hover:underline text-xs mr-3"
-                          >
-                            View
-                          </button>
-                          <button className="text-slate-400 hover:text-slate-700">
-                            <MoreVertical className="w-4 h-4 inline" />
-                          </button>
+                          </td>
+                          <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">
+                            {sup.contact_person || sup.phone || "—"}
+                          </td>
+                          <td className="py-3.5 px-4 font-bold text-emerald-600 whitespace-nowrap">
+                            ₹{(Number(sup.total_credits_added) || 0).toLocaleString("en-IN")}
+                          </td>
+                          <td className="py-3.5 px-4 font-bold text-rose-600 whitespace-nowrap">
+                            ₹{(Number(sup.total_credits_used) || 0).toLocaleString("en-IN")}
+                          </td>
+                          <td className="py-3.5 px-4 font-bold text-amber-600 whitespace-nowrap">
+                            ₹{(Number(sup.pending_credits) || 0).toLocaleString("en-IN")}
+                          </td>
+                          <td className="py-3.5 px-4 font-extrabold text-slate-900 whitespace-nowrap">
+                            ₹{(Number(sup.available_rto_balance) || 0).toLocaleString("en-IN")}
+                          </td>
+                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={(e) => toggleActionMenu(e, "supplier", sup.id)}
+                              aria-label={`Actions for ${sup.name}`}
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                            >
+                              <MoreVertical className="w-4 h-4 inline" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    {suppliers.length === 0 && (
+                      <tr>
+                        <td colSpan={8} className="py-8 text-center text-slate-400">
+                          No suppliers found.
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs sm:text-sm text-slate-700">
+                  <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    <tr>
+                      <th className="py-3.5 px-4 sm:px-6">Date</th>
+                      <th className="py-3.5 px-4">Order ID</th>
+                      <th className="py-3.5 px-4">Supplier</th>
+                      <th className="py-3.5 px-4">Product</th>
+                      <th className="py-3.5 px-4">Type</th>
+                      <th className="py-3.5 px-4">Amount (₹)</th>
+                      <th className="py-3.5 px-4">Balance (₹)</th>
+                      <th className="py-3.5 px-4">Status</th>
+                      <th className="py-3.5 px-4">Used Against</th>
+                      <th className="py-3.5 px-4 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-medium">
+                    {filteredLedger.length === 0 ? (
+                      <tr>
+                        <td colSpan={10} className="py-8 text-center text-slate-400">
+                          No RTO ledger entries found matching your criteria.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredLedger.map((row) => (
+                        <tr
+                          key={row.id}
+                          className="hover:bg-slate-50/70 transition-colors"
+                        >
+                          <td className="py-3.5 px-4 sm:px-6 text-slate-600 whitespace-nowrap">
+                            {row.date}
+                          </td>
+                          <td className="py-3.5 px-4 font-bold text-[#FF7A00] hover:underline cursor-pointer whitespace-nowrap">
+                            {row.order_id}
+                          </td>
+                          <td className="py-3.5 px-4 text-slate-700 font-semibold whitespace-nowrap">
+                            {row.supplier_name || row.supplier_id}
+                          </td>
+                          <td className="py-3.5 px-4 text-slate-900 font-medium max-w-[200px] truncate">
+                            {row.product_name}
+                          </td>
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            {row.type === "RTO Credit" ? (
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                                RTO Credit
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/60">
+                                Credit Used
+                              </span>
+                            )}
+                          </td>
+                          <td
+                            className={`py-3.5 px-4 font-bold whitespace-nowrap ${
+                              row.amount > 0 ? "text-emerald-600" : "text-rose-600"
+                            }`}
+                          >
+                            {row.amount > 0 ? `+${row.amount}` : row.amount}
+                          </td>
+                          <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
+                            {row.running_balance.toLocaleString("en-IN")}
+                          </td>
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            {row.status === "Credited" && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/70 text-emerald-700">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> Credited
+                              </span>
+                            )}
+                            {row.status === "Used" && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100/70 text-sky-700">
+                                <span className="w-1.5 h-1.5 rounded-full bg-sky-600" /> Used
+                              </span>
+                            )}
+                            {row.status === "Partially Used" && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100/70 text-[#FF7A00]">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#FF7A00]" /> Partially Used
+                              </span>
+                            )}
+                            {row.status === "Pending" && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100/70 text-amber-700">
+                                <span className="w-1.5 h-1.5 rounded-full bg-amber-600" /> Pending
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4 text-slate-500 whitespace-nowrap font-medium">
+                            {row.used_against_order_id ? (
+                              <span className="text-[#FF7A00] font-semibold">
+                                {row.used_against_order_id}
+                              </span>
+                            ) : (
+                              "-"
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedEntry(row)}
+                              className="text-[#FF7A00] font-semibold hover:text-[#E66E00] hover:underline text-xs mr-2 cursor-pointer"
+                            >
+                              View
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => toggleActionMenu(e, "ledger", row.id)}
+                              aria-label={`More actions for ${row.order_id}`}
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                            >
+                              <MoreVertical className="w-4 h-4 inline" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </main>
       </div>
 
@@ -1220,6 +1535,604 @@ export default function RTORefundBalancePage() {
                 className="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold text-xs"
               >
                 Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* FLOATING 3-DOTS ACTION DROPDOWN MENU */}
+      {/* ======================================================== */}
+      {openActionMenu && (() => {
+        const targetLedger =
+          openActionMenu.kind === "ledger"
+            ? ledger.find((l) => l.id === openActionMenu.id)
+            : null;
+        const targetSupplier =
+          openActionMenu.kind === "supplier"
+            ? suppliers.find((s) => s.id === openActionMenu.id)
+            : null;
+
+        if (!targetLedger && !targetSupplier) return null;
+
+        return (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ top: openActionMenu.top, right: openActionMenu.right }}
+            className="fixed z-50 w-44 rounded-xl bg-white border border-slate-200 shadow-xl py-1.5 text-xs font-semibold text-slate-700 animate-in fade-in zoom-in-95 duration-150"
+          >
+            {targetLedger && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenActionMenu(null);
+                    setSelectedEntry(targetLedger);
+                  }}
+                  className="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2 text-slate-700 cursor-pointer"
+                >
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                  <span>View Details</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenActionMenu(null);
+                    openEditEntryModal(targetLedger);
+                  }}
+                  className="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2 text-slate-700 cursor-pointer"
+                >
+                  <Edit2 className="w-3.5 h-3.5 text-[#FF7A00]" />
+                  <span>Edit Entry</span>
+                </button>
+                <div className="my-1 border-t border-slate-100" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenActionMenu(null);
+                    setEntryActionError("");
+                    setDeletingEntry(targetLedger);
+                  }}
+                  className="w-full px-3.5 py-2 text-left hover:bg-rose-50 flex items-center gap-2 text-rose-600 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete Entry</span>
+                </button>
+              </>
+            )}
+
+            {targetSupplier && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenActionMenu(null);
+                    openEditSupplierBalanceModal(targetSupplier);
+                  }}
+                  className="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2 text-slate-700 cursor-pointer"
+                >
+                  <Edit2 className="w-3.5 h-3.5 text-[#FF7A00]" />
+                  <span>Edit Balance</span>
+                </button>
+                <div className="my-1 border-t border-slate-100" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenActionMenu(null);
+                    setSupplierActionError("");
+                    setDeletingSupplier(targetSupplier);
+                  }}
+                  className="w-full px-3.5 py-2 text-left hover:bg-rose-50 flex items-center gap-2 text-rose-600 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete Supplier</span>
+                </button>
+              </>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* ======================================================== */}
+      {/* MODAL 5: EDIT RTO LEDGER ENTRY */}
+      {/* ======================================================== */}
+      {editingEntry && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto overscroll-contain">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <Edit2 className="w-5 h-5 text-[#FF7A00]" />
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base">Edit RTO Entry</h3>
+                  <p className="text-[11px] text-slate-500">
+                    {editingEntry.supplier_name || editingEntry.supplier_id} • {editingEntry.type}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={entrySubmitting}
+                onClick={() => setEditingEntry(null)}
+                className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEditEntry} className="mt-4 space-y-3.5 text-xs sm:text-sm">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Order ID</label>
+                  <input
+                    type="text"
+                    required
+                    value={editEntryOrderId}
+                    onChange={(e) => setEditEntryOrderId(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Date</label>
+                  <input
+                    type="text"
+                    required
+                    value={editEntryDate}
+                    onChange={(e) => setEditEntryDate(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Product Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editEntryProduct}
+                  onChange={(e) => setEditEntryProduct(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Amount (₹)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    step="0.01"
+                    required
+                    value={editEntryAmount}
+                    onChange={(e) => setEditEntryAmount(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Status</label>
+                  <select
+                    value={editEntryStatus}
+                    onChange={(e) => setEditEntryStatus(e.target.value as any)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+                  >
+                    <option value="Credited">Credited</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Partially Used">Partially Used</option>
+                    <option value="Used">Used</option>
+                  </select>
+                </div>
+              </div>
+
+              {editingEntry.type === "Credit Used" && (
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Used Against Order ID
+                  </label>
+                  <input
+                    type="text"
+                    value={editEntryUsedAgainst}
+                    onChange={(e) => setEditEntryUsedAgainst(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Notes</label>
+                <textarea
+                  rows={2}
+                  value={editEntryNotes}
+                  onChange={(e) => setEditEntryNotes(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+                />
+              </div>
+
+              <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800">
+                Saving automatically adjusts{" "}
+                <strong>{editingEntry.supplier_name || editingEntry.supplier_id}</strong>&apos;s RTO
+                balances by the difference.
+              </div>
+
+              {entryActionError && (
+                <div className="p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-xs text-rose-800 font-semibold">
+                  {entryActionError}
+                </div>
+              )}
+
+              <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  disabled={entrySubmitting}
+                  onClick={() => setEditingEntry(null)}
+                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={entrySubmitting}
+                  className="px-4 py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white rounded-xl font-semibold shadow-sm disabled:opacity-60 cursor-pointer flex items-center gap-1.5"
+                >
+                  {entrySubmitting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Save Changes</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* MODAL 6: DELETE RTO LEDGER ENTRY CONFIRMATION */}
+      {/* ======================================================== */}
+      {deletingEntry && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-200 space-y-4">
+            <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base">Delete RTO Entry?</h3>
+                  <p className="text-[11px] text-slate-500">
+                    {deletingEntry.order_id} • {deletingEntry.supplier_name || deletingEntry.supplier_id}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={entrySubmitting}
+                onClick={() => setDeletingEntry(null)}
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Type / Status:</span>
+                <span className="font-bold text-slate-900">
+                  {deletingEntry.type} ({deletingEntry.status})
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Product:</span>
+                <span className="font-semibold text-slate-800 truncate max-w-[220px]">
+                  {deletingEntry.product_name}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Amount:</span>
+                <span className="font-bold text-slate-900">
+                  ₹{Math.abs(deletingEntry.amount).toLocaleString("en-IN")}
+                </span>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200/80 space-y-2 text-xs text-slate-700">
+              <p className="font-bold text-rose-900 flex items-center gap-1.5">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>What clicking &quot;Delete Entry&quot; will do:</span>
+              </p>
+              <ul className="space-y-1.5 pl-5 list-disc text-[11px] leading-relaxed">
+                <li>
+                  <strong>Permanently deletes this ledger row</strong> ({deletingEntry.order_id}) from
+                  the RTO Credit Ledger.
+                </li>
+                <li>
+                  <strong>Reverses its balance impact</strong> on{" "}
+                  <strong>{deletingEntry.supplier_name || deletingEntry.supplier_id}</strong> (
+                  {deletingEntry.type === "Credit Used"
+                    ? `adds ₹${Math.abs(deletingEntry.amount).toLocaleString("en-IN")} back to Available Balance`
+                    : deletingEntry.status === "Pending"
+                    ? `subtracts ₹${Math.abs(deletingEntry.amount).toLocaleString("en-IN")} from Pending Credits`
+                    : `subtracts ₹${Math.abs(deletingEntry.amount).toLocaleString("en-IN")} from Available Balance & Credits Added`}
+                  ).
+                </li>
+              </ul>
+            </div>
+
+            {entryActionError && (
+              <div className="p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-xs text-rose-800 font-semibold">
+                {entryActionError}
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={entrySubmitting}
+                onClick={() => setDeletingEntry(null)}
+                className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={entrySubmitting}
+                onClick={handleConfirmDeleteEntry}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm disabled:opacity-60 cursor-pointer flex items-center gap-1.5"
+              >
+                {entrySubmitting ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>Deleting...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete Entry</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* MODAL 7: EDIT SUPPLIER BALANCE */}
+      {/* ======================================================== */}
+      {editingSupplier && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto overscroll-contain">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <Wallet className="w-5 h-5 text-[#FF7A00]" />
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base">
+                    Edit Supplier Balance
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    {editingSupplier.name} ({editingSupplier.code})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={supplierSubmitting}
+                onClick={() => setEditingSupplier(null)}
+                className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEditSupplierBalance} className="mt-4 space-y-3.5 text-xs sm:text-sm">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Available Balance (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                    value={editSupAvailable}
+                    onChange={(e) => setEditSupAvailable(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Total Credits Added (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                    value={editSupAdded}
+                    onChange={(e) => setEditSupAdded(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Credits Used (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                    value={editSupUsed}
+                    onChange={(e) => setEditSupUsed(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Pending Credits (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                    value={editSupPending}
+                    onChange={(e) => setEditSupPending(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600">
+                <span>Need to clear all balances for {editingSupplier.name}?</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditSupAvailable("0");
+                    setEditSupAdded("0");
+                    setEditSupUsed("0");
+                    setEditSupPending("0");
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold border border-rose-200 cursor-pointer"
+                >
+                  Reset to ₹0
+                </button>
+              </div>
+
+              {supplierActionError && (
+                <div className="p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-xs text-rose-800 font-semibold">
+                  {supplierActionError}
+                </div>
+              )}
+
+              <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  disabled={supplierSubmitting}
+                  onClick={() => setEditingSupplier(null)}
+                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={supplierSubmitting}
+                  className="px-4 py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white rounded-xl font-semibold shadow-sm disabled:opacity-60 cursor-pointer flex items-center gap-1.5"
+                >
+                  {supplierSubmitting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Save Balance</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* MODAL 8: DELETE SUPPLIER CONFIRMATION */}
+      {/* ======================================================== */}
+      {deletingSupplier && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-200 space-y-4">
+            <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base">Delete Supplier?</h3>
+                  <p className="text-[11px] text-slate-500">
+                    {deletingSupplier.name} ({deletingSupplier.code})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={supplierSubmitting}
+                onClick={() => setDeletingSupplier(null)}
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Available Balance:</span>
+                <span className="font-bold text-slate-900">
+                  ₹{(Number(deletingSupplier.available_rto_balance) || 0).toLocaleString("en-IN")}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Total Credits Added:</span>
+                <span className="font-semibold text-emerald-700">
+                  ₹{(Number(deletingSupplier.total_credits_added) || 0).toLocaleString("en-IN")}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Pending Credits:</span>
+                <span className="font-semibold text-amber-700">
+                  ₹{(Number(deletingSupplier.pending_credits) || 0).toLocaleString("en-IN")}
+                </span>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200/80 space-y-2 text-xs text-slate-700">
+              <p className="font-bold text-rose-900 flex items-center gap-1.5">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>What clicking &quot;Delete Supplier&quot; will do:</span>
+              </p>
+              <ul className="space-y-1.5 pl-5 list-disc text-[11px] leading-relaxed">
+                <li>
+                  <strong>Permanently deletes {deletingSupplier.name}:</strong> Removes this supplier
+                  from Suppliers and RTO Refund Balance. This cannot be undone.
+                </li>
+                <li>
+                  <strong>Removes all RTO ledger entries for this supplier</strong> and deducts its{" "}
+                  <strong>
+                    ₹{(Number(deletingSupplier.available_rto_balance) || 0).toLocaleString("en-IN")}
+                  </strong>{" "}
+                  balance from the top KPI cards.
+                </li>
+                <li>
+                  <strong>Customer orders stay safe:</strong> Existing storefront orders in{" "}
+                  <strong>Admin → Orders</strong> are NOT deleted.
+                </li>
+              </ul>
+            </div>
+
+            {supplierActionError && (
+              <div className="p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-xs text-rose-800 font-semibold">
+                {supplierActionError}
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={supplierSubmitting}
+                onClick={() => setDeletingSupplier(null)}
+                className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={supplierSubmitting}
+                onClick={handleConfirmDeleteSupplier}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm disabled:opacity-60 cursor-pointer flex items-center gap-1.5"
+              >
+                {supplierSubmitting ? (
+                  <>
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>Deleting...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Delete Supplier</span>
+                  </>
+                )}
               </button>
             </div>
           </div>

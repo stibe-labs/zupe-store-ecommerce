@@ -21,6 +21,9 @@ import {
   Building2,
   CreditCard,
   CheckCircle,
+  MoreVertical,
+  Trash2,
+  AlertCircle,
 } from "lucide-react";
 import { Supplier } from "@/lib/erpStore";
 
@@ -36,6 +39,18 @@ export default function AdminSuppliersPage() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedSupplier, setSelectedSupplier] = useState<Supplier | null>(null);
+  const [openSupMenu, setOpenSupMenu] = useState<{
+    id: string;
+    top: number;
+    right: number;
+  } | null>(null);
+  const [balanceSupplier, setBalanceSupplier] = useState<Supplier | null>(null);
+  const [balAvailable, setBalAvailable] = useState("");
+  const [balAdded, setBalAdded] = useState("");
+  const [balUsed, setBalUsed] = useState("");
+  const [balPending, setBalPending] = useState("");
+  const [deletingSupplier, setDeletingSupplier] = useState<Supplier | null>(null);
+  const [supActionError, setSupActionError] = useState("");
 
   // Form states for Add Supplier
   const [newName, setNewName] = useState("");
@@ -75,9 +90,25 @@ export default function AdminSuppliersPage() {
     fetchSuppliers();
   }, []);
 
+  useEffect(() => {
+    if (!openSupMenu) return;
+    const closeMenu = () => setOpenSupMenu(null);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeMenu();
+    };
+    window.addEventListener("click", closeMenu);
+    window.addEventListener("scroll", closeMenu, true);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("click", closeMenu);
+      window.removeEventListener("scroll", closeMenu, true);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openSupMenu]);
+
   // Lock background scroll when modals are open
   useEffect(() => {
-    if (showAddModal || showEditModal) {
+    if (showAddModal || showEditModal || Boolean(balanceSupplier) || Boolean(deletingSupplier)) {
       document.body.classList.add("modal-open");
       document.documentElement.classList.add("modal-open");
       const originalOverflow = document.body.style.overflow;
@@ -88,7 +119,7 @@ export default function AdminSuppliersPage() {
         document.body.style.overflow = originalOverflow;
       };
     }
-  }, [showAddModal, showEditModal]);
+  }, [showAddModal, showEditModal, balanceSupplier, deletingSupplier]);
 
   const handleAddSupplier = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -162,6 +193,85 @@ export default function AdminSuppliersPage() {
       }
     } catch (err) {
       console.error("Failed to update supplier:", err);
+    } finally {
+      setFormSubmitting(false);
+    }
+  };
+
+  const toggleSupActionMenu = (e: React.MouseEvent<HTMLButtonElement>, supId: string) => {
+    e.stopPropagation();
+    if (openSupMenu && openSupMenu.id === supId) {
+      setOpenSupMenu(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const menuHeight = 132;
+    const openUpward = rect.bottom + menuHeight > window.innerHeight - 12;
+    setOpenSupMenu({
+      id: supId,
+      top: openUpward ? Math.max(8, rect.top - menuHeight - 6) : rect.bottom + 6,
+      right: Math.max(8, window.innerWidth - rect.right),
+    });
+  };
+
+  const openEditBalanceModal = (sup: Supplier) => {
+    setSupActionError("");
+    setBalanceSupplier(sup);
+    setBalAvailable(String(Number(sup.available_rto_balance) || 0));
+    setBalAdded(String(Number(sup.total_credits_added) || 0));
+    setBalUsed(String(Number(sup.total_credits_used) || 0));
+    setBalPending(String(Number(sup.pending_credits) || 0));
+  };
+
+  const handleSaveBalance = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!balanceSupplier) return;
+    setFormSubmitting(true);
+    setSupActionError("");
+    try {
+      const res = await fetch("/api/admin/suppliers", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: balanceSupplier.id,
+          available_rto_balance: Number(balAvailable || 0),
+          total_credits_added: Number(balAdded || 0),
+          total_credits_used: Number(balUsed || 0),
+          pending_credits: Number(balPending || 0),
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setBalanceSupplier(null);
+        fetchSuppliers();
+      } else {
+        setSupActionError(data.error || "Failed to update balance.");
+      }
+    } catch (err: any) {
+      setSupActionError(err.message || "Network error while updating balance.");
+    } finally {
+      setFormSubmitting(false);
+    }
+  };
+
+  const handleConfirmDeleteSupplier = async () => {
+    if (!deletingSupplier) return;
+    setFormSubmitting(true);
+    setSupActionError("");
+    try {
+      const res = await fetch(
+        `/api/admin/suppliers?id=${encodeURIComponent(deletingSupplier.id)}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json();
+      if (data.success) {
+        setDeletingSupplier(null);
+        fetchSuppliers();
+      } else {
+        setSupActionError(data.error || "Failed to delete supplier.");
+      }
+    } catch (err: any) {
+      setSupActionError(err.message || "Network error while deleting supplier.");
     } finally {
       setFormSubmitting(false);
     }
@@ -459,19 +569,29 @@ export default function AdminSuppliersPage() {
                   <div className="flex items-center justify-between pt-3 border-t border-slate-100">
                     <button
                       onClick={() => handleOpenEdit(sup)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                       <span>Edit Details</span>
                     </button>
 
-                    <Link
-                      href={`/admin/rto-refund-balance?supplier_id=${sup.id}`}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#FF7A00] hover:text-[#E66E00] hover:underline"
-                    >
-                      <span>Open RTO Ledger</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/admin/rto-refund-balance?supplier_id=${sup.id}`}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#FF7A00] hover:text-[#E66E00] hover:underline"
+                      >
+                        <span>Open RTO Ledger</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={(e) => toggleSupActionMenu(e, sup.id)}
+                        aria-label={`More actions for ${sup.name}`}
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                      >
+                        <MoreVertical className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -707,6 +827,259 @@ export default function AdminSuppliersPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Floating 3-dots Supplier Menu */}
+      {openSupMenu && (() => {
+        const target = suppliers.find((s) => s.id === openSupMenu.id);
+        if (!target) return null;
+        return (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ top: openSupMenu.top, right: openSupMenu.right }}
+            className="fixed z-50 w-44 rounded-xl bg-white border border-slate-200 shadow-xl py-1.5 text-xs font-semibold text-slate-700 animate-in fade-in zoom-in-95 duration-150"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setOpenSupMenu(null);
+                handleOpenEdit(target);
+              }}
+              className="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+            >
+              <Edit2 className="w-3.5 h-3.5 text-slate-500" />
+              <span>Edit Details</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpenSupMenu(null);
+                openEditBalanceModal(target);
+              }}
+              className="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+            >
+              <Wallet className="w-3.5 h-3.5 text-[#FF7A00]" />
+              <span>Edit Balance</span>
+            </button>
+            <div className="my-1 border-t border-slate-100" />
+            <button
+              type="button"
+              onClick={() => {
+                setOpenSupMenu(null);
+                setSupActionError("");
+                setDeletingSupplier(target);
+              }}
+              className="w-full px-3.5 py-2 text-left hover:bg-rose-50 flex items-center gap-2 text-rose-600 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Delete Supplier</span>
+            </button>
+          </div>
+        );
+      })()}
+
+      {/* Edit Balance Modal */}
+      {balanceSupplier && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto overscroll-contain">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <Wallet className="w-5 h-5 text-[#FF7A00]" />
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base">Edit Supplier Balance</h3>
+                  <p className="text-xs text-slate-500">
+                    {balanceSupplier.name} ({balanceSupplier.code})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBalanceSupplier(null)}
+                className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveBalance} className="mt-4 space-y-3.5 text-xs sm:text-sm">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Available Balance (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                    value={balAvailable}
+                    onChange={(e) => setBalAvailable(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Total Credits Added (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                    value={balAdded}
+                    onChange={(e) => setBalAdded(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Credits Used (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                    value={balUsed}
+                    onChange={(e) => setBalUsed(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] font-bold"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Pending Verify (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    required
+                    value={balPending}
+                    onChange={(e) => setBalPending(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] font-bold"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600">
+                <span>Clear all RTO balances for {balanceSupplier.name}?</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBalAvailable("0");
+                    setBalAdded("0");
+                    setBalUsed("0");
+                    setBalPending("0");
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold border border-rose-200 cursor-pointer"
+                >
+                  Reset to ₹0
+                </button>
+              </div>
+
+              {supActionError && (
+                <div className="p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-xs text-rose-800 font-semibold">
+                  {supActionError}
+                </div>
+              )}
+
+              <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setBalanceSupplier(null)}
+                  className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={formSubmitting}
+                  className="px-5 py-2 bg-[#FF7A00] text-white rounded-xl hover:bg-[#E66E00] font-semibold shadow-sm disabled:opacity-60 cursor-pointer"
+                >
+                  {formSubmitting ? "Saving..." : "Save Balance"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Supplier Confirmation Modal */}
+      {deletingSupplier && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-rose-200 space-y-4">
+            <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base">Delete Supplier?</h3>
+                  <p className="text-[11px] text-slate-500">
+                    {deletingSupplier.name} ({deletingSupplier.code})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={formSubmitting}
+                onClick={() => setDeletingSupplier(null)}
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200/80 space-y-2 text-xs text-slate-700">
+              <p className="font-bold text-rose-900 flex items-center gap-1.5">
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>What clicking &quot;Delete Supplier&quot; will do:</span>
+              </p>
+              <ul className="space-y-1.5 pl-5 list-disc text-[11px] leading-relaxed">
+                <li>
+                  <strong>Permanently deletes {deletingSupplier.name}</strong> and removes all its
+                  RTO ledger entries.
+                </li>
+                <li>
+                  <strong>Deducts ₹{(Number(deletingSupplier.available_rto_balance) || 0).toLocaleString("en-IN")}</strong>{" "}
+                  available RTO balance from the totals.
+                </li>
+                <li>
+                  <strong>Customer orders stay safe:</strong> Existing orders in{" "}
+                  <strong>Admin → Orders</strong> are NOT affected.
+                </li>
+              </ul>
+            </div>
+
+            {supActionError && (
+              <div className="p-2.5 rounded-xl bg-rose-100 border border-rose-300 text-xs text-rose-800 font-semibold">
+                {supActionError}
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={formSubmitting}
+                onClick={() => setDeletingSupplier(null)}
+                className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={formSubmitting}
+                onClick={handleConfirmDeleteSupplier}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm disabled:opacity-60 cursor-pointer flex items-center gap-1.5"
+              >
+                {formSubmitting ? "Deleting..." : "Delete Supplier"}
+              </button>
+            </div>
           </div>
         </div>
       )}

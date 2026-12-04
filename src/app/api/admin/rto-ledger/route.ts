@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getRTOLedger, addRTOCredit, useRTOCredit, getSuppliers } from "@/lib/erpStore";
+import {
+  getRTOLedger,
+  addRTOCredit,
+  useRTOCredit,
+  updateRTOCreditEntry,
+  deleteRTOCreditEntry,
+  getSuppliers,
+} from "@/lib/erpStore";
 
 export async function GET(req: NextRequest) {
   try {
@@ -122,6 +129,83 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json({ success: true, entry });
+  } catch (err: any) {
+    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { id, order_id, product_name, amount, status, used_against_order_id, date, notes } = body;
+
+    if (!id) {
+      return NextResponse.json(
+        { success: false, error: "Ledger entry ID is required." },
+        { status: 400 }
+      );
+    }
+
+    if (amount !== undefined && (Number.isNaN(Number(amount)) || Number(amount) <= 0)) {
+      return NextResponse.json(
+        { success: false, error: "Amount must be greater than 0." },
+        { status: 400 }
+      );
+    }
+
+    const updated = await updateRTOCreditEntry(String(id), {
+      order_id,
+      product_name,
+      amount: amount !== undefined ? Number(amount) : undefined,
+      status,
+      used_against_order_id,
+      date,
+      notes,
+    });
+
+    if (!updated) {
+      return NextResponse.json(
+        { success: false, error: "RTO ledger entry not found." },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ success: true, entry: updated });
+  } catch (err: any) {
+    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    let id = (searchParams.get("id") || "").trim();
+
+    if (!id) {
+      try {
+        const body = await req.json();
+        id = (body?.id || "").trim();
+      } catch {
+        // No JSON body provided
+      }
+    }
+
+    if (!id) {
+      return NextResponse.json(
+        { success: false, error: "Ledger entry ID is required." },
+        { status: 400 }
+      );
+    }
+
+    const result = await deleteRTOCreditEntry(id);
+    if (!result.deleted) {
+      return NextResponse.json(
+        { success: false, error: "RTO ledger entry not found." },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ success: true, deleted: true, entry: result.entry });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }
