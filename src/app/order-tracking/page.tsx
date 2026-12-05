@@ -198,11 +198,11 @@ function getProductImageFallback(productName: string): string {
 
 function getMilestoneStep(status?: string): number {
   const norm = (status || "").toLowerCase();
-  if (norm.includes("deliver") && !norm.includes("rto")) {
-    return 4;
-  }
   if (norm.includes("out for delivery")) {
     return 3;
+  }
+  if (norm.includes("deliver") && !norm.includes("rto")) {
+    return 4;
   }
   if (
     norm.includes("transit") ||
@@ -393,6 +393,43 @@ function buildTrackingCheckpoints(order: ERPOrder, liveTracking?: any): Tracking
     ];
   }
 
+  // If Out for Delivery (must check BEFORE generic "deliver" since "out for delivery" contains "deliver")
+  if (status.includes("out for delivery")) {
+    return [
+      {
+        title: "Out for Delivery",
+        location: `${city} Local Delivery Hub`,
+        timestamp: "Today",
+        completed: true,
+        active: true,
+        description: `Your shipment is out for delivery today via ${courier || "courier partner"
+          }. Please keep your phone reachable.`,
+      },
+      {
+        title: "Arrived at Destination Hub",
+        location: `${city} Distribution Center`,
+        timestamp: "In Transit",
+        completed: true,
+        description: `Shipment arrived at destination facility and assigned to local delivery courier.`,
+      },
+      {
+        title: "Handed over to Courier",
+        location: "Zupe Fulfillment Warehouse",
+        timestamp: formatPlacedDate,
+        completed: true,
+        description: `Dispatched with ${courier || "assigned courier"} (AWB: ${order.shiprocket_awb || "Active"
+          }).`,
+      },
+      {
+        title: "Order Placed & Verified",
+        location: "Online Storefront",
+        timestamp: formatPlacedDate,
+        completed: true,
+        description: "Order placed and confirmed.",
+      },
+    ];
+  }
+
   // If order is Delivered
   if (status.includes("deliver")) {
     return [
@@ -432,43 +469,6 @@ function buildTrackingCheckpoints(order: ERPOrder, liveTracking?: any): Tracking
         timestamp: formatPlacedDate,
         completed: true,
         description: "Order placed and acknowledged.",
-      },
-    ];
-  }
-
-  // If Out for Delivery
-  if (status.includes("out for delivery")) {
-    return [
-      {
-        title: "Out for Delivery",
-        location: `${city} Local Delivery Hub`,
-        timestamp: "Today",
-        completed: true,
-        active: true,
-        description: `Your shipment is out for delivery today via ${courier || "courier partner"
-          }. Please keep your phone reachable.`,
-      },
-      {
-        title: "Arrived at Destination Hub",
-        location: `${city} Distribution Center`,
-        timestamp: "In Transit",
-        completed: true,
-        description: `Shipment arrived at destination facility and assigned to local delivery courier.`,
-      },
-      {
-        title: "Handed over to Courier",
-        location: "Zupe Fulfillment Warehouse",
-        timestamp: formatPlacedDate,
-        completed: true,
-        description: `Dispatched with ${courier || "assigned courier"} (AWB: ${order.shiprocket_awb || "Active"
-          }).`,
-      },
-      {
-        title: "Order Placed & Verified",
-        location: "Online Storefront",
-        timestamp: formatPlacedDate,
-        completed: true,
-        description: "Order placed and confirmed.",
       },
     ];
   }
@@ -692,13 +692,16 @@ function getStatusTitle(status?: string, liveCurrentStatus?: string, order?: ERP
   if (isOrdCancelled) {
     return "Order Cancelled";
   }
-  if (norm.includes("deliver") && !norm.includes("rto")) {
-    return "Delivered Successfully";
-  }
   if (norm.includes("out for delivery")) {
     return "Out for Delivery Today";
   }
-  if (liveNorm.includes("pickup") || norm.includes("pickup") || norm.includes("ndr")) {
+  if (norm.includes("deliver") && !norm.includes("rto")) {
+    return "Delivered Successfully";
+  }
+  if (norm.includes("ndr")) {
+    return "Delivery Attempted (NDR)";
+  }
+  if (liveNorm.includes("pickup") || norm.includes("pickup")) {
     return "Pickup Scheduled with Courier";
   }
   if (norm.includes("transit") || norm.includes("shipped")) {

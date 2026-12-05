@@ -1367,7 +1367,14 @@ export async function updateERPOrder(
       fieldsToUpdate.push("delivery_status = ?");
       values.push(updates.delivery_status);
       if (updates.status === undefined) {
-        const syncedStatus = updates.delivery_status === "Delivered" ? "Delivered" : updates.delivery_status === "RTO Delivered" ? "Returned" : "Processing";
+        const syncedStatus =
+          updates.delivery_status === "Delivered"
+            ? "Delivered"
+            : updates.delivery_status === "RTO Delivered"
+            ? "Returned"
+            : updates.delivery_status === "Cancelled"
+            ? "Cancelled"
+            : "Processing";
         fieldsToUpdate.push("status = ?");
         values.push(syncedStatus);
       }
