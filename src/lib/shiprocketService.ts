@@ -16,29 +16,110 @@ export interface ShiprocketAWBResult {
 }
 
 /**
- * Extracts real courier freight charge from Shiprocket API / webhook payloads.
+ * Extracts real courier freight charge from Shiprocket API / webhook payloads,
+ * including nested `charges` and `awb_data.charges` objects.
  */
 function extractShiprocketFreight(source: any): number | undefined {
   if (!source || typeof source !== "object") return undefined;
-  const candidates = [
-    source.freight_charges,
-    source.freight_charge,
-    source.applied_weight_amount,
-    source.courier_freight,
-    source.total_freight,
-    source.shipping_charges_courier,
-    source.freight,
-    source.rate,
-    source.charge,
+  const scopes = [
+    source,
+    source.charges,
+    source.awb_data,
+    source.awb_data?.charges,
+    source.data,
+    source.data?.charges,
   ];
-  for (const raw of candidates) {
-    if (raw === undefined || raw === null || raw === "") continue;
-    const num = Number(raw);
-    if (Number.isFinite(num) && num > 0) {
-      return Math.round(num * 100) / 100;
+  for (const scope of scopes) {
+    if (!scope || typeof scope !== "object") continue;
+    const candidates = [
+      scope.freight_charges,
+      scope.freight_charge,
+      scope.applied_weight_amount,
+      scope.billing_amount,
+      scope.charged_weight_amount,
+      scope.courier_freight,
+      scope.total_freight,
+      scope.shipping_charges_courier,
+      scope.freight,
+      scope.rate,
+      scope.charge,
+    ];
+    for (const raw of candidates) {
+      if (raw === undefined || raw === null || raw === "") continue;
+      const num = Number(raw);
+      if (Number.isFinite(num) && num > 0) {
+        return Math.round(num * 100) / 100;
+      }
     }
   }
   return undefined;
+}
+
+/**
+ * Fetches real courier freight from Shiprocket `/shipments/{id}`,
+ * resolving `shipmentId` via `/courier/track/awb/{awb}` if only AWB is known.
+ */
+async function fetchShiprocketShipmentFreight(
+  shipmentId: string | number | undefined | null,
+  token: string,
+  awb?: string
+): Promise<{ freightCost?: number; shipmentId?: string }> {
+  let resolvedShipmentId = shipmentId ? String(shipmentId).trim() : "";
+
+  if (!resolvedShipmentId && awb && !awb.startsWith("SR-AWB-") && !awb.includes("PENDING")) {
+    try {
+      const trackRes = await fetch(
+        `https://apiv2.shiprocket.in/v1/external/courier/track/awb/${encodeURIComponent(awb)}`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          signal: AbortSignal.timeout(5000),
+        }
+      );
+      if (trackRes.ok) {
+        const trackData = (await trackRes.json()) as any;
+        const trackRow = trackData?.tracking_data?.shipment_track?.[0] || trackData?.tracking_data;
+        const foundId = trackRow?.shipment_id || trackRow?.id;
+        if (foundId) {
+          resolvedShipmentId = String(foundId).trim();
+        }
+        const trackFreight = extractShiprocketFreight(trackData?.tracking_data || trackRow);
+        if (trackFreight && trackFreight > 0) {
+          return { freightCost: trackFreight, shipmentId: resolvedShipmentId || undefined };
+        }
+      }
+    } catch {
+      // Non-fatal
+    }
+  }
+
+  if (!resolvedShipmentId) {
+    return {};
+  }
+
+  try {
+    const shipRes = await fetch(
+      `https://apiv2.shiprocket.in/v1/external/shipments/${encodeURIComponent(resolvedShipmentId)}`,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        signal: AbortSignal.timeout(5000),
+      }
+    );
+    if (shipRes.ok) {
+      const shipData = (await shipRes.json()) as any;
+      const freightCost = extractShiprocketFreight(shipData?.data || shipData);
+      return { freightCost, shipmentId: resolvedShipmentId };
+    }
+  } catch {
+    // Non-fatal
+  }
+
+  return { shipmentId: resolvedShipmentId };
 }
 
 export interface LiveTrackingCheckpoint {
@@ -428,7 +509,11 @@ export async function dispatchShiprocketOrder(
         const awbData = (await awbRes.json()) as any;
         const awbCode = awbData?.response?.data?.awb_code;
         const courierName = awbData?.response?.data?.courier_name;
-        const freightCost = extractShiprocketFreight(awbData?.response?.data);
+        let freightCost = extractShiprocketFreight(awbData?.response?.data);
+        if (awbCode && !freightCost && shipmentId) {
+          const shipFreight = await fetchShiprocketShipmentFreight(shipmentId, token, awbCode);
+          freightCost = shipFreight.freightCost;
+        }
 
         if (awbCode) {
           await executeD1Query(
@@ -530,43 +615,48 @@ export async function syncShiprocketOrderById(orderId: string): Promise<{
   }
 
   try {
-    const searchUrl = `https://apiv2.shiprocket.in/v1/external/orders?order_id=${encodeURIComponent(cleanId)}`;
-    const res = await fetch(searchUrl, {
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      signal: AbortSignal.timeout(8000),
-    });
+    const fetchOrderMatches = async (queryKey: string) => {
+      const urls = [
+        `https://apiv2.shiprocket.in/v1/external/orders?search=${encodeURIComponent(queryKey)}`,
+        `https://apiv2.shiprocket.in/v1/external/orders?order_id=${encodeURIComponent(queryKey)}`,
+      ];
+      const qLower = queryKey.toLowerCase();
+      const qNoHash = qLower.replace(/^#/, "");
+      for (const url of urls) {
+        const res = await fetch(url, {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!res.ok) continue;
+        const data = (await res.json()) as any;
+        const list = data?.data;
+        if (!Array.isArray(list) || list.length === 0) continue;
+        const match = list.find((o: any) => {
+          const chId = String(o.channel_order_id || "").toLowerCase();
+          const srId = String(o.id || "").toLowerCase();
+          return (
+            chId === qLower ||
+            chId === qNoHash ||
+            srId === qLower ||
+            srId === qNoHash
+          );
+        });
+        if (match) return match;
+      }
+      return null;
+    };
 
-    if (!res.ok) {
-      return { success: false, message: `Shiprocket API returned status ${res.status}` };
-    }
-
-    const data = (await res.json()) as any;
-    const orderList = data?.data;
-    if (!Array.isArray(orderList) || orderList.length === 0) {
-      return { success: false, message: `Order ${cleanId} not found in Shiprocket` };
-    }
-
-    const cleanLower = cleanId.toLowerCase();
-    const cleanNoHash = cleanLower.replace(/^#/, "");
-
-    const srOrder = orderList.find((o: any) => {
-      const chId = String(o.channel_order_id || "").toLowerCase();
-      const srId = String(o.id || "").toLowerCase();
-      return (
-        chId === cleanLower ||
-        chId === cleanNoHash ||
-        srId === cleanLower ||
-        srId === cleanNoHash
-      );
-    });
+    const srOrder = await fetchOrderMatches(cleanId);
 
     if (!srOrder) {
       return { success: false, message: `Order ${cleanId} not found in Shiprocket` };
     }
-    const shipment = srOrder?.shipments?.[0] || srOrder?.shipments || {};
+    const shipment = Array.isArray(srOrder?.shipments)
+      ? srOrder.shipments[0] || {}
+      : srOrder?.shipments || {};
     const awbCode = (shipment?.awb || srOrder?.awb_code || "").toString().trim();
     const courierName = (shipment?.courier_name || shipment?.courier || srOrder?.courier_name || "").toString().trim();
     const rawStatus = (shipment?.current_status || srOrder?.status || "").toString().trim();
@@ -574,28 +664,14 @@ export async function syncShiprocketOrderById(orderId: string): Promise<{
 
     let freightCost =
       extractShiprocketFreight(shipment) ??
-      extractShiprocketFreight(srOrder?.others);
+      extractShiprocketFreight(srOrder?.awb_data) ??
+      extractShiprocketFreight(srOrder?.others) ??
+      extractShiprocketFreight(srOrder);
 
     // If AWB is assigned and freight wasn't on the order summary, query the shipment details endpoint
-    if (awbCode && !awbCode.startsWith("SR-AWB-") && !freightCost && shipment?.id) {
-      try {
-        const shipRes = await fetch(
-          `https://apiv2.shiprocket.in/v1/external/shipments/${shipment.id}`,
-          {
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`,
-            },
-            signal: AbortSignal.timeout(5000),
-          }
-        );
-        if (shipRes.ok) {
-          const shipData = (await shipRes.json()) as any;
-          freightCost = extractShiprocketFreight(shipData?.data || shipData);
-        }
-      } catch {
-        // Non-fatal
-      }
+    if (awbCode && !awbCode.startsWith("SR-AWB-") && !freightCost) {
+      const shipFreight = await fetchShiprocketShipmentFreight(shipment?.id, token, awbCode);
+      freightCost = shipFreight.freightCost;
     }
 
     const mapped = mapShiprocketStatus(rawStatus, statusCode);
@@ -931,6 +1007,9 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
   let targetOrder = allOrders.find(
     (o) =>
       (awb && o.shiprocket_awb && o.shiprocket_awb.toLowerCase() === awb.toLowerCase()) ||
+      (shipmentId &&
+        (o as any).shiprocket_shipment_id &&
+        String((o as any).shiprocket_shipment_id) === String(shipmentId)) ||
       (rawOrderId && o.id.toLowerCase() === rawOrderId.toLowerCase()) ||
       (rawOrderId && o.shopify_order_id.toLowerCase() === rawOrderId.toLowerCase()) ||
       (rawOrderId && o.shopify_order_id.replace(/\D/g, "") === rawOrderId.replace(/\D/g, ""))
@@ -977,9 +1056,41 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
   if (awb && !targetOrder.shiprocket_awb) {
     updates.shiprocket_awb = awb;
   }
+  if (shipmentId && !(targetOrder as any).shiprocket_shipment_id) {
+    updates.shiprocket_shipment_id = String(shipmentId);
+  }
   const webhookFreight = extractShiprocketFreight(payload);
   if (webhookFreight && webhookFreight > 0) {
     updates.shipping_cost = webhookFreight;
+  } else if (!targetOrder.shipping_cost || Number(targetOrder.shipping_cost) <= 0) {
+    const effectiveAwb = awb || targetOrder.shiprocket_awb || "";
+    const effectiveCourier = courierName || targetOrder.courier_partner || "";
+    const effectiveShipmentId = shipmentId || (targetOrder as any).shiprocket_shipment_id || "";
+    const hasTrackableAwb =
+      Boolean(effectiveAwb) &&
+      !effectiveAwb.startsWith("SR-AWB-") &&
+      !effectiveAwb.includes("PENDING");
+
+    if (!isIndiaPostShipment(effectiveCourier, effectiveAwb) && (effectiveShipmentId || hasTrackableAwb)) {
+      try {
+        const token = await getShiprocketToken();
+        if (token) {
+          const fetched = await fetchShiprocketShipmentFreight(
+            effectiveShipmentId,
+            token,
+            hasTrackableAwb ? effectiveAwb : undefined
+          );
+          if (fetched.freightCost && fetched.freightCost > 0) {
+            updates.shipping_cost = fetched.freightCost;
+          }
+          if (fetched.shipmentId && !(targetOrder as any).shiprocket_shipment_id && !updates.shiprocket_shipment_id) {
+            updates.shiprocket_shipment_id = fetched.shipmentId;
+          }
+        }
+      } catch {
+        // Non-fatal
+      }
+    }
   }
 
   // Handle NDR
@@ -1180,8 +1291,13 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
     if (!ord.shiprocket_awb) continue;
 
     if (!isMock) {
+      let freightUpdated = false;
       if (!ord.shipping_cost || Number(ord.shipping_cost) <= 0) {
-        await syncShiprocketOrderById(ord.id).catch(() => {});
+        const freightSync = await syncShiprocketOrderById(ord.id).catch(() => null);
+        if (freightSync?.shipping_cost && freightSync.shipping_cost > 0) {
+          ord.shipping_cost = freightSync.shipping_cost;
+          freightUpdated = true;
+        }
       }
       // Live Shiprocket Tracking API
       try {
@@ -1193,6 +1309,7 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
             Authorization: `Bearer ${token}`,
           },
         });
+        let trackedViaWebhook = false;
         if (res.ok) {
           const trackData = await res.json();
           const trackInfo = trackData?.tracking_data?.shipment_track?.[0] || trackData?.tracking_data;
@@ -1200,6 +1317,7 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
             const webhookPayload = {
               awb: ord.shiprocket_awb,
               order_id: ord.id,
+              shipment_id: trackInfo.shipment_id || (ord as any).shiprocket_shipment_id,
               current_status: trackInfo.current_status,
               current_status_id: trackInfo.current_status_id,
               courier_name: trackInfo.courier_name || ord.courier_partner,
@@ -1207,13 +1325,28 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
             };
             const result = await processShiprocketWebhook(webhookPayload);
             if (result.success) {
+              trackedViaWebhook = true;
               updatedCount++;
               if (result.rtoCreditTriggered) rtoCreditsTriggered++;
               details.push(result);
             }
           }
         }
+        if (freightUpdated && !trackedViaWebhook) {
+          updatedCount++;
+          details.push({
+            success: true,
+            orderId: ord.id,
+            shopifyOrderId: ord.shopify_order_id,
+            awb: ord.shiprocket_awb,
+            shipping_cost: ord.shipping_cost,
+            message: `Synced freight fee ₹${ord.shipping_cost} for ${ord.shopify_order_id}`,
+          });
+        }
       } catch (err: any) {
+        if (freightUpdated) {
+          updatedCount++;
+        }
         console.warn(`Live track error for AWB ${ord.shiprocket_awb}:`, err.message);
       }
     } else {
@@ -1249,6 +1382,26 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
           if (result.rtoCreditTriggered) rtoCreditsTriggered++;
           details.push(result);
         }
+      }
+    }
+  }
+
+  // 3. Backfill missing freight fee for terminal Shiprocket shipments (Delivered / RTO Delivered)
+  if (!isMock) {
+    const missingFreightTerminal = orders.filter(
+      (o) =>
+        Boolean(o.shiprocket_awb) &&
+        !o.shiprocket_awb.startsWith("SR-AWB-") &&
+        !o.shiprocket_awb.includes("PENDING") &&
+        !isIndiaPostShipment(o.courier_partner, o.shiprocket_awb) &&
+        (o.delivery_status === "Delivered" || o.delivery_status === "RTO Delivered") &&
+        (!o.shipping_cost || Number(o.shipping_cost) <= 0)
+    );
+    for (const ord of missingFreightTerminal) {
+      const syncRes = await syncShiprocketOrderById(ord.id).catch(() => null);
+      if (syncRes?.success && syncRes.shipping_cost && syncRes.shipping_cost > 0) {
+        updatedCount++;
+        details.push(syncRes);
       }
     }
   }

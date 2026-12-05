@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
 import {
@@ -18,7 +18,7 @@ import {
   Send,
 } from "lucide-react";
 import { ERPOrder } from "@/lib/erpStore";
-import { COURIER_PARTNERS } from "@/lib/couriers";
+import { COURIER_PARTNERS, isIndiaPostShipment } from "@/lib/couriers";
 
 export default function AdminShipmentsPage() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -28,7 +28,9 @@ export default function AdminShipmentsPage() {
   const [statusFilter, setStatusFilter] = useState("all");
 
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isSyncingShiprocket, setIsSyncingShiprocket] = useState(false);
   const [isPushingShiprocket, setIsPushingShiprocket] = useState<string | null>(null);
+  const hasAutoSyncedRef = useRef(false);
   const [isGeneratingAWB, setIsGeneratingAWB] = useState<string | null>(null);
   const [pageNotice, setPageNotice] = useState<{ text: string; type: "success" | "error" } | null>(null);
   const [selectedShipment, setSelectedShipment] = useState<ERPOrder | null>(null);
@@ -47,16 +49,78 @@ export default function AdminShipmentsPage() {
       const data = await res.json();
       if (data.success && Array.isArray(data.orders)) {
         setOrders(data.orders);
+        return data.orders as ERPOrder[];
       }
     } catch (e) {
       console.warn(e);
     } finally {
       setIsRefreshing(false);
     }
+    return null;
+  };
+
+  const handleSyncShiprocket = async (silent = false) => {
+    setIsSyncingShiprocket(true);
+    if (!silent) setPageNotice(null);
+    try {
+      const res = await fetch("/api/admin/sync/shiprocket");
+      const data = await res.json();
+      if (data.success) {
+        if (data.updatedCount > 0 || !silent) {
+          await fetchOrders();
+        }
+        if (!silent) {
+          setPageNotice({
+            text: data.message || "Shiprocket shipments & freight fees synced!",
+            type: "success",
+          });
+        }
+      } else if (!silent) {
+        setPageNotice({
+          text: data.error || data.message || "Failed to sync with Shiprocket",
+          type: "error",
+        });
+      }
+    } catch (err: any) {
+      if (!silent) {
+        setPageNotice({
+          text: err.message || "Network error while syncing Shiprocket",
+          type: "error",
+        });
+      }
+    } finally {
+      setIsSyncingShiprocket(false);
+    }
   };
 
   useEffect(() => {
-    fetchOrders();
+    (async () => {
+      const loaded = await fetchOrders();
+      if (!loaded || hasAutoSyncedRef.current) return;
+      const needsSync = loaded.some((o) => {
+        const isAwaitingWA =
+          o.whatsapp_confirm_status === "pending_whatsapp" ||
+          (o as any).whatsapp_status === "pending_whatsapp" ||
+          o.status === "Awaiting Confirmation";
+        const isCancelled =
+          o.status === "Cancelled" ||
+          o.delivery_status === "Cancelled" ||
+          o.whatsapp_confirm_status === "cancelled";
+        if (isAwaitingWA || isCancelled) return false;
+
+        const awb = (o.shiprocket_awb || "").trim();
+        const hasValidAwb = Boolean(awb) && !awb.includes("PENDING") && !awb.startsWith("SR-AWB-");
+        if (o.shiprocket_shipment_id && !hasValidAwb) return true;
+        if (hasValidAwb && !isIndiaPostShipment(o.courier_partner, awb)) {
+          return !o.shipping_cost || Number(o.shipping_cost) <= 0;
+        }
+        return false;
+      });
+      if (needsSync) {
+        hasAutoSyncedRef.current = true;
+        handleSyncShiprocket(true);
+      }
+    })();
   }, []);
 
   useEffect(() => {
@@ -317,6 +381,16 @@ export default function AdminShipmentsPage() {
                 Real-time tracking of packages across Delhivery, Bluedart, Xpressbees, Shadowfax, and India Post.
               </p>
             </div>
+            <button
+              type="button"
+              onClick={() => handleSyncShiprocket(false)}
+              disabled={isSyncingShiprocket}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-50 self-start sm:self-auto"
+              title="Sync live tracking statuses, AWBs, and courier freight fees from Shiprocket"
+            >
+              <RefreshCw className={`w-4 h-4 text-[#FF7A00] ${isSyncingShiprocket ? "animate-spin" : ""}`} />
+              <span>{isSyncingShiprocket ? "Syncing Shiprocket..." : "Sync Shiprocket"}</span>
+            </button>
           </div>
 
           {/* Filters Bar */}

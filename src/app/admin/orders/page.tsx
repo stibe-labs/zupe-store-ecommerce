@@ -574,6 +574,7 @@ function AdminOrdersContent() {
           shiprocket_awb: data.awb,
           tracking_number: data.awb,
           courier_partner: data.courier || selectedOrder.courier_partner,
+          ...(data.shipping_cost !== undefined ? { shipping_cost: data.shipping_cost } : {}),
           delivery_status: data.delivery_status || "In Transit",
           status: data.delivery_status || "In Transit",
         };
