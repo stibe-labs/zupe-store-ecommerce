@@ -2,6 +2,7 @@
 import { executeD1Query } from "@/lib/d1";
 import { decrementInventory, restockInventory } from "@/lib/inventoryService";
 import { siteConfig } from "@/config/siteConfig";
+import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
 
 export interface Supplier {
   id: string;
@@ -759,6 +760,11 @@ export async function getERPOrders(filters?: {
 
       // Build a lightweight product image lookup so legacy/missing item images resolve to real catalog photos
       const productImageMap = new Map<string, string>();
+      for (const dp of DEFAULT_PRODUCTS) {
+        const img = dp.poster_image || (dp as any).image || dp.images?.[0];
+        if (dp.id && img) productImageMap.set(String(dp.id), String(img));
+        if (dp.slug && img) productImageMap.set(String(dp.slug), String(img));
+      }
       try {
         const prodRows = await executeD1Query(`SELECT id, image, poster_image FROM products;`);
         if (Array.isArray(prodRows)) {
