@@ -91,7 +91,7 @@ export async function GET(req: NextRequest) {
       if (productSubtotal > 0 && originalTotal <= productSubtotal) {
         originalTotal = productSubtotal + 49;
       }
-      const advancePaid = Number((sfMatched as any).advance_paid) || 10;
+      const advancePaid = Number((sfMatched as any).advance_paid ?? 0);
       const doorstepBalance = Math.max(0, originalTotal - advancePaid);
       const discountedAmount = Math.max(1, doorstepBalance - 49);
 
@@ -150,7 +150,7 @@ export async function GET(req: NextRequest) {
     if (productSubtotal > 0 && originalTotal <= productSubtotal) {
       originalTotal = productSubtotal + 49;
     }
-    const advancePaid = Number((matched as any).advance_paid) || 10;
+    const advancePaid = Number((matched as any).advance_paid ?? 0);
     const doorstepBalance = Math.max(0, originalTotal - advancePaid);
     const discountedAmount = Math.max(1, doorstepBalance - 49);
 

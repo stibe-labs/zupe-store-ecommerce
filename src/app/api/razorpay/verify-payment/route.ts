@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
       const { updateERPOrder, getOrderById } = await import("@/lib/erpStore");
       const existingOrder = await getOrderById(existingOrderId);
 
-      const advancePaid = Number(order_payload.advance_paid || (existingOrder as any)?.advance_paid) || 1;
+      const advancePaid = Number(order_payload.advance_paid ?? (existingOrder as any)?.advance_paid ?? 0);
       const doorstepDue = Math.max(0, Number(existingOrder?.total_amount || 0) - advancePaid);
       const discountedAmount = Number(
         order_payload.discounted_amount ||
@@ -54,17 +54,22 @@ export async function POST(req: NextRequest) {
       );
 
       const prodCost = Number(existingOrder?.product_cost || 0);
+      const existingShipCost = Number(existingOrder?.shipping_cost || 0);
       const rtoCharge = Number(existingOrder?.rto_shipping_charge || 0);
       const adSpend = Number(existingOrder?.ad_spend_attributed || 0);
-      const newNetProfit = discountedAmount - prodCost - 0 - rtoCharge - adSpend;
+      const totalPaidNow = discountedAmount + advancePaid;
+      const newNetProfit = totalPaidNow - prodCost - existingShipCost - rtoCharge - adSpend;
 
       // 1. Update in ERP Store (handles memory + D1 update)
       await updateERPOrder(existingOrderId, {
         payment_method: "Prepaid",
         payment_status: "Completed",
         total_amount: discountedAmount,
-        shipping_cost: 0,
+        advance_paid: totalPaidNow,
+        balance_due: 0,
+        whatsapp_confirm_status: "confirmed",
         remittance_status: "Settled",
+        net_profit: newNetProfit,
       });
 
       // 2. Direct authoritative D1 update
@@ -74,15 +79,17 @@ export async function POST(req: NextRequest) {
           `UPDATE orders
            SET payment_method = 'Prepaid',
                payment_status = 'Completed',
+               advance_paid = ?,
+               balance_due = 0,
+               whatsapp_confirm_status = 'confirmed',
                razorpay_payment_id = ?,
                razorpay_order_id = ?,
                total_amount = ?,
                discount_amount = COALESCE(discount_amount, 0) + 49,
-               shipping_cost = 0,
                remittance_status = 'Settled',
                net_profit = ?
            WHERE id = ? OR shopify_order_id = ?`,
-          [razorpay_payment_id, razorpay_order_id, discountedAmount, newNetProfit, existingOrderId, existingOrderId]
+          [totalPaidNow, razorpay_payment_id, razorpay_order_id, discountedAmount, newNetProfit, existingOrderId, existingOrderId]
         );
       } catch (d1Err) {
         console.warn("D1 update order switch error:", d1Err);
@@ -95,6 +102,7 @@ export async function POST(req: NextRequest) {
           payment_method: "Prepaid",
           payment_status: "paid",
           total_amount: discountedAmount,
+          whatsapp_confirm_status: "confirmed",
         });
       } catch {}
 
@@ -137,8 +145,8 @@ export async function POST(req: NextRequest) {
             city: (existingOrder as any)?.city || order_payload?.city || "",
             postalCode: (existingOrder as any)?.postal_code || order_payload?.postal_code || "",
             totalAmount: discountedAmount,
-            discountAmount: (existingOrder?.discount_amount || 0) + 30,
-            paymentMethod: "Prepaid (Switched to Online - Saved ₹30)",
+            discountAmount: (existingOrder?.discount_amount || 0) + 49,
+            paymentMethod: "Prepaid (Switched to Online - Saved ₹49)",
             paymentStatus: "paid",
             items: orderItems.map((it: any) => ({
               name: it.product_name || it.name,

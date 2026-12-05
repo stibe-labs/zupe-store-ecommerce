@@ -1526,7 +1526,7 @@ function CheckoutContent() {
               {/* Price Breakdown with Rs 49 discount */}
               {(() => {
                 const codTotal = Number(switchOrder.total_amount) || 0;
-                const advancePaid = Number((switchOrder as any).advance_paid) || 10;
+                const advancePaid = Number((switchOrder as any).advance_paid ?? 0);
                 const doorstepDue = (switchOrder as any).doorstep_balance !== undefined
                   ? Number((switchOrder as any).doorstep_balance)
                   : Math.max(0, codTotal - advancePaid);
@@ -1541,10 +1541,12 @@ function CheckoutContent() {
                         <span>COD Total Order Value:</span>
                         <span className="font-semibold text-gray-800">₹{codTotal.toLocaleString()}</span>
                       </div>
-                      <div className="flex justify-between text-emerald-600 font-medium">
-                        <span>Advance Paid Online:</span>
-                        <span className="font-bold">₹{advancePaid} (Paid)</span>
-                      </div>
+                      {advancePaid > 0 && (
+                        <div className="flex justify-between text-emerald-600 font-medium">
+                          <span>Advance Paid Online:</span>
+                          <span className="font-bold">₹{advancePaid} (Paid)</span>
+                        </div>
+                      )}
                       <div className="flex justify-between text-gray-600">
                         <span>Doorstep Balance Due (COD):</span>
                         <span className="line-through text-neutral-400 font-semibold">₹{doorstepDue.toLocaleString()}</span>

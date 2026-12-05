@@ -961,14 +961,42 @@ function OrdersPageContent() {
                             </div>
                           </div>
                         ) : (
-                          <button
-                            type="button"
-                            onClick={() => setCancelPromptId(ord.id)}
-                            className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer"
-                          >
-                            Need to cancel? Click here
-                          </button>
+                          <div className="flex flex-wrap items-center justify-end gap-3 w-full">
+                            {isCod && !isPaid && (
+                              <Link
+                                href={`/checkout?mode=switch&orderId=${encodeURIComponent(ord.id)}`}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0B5D44] hover:bg-[#0A2E22] text-white shadow-xs transition-colors"
+                              >
+                                <span>Pay Now &amp; Save ₹49 →</span>
+                              </Link>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setCancelPromptId(ord.id)}
+                              className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer"
+                            >
+                              Need to cancel? Click here
+                            </button>
+                          </div>
                         )}
+                      </div>
+                    )}
+
+                  {/* Pay Now button for shipped (not yet delivered) confirmed COD orders */}
+                  {ord.whatsapp_confirm_status !== "pending_whatsapp" &&
+                    ord.whatsapp_confirm_status !== "cancelled" &&
+                    ord.order_status !== "cancelled" &&
+                    !isDelivered &&
+                    isShipped &&
+                    isCod &&
+                    !isPaid && (
+                      <div className="mb-3 flex items-center justify-end">
+                        <Link
+                          href={`/checkout?mode=switch&orderId=${encodeURIComponent(ord.id)}`}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0B5D44] hover:bg-[#0A2E22] text-white shadow-xs transition-colors"
+                        >
+                          <span>Pay Now &amp; Save ₹49 →</span>
+                        </Link>
                       </div>
                     )}
 
