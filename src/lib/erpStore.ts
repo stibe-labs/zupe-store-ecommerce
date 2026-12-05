@@ -1,6 +1,7 @@
 // Vittal Digital ERP Data Store & Business Logic Layer
 import { executeD1Query } from "@/lib/d1";
 import { decrementInventory, restockInventory } from "@/lib/inventoryService";
+import { siteConfig } from "@/config/siteConfig";
 
 export interface Supplier {
   id: string;
@@ -756,6 +757,20 @@ export async function getERPOrders(filters?: {
         );
       }
 
+      // Build a lightweight product image lookup so legacy/missing item images resolve to real catalog photos
+      const productImageMap = new Map<string, string>();
+      try {
+        const prodRows = await executeD1Query(`SELECT id, image, poster_image FROM products;`);
+        if (Array.isArray(prodRows)) {
+          for (const p of prodRows as any[]) {
+            const img = p.poster_image || p.image;
+            if (p.id && img) productImageMap.set(String(p.id), String(img));
+          }
+        }
+      } catch {
+        // Non-fatal
+      }
+
       const combined = [...rows, ...memoryOnly].map((row) => {
         let items = row.items;
         if (typeof items === "string") {
@@ -770,9 +785,15 @@ export async function getERPOrders(filters?: {
           items = mem.items;
         }
         const normalizedItems = (Array.isArray(items) ? items : []).map((it: any) => {
-          const name = it.product_name || it.name || it.title || "Vittal Digital (3 Sachet Pack)";
+          const name = it.product_name || it.name || it.title || `${siteConfig.name} Product`;
           const quantity = Number(it.quantity || it.units || 1);
           const price = Number(it.unit_price ?? it.price ?? it.selling_price ?? (row.total_amount ? Math.round(row.total_amount / quantity) : 1099)) || 1099;
+          const rawImg = it.image || it.poster_image;
+          const isLegacyFallback = !rawImg || rawImg === "/tj/turkiye-jam-3-strips.png";
+          const catalogImg = productImageMap.get(String(it.product_id || it.id || ""));
+          const resolvedImage = !isLegacyFallback
+            ? rawImg
+            : (catalogImg || siteConfig.logoPng);
           return {
             ...it,
             name,
@@ -781,7 +802,7 @@ export async function getERPOrders(filters?: {
             price,
             unit_price: price,
             total_price: Number(it.total_price ?? (price * quantity)),
-            image: it.image || it.poster_image || "/tj/turkiye-jam-3-strips.png",
+            image: resolvedImage,
           };
         });
         return { ...row, items: normalizedItems };

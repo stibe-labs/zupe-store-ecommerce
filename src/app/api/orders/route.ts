@@ -293,6 +293,26 @@ export async function POST(req: NextRequest) {
       (payment_method || "").toLowerCase().includes("cash on delivery") ||
       (payment_method || "").toLowerCase() === "cod";
 
+    // Enrich any order items missing an image from the D1 products catalog
+    let enrichedItems = items;
+    try {
+      const { executeD1Query } = await import("@/lib/d1");
+      const prodRows = await executeD1Query(`SELECT id, image, poster_image FROM products;`);
+      if (Array.isArray(prodRows)) {
+        const imgMap = new Map<string, string>();
+        for (const p of prodRows as any[]) {
+          const img = p.poster_image || p.image;
+          if (p.id && img) imgMap.set(String(p.id), String(img));
+        }
+        enrichedItems = items.map((it: any) => ({
+          ...it,
+          image: it.image || it.poster_image || imgMap.get(String(it.product_id || it.id || "")) || siteConfig.logoPng,
+        }));
+      }
+    } catch {
+      // Non-fatal
+    }
+
     const newOrder: OrderRecord = {
       id: orderId,
       user_id: effectiveUserId,
@@ -310,7 +330,7 @@ export async function POST(req: NextRequest) {
       whatsapp_confirm_status: "pending_whatsapp",
       whatsapp_confirm_token: confirmToken,
       whatsapp_token_used: false,
-      items,
+      items: enrichedItems,
       created_at: new Date().toISOString(),
     };
 
