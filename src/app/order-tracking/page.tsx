@@ -248,9 +248,8 @@ function buildTrackingCheckpoints(order: ERPOrder, liveTracking?: any): Tracking
       timestamp: act.date || "",
       completed: true,
       active: idx === 0,
-      description: `Carrier update from ${
-        order.courier_partner || liveTracking.courier_name || "Courier Partner"
-      }: ${act.activity || act.status}.`,
+      description: `Carrier update from ${order.courier_partner || liveTracking.courier_name || "Courier Partner"
+        }: ${act.activity || act.status}.`,
     }));
   }
 
@@ -388,9 +387,8 @@ function buildTrackingCheckpoints(order: ERPOrder, liveTracking?: any): Tracking
         timestamp: formatPlacedDate,
         completed: true,
         active: false,
-        description: `Handed over to ${courier || "courier partner"}. AWB: ${
-          order.shiprocket_awb || "Dispatched"
-        }.`,
+        description: `Handed over to ${courier || "courier partner"}. AWB: ${order.shiprocket_awb || "Dispatched"
+          }.`,
       },
       {
         title: "Order Placed & Verified",
@@ -433,9 +431,8 @@ function buildTrackingCheckpoints(order: ERPOrder, liveTracking?: any): Tracking
         location: "Zupe Fulfillment Warehouse",
         timestamp: formatPlacedDate,
         completed: true,
-        description: `Handed over to ${courier || "courier partner"}. AWB: ${
-          order.shiprocket_awb || "Dispatched"
-        }.`,
+        description: `Handed over to ${courier || "courier partner"}. AWB: ${order.shiprocket_awb || "Dispatched"
+          }.`,
       },
       {
         title: "Order Placed & Verified",
@@ -456,9 +453,8 @@ function buildTrackingCheckpoints(order: ERPOrder, liveTracking?: any): Tracking
         timestamp: "Today",
         completed: true,
         active: true,
-        description: `Your shipment is out for delivery today via ${
-          courier || "courier partner"
-        }. Please keep your phone reachable.`,
+        description: `Your shipment is out for delivery today via ${courier || "courier partner"
+          }. Please keep your phone reachable.`,
       },
       {
         title: "Arrived at Destination Hub",
@@ -472,9 +468,8 @@ function buildTrackingCheckpoints(order: ERPOrder, liveTracking?: any): Tracking
         location: "Zupe Fulfillment Warehouse",
         timestamp: formatPlacedDate,
         completed: true,
-        description: `Dispatched with ${courier || "assigned courier"} (AWB: ${
-          order.shiprocket_awb || "Active"
-        }).`,
+        description: `Dispatched with ${courier || "assigned courier"} (AWB: ${order.shiprocket_awb || "Active"
+          }).`,
       },
       {
         title: "Order Placed & Verified",
@@ -799,10 +794,10 @@ function OrderTrackingContent() {
               milestoneStep === 1
                 ? "0%"
                 : milestoneStep === 2
-                ? "33%"
-                : milestoneStep === 3
-                ? "66%"
-                : "calc(100% - 48px)",
+                  ? "33%"
+                  : milestoneStep === 3
+                    ? "66%"
+                    : "calc(100% - 48px)",
           }}
         />
 
@@ -815,13 +810,12 @@ function OrderTrackingContent() {
           return (
             <div key={i} className="flex flex-col items-center relative z-10">
               <div
-                className={`relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-all ${
-                  isCurrent
-                    ? "bg-orange-50 text-[#FF7A00] border-2 border-[#FF7A00] shadow-sm ring-4 ring-orange-100"
-                    : isPast
+                className={`relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition-all ${isCurrent
+                  ? "bg-orange-50 text-[#FF7A00] border-2 border-[#FF7A00] shadow-sm ring-4 ring-orange-100"
+                  : isPast
                     ? "bg-orange-50 text-[#FF7A00] border border-orange-200"
                     : "bg-gray-50 text-gray-300 border border-gray-200"
-                }`}
+                  }`}
               >
                 <st.icon className="w-5 h-5" />
                 {(isPast || (isCurrent && stepNum === 1)) && (
@@ -831,13 +825,12 @@ function OrderTrackingContent() {
                 )}
               </div>
               <span
-                className={`mt-2 text-[10px] sm:text-xs font-bold text-center tracking-tight ${
-                  isCurrent
-                    ? "text-gray-900 font-extrabold"
-                    : isPast
+                className={`mt-2 text-[10px] sm:text-xs font-bold text-center tracking-tight ${isCurrent
+                  ? "text-gray-900 font-extrabold"
+                  : isPast
                     ? "text-gray-700"
                     : "text-gray-400"
-                }`}
+                  }`}
               >
                 {st.label}
               </span>
@@ -1045,13 +1038,12 @@ function OrderTrackingContent() {
             <div key={idx} className="relative">
               {/* Node Icon */}
               <div
-                className={`absolute -left-[23px] top-4 w-6 h-6 rounded-full flex items-center justify-center z-10 ${
-                  cp.active
-                    ? "bg-[#FF7A00] ring-4 ring-orange-100 text-white"
-                    : cp.completed
+                className={`absolute -left-[23px] top-4 w-6 h-6 rounded-full flex items-center justify-center z-10 ${cp.active
+                  ? "bg-[#FF7A00] ring-4 ring-orange-100 text-white"
+                  : cp.completed
                     ? "bg-emerald-500 text-white"
                     : "bg-gray-200 text-gray-400"
-                }`}
+                  }`}
               >
                 {cp.active ? (
                   <span className="w-2 h-2 rounded-full bg-white animate-ping" />
@@ -1065,9 +1057,8 @@ function OrderTrackingContent() {
               {/* Checkpoint Detail Card */}
               <div className="bg-[#F9FAFB] rounded-2xl p-4 border border-gray-100/90 ml-2">
                 <h4
-                  className={`text-sm font-extrabold ${
-                    cp.active ? "text-[#FF7A00]" : "text-gray-900"
-                  }`}
+                  className={`text-sm font-extrabold ${cp.active ? "text-[#FF7A00]" : "text-gray-900"
+                    }`}
                 >
                   {cp.title}
                 </h4>
@@ -1278,28 +1269,27 @@ function OrderTrackingContent() {
                   <CreditCard className="w-4 h-4 text-gray-400" />
                   <span>Payment Method</span>
                 </span>
-                <span className={`font-bold px-2.5 py-1 rounded-full border flex items-center gap-1 ${
-                  isRefundCompleted
-                    ? "text-emerald-700 bg-emerald-50 border-emerald-200"
-                    : isRefundRejected
+                <span className={`font-bold px-2.5 py-1 rounded-full border flex items-center gap-1 ${isRefundCompleted
+                  ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+                  : isRefundRejected
                     ? "text-rose-700 bg-rose-50 border-rose-200"
                     : isRefundPending
-                    ? "text-amber-800 bg-amber-50 border-amber-200"
-                    : isCod
-                    ? "text-slate-700 bg-slate-100 border-slate-200"
-                    : "text-emerald-700 bg-emerald-50 border-emerald-200"
-                }`}>
+                      ? "text-amber-800 bg-amber-50 border-amber-200"
+                      : isCod
+                        ? "text-slate-700 bg-slate-100 border-slate-200"
+                        : "text-emerald-700 bg-emerald-50 border-emerald-200"
+                  }`}>
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>
                     {isRefundCompleted
                       ? `Refunded (${isCod ? `₹${codAdvanceFee} COD Advance` : `₹${Number(selectedOrder.total_amount).toLocaleString()}`})`
                       : isRefundRejected
-                      ? "Refund Ineligible (Order Cancelled)"
-                      : isRefundPending
-                      ? `Refund Processing (${isCod ? `₹${codAdvanceFee} COD Advance` : `₹${Number(selectedOrder.total_amount).toLocaleString()}`})`
-                      : isCod
-                      ? `Cash on Delivery (₹${codAdvanceFee} Advance Paid)`
-                      : "Prepaid (Completed)"}
+                        ? "Refund Ineligible (Order Cancelled)"
+                        : isRefundPending
+                          ? `Refund Processing (${isCod ? `₹${codAdvanceFee} COD Advance` : `₹${Number(selectedOrder.total_amount).toLocaleString()}`})`
+                          : isCod
+                            ? `Cash on Delivery (₹${codAdvanceFee} Advance Paid)`
+                            : "Prepaid (Completed)"}
                   </span>
                 </span>
               </div>
@@ -1471,11 +1461,10 @@ function OrderTrackingContent() {
           return (
             <div
               key={idx}
-              className={`rounded-2xl transition-all ${
-                isOpen
-                  ? "bg-[#FFF8F4] border border-[#FFD8C2] p-4 shadow-2xs"
-                  : "bg-white p-3.5 sm:p-4 border border-gray-100 hover:border-gray-200 shadow-2xs"
-              }`}
+              className={`rounded-2xl transition-all ${isOpen
+                ? "bg-[#FFF8F4] border border-[#FFD8C2] p-4 shadow-2xs"
+                : "bg-white p-3.5 sm:p-4 border border-gray-100 hover:border-gray-200 shadow-2xs"
+                }`}
             >
               <button
                 type="button"
@@ -1484,11 +1473,10 @@ function OrderTrackingContent() {
               >
                 <div className="flex items-center gap-3 flex-1 min-w-0">
                   <div
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors ${
-                      isOpen
-                        ? "bg-orange-100/80 text-[#FF7A00]"
-                        : "bg-orange-50 text-[#FF7A00]"
-                    }`}
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors ${isOpen
+                      ? "bg-orange-100/80 text-[#FF7A00]"
+                      : "bg-orange-50 text-[#FF7A00]"
+                      }`}
                   >
                     <IconComponent className="w-4 h-4" />
                   </div>
@@ -1614,11 +1602,10 @@ function OrderTrackingContent() {
                 <button
                   type="button"
                   onClick={() => setActiveTab("order")}
-                  className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                    activeTab === "order"
-                      ? "bg-orange-50/90 border border-[#FF7A00] text-[#FF7A00] shadow-2xs"
-                      : "bg-[#F9FAFB] border border-gray-100 text-gray-500 hover:text-gray-900"
-                  }`}
+                  className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${activeTab === "order"
+                    ? "bg-orange-50/90 border border-[#FF7A00] text-[#FF7A00] shadow-2xs"
+                    : "bg-[#F9FAFB] border border-gray-100 text-gray-500 hover:text-gray-900"
+                    }`}
                 >
                   <Package className="w-4 h-4 flex-shrink-0" />
                   <span className="truncate">Order ID</span>
@@ -1627,11 +1614,10 @@ function OrderTrackingContent() {
                 <button
                   type="button"
                   onClick={() => setActiveTab("awb")}
-                  className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                    activeTab === "awb"
-                      ? "bg-orange-50/90 border border-[#FF7A00] text-[#FF7A00] shadow-2xs"
-                      : "bg-[#F9FAFB] border border-gray-100 text-gray-500 hover:text-gray-900"
-                  }`}
+                  className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${activeTab === "awb"
+                    ? "bg-orange-50/90 border border-[#FF7A00] text-[#FF7A00] shadow-2xs"
+                    : "bg-[#F9FAFB] border border-gray-100 text-gray-500 hover:text-gray-900"
+                    }`}
                 >
                   <Truck className="w-4 h-4 flex-shrink-0" />
                   <span className="truncate">AWB / Tracking ID</span>
@@ -1640,11 +1626,10 @@ function OrderTrackingContent() {
                 <button
                   type="button"
                   onClick={() => setActiveTab("phone")}
-                  className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${
-                    activeTab === "phone"
-                      ? "bg-orange-50/90 border border-[#FF7A00] text-[#FF7A00] shadow-2xs"
-                      : "bg-[#F9FAFB] border border-gray-100 text-gray-500 hover:text-gray-900"
-                  }`}
+                  className={`flex flex-col sm:flex-row items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl text-xs font-bold transition-all cursor-pointer ${activeTab === "phone"
+                    ? "bg-orange-50/90 border border-[#FF7A00] text-[#FF7A00] shadow-2xs"
+                    : "bg-[#F9FAFB] border border-gray-100 text-gray-500 hover:text-gray-900"
+                    }`}
                 >
                   <Phone className="w-4 h-4 flex-shrink-0" />
                   <span className="truncate">Mobile Number</span>
@@ -1667,8 +1652,8 @@ function OrderTrackingContent() {
                       activeTab === "order"
                         ? "Order ID (e.g. ZPS12345 or #1055)"
                         : activeTab === "awb"
-                        ? "AWB / Tracking Number (e.g. 7D141219305)"
-                        : "10-digit Mobile Number (e.g. 9876543210)"
+                          ? "AWB / Tracking Number (e.g. 7D141219305)"
+                          : "10-digit Mobile Number (e.g. 9876543210)"
                     }
                     className="w-full bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none font-medium"
                   />
@@ -1755,11 +1740,10 @@ function OrderTrackingContent() {
                         setSelectedOrder(ord);
                         scrollToJourney();
                       }}
-                      className={`text-left p-3.5 rounded-2xl border transition-all cursor-pointer ${
-                        isSelected
-                          ? "bg-orange-50/70 border-[#FF7A00] ring-2 ring-[#FF7A00]/20 shadow-2xs"
-                          : "bg-[#F9FAFB] border-gray-200 hover:border-gray-300"
-                      }`}
+                      className={`text-left p-3.5 rounded-2xl border transition-all cursor-pointer ${isSelected
+                        ? "bg-orange-50/70 border-[#FF7A00] ring-2 ring-[#FF7A00]/20 shadow-2xs"
+                        : "bg-[#F9FAFB] border-gray-200 hover:border-gray-300"
+                        }`}
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="font-extrabold text-sm text-gray-900">

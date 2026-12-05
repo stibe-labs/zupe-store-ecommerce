@@ -151,7 +151,7 @@ function CheckoutContent() {
         if (pParam) return cleanPhoneDigits(pParam);
         const stored = sessionStorage.getItem("checkout_prefill_phone");
         if (stored) return cleanPhoneDigits(stored);
-      } catch {}
+      } catch { }
     }
     return cleanPhoneDigits(user?.phone || "");
   });
@@ -264,7 +264,7 @@ function CheckoutContent() {
           setOrderComplete(true);
         }
       }
-    } catch {}
+    } catch { }
   }, []);
 
   // Auto-scroll to Section 2 (Delivery details) if arriving from Quick Buy Drawer with verified phone
@@ -291,7 +291,7 @@ function CheckoutContent() {
           }
         }, 400);
       }
-    } catch {}
+    } catch { }
   }, [searchParams]);
 
   useEffect(() => {
@@ -536,7 +536,7 @@ function CheckoutContent() {
         amount: Math.round(payableAmount * 100),
         currency: "INR",
         name: "Zupe Store",
-        description: `Order ${switchOrder.display_id || switchOrder.id} - Switch to Prepaid (Save ₹49)`, 
+        description: `Order ${switchOrder.display_id || switchOrder.id} - Switch to Prepaid (Save ₹49)`,
         image: "/zupe-logo.webp",
         order_id: data.razorpay_order_id,
         prefill: {
@@ -651,7 +651,7 @@ function CheckoutContent() {
       let cachedLastId: string | null = null;
       try {
         cachedLastId = localStorage.getItem(lastUsedKey);
-      } catch (e) {}
+      } catch (e) { }
 
       return [...list].sort((a, b) => {
         // 1. Explicitly recorded latest used ID in client session
@@ -699,7 +699,7 @@ function CheckoutContent() {
           }
         }
       }
-    } catch (e) {}
+    } catch (e) { }
 
     fetch(`/api/user/addresses?email=${encodeURIComponent(user.email)}&userId=${encodeURIComponent(user.id || "")}`)
       .then((res) => res.json())
@@ -710,7 +710,7 @@ function CheckoutContent() {
           setSavedAddresses(sorted);
           try {
             localStorage.setItem(cacheKey, JSON.stringify(sorted));
-          } catch (e) {}
+          } catch (e) { }
 
           const defaultAddr = sorted[0];
           if (defaultAddr && (!address || !selectedAddressId)) {
@@ -778,8 +778,8 @@ function CheckoutContent() {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id: addr.id, email: user.email, action: "touch_last_used" }),
-        }).catch(() => {});
-      } catch (e) {}
+        }).catch(() => { });
+      } catch (e) { }
     }
   };
 
@@ -900,7 +900,7 @@ function CheckoutContent() {
     const cacheKey = `zp_user_addresses_${user.email.toLowerCase().trim()}`;
     try {
       localStorage.setItem(cacheKey, JSON.stringify(cleaned));
-    } catch (err) {}
+    } catch (err) { }
 
     if (selectedAddressId === addrId) {
       if (cleaned.length > 0) {
@@ -1017,7 +1017,7 @@ function CheckoutContent() {
     try {
       localStorage.setItem("zupe_checkout_phone", clean);
       if (name.trim()) localStorage.setItem("zupe_checkout_name", name.trim());
-    } catch (e) {}
+    } catch (e) { }
 
     if (cart.length === 0) {
       return;
@@ -1044,7 +1044,7 @@ function CheckoutContent() {
             poster_image: c.poster_image,
           })),
         }),
-      }).catch(() => {});
+      }).catch(() => { });
     }, 1500);
 
     return () => clearTimeout(timer);
@@ -1086,7 +1086,7 @@ function CheckoutContent() {
           headers: { "Content-Type": "application/json" },
           body: payload,
           keepalive: true,
-        }).catch(() => {});
+        }).catch(() => { });
       }
     };
 
@@ -1158,7 +1158,7 @@ function CheckoutContent() {
         try {
           localStorage.setItem(cacheKey, JSON.stringify(updated));
           localStorage.setItem(lastUsedKey, targetAddr.id);
-        } catch (e) {}
+        } catch (e) { }
 
         await fetch("/api/user/addresses", {
           method: "POST",
@@ -1441,7 +1441,7 @@ function CheckoutContent() {
                     timestamp: Date.now(),
                   })
                 );
-              } catch {}
+              } catch { }
 
               syncAddressAfterOrder();
               setConfirmedTotal(finalAmount);
@@ -1456,7 +1456,7 @@ function CheckoutContent() {
                 try {
                   localStorage.setItem("zupe_last_cod_order_id", finalOrderId);
                   localStorage.setItem("zupe_last_cod_phone", phone.trim());
-                } catch {}
+                } catch { }
               }
             } else {
               setErrorMessage(
@@ -1946,11 +1946,10 @@ function CheckoutContent() {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", damping: 15 }}
-            className={`w-20 h-20 mx-auto mb-6 rounded-full flex items-center justify-center shadow-lg ${
-              paymentMethod === "cod"
-                ? "bg-orange-50 text-[#FF7A00] shadow-[#FF7A00]/15"
-                : "bg-emerald-50 text-emerald-600 shadow-emerald-500/15"
-            }`}
+            className={`w-20 h-20 mx-auto mb-6 rounded-full flex items-center justify-center shadow-lg ${paymentMethod === "cod"
+              ? "bg-orange-50 text-[#FF7A00] shadow-[#FF7A00]/15"
+              : "bg-emerald-50 text-emerald-600 shadow-emerald-500/15"
+              }`}
           >
             <CheckCircle2 className="w-10 h-10" />
           </motion.div>
@@ -2444,11 +2443,10 @@ function CheckoutContent() {
                           setState(addr.state || "");
                           setLandmark(addr.landmark || "");
                         }}
-                        className={`p-2.5 rounded-xl border text-left text-xs shrink-0 max-w-[200px] transition cursor-pointer ${
-                          isSelected
-                            ? "border-[#FF7A00] bg-orange-50/40 text-gray-900 font-bold"
-                            : "border-gray-200 bg-gray-50/60 text-gray-600 hover:border-gray-300"
-                        }`}
+                        className={`p-2.5 rounded-xl border text-left text-xs shrink-0 max-w-[200px] transition cursor-pointer ${isSelected
+                          ? "border-[#FF7A00] bg-orange-50/40 text-gray-900 font-bold"
+                          : "border-gray-200 bg-gray-50/60 text-gray-600 hover:border-gray-300"
+                          }`}
                       >
                         <p className="font-bold truncate">{addr.name || "Address"}</p>
                         <p className="text-[10px] text-gray-500 truncate mt-0.5">{addr.street}</p>
@@ -2467,11 +2465,10 @@ function CheckoutContent() {
                       setState("");
                       setLandmark("");
                     }}
-                    className={`p-2.5 rounded-xl border text-xs shrink-0 font-bold transition flex items-center justify-center cursor-pointer ${
-                      isUsingNewAddress
-                        ? "border-[#FF7A00] bg-orange-50/40 text-[#FF7A00]"
-                        : "border-dashed border-gray-300 text-gray-500 hover:border-gray-400"
-                    }`}
+                    className={`p-2.5 rounded-xl border text-xs shrink-0 font-bold transition flex items-center justify-center cursor-pointer ${isUsingNewAddress
+                      ? "border-[#FF7A00] bg-orange-50/40 text-[#FF7A00]"
+                      : "border-dashed border-gray-300 text-gray-500 hover:border-gray-400"
+                      }`}
                   >
                     + New Address
                   </button>
@@ -2563,9 +2560,8 @@ function CheckoutContent() {
               />
               {pincodeMessage && (
                 <p
-                  className={`text-xs font-semibold pt-0.5 ${
-                    pincodeValid ? "text-emerald-700" : "text-rose-600"
-                  }`}
+                  className={`text-xs font-semibold pt-0.5 ${pincodeValid ? "text-emerald-700" : "text-rose-600"
+                    }`}
                 >
                   {pincodeMessage}
                 </p>
@@ -2644,11 +2640,10 @@ function CheckoutContent() {
             {/* Option 1: Pay Online */}
             <div
               onClick={() => setPaymentMethod("prepaid")}
-              className={`relative p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${
-                paymentMethod === "prepaid"
-                  ? "border-[#FF7A00] bg-orange-50/25 shadow-xs"
-                  : "border-gray-200 bg-white hover:border-gray-300"
-              }`}
+              className={`relative p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${paymentMethod === "prepaid"
+                ? "border-[#FF7A00] bg-orange-50/25 shadow-xs"
+                : "border-gray-200 bg-white hover:border-gray-300"
+                }`}
             >
               <span className="absolute -top-2.5 left-3 px-2 py-0.5 rounded-full bg-gradient-to-r from-orange-600 to-amber-500 text-white font-black text-[9.5px] tracking-wide shadow-xs">
                 RECOMMENDED
@@ -2663,11 +2658,10 @@ function CheckoutContent() {
 
               <div className="flex items-start gap-3 mt-1">
                 <div
-                  className={`w-5 h-5 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0 transition-all ${
-                    paymentMethod === "prepaid"
-                      ? "border-[#FF7A00] bg-[#FF7A00]"
-                      : "border-gray-300 bg-white"
-                  }`}
+                  className={`w-5 h-5 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0 transition-all ${paymentMethod === "prepaid"
+                    ? "border-[#FF7A00] bg-[#FF7A00]"
+                    : "border-gray-300 bg-white"
+                    }`}
                 >
                   {paymentMethod === "prepaid" && <div className="w-2 h-2 rounded-full bg-white" />}
                 </div>
@@ -2711,19 +2705,17 @@ function CheckoutContent() {
             {/* Option 2: Cash on Delivery */}
             <div
               onClick={() => setPaymentMethod("cod")}
-              className={`relative p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${
-                paymentMethod === "cod"
-                  ? "border-gray-800 bg-gray-50/50 shadow-xs"
-                  : "border-gray-200 bg-white hover:border-gray-300"
-              }`}
+              className={`relative p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${paymentMethod === "cod"
+                ? "border-gray-800 bg-gray-50/50 shadow-xs"
+                : "border-gray-200 bg-white hover:border-gray-300"
+                }`}
             >
               <div className="flex items-start gap-3">
                 <div
-                  className={`w-5 h-5 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0 transition-all ${
-                    paymentMethod === "cod"
-                      ? "border-gray-800 bg-gray-800"
-                      : "border-gray-300 bg-white"
-                  }`}
+                  className={`w-5 h-5 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0 transition-all ${paymentMethod === "cod"
+                    ? "border-gray-800 bg-gray-800"
+                    : "border-gray-300 bg-white"
+                    }`}
                 >
                   {paymentMethod === "cod" && <div className="w-2 h-2 rounded-full bg-white" />}
                 </div>
@@ -2948,7 +2940,7 @@ function CheckoutContent() {
           </div>
         </div>
 
-{/* WhatsApp OTP Verification Modal Popup */}
+        {/* WhatsApp OTP Verification Modal Popup */}
         <AnimatePresence>
           {showOtpModal && (
             <div className="fixed inset-0 z-60 flex items-center justify-center p-4">
@@ -3001,13 +2993,12 @@ function CheckoutContent() {
                           <div
                             key={idx}
                             onClick={() => otpInputRef.current?.focus()}
-                            className={`w-11 h-13 rounded-xl border-2 flex items-center justify-center text-xl font-bold font-mono transition-all cursor-text ${
-                              isActive
-                                ? "border-[#FF7A00] ring-3 ring-orange-500/20 bg-white"
-                                : isFilled
+                            className={`w-11 h-13 rounded-xl border-2 flex items-center justify-center text-xl font-bold font-mono transition-all cursor-text ${isActive
+                              ? "border-[#FF7A00] ring-3 ring-orange-500/20 bg-white"
+                              : isFilled
                                 ? "border-gray-400 text-gray-900 bg-white"
                                 : "border-gray-200 text-gray-300 bg-gray-50/50"
-                            }`}
+                              }`}
                           >
                             {digit}
                           </div>
