@@ -37,6 +37,7 @@ import {
   Landmark,
   CreditCard,
 } from "lucide-react";
+import { getOrderPaymentBreakdown } from "@/lib/payments";
 
 interface PLRow {
   period: string;
@@ -357,19 +358,35 @@ export default function AdminReportsPage() {
     const avgCPA = filteredOrders.length > 0 && totalAdSpend > 0 ? Math.round(totalAdSpend / filteredOrders.length) : 0;
 
     // Cash Flow Calculation
-    // Cash Inflow: Only money actually received
-    const prepaidSettled = deliveredOrd
-      .filter((o) => (o.payment_method || o.paymentMethod) !== "COD" &&
-        ((o.payment_status) === "Completed" || (o.payment_status) === "Settled"))
-      .reduce((s, o) => s + (Number(o.total_amount || o.sellingPrice) || 0), 0);
-    const codRemitted = deliveredOrd
-      .filter((o) => (o.payment_method || o.paymentMethod) === "COD" &&
-        ((o.remittance_status) === "Remitted" || (o.remittance_status) === "Settled"))
-      .reduce((s, o) => s + (Number(o.total_amount || o.sellingPrice) || 0), 0);
-    const codPendingRemittance = deliveredOrd
-      .filter((o) => (o.payment_method || o.paymentMethod) === "COD" &&
-        (o.remittance_status) === "Pending")
-      .reduce((s, o) => s + (Number(o.total_amount || o.sellingPrice) || 0), 0);
+    // Cash Inflow: Only money actually received (full prepaid + ₹19/₹49 COD advances + delivered COD remitted balances)
+    const prepaidSettled = deliveredOrd.reduce((s, o) => {
+      const bd = getOrderPaymentBreakdown({
+        ...o,
+        payment_method: o.payment_method || o.paymentMethod,
+        total_amount: o.total_amount ?? o.sellingPrice,
+      });
+      if (bd.isCod) return s + bd.onlinePaid;
+      const ps = (o.payment_status || "").toLowerCase();
+      return ps === "completed" || ps === "settled" || ps === "paid" ? s + bd.onlinePaid : s;
+    }, 0);
+    const codRemitted = deliveredOrd.reduce((s, o) => {
+      const bd = getOrderPaymentBreakdown({
+        ...o,
+        payment_method: o.payment_method || o.paymentMethod,
+        total_amount: o.total_amount ?? o.sellingPrice,
+      });
+      if (!bd.isCod || bd.effectiveRemittanceStatus !== "Remitted") return s;
+      return s + bd.codBalance;
+    }, 0);
+    const codPendingRemittance = deliveredOrd.reduce((s, o) => {
+      const bd = getOrderPaymentBreakdown({
+        ...o,
+        payment_method: o.payment_method || o.paymentMethod,
+        total_amount: o.total_amount ?? o.sellingPrice,
+      });
+      if (!bd.isCod || bd.effectiveRemittanceStatus !== "Pending") return s;
+      return s + bd.codBalance;
+    }, 0);
     const totalCashInflow = prepaidSettled + codRemitted;
 
     // Cash Outflow: Money paid out (all product invoices + shipping + RTO + ads + overheads)

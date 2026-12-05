@@ -87,6 +87,8 @@ export async function createOrder(order: OrderRecord): Promise<OrderRecord> {
       confirmation_email_sent: order.confirmation_email_sent || false,
       razorpay_payment_id: (order as any).razorpay_payment_id || null,
       razorpay_order_id: (order as any).razorpay_order_id || null,
+      advance_paid: (order as any).advance_paid,
+      is_cod_partial: Boolean((order as any).advance_paid > 0 || (order as any).is_cod_partial),
       items: order.items.map((it: any) => ({
         product_name: it.name || it.product_name,
         quantity: it.quantity,

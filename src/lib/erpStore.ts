@@ -1,6 +1,10 @@
 // Zupe Store ERP Data Store & Business Logic Layer
 import { executeD1Query } from "@/lib/d1";
 import { decrementInventory, restockInventory } from "@/lib/inventoryService";
+import {
+  getOrderPaymentBreakdown,
+  isCodPaymentMethod,
+} from "@/lib/payments";
 
 export interface Supplier {
   id: string;
@@ -50,6 +54,8 @@ export interface RemittanceRecord {
   id: string;
   crn_id: string;
   courier: string;
+  source?: "shiprocket" | "supplier";
+  order_ids?: string[];
   total_cod_collected: number;
   courier_charges_deducted: number;
   net_remitted_amount: number;
@@ -765,10 +771,32 @@ export async function deleteExpense(id: string): Promise<boolean> {
 // ==========================================
 export async function getRemittances(): Promise<RemittanceRecord[]> {
   try {
-    const rows = await executeD1Query<RemittanceRecord>(
+    const rows = await executeD1Query<any>(
       "SELECT * FROM remittances ORDER BY remittance_date DESC"
     );
-    if (rows && rows.length > 0) return rows;
+    if (rows && rows.length > 0) {
+      return rows.map((row) => {
+        let parsedIds: string[] | undefined;
+        if (typeof row.order_ids === "string" && row.order_ids.trim()) {
+          try {
+            const arr = JSON.parse(row.order_ids);
+            if (Array.isArray(arr)) parsedIds = arr;
+          } catch {}
+        } else if (Array.isArray(row.order_ids)) {
+          parsedIds = row.order_ids;
+        }
+        return {
+          ...row,
+          source:
+            row.source === "supplier" ||
+            (row.courier || "").toLowerCase().includes("supplier") ||
+            (row.courier || "").toLowerCase().includes("india post")
+              ? "supplier"
+              : "shiprocket",
+          order_ids: parsedIds,
+        };
+      });
+    }
   } catch (err) {
     console.warn("D1 getRemittances fallback:", err);
   }
@@ -778,6 +806,8 @@ export async function getRemittances(): Promise<RemittanceRecord[]> {
 export async function addRemittance(payload: {
   crn_id: string;
   courier: string;
+  source?: "shiprocket" | "supplier";
+  order_ids?: string[];
   total_cod_collected: number;
   courier_charges_deducted: number;
   remittance_date: string;
@@ -786,10 +816,17 @@ export async function addRemittance(payload: {
   orders_count: number;
 }): Promise<RemittanceRecord> {
   const net = Number(payload.total_cod_collected) - Number(payload.courier_charges_deducted);
+  const source: "shiprocket" | "supplier" =
+    payload.source === "supplier" ? "supplier" : "shiprocket";
+  const orderIds = Array.isArray(payload.order_ids)
+    ? payload.order_ids.filter(Boolean)
+    : [];
   const newRem: RemittanceRecord = {
     id: `rem-${Date.now()}`,
     crn_id: payload.crn_id,
     courier: payload.courier,
+    source,
+    order_ids: orderIds,
     total_cod_collected: Number(payload.total_cod_collected),
     courier_charges_deducted: Number(payload.courier_charges_deducted),
     net_remitted_amount: net,
@@ -803,13 +840,17 @@ export async function addRemittance(payload: {
   inMemoryRemittances.unshift(newRem);
 
   try {
+    await executeD1Query(`ALTER TABLE remittances ADD COLUMN source TEXT DEFAULT 'shiprocket'`).catch(() => {});
+    await executeD1Query(`ALTER TABLE remittances ADD COLUMN order_ids TEXT`).catch(() => {});
     await executeD1Query(
-      `INSERT INTO remittances (id, crn_id, courier, total_cod_collected, courier_charges_deducted, net_remitted_amount, remittance_date, bank_utr, status, orders_count)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO remittances (id, crn_id, courier, source, order_ids, total_cod_collected, courier_charges_deducted, net_remitted_amount, remittance_date, bank_utr, status, orders_count)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         newRem.id,
         newRem.crn_id,
         newRem.courier,
+        source,
+        JSON.stringify(orderIds),
         newRem.total_cod_collected,
         newRem.courier_charges_deducted,
         newRem.net_remitted_amount,
@@ -821,6 +862,13 @@ export async function addRemittance(payload: {
     );
   } catch (err) {
     console.warn("D1 addRemittance error:", err);
+  }
+
+  // If specific COD orders were selected in this batch and batch is Remitted, mark them Remitted
+  if (newRem.status === "Remitted" && orderIds.length > 0) {
+    for (const oid of orderIds) {
+      await updateERPOrder(oid, { remittance_status: "Remitted" }).catch(() => {});
+    }
   }
 
   return newRem;
@@ -1090,6 +1138,7 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     : Math.round(total * 0.15);
   const netProfit = total - prodCost - shipCost - rtoCharge - adSpend;
   const paymentMethod = orderData.payment_method || "COD";
+  const isCodOrder = isCodPaymentMethod(paymentMethod);
 
   let shopifyOrderId = orderData.shopify_order_id;
   if (!shopifyOrderId) {
@@ -1155,20 +1204,22 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     net_profit: netProfit,
     status: orderData.status || "Processing",
     payment_method: paymentMethod,
-    payment_status: orderData.payment_status || (paymentMethod === "COD" ? "Pending" : "Completed"),
+    payment_status: orderData.payment_status || (isCodOrder ? "Pending" : "Completed"),
     shipping_address: orderData.shipping_address || "India",
     shiprocket_awb: orderData.shiprocket_awb || "",
     courier_partner: orderData.courier_partner || "",
     delivery_status: (orderData.delivery_status as any) || "Processing",
     ndr_status: orderData.ndr_status || "None",
     rto_status: orderData.rto_status || "None",
-    remittance_status: (orderData.remittance_status as any) || (paymentMethod === "COD" ? "Pending" : "Settled"),
+    remittance_status: (orderData.remittance_status as any) || (isCodOrder ? "Pending" : "Settled"),
     supplier_id: finalSupplierId || "sup-a",
     whatsapp_confirm_status: orderData.whatsapp_confirm_status || "pending_whatsapp",
     whatsapp_confirm_token: orderData.whatsapp_confirm_token || "",
     whatsapp_token_used: orderData.whatsapp_token_used || false,
     razorpay_payment_id: orderData.razorpay_payment_id || undefined,
     razorpay_order_id: orderData.razorpay_order_id || undefined,
+    advance_paid: orderData.advance_paid !== undefined ? Number(orderData.advance_paid) : 0,
+    is_cod_partial: Boolean(orderData.is_cod_partial || Number(orderData.advance_paid || 0) > 0),
     created_at: orderData.created_at || new Date().toISOString().replace("T", " ").substring(0, 19),
     items: orderData.items || [],
   };
@@ -1220,6 +1271,14 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
         newOrder.razorpay_order_id || null,
       ]
     );
+    if (newOrder.advance_paid || newOrder.is_cod_partial) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN advance_paid REAL DEFAULT 0`).catch(() => {});
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN is_cod_partial INTEGER DEFAULT 0`).catch(() => {});
+      await executeD1Query(
+        `UPDATE orders SET advance_paid = ?, is_cod_partial = ? WHERE id = ?`,
+        [Number(newOrder.advance_paid || 0), newOrder.is_cod_partial ? 1 : 0, newOrder.id]
+      ).catch(() => {});
+    }
   } catch (err) {
     console.warn("D1 createERPOrder warning:", err);
   }
@@ -1760,26 +1819,29 @@ export async function getDashboardKPIs(
   const profitMargin = totalSales > 0 ? (netProfit / totalSales) * 100 : 0;
   const rtoPercentage = totalOrders > 0 ? (rtoOrders / totalOrders) * 100 : 0;
 
-  // Cash Flow Calculations
-  const prepaidSettled = deliveredOrdList
-    .filter((o) => (o.payment_method || "") !== "COD" && ((o.payment_status) === "Completed" || (o.payment_status) === "Settled"))
-    .reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
-  const codRemitted = deliveredOrdList
-    .filter((o) => (o.payment_method || "") === "COD" && ((o.remittance_status) === "Remitted" || (o.remittance_status) === "Settled"))
-    .reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+  // Cash Flow Calculations (Prepaid + COD Online Advances + COD Doorstep Remittances)
+  const prepaidSettled = deliveredOrdList.reduce((s, o) => {
+    const bd = getOrderPaymentBreakdown(o);
+    if (bd.isCod) return s + bd.onlinePaid;
+    const ps = (o.payment_status || "").toLowerCase();
+    return ps === "completed" || ps === "settled" || ps === "paid" ? s + bd.onlinePaid : s;
+  }, 0);
+  const codRemitted = deliveredOrdList.reduce((s, o) => {
+    const bd = getOrderPaymentBreakdown(o);
+    if (!bd.isCod || bd.effectiveRemittanceStatus !== "Remitted") return s;
+    return s + bd.codBalance;
+  }, 0);
   const cashInflow = prepaidSettled + codRemitted;
   const totalProductInvoice = orders.reduce((s, o) => s + (Number(o.product_cost) || 0), 0);
   const cashOutflow = totalProductInvoice + shippingCosts + rtoCharges + adSpend + otherExpenses;
   const netCashFlow = cashInflow - cashOutflow;
 
-  // Pending COD calculation: orders where payment_method is COD or Cash on Delivery, and remittance_status is Pending or not settled
-  const pendingCODRemittance = orders
-    .filter(
-      (o) =>
-        (o.payment_method === "COD" || (o.payment_method || "").toLowerCase().includes("cash")) &&
-        (o.remittance_status === "Pending" || !o.remittance_status)
-    )
-    .reduce((sum, o) => sum + Number(o.total_amount), 0);
+  // Pending COD calculation: active/delivered non-cancelled, non-RTO COD orders awaiting remittance
+  const pendingCODRemittance = orders.reduce((sum, o) => {
+    const bd = getOrderPaymentBreakdown(o);
+    if (!bd.isCod || bd.effectiveRemittanceStatus !== "Pending") return sum;
+    return sum + bd.codBalance;
+  }, 0);
 
   // Supplier RTO Balance total
   const totalRTOBalance = suppliers.reduce((sum, s) => sum + Number(s.available_rto_balance), 0);
