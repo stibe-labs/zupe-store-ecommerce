@@ -26,12 +26,12 @@ export default function AdminPaymentsPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const [metrics, setMetrics] = useState({
-    totalCollected: 40850,
-    totalDeducted: 4910,
-    totalRemitted: 35940,
-    pendingCODRemittance: 84600,
-    totalPrepaidAmount: 18450,
-    prepaidOrdersCount: 12,
+    totalCollected: 0,
+    totalDeducted: 0,
+    totalRemitted: 0,
+    pendingCODRemittance: 0,
+    totalPrepaidAmount: 0,
+    prepaidOrdersCount: 0,
   });
 
   const [showAddModal, setShowAddModal] = useState(false);
@@ -46,7 +46,7 @@ export default function AdminPaymentsPage() {
   const fetchRemittances = async () => {
     setIsRefreshing(true);
     try {
-      const res = await fetch("/api/admin/remittances");
+      const res = await fetch("/api/admin/remittances", { cache: "no-store" });
       const data = await res.json();
       if (data.success) {
         setRemittances(data.remittances || []);

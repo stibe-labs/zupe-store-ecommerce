@@ -1,5 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getERPOrders, getExpenses, getSuppliers, getRTOLedger } from "@/lib/erpStore";
+import {
+  getERPOrders,
+  getExpenses,
+  getSuppliers,
+  getRTOLedger,
+  isCodPaymentMethod,
+  isAwaitingWhatsApp,
+  isOrderCancelled,
+  isOrderRTO,
+  isOrderDelivered,
+  extractISTDateStr,
+  parseOrderTimestampMs,
+} from "@/lib/erpStore";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function GET(req: NextRequest) {
   try {
@@ -13,21 +28,19 @@ export async function GET(req: NextRequest) {
     // =========================================================
     // HELPER: Determine order fulfillment status
     // =========================================================
-    const isOrderDelivered = (ord: any) => ord.delivery_status === "Delivered";
-    const isOrderRTO = (ord: any) =>
-      ord.delivery_status === "RTO Delivered" ||
-      ord.delivery_status === "RTO Initiated" ||
-      ord.delivery_status === "RTO In Transit" ||
-      ord.status === "Returned";
-    const isOrderCancelled = (ord: any) => ord.status === "Cancelled";
-    const isOrderDispatched = (ord: any) => !isOrderCancelled(ord); // All non-cancelled orders were shipped
+    const isOrderDispatched = (ord: any) => !isOrderCancelled(ord) && !isAwaitingWhatsApp(ord);
 
-    // Helper to format date into "Month Year" (e.g., "October 2026")
+    // Helper to format date into "Month Year" in IST (e.g., "December 2026")
     const getPeriodKey = (dateStr?: string) => {
-      if (!dateStr) return "October 2026";
-      const d = new Date(dateStr.replace(" ", "T"));
-      if (isNaN(d.getTime())) return "October 2026";
-      return d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      const istDate = extractISTDateStr(dateStr);
+      if (!istDate) return "Unknown";
+      const ms = parseOrderTimestampMs(istDate);
+      if (isNaN(ms)) return "Unknown";
+      return new Date(ms + 330 * 60 * 1000).toLocaleDateString("en-US", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      });
     };
 
     // =========================================================
@@ -96,8 +109,10 @@ export async function GET(req: NextRequest) {
         p.cogs += Number(ord.product_cost) || 0;
       }
 
-      // Track total product invoice (all orders paid to supplier upfront)
-      p.totalProductInvoice += Number(ord.product_cost) || 0;
+      // Track total product invoice (confirmed/dispatched orders paid to supplier upfront)
+      if (isOrderDispatched(ord)) {
+        p.totalProductInvoice += Number(ord.product_cost) || 0;
+      }
 
       // Track RTO supplier credit earned
       if (isOrderRTO(ord)) {
@@ -281,10 +296,11 @@ export async function GET(req: NextRequest) {
     }
     const reasonPercent = rtoOrders.length > 0 ? Math.round((topReasonCount / rtoOrders.length) * 100) : 50;
 
-    // Best delivering partner
+    // Best delivering partner (among orders with a courier assigned)
     const courierDelivered: Record<string, { total: number; delivered: number }> = {};
     for (const ord of orders) {
-      const c = ord.courier_partner || "Delhivery";
+      if (!ord.courier_partner || !ord.courier_partner.trim()) continue;
+      const c = ord.courier_partner.trim();
       if (!courierDelivered[c]) courierDelivered[c] = { total: 0, delivered: 0 };
       courierDelivered[c].total += 1;
       if (ord.delivery_status === "Delivered") {
@@ -292,7 +308,7 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    let bestCourier = "Delhivery";
+    let bestCourier = "Unassigned";
     let bestCourierRate = 0;
     for (const [c, data] of Object.entries(courierDelivered)) {
       const rate = data.total > 0 ? (data.delivered / data.total) * 100 : 0;
@@ -305,13 +321,13 @@ export async function GET(req: NextRequest) {
     // Recovery rate from Supplier Credit data
     const totalCreditsAdded = suppliers.reduce((sum, s) => sum + Number(s.total_credits_added || 0), 0);
     const totalRTOProductValue = rtoOrders.reduce((sum, o) => sum + Number(o.product_cost || 0), 0);
-    const recoveryRate = totalRTOProductValue > 0 ? Math.min(100, Math.round((totalCreditsAdded / totalRTOProductValue) * 100)) : 95;
+    const recoveryRate = totalRTOProductValue > 0 ? Math.min(100, Math.round((totalCreditsAdded / totalRTOProductValue) * 100)) : 0;
 
     const courierBreakdown = Object.entries(courierDelivered).map(([courier, data]) => {
       const rtoCount = orders.filter(
         (o) =>
-          (o.courier_partner || "Delhivery") === courier &&
-          (o.delivery_status === "RTO Delivered" || o.delivery_status === "RTO Initiated" || o.status === "Returned")
+          (o.courier_partner || "").trim() === courier &&
+          isOrderRTO(o)
       ).length;
       const rate = data.total > 0 ? ((data.delivered / data.total) * 100).toFixed(1) + "%" : "0.0%";
       return {
@@ -368,19 +384,25 @@ export async function GET(req: NextRequest) {
     
     // Cash Inflow: Only money actually received
     const prepaidSettled = deliveredOrders
-      .filter((o) => o.payment_method !== "COD" && (o.payment_status === "Completed" || o.payment_status === "Settled"))
+      .filter((o) => !isCodPaymentMethod(o.payment_method) && (o.payment_status === "Completed" || o.payment_status === "Settled" || o.payment_status === "paid"))
       .reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
     const codRemitted = deliveredOrders
-      .filter((o) => o.payment_method === "COD" && (o.remittance_status === "Remitted" || o.remittance_status === "Settled"))
+      .filter((o) => isCodPaymentMethod(o.payment_method) && (o.remittance_status === "Remitted" || o.remittance_status === "Settled"))
       .reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
     const codPendingRemittance = deliveredOrders
-      .filter((o) => o.payment_method === "COD" && o.remittance_status === "Pending")
-      .reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+      .filter((o) => isCodPaymentMethod(o.payment_method) && (o.remittance_status === "Pending" || !o.remittance_status))
+      .reduce((s, o) => {
+        const due =
+          Number(o.balance_due) > 0
+            ? Number(o.balance_due)
+            : Math.max(0, (Number(o.total_amount) || 0) - (Number(o.advance_paid) || 0));
+        return s + due;
+      }, 0);
     const totalCashInflow = prepaidSettled + codRemitted;
 
     // Cash Outflow: ALL money paid out
-    // Product invoice = ALL orders (you pay supplier for all products upfront, including RTO ones)
-    const totalProductInvoice = orders.reduce((s, o) => s + (Number(o.product_cost) || 0), 0);
+    // Product invoice = confirmed/dispatched orders paid to supplier upfront
+    const totalProductInvoice = dispatchedOrders.reduce((s, o) => s + (Number(o.product_cost) || 0), 0);
     const totalShippingPaid = totalShipping;
     const totalRTOChargesPaid = totalRTOCharges;
     const totalCashOutflow = totalProductInvoice + totalShippingPaid + totalRTOChargesPaid + totalAdSpend + totalOtherExpenses;
@@ -441,7 +463,7 @@ export async function GET(req: NextRequest) {
       return {
         id: ord.id,
         orderId: ord.shopify_order_id || ord.id,
-        date: ord.created_at ? ord.created_at.split(" ")[0] : "2026-10-14",
+        date: extractISTDateStr(ord.created_at) || "-",
         customer: ord.customer_name,
         customerPhone: ord.customer_phone || "-",
         product: ord.items?.[0]?.product_name || "Store Item",
@@ -464,7 +486,8 @@ export async function GET(req: NextRequest) {
     // =========================================================
     const adMap = new Map<string, { date: string; spend: number; notes: string }>();
     for (const exp of metaExpenses) {
-      const d = exp.date ? exp.date.split(" ")[0] : "2026-10-01";
+      const d = extractISTDateStr(exp.date);
+      if (!d) continue;
       if (!adMap.has(d)) {
         adMap.set(d, { date: d, spend: 0, notes: exp.notes || "Meta Ads Campaign" });
       }
@@ -478,7 +501,8 @@ export async function GET(req: NextRequest) {
     const allDates = new Set<string>();
     adMap.forEach((_, d) => allDates.add(d));
     orders.forEach((o) => {
-      if (o.created_at) allDates.add(o.created_at.split(" ")[0]);
+      const d = extractISTDateStr(o.created_at);
+      if (d) allDates.add(d);
     });
 
     const adSpendData = Array.from(allDates)
@@ -487,7 +511,7 @@ export async function GET(req: NextRequest) {
         const spend = adMap.get(dateStr)?.spend || 0;
         const campaign = adMap.get(dateStr)?.notes || "Advantage+ Shopping";
 
-        const dateOrders = orders.filter((o) => (o.created_at || "").startsWith(dateStr));
+        const dateOrders = orders.filter((o) => extractISTDateStr(o.created_at) === dateStr);
         const ordersCount = dateOrders.length;
         const dateDelivered = dateOrders.filter(isOrderDelivered);
         // Use delivered revenue for ROAS calculation
@@ -544,10 +568,10 @@ export async function GET(req: NextRequest) {
     };
 
     const rtoDiagnostics = {
-      topReason,
-      topReasonPercent: `${reasonPercent}%`,
-      bestCourier: `${bestCourier} Priority`,
-      bestCourierRate: `${bestCourierRate > 0 ? bestCourierRate.toFixed(1) : "91.5"}%`,
+      topReason: rtoOrders.length > 0 ? topReason : "No RTO orders yet",
+      topReasonPercent: rtoOrders.length > 0 ? `${reasonPercent}%` : "0%",
+      bestCourier: bestCourier !== "Unassigned" ? `${bestCourier}` : "Unassigned",
+      bestCourierRate: `${bestCourierRate.toFixed(1)}%`,
       recoveryRate: `${recoveryRate}%`,
       courierBreakdown,
       reasonsList,

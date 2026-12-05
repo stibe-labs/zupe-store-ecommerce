@@ -64,15 +64,15 @@ export default function RTORefundBalancePage() {
 
   // Summary Metrics
   const [metrics, setMetrics] = useState({
-    totalCreditsAdded: 25400,
-    totalCreditsUsed: 17900,
-    availableBalance: 7500,
-    pendingCredits: 2800,
+    totalCreditsAdded: 0,
+    totalCreditsUsed: 0,
+    availableBalance: 0,
+    pendingCredits: 0,
     statusBreakdown: {
-      credited: { count: 42, amount: 22600 },
-      pending: { count: 6, amount: 2800 },
-      partiallyUsed: { count: 5, amount: 3200 },
-      fullyUsed: { count: 31, amount: 14700 },
+      credited: { count: 0, amount: 0 },
+      pending: { count: 0, amount: 0 },
+      partiallyUsed: { count: 0, amount: 0 },
+      fullyUsed: { count: 0, amount: 0 },
     },
   });
 

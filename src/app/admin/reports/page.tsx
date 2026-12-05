@@ -159,8 +159,13 @@ export default function AdminReportsPage() {
 
   // Date Range Filter: "today" | "week" | "monthly" | "custom"
   const [timeFilter, setTimeFilter] = useState<"today" | "week" | "monthly" | "custom">("monthly");
-  const [customStartDate, setCustomStartDate] = useState<string>("2026-10-01");
-  const [customEndDate, setCustomEndDate] = useState<string>("2026-10-20");
+  const [customStartDate, setCustomStartDate] = useState<string>(() => {
+    const n = new Date();
+    return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-01`;
+  });
+  const [customEndDate, setCustomEndDate] = useState<string>(
+    () => new Date().toISOString().split("T")[0]
+  );
 
   // Client Calculation Guide Modal
   const [showGuideModal, setShowGuideModal] = useState(false);
@@ -187,11 +192,11 @@ export default function AdminReportsPage() {
   const [adSpendData, setAdSpendData] = useState<AdSpendRow[]>([]);
   const [productData, setProductData] = useState<ProductProfitRow[]>([]);
   const [rtoDiagnostics, setRtoDiagnostics] = useState<RTODiagnostics>({
-    topReason: "Customer Refused at Doorstep",
-    topReasonPercent: "54%",
-    bestCourier: "Delhivery Priority",
-    bestCourierRate: "92.4%",
-    recoveryRate: "98.2%",
+    topReason: "No RTO orders yet",
+    topReasonPercent: "0%",
+    bestCourier: "Unassigned",
+    bestCourierRate: "0.0%",
+    recoveryRate: "0%",
     courierBreakdown: [],
     reasonsList: [],
   });
@@ -201,7 +206,7 @@ export default function AdminReportsPage() {
     else setLoading(true);
 
     try {
-      const res = await fetch("/api/admin/reports");
+      const res = await fetch("/api/admin/reports", { cache: "no-store" });
       const data = await res.json();
       if (data.success) {
         if (data.rawOrders) setRawOrders(data.rawOrders);
@@ -278,18 +283,21 @@ export default function AdminReportsPage() {
     };
   }, [timeFilter, customStartDate, customEndDate]);
 
-  // Robust date extractor & range checker
+  // Robust IST date extractor & range checker
   const extractDateOnly = (dateStr?: string) => {
     if (!dateStr) return "";
     const clean = String(dateStr).trim();
-    if (/^\d{4}-\d{2}-\d{2}/.test(clean)) {
-      return clean.substring(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+      return clean;
     }
-    const parsed = new Date(clean.replace(" ", "T"));
+    const norm = clean.includes("T") ? clean : clean.replace(" ", "T");
+    const withTz = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(norm) ? norm : `${norm}Z`;
+    const parsed = new Date(withTz);
     if (!isNaN(parsed.getTime())) {
-      const y = parsed.getFullYear();
-      const m = String(parsed.getMonth() + 1).padStart(2, "0");
-      const d = String(parsed.getDate()).padStart(2, "0");
+      const ist = new Date(parsed.getTime() + 330 * 60 * 1000);
+      const y = ist.getUTCFullYear();
+      const m = String(ist.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(ist.getUTCDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
     }
     return clean.split("T")[0].split(" ")[0];
@@ -317,11 +325,22 @@ export default function AdminReportsPage() {
   }, [rawExpenses, activeStart, activeEnd]);
 
   // Status helpers
+  const isAwaitingWA = (o: any) =>
+    o.whatsapp_confirm_status === "pending_whatsapp" || o.status === "Awaiting Confirmation";
   const isDelivered = (o: any) => (o.delivery_status || o.deliveryStatus) === "Delivered";
   const isRTO = (o: any) =>
     (o.delivery_status || o.deliveryStatus)?.includes("RTO") || o.status === "Returned";
-  const isCancelled = (o: any) => o.status === "Cancelled";
-  const isDispatched = (o: any) => !isCancelled(o);
+  const isCancelled = (o: any) =>
+    o.status === "Cancelled" ||
+    (o.delivery_status || o.deliveryStatus) === "Cancelled" ||
+    o.whatsapp_confirm_status === "cancelled";
+  const isDispatched = (o: any) => !isCancelled(o) && !isAwaitingWA(o);
+  const isCodMethod = (method?: string) => {
+    const m = (method || "").trim().toLowerCase();
+    if (!m) return true;
+    if (m.includes("prepaid") || m.includes("online") || m.includes("upi") || m.includes("card")) return false;
+    return m === "cod" || m.includes("cash");
+  };
 
   // Dynamically Recomputed Executive KPI Cards for the active period
   // Core Delivered-Only Accounting Formula:
@@ -359,21 +378,25 @@ export default function AdminReportsPage() {
     // Cash Flow Calculation
     // Cash Inflow: Only money actually received
     const prepaidSettled = deliveredOrd
-      .filter((o) => (o.payment_method || o.paymentMethod) !== "COD" &&
-        ((o.payment_status) === "Completed" || (o.payment_status) === "Settled"))
+      .filter((o) => !isCodMethod(o.payment_method || o.paymentMethod) &&
+        ((o.payment_status) === "Completed" || (o.payment_status) === "Settled" || (o.payment_status) === "paid"))
       .reduce((s, o) => s + (Number(o.total_amount || o.sellingPrice) || 0), 0);
     const codRemitted = deliveredOrd
-      .filter((o) => (o.payment_method || o.paymentMethod) === "COD" &&
+      .filter((o) => isCodMethod(o.payment_method || o.paymentMethod) &&
         ((o.remittance_status) === "Remitted" || (o.remittance_status) === "Settled"))
       .reduce((s, o) => s + (Number(o.total_amount || o.sellingPrice) || 0), 0);
     const codPendingRemittance = deliveredOrd
-      .filter((o) => (o.payment_method || o.paymentMethod) === "COD" &&
-        (o.remittance_status) === "Pending")
-      .reduce((s, o) => s + (Number(o.total_amount || o.sellingPrice) || 0), 0);
+      .filter((o) => isCodMethod(o.payment_method || o.paymentMethod) &&
+        ((o.remittance_status) === "Pending" || !o.remittance_status))
+      .reduce((s, o) => {
+        const total = Number(o.total_amount || o.sellingPrice) || 0;
+        const due = Number(o.balance_due) > 0 ? Number(o.balance_due) : Math.max(0, total - (Number(o.advance_paid) || 0));
+        return s + due;
+      }, 0);
     const totalCashInflow = prepaidSettled + codRemitted;
 
-    // Cash Outflow: Money paid out (all product invoices + shipping + RTO + ads + overheads)
-    const totalProductInvoice = filteredOrders.reduce((s, o) => s + (Number(o.product_cost || o.cogs) || 0), 0);
+    // Cash Outflow: Money paid out (dispatched product invoices + shipping + RTO + ads + overheads)
+    const totalProductInvoice = dispatchedOrd.reduce((s, o) => s + (Number(o.product_cost || o.cogs) || 0), 0);
     const totalCashOutflow = totalProductInvoice + totalShipping + totalRtoCharges + totalAdSpend + totalOther;
     const netCashFlow = totalCashInflow - totalCashOutflow;
 
@@ -450,7 +473,10 @@ export default function AdminReportsPage() {
         dStatus === "RTO In Transit" ||
         oStatus === "Returned";
       const isDelivered = dStatus === "Delivered";
-      const isCancelled = oStatus === "Cancelled";
+      const isCancelled =
+        oStatus === "Cancelled" ||
+        dStatus === "Cancelled" ||
+        ord.whatsapp_confirm_status === "cancelled";
 
       let netProfit = 0;
       if (isDelivered) {

@@ -1021,7 +1021,24 @@ function AdminOrdersContent() {
                           {ord.shopify_order_id}
                         </td>
                         <td className="py-3.5 px-4 text-slate-500 whitespace-nowrap text-xs">
-                          {ord.created_at.split(" ")[0]}
+                          {ord.created_at ? (
+                            (() => {
+                              const raw = String(ord.created_at).trim();
+                              const norm = raw.includes("T") ? raw : raw.replace(" ", "T");
+                              const withTz = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(norm) ? norm : `${norm}Z`;
+                              const d = new Date(withTz);
+                              return isNaN(d.getTime())
+                                ? raw.split("T")[0].split(" ")[0]
+                                : d.toLocaleString("en-IN", {
+                                    day: "2-digit",
+                                    month: "short",
+                                    year: "numeric",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                    timeZone: "Asia/Kolkata",
+                                  });
+                            })()
+                          ) : "-"}
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <p className="font-semibold text-slate-900">{ord.customer_name}</p>

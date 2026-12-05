@@ -42,12 +42,12 @@ export default function AdminSidebar({
   const [ordersCount, setOrdersCount] = useState<number>(0);
   const [ndrCount, setNdrCount] = useState<number>(0);
   const [totalOrders, setTotalOrders] = useState<number>(0);
-  const [profitMargin, setProfitMargin] = useState<number>(28.4);
+  const [profitMargin, setProfitMargin] = useState<number>(0);
 
   useEffect(() => {
     const fetchSidebarBadges = async () => {
       try {
-        const res = await fetch("/api/admin/dashboard/stats?timeframe=all");
+        const res = await fetch("/api/admin/dashboard/stats?timeframe=all", { cache: "no-store" });
         const data = await res.json();
         if (data.success && data.kpis) {
           setOrdersCount(data.kpis.totalOrders || 0);
@@ -63,7 +63,14 @@ export default function AdminSidebar({
     };
 
     fetchSidebarBadges();
-  }, []);
+    const interval = setInterval(fetchSidebarBadges, 30000);
+    const onFocus = () => fetchSidebarBadges();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [pathname]);
 
   // Lock body scroll when mobile sidebar is open
   useEffect(() => {

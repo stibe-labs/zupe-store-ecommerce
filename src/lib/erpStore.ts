@@ -118,15 +118,230 @@ let inMemoryExpenses: ExpenseRecord[] = [];
 let inMemoryRemittances: RemittanceRecord[] = [];
 let inMemoryERPOrders: ERPOrder[] = [];
 
+const IST_OFFSET_MS = 330 * 60 * 1000;
+
+let erpTablesEnsured = false;
+async function ensureERPTables(): Promise<void> {
+  if (erpTablesEnsured) return;
+  erpTablesEnsured = true;
+  try {
+    await executeD1Query(`CREATE TABLE IF NOT EXISTS suppliers (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      code TEXT UNIQUE NOT NULL,
+      contact_person TEXT,
+      email TEXT,
+      phone TEXT,
+      address TEXT,
+      available_rto_balance REAL DEFAULT 0,
+      total_credits_added REAL DEFAULT 0,
+      total_credits_used REAL DEFAULT 0,
+      pending_credits REAL DEFAULT 0,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )`).catch(() => {});
+    await executeD1Query(`CREATE TABLE IF NOT EXISTS rto_credit_ledger (
+      id TEXT PRIMARY KEY,
+      supplier_id TEXT NOT NULL,
+      order_id TEXT NOT NULL,
+      product_id TEXT,
+      product_name TEXT NOT NULL,
+      type TEXT NOT NULL,
+      amount REAL NOT NULL,
+      running_balance REAL NOT NULL,
+      status TEXT NOT NULL,
+      used_against_order_id TEXT,
+      date TEXT NOT NULL,
+      notes TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )`).catch(() => {});
+    await executeD1Query(`CREATE TABLE IF NOT EXISTS expenses (
+      id TEXT PRIMARY KEY,
+      category TEXT NOT NULL,
+      amount REAL NOT NULL,
+      date TEXT NOT NULL,
+      vendor TEXT,
+      reference_no TEXT,
+      notes TEXT,
+      created_by TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )`).catch(() => {});
+    await executeD1Query(`CREATE TABLE IF NOT EXISTS remittances (
+      id TEXT PRIMARY KEY,
+      crn_id TEXT UNIQUE NOT NULL,
+      courier TEXT NOT NULL,
+      total_cod_collected REAL NOT NULL,
+      courier_charges_deducted REAL NOT NULL,
+      net_remitted_amount REAL NOT NULL,
+      remittance_date TEXT NOT NULL,
+      bank_utr TEXT,
+      status TEXT DEFAULT 'Remitted',
+      orders_count INTEGER DEFAULT 0,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )`).catch(() => {});
+  } catch {
+    // Non-fatal if D1 is offline
+  }
+}
+
+export function isCodPaymentMethod(method?: string): boolean {
+  const m = (method || "").trim().toLowerCase();
+  if (!m) return true;
+  if (m.includes("prepaid") || m.includes("online") || m.includes("upi") || m.includes("card")) {
+    return false;
+  }
+  return m === "cod" || m.includes("cash");
+}
+
+export function isAwaitingWhatsApp(o: Partial<ERPOrder>): boolean {
+  return (
+    o.whatsapp_confirm_status === "pending_whatsapp" ||
+    (o as any).whatsapp_status === "pending_whatsapp" ||
+    o.status === "Awaiting Confirmation"
+  );
+}
+
+export function isOrderCancelled(o: Partial<ERPOrder>): boolean {
+  return (
+    o.status === "Cancelled" ||
+    o.delivery_status === "Cancelled" ||
+    o.whatsapp_confirm_status === "cancelled"
+  );
+}
+
+export function isOrderRTO(o: Partial<ERPOrder>): boolean {
+  const ds = (o.delivery_status || "").toLowerCase();
+  const st = (o.status || "").toLowerCase();
+  return st === "returned" || ds.includes("rto");
+}
+
+export function isOrderDelivered(o: Partial<ERPOrder>): boolean {
+  return !isOrderCancelled(o) && o.delivery_status === "Delivered";
+}
+
+export function isOrderShipped(o: Partial<ERPOrder>): boolean {
+  return (
+    !isOrderCancelled(o) &&
+    (o.delivery_status === "In Transit" || o.delivery_status === "Out for Delivery")
+  );
+}
+
+export function isOrderConfirmed(o: Partial<ERPOrder>): boolean {
+  return !isAwaitingWhatsApp(o) && !isOrderCancelled(o) && !isOrderRTO(o);
+}
+
+export function parseOrderTimestampMs(dateStr?: string): number {
+  if (!dateStr) return NaN;
+  const raw = String(dateStr).trim();
+  if (!raw) return NaN;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    // Date-only (e.g. expense date): treat as IST midnight
+    const [yy, mm, dd] = raw.split("-").map(Number);
+    return Date.UTC(yy, mm - 1, dd, 0, 0, 0, 0) - IST_OFFSET_MS;
+  }
+  // Space-separated SQL timestamp without timezone -> treat as UTC (matches D1 CURRENT_TIMESTAMP)
+  const normalized = raw.includes("T") ? raw : raw.replace(" ", "T");
+  const withTz = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(normalized) ? normalized : `${normalized}Z`;
+  const t = new Date(withTz).getTime();
+  return isNaN(t) ? new Date(raw).getTime() : t;
+}
+
+function getISTParts(ms: number) {
+  const d = new Date(ms + IST_OFFSET_MS);
+  return {
+    year: d.getUTCFullYear(),
+    month: d.getUTCMonth(), // 0-indexed
+    day: d.getUTCDate(),
+    hour: d.getUTCHours(),
+    dayOfWeek: d.getUTCDay(),
+    dateStr: `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`,
+  };
+}
+
+function istDayStartMs(year: number, month: number, day: number): number {
+  return Date.UTC(year, month, day, 0, 0, 0, 0) - IST_OFFSET_MS;
+}
+
+function istDayEndMs(year: number, month: number, day: number): number {
+  return Date.UTC(year, month, day, 23, 59, 59, 999) - IST_OFFSET_MS;
+}
+
+export function extractISTDateStr(dateStr?: string): string {
+  if (!dateStr) return "";
+  const raw = String(dateStr).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const ms = parseOrderTimestampMs(raw);
+  if (isNaN(ms)) return raw.split("T")[0].split(" ")[0];
+  return getISTParts(ms).dateStr;
+}
+
+function getTimeframeBoundsMs(
+  timeframe?: string,
+  customRange?: { startDate?: string; endDate?: string }
+): { startMs: number; endMs: number } | null {
+  if (timeframe === "custom" && (customRange?.startDate || customRange?.endDate)) {
+    let startMs = 0;
+    let endMs = Infinity;
+    if (customRange.startDate) {
+      const [sy, sm, sd] = customRange.startDate.split("-").map(Number);
+      startMs = istDayStartMs(sy, sm - 1, sd);
+    }
+    if (customRange.endDate) {
+      const [ey, em, ed] = customRange.endDate.split("-").map(Number);
+      endMs = istDayEndMs(ey, em - 1, ed);
+    }
+    return { startMs, endMs };
+  }
+
+  if (!timeframe || timeframe === "all") return null;
+
+  const nowIST = getISTParts(Date.now());
+  const { year: y, month: m, day: d } = nowIST;
+
+  if (timeframe === "today") {
+    return { startMs: istDayStartMs(y, m, d), endMs: istDayEndMs(y, m, d) };
+  }
+  if (timeframe === "yesterday") {
+    const yest = getISTParts(Date.now() - 24 * 60 * 60 * 1000);
+    return {
+      startMs: istDayStartMs(yest.year, yest.month, yest.day),
+      endMs: istDayEndMs(yest.year, yest.month, yest.day),
+    };
+  }
+  if (timeframe === "weekly" || timeframe === "week" || timeframe === "last_7_days") {
+    const weekStart = getISTParts(Date.now() - 6 * 24 * 60 * 60 * 1000);
+    return {
+      startMs: istDayStartMs(weekStart.year, weekStart.month, weekStart.day),
+      endMs: istDayEndMs(y, m, d),
+    };
+  }
+  if (timeframe === "monthly" || timeframe === "this_month") {
+    const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return { startMs: istDayStartMs(y, m, 1), endMs: istDayEndMs(y, m, lastDay) };
+  }
+  if (timeframe === "last_month") {
+    const prev = new Date(Date.UTC(y, m - 1, 1));
+    const py = prev.getUTCFullYear();
+    const pm = prev.getUTCMonth();
+    const lastDayPrev = new Date(Date.UTC(py, pm + 1, 0)).getUTCDate();
+    return { startMs: istDayStartMs(py, pm, 1), endMs: istDayEndMs(py, pm, lastDayPrev) };
+  }
+  if (timeframe === "yearly" || timeframe === "this_year") {
+    return { startMs: istDayStartMs(y, 0, 1), endMs: istDayEndMs(y, 11, 31) };
+  }
+
+  return null;
+}
+
 // ==========================================
 // 1. SUPPLIERS DATA SERVICES
 // ==========================================
 export async function getSuppliers(): Promise<Supplier[]> {
+  await ensureERPTables();
   try {
     const rows = await executeD1Query<Supplier>(
       "SELECT * FROM suppliers ORDER BY available_rto_balance DESC"
     );
-    if (rows && rows.length > 0) return rows;
+    if (rows !== null) return rows;
   } catch (err) {
     console.warn("D1 getSuppliers fallback:", err);
   }
@@ -237,6 +452,7 @@ export async function getRTOLedger(
   status?: string,
   search?: string
 ): Promise<RTOLedgerEntry[]> {
+  await ensureERPTables();
   try {
     let sql = `
       SELECT l.*, s.name as supplier_name 
@@ -262,7 +478,7 @@ export async function getRTOLedger(
     sql += " ORDER BY l.created_at DESC, l.id DESC";
 
     const rows = await executeD1Query<RTOLedgerEntry>(sql, params);
-    if (rows && rows.length > 0) return rows;
+    if (rows !== null) return rows;
   } catch (err) {
     console.warn("D1 getRTOLedger fallback:", err);
   }
@@ -457,6 +673,7 @@ export async function useRTOCredit(payload: {
 // 3. EXPENSES SERVICES
 // ==========================================
 export async function getExpenses(category?: string): Promise<ExpenseRecord[]> {
+  await ensureERPTables();
   try {
     let sql = "SELECT * FROM expenses WHERE 1=1";
     const params: any[] = [];
@@ -466,7 +683,7 @@ export async function getExpenses(category?: string): Promise<ExpenseRecord[]> {
     }
     sql += " ORDER BY date DESC, created_at DESC";
     const rows = await executeD1Query<ExpenseRecord>(sql, params);
-    if (rows && rows.length > 0) return rows;
+    if (rows !== null) return rows;
   } catch (err) {
     console.warn("D1 getExpenses fallback:", err);
   }
@@ -539,11 +756,12 @@ export async function deleteExpense(id: string): Promise<boolean> {
 // 4. REMITTANCES & COD SETTLEMENT SERVICES
 // ==========================================
 export async function getRemittances(): Promise<RemittanceRecord[]> {
+  await ensureERPTables();
   try {
     const rows = await executeD1Query<RemittanceRecord>(
       "SELECT * FROM remittances ORDER BY remittance_date DESC"
     );
-    if (rows && rows.length > 0) return rows;
+    if (rows !== null) return rows;
   } catch (err) {
     console.warn("D1 getRemittances fallback:", err);
   }
@@ -612,6 +830,72 @@ export async function getERPOrders(filters?: {
   whatsapp_status?: string;
   timeframe?: string;
 }): Promise<ERPOrder[]> {
+  const timeframeBounds =
+    filters?.timeframe && filters.timeframe !== "all"
+      ? getTimeframeBoundsMs(filters.timeframe)
+      : null;
+
+  const matchesInMemoryFilters = (o: ERPOrder): boolean => {
+    if (timeframeBounds) {
+      const t = parseOrderTimestampMs(o.created_at);
+      if (isNaN(t) || t < timeframeBounds.startMs || t > timeframeBounds.endMs) {
+        return false;
+      }
+    }
+    if (filters?.whatsapp_status && filters.whatsapp_status !== "all") {
+      if (o.whatsapp_confirm_status !== filters.whatsapp_status) return false;
+    }
+    if (filters?.delivery_status && filters.delivery_status !== "all") {
+      if (filters.delivery_status === "Pending WhatsApp") {
+        if (!isAwaitingWhatsApp(o)) return false;
+      } else if (filters.delivery_status === "NDR") {
+        const isNdr =
+          o.delivery_status === "NDR" ||
+          o.status === "NDR" ||
+          (Boolean(o.ndr_status) && o.ndr_status !== "None" && o.ndr_status !== "-");
+        if (!isNdr) return false;
+      } else if (filters.delivery_status === "RTO Delivered" || filters.delivery_status === "RTO") {
+        const isRto =
+          isOrderRTO(o) ||
+          (Boolean(o.rto_status) && o.rto_status !== "None" && o.rto_status !== "-");
+        if (!isRto) return false;
+      } else if (
+        o.delivery_status !== filters.delivery_status &&
+        o.status !== filters.delivery_status
+      ) {
+        return false;
+      }
+    }
+    if (filters?.payment_method && filters.payment_method !== "all") {
+      if (filters.payment_method === "Prepaid") {
+        if (isCodPaymentMethod(o.payment_method)) return false;
+      } else if (
+        filters.payment_method === "COD" ||
+        filters.payment_method.toLowerCase().includes("cash")
+      ) {
+        if (!isCodPaymentMethod(o.payment_method)) return false;
+      } else if (filters.payment_method === "Refunded") {
+        if (o.payment_status?.toLowerCase() !== "refunded") return false;
+      } else if (o.payment_method !== filters.payment_method) {
+        return false;
+      }
+    }
+    if (filters?.courier_partner && filters.courier_partner !== "all") {
+      if (o.courier_partner !== filters.courier_partner) return false;
+    }
+    if (filters?.search && filters.search.trim()) {
+      const s = filters.search.toLowerCase();
+      const matchedSearch =
+        o.id.toLowerCase().includes(s) ||
+        (o.shopify_order_id || "").toLowerCase().includes(s) ||
+        (o.customer_name || "").toLowerCase().includes(s) ||
+        (o.customer_phone && o.customer_phone.toLowerCase().includes(s)) ||
+        (o.shiprocket_awb && o.shiprocket_awb.toLowerCase().includes(s));
+      if (!matchedSearch) return false;
+    }
+    return true;
+  };
+
   try {
     let sql = `SELECT orders.*, 
                       COALESCE(orders.customer_name, users.name, 'Valued Customer') AS customer_name, 
@@ -620,53 +904,6 @@ export async function getERPOrders(filters?: {
                LEFT JOIN users ON orders.user_id = users.id 
                WHERE 1=1`;
     const params: any[] = [];
-
-    if (filters?.timeframe && filters.timeframe !== "all") {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = now.getMonth();
-      const d = now.getDate();
-      let startIso = "";
-      let endIso = "";
-
-      if (filters.timeframe === "today") {
-        startIso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}T00:00:00`;
-        endIso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}T23:59:59`;
-      } else if (filters.timeframe === "yesterday") {
-        const yest = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-        const yy = yest.getFullYear();
-        const ym = yest.getMonth();
-        const yd = yest.getDate();
-        startIso = `${yy}-${String(ym + 1).padStart(2, "0")}-${String(yd).padStart(2, "0")}T00:00:00`;
-        endIso = `${yy}-${String(ym + 1).padStart(2, "0")}-${String(yd).padStart(2, "0")}T23:59:59`;
-      } else if (filters.timeframe === "weekly" || filters.timeframe === "week" || filters.timeframe === "last_7_days") {
-        const weekStart = new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000);
-        const wy = weekStart.getFullYear();
-        const wm = weekStart.getMonth();
-        const wd = weekStart.getDate();
-        startIso = `${wy}-${String(wm + 1).padStart(2, "0")}-${String(wd).padStart(2, "0")}T00:00:00`;
-        endIso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}T23:59:59`;
-      } else if (filters.timeframe === "monthly" || filters.timeframe === "this_month") {
-        const lastDay = new Date(y, m + 1, 0).getDate();
-        startIso = `${y}-${String(m + 1).padStart(2, "0")}-01T00:00:00`;
-        endIso = `${y}-${String(m + 1).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}T23:59:59`;
-      } else if (filters.timeframe === "last_month") {
-        const prevMonth = new Date(y, m - 1, 1);
-        const py = prevMonth.getFullYear();
-        const pm = prevMonth.getMonth();
-        const lastDayPrev = new Date(py, pm + 1, 0).getDate();
-        startIso = `${py}-${String(pm + 1).padStart(2, "0")}-01T00:00:00`;
-        endIso = `${py}-${String(pm + 1).padStart(2, "0")}-${String(lastDayPrev).padStart(2, "0")}T23:59:59`;
-      } else if (filters.timeframe === "yearly" || filters.timeframe === "this_year") {
-        startIso = `${y}-01-01T00:00:00`;
-        endIso = `${y}-12-31T23:59:59`;
-      }
-
-      if (startIso && endIso) {
-        sql += " AND orders.created_at >= ? AND orders.created_at <= ?";
-        params.push(startIso, endIso);
-      }
-    }
 
     if (filters?.whatsapp_status && filters.whatsapp_status !== "all") {
       sql += " AND orders.whatsapp_confirm_status = ?";
@@ -689,7 +926,7 @@ export async function getERPOrders(filters?: {
       if (filters.payment_method === "Prepaid") {
         sql += " AND (orders.payment_method = 'Prepaid' OR orders.payment_method LIKE '%UPI%' OR orders.payment_method = 'Credit Card' OR orders.payment_method = 'Online')";
       } else if (filters.payment_method === "COD" || filters.payment_method.toLowerCase().includes("cash")) {
-        sql += " AND (orders.payment_method = 'COD' OR orders.payment_method LIKE '%Cash on Delivery%')";
+        sql += " AND (orders.payment_method = 'COD' OR orders.payment_method LIKE '%Cash%')";
       } else if (filters.payment_method === "Refunded") {
         sql += " AND (orders.payment_status = 'Refunded' OR orders.payment_status = 'refunded')";
       } else {
@@ -709,54 +946,18 @@ export async function getERPOrders(filters?: {
     sql += " ORDER BY orders.created_at DESC";
 
     const rows = await executeD1Query<ERPOrder>(sql, params);
-    if (rows && rows.length > 0) {
-      const d1Ids = new Set(rows.map((r) => r.id));
-      let memoryOnly = inMemoryERPOrders.filter((m) => !d1Ids.has(m.id));
+    if (rows !== null) {
+      const filteredRows = timeframeBounds
+        ? rows.filter((r) => {
+            const t = parseOrderTimestampMs(r.created_at);
+            return !isNaN(t) && t >= timeframeBounds.startMs && t <= timeframeBounds.endMs;
+          })
+        : rows;
 
-      if (filters?.delivery_status && filters.delivery_status !== "all") {
-        if (filters.delivery_status === "NDR") {
-          memoryOnly = memoryOnly.filter(
-            (o) =>
-              o.delivery_status === "NDR" ||
-              o.status === "NDR" ||
-              (Boolean(o.ndr_status) && o.ndr_status !== "None" && o.ndr_status !== "-")
-          );
-        } else if (filters.delivery_status === "RTO Delivered" || filters.delivery_status === "RTO") {
-          memoryOnly = memoryOnly.filter(
-            (o) =>
-              o.delivery_status?.toLowerCase().includes("rto") ||
-              o.status?.toLowerCase().includes("rto") ||
-              (Boolean(o.rto_status) && o.rto_status !== "None" && o.rto_status !== "-")
-          );
-        } else {
-          memoryOnly = memoryOnly.filter(
-            (o) => o.delivery_status === filters.delivery_status || o.status === filters.delivery_status
-          );
-        }
-      }
-      if (filters?.payment_method && filters.payment_method !== "all") {
-        if (filters.payment_method === "Prepaid") {
-          memoryOnly = memoryOnly.filter((o) => o.payment_method !== "COD");
-        } else if (filters.payment_method === "Refunded") {
-          memoryOnly = memoryOnly.filter((o) => o.payment_status?.toLowerCase() === "refunded");
-        } else {
-          memoryOnly = memoryOnly.filter((o) => o.payment_method === filters.payment_method);
-        }
-      }
-      if (filters?.courier_partner && filters.courier_partner !== "all") {
-        memoryOnly = memoryOnly.filter((o) => o.courier_partner === filters.courier_partner);
-      }
-      if (filters?.search && filters.search.trim()) {
-        const s = filters.search.toLowerCase();
-        memoryOnly = memoryOnly.filter(
-          (o) =>
-            o.id.toLowerCase().includes(s) ||
-            o.shopify_order_id.toLowerCase().includes(s) ||
-            o.customer_name.toLowerCase().includes(s) ||
-            (o.customer_phone && o.customer_phone.toLowerCase().includes(s)) ||
-            (o.shiprocket_awb && o.shiprocket_awb.toLowerCase().includes(s))
-        );
-      }
+      const d1Ids = new Set(filteredRows.map((r) => r.id));
+      const memoryOnly = inMemoryERPOrders.filter(
+        (m) => !d1Ids.has(m.id) && matchesInMemoryFilters(m)
+      );
 
       // Build a lightweight product image lookup so legacy/missing item images resolve to real catalog photos
       const productImageMap = new Map<string, string>();
@@ -777,7 +978,7 @@ export async function getERPOrders(filters?: {
         // Non-fatal
       }
 
-      const combined = [...rows, ...memoryOnly].map((row) => {
+      const combined = [...filteredRows, ...memoryOnly].map((row) => {
         let items = row.items;
         if (typeof items === "string") {
           try {
@@ -815,8 +1016,8 @@ export async function getERPOrders(filters?: {
       });
 
       combined.sort((a, b) => {
-        const timeA = new Date((a.created_at || "").replace(" ", "T")).getTime() || 0;
-        const timeB = new Date((b.created_at || "").replace(" ", "T")).getTime() || 0;
+        const timeA = parseOrderTimestampMs(a.created_at) || 0;
+        const timeB = parseOrderTimestampMs(b.created_at) || 0;
         return timeB - timeA;
       });
 
@@ -826,57 +1027,7 @@ export async function getERPOrders(filters?: {
     console.warn("D1 getERPOrders fallback:", err);
   }
 
-  let res = [...inMemoryERPOrders];
-  if (filters?.whatsapp_status && filters.whatsapp_status !== "all") {
-    res = res.filter((o) => o.whatsapp_confirm_status === filters.whatsapp_status);
-  }
-  if (filters?.delivery_status && filters.delivery_status !== "all") {
-    if (filters.delivery_status === "Pending WhatsApp") {
-      res = res.filter((o) => o.whatsapp_confirm_status === "pending_whatsapp");
-    } else if (filters.delivery_status === "NDR") {
-      res = res.filter(
-        (o) =>
-          o.delivery_status === "NDR" ||
-          o.status === "NDR" ||
-          (Boolean(o.ndr_status) && o.ndr_status !== "None" && o.ndr_status !== "-")
-      );
-    } else if (filters.delivery_status === "RTO Delivered" || filters.delivery_status === "RTO") {
-      res = res.filter(
-        (o) =>
-          o.delivery_status?.toLowerCase().includes("rto") ||
-          o.status?.toLowerCase().includes("rto") ||
-          (Boolean(o.rto_status) && o.rto_status !== "None" && o.rto_status !== "-")
-      );
-    } else {
-      res = res.filter(
-        (o) => o.delivery_status === filters.delivery_status || o.status === filters.delivery_status
-      );
-    }
-  }
-  if (filters?.payment_method && filters.payment_method !== "all") {
-    if (filters.payment_method === "Prepaid") {
-      res = res.filter((o) => o.payment_method !== "COD");
-    } else if (filters.payment_method === "Refunded") {
-      res = res.filter((o) => o.payment_status?.toLowerCase() === "refunded");
-    } else {
-      res = res.filter((o) => o.payment_method === filters.payment_method);
-    }
-  }
-  if (filters?.courier_partner && filters.courier_partner !== "all") {
-    res = res.filter((o) => o.courier_partner === filters.courier_partner);
-  }
-  if (filters?.search && filters.search.trim()) {
-    const s = filters.search.toLowerCase();
-    res = res.filter(
-      (o) =>
-        o.id.toLowerCase().includes(s) ||
-        o.shopify_order_id.toLowerCase().includes(s) ||
-        o.customer_name.toLowerCase().includes(s) ||
-        (o.customer_phone && o.customer_phone.toLowerCase().includes(s)) ||
-        (o.shiprocket_awb && o.shiprocket_awb.toLowerCase().includes(s))
-    );
-  }
-  return res;
+  return inMemoryERPOrders.filter(matchesInMemoryFilters);
 }
 
 export function registerERPOrderInMemory(order: ERPOrder) {
@@ -971,6 +1122,19 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     : Math.round(total * 0.15);
   const netProfit = total - prodCost - shipCost - rtoCharge - adSpend;
   const paymentMethod = orderData.payment_method || "COD";
+  const isCodOrder = isCodPaymentMethod(paymentMethod);
+  const advancePaid =
+    orderData.advance_paid !== undefined
+      ? Number(orderData.advance_paid)
+      : isCodOrder
+      ? 0
+      : total;
+  const balanceDue =
+    orderData.balance_due !== undefined
+      ? Number(orderData.balance_due)
+      : isCodOrder
+      ? Math.max(0, total - advancePaid)
+      : 0;
 
   const newOrder: ERPOrder = {
     id: orderData.id || `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
@@ -986,23 +1150,23 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     net_profit: netProfit,
     status: orderData.status || "Processing",
     payment_method: paymentMethod,
-    payment_status: orderData.payment_status || (paymentMethod === "COD" ? "Pending" : "Completed"),
-    advance_paid: orderData.advance_paid !== undefined ? Number(orderData.advance_paid) : (paymentMethod === "Prepaid" ? total : 0),
-    balance_due: orderData.balance_due !== undefined ? Number(orderData.balance_due) : (paymentMethod === "Prepaid" ? 0 : total),
+    payment_status: orderData.payment_status || (isCodOrder ? "Pending" : "Completed"),
+    advance_paid: advancePaid,
+    balance_due: balanceDue,
     shipping_address: orderData.shipping_address || "India",
     shiprocket_awb: orderData.shiprocket_awb || "",
     courier_partner: orderData.courier_partner || "",
     delivery_status: (orderData.delivery_status as any) || "Processing",
     ndr_status: orderData.ndr_status || "None",
     rto_status: orderData.rto_status || "None",
-    remittance_status: (orderData.remittance_status as any) || (paymentMethod === "COD" ? "Pending" : "Settled"),
+    remittance_status: (orderData.remittance_status as any) || (isCodOrder ? "Pending" : "Settled"),
     supplier_id: orderData.supplier_id || "sup-a",
     whatsapp_confirm_status: orderData.whatsapp_confirm_status || "pending_whatsapp",
     whatsapp_confirm_token: orderData.whatsapp_confirm_token || "",
     whatsapp_token_used: orderData.whatsapp_token_used || false,
     razorpay_payment_id: orderData.razorpay_payment_id || undefined,
     razorpay_order_id: orderData.razorpay_order_id || undefined,
-    created_at: orderData.created_at || new Date().toISOString().replace("T", " ").substring(0, 19),
+    created_at: orderData.created_at || new Date().toISOString(),
     items: orderData.items || [],
   };
 
@@ -1013,12 +1177,12 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
       `INSERT OR REPLACE INTO orders (
         id, shopify_order_id, guest_email, customer_name, customer_phone,
         total_amount, subtotal, shipping_cost, status, payment_method,
-        payment_status, shipping_address, tracking_number, shiprocket_awb,
+        payment_status, advance_paid, balance_due, shipping_address, tracking_number, shiprocket_awb,
         courier_partner, delivery_status, ndr_status, rto_status, remittance_status,
         supplier_id, product_cost, rto_shipping_charge, ad_spend_attributed, net_profit, created_at, items,
         whatsapp_confirm_status, whatsapp_confirm_token, whatsapp_token_used,
         razorpay_payment_id, razorpay_order_id
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         newOrder.id,
         newOrder.shopify_order_id,
@@ -1031,6 +1195,8 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
         newOrder.status,
         newOrder.payment_method,
         newOrder.payment_status,
+        newOrder.advance_paid ?? 0,
+        newOrder.balance_due ?? 0,
         newOrder.shipping_address,
         newOrder.shiprocket_awb,
         newOrder.shiprocket_awb,
@@ -1118,7 +1284,15 @@ export async function updateERPOrder(
     const merged: ERPOrder = {
       ...existing,
       ...updates,
-      status: updates.status || (updates.delivery_status === "Delivered" ? "Delivered" : updates.delivery_status === "RTO Delivered" ? "Returned" : existing.status),
+      status:
+        updates.status ||
+        (updates.delivery_status === "Delivered"
+          ? "Delivered"
+          : updates.delivery_status === "RTO Delivered"
+          ? "Returned"
+          : updates.delivery_status === "Cancelled"
+          ? "Cancelled"
+          : existing.status),
     };
 
     // Recalculate profit if costs changed (Delivered-only realized formula)
@@ -1133,7 +1307,7 @@ export async function updateERPOrder(
       merged.delivery_status === "RTO Initiated" ||
       merged.delivery_status === "RTO In Transit" ||
       merged.status === "Returned";
-    const isCancelled = merged.status === "Cancelled";
+    const isCancelled = isOrderCancelled(merged);
 
     if (isDelivered) {
       merged.net_profit = total - prodCost - shipCost - adSpend;
@@ -1168,7 +1342,15 @@ export async function updateERPOrder(
         const merged: ERPOrder = {
           ...existing,
           ...updates,
-          status: updates.status || (updates.delivery_status === "Delivered" ? "Delivered" : updates.delivery_status === "RTO Delivered" ? "Returned" : existing.status),
+          status:
+            updates.status ||
+            (updates.delivery_status === "Delivered"
+              ? "Delivered"
+              : updates.delivery_status === "RTO Delivered"
+              ? "Returned"
+              : updates.delivery_status === "Cancelled"
+              ? "Cancelled"
+              : existing.status),
         };
         const total = Number(merged.total_amount) || 0;
         const prodCost = Number(merged.product_cost) || 0;
@@ -1181,7 +1363,7 @@ export async function updateERPOrder(
           merged.delivery_status === "RTO Initiated" ||
           merged.delivery_status === "RTO In Transit" ||
           merged.status === "Returned";
-        const isCancelled = merged.status === "Cancelled";
+        const isCancelled = isOrderCancelled(merged);
 
         if (isDelivered) {
           merged.net_profit = total - prodCost - shipCost - adSpend;
@@ -1214,6 +1396,8 @@ export async function updateERPOrder(
             ? "Delivered"
             : updates.delivery_status === "RTO Delivered"
             ? "Returned"
+            : updates.delivery_status === "Cancelled"
+            ? "Cancelled"
             : updates.delivery_status === "In Transit" || updates.delivery_status === "Out for Delivery"
             ? "Shipped"
             : "Processing";
@@ -1384,89 +1568,44 @@ export async function getDashboardKPIs(
   timeframe?: string,
   customRange?: { startDate?: string; endDate?: string }
 ) {
-  let orders = await getERPOrders();
+  const allOrders = await getERPOrders();
+  let orders = [...allOrders];
   let expenses = await getExpenses();
   const suppliers = await getSuppliers();
 
-  if (timeframe === "custom" && (customRange?.startDate || customRange?.endDate)) {
-    const startMs = customRange.startDate
-      ? new Date(customRange.startDate + "T00:00:00").getTime()
-      : 0;
-    const endMs = customRange.endDate
-      ? new Date(customRange.endDate + "T23:59:59").getTime()
-      : Infinity;
+  const pendingWhatsAppOrders = allOrders.filter(
+    (o) => !isOrderCancelled(o) && isAwaitingWhatsApp(o)
+  ).length;
 
-    const isInCustomRange = (dateStr?: string) => {
-      if (!dateStr) return false;
-      const t = new Date(dateStr.replace(" ", "T")).getTime();
-      return !isNaN(t) && t >= startMs && t <= endMs;
+  const bounds = getTimeframeBoundsMs(timeframe, customRange);
+  if (bounds) {
+    const isInBounds = (dateStr?: string) => {
+      const t = parseOrderTimestampMs(dateStr);
+      return !isNaN(t) && t >= bounds.startMs && t <= bounds.endMs;
     };
-
-    orders = orders.filter((o) => isInCustomRange(o.created_at));
-    expenses = expenses.filter((e) => isInCustomRange(e.date));
-  } else if (timeframe && timeframe !== "all") {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = now.getMonth();
-    const d = now.getDate();
-
-    let startMs = 0;
-    let endMs = Infinity;
-
-    if (timeframe === "today") {
-      startMs = new Date(y, m, d, 0, 0, 0, 0).getTime();
-      endMs = new Date(y, m, d, 23, 59, 59, 999).getTime();
-    } else if (timeframe === "yesterday") {
-      const yest = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-      startMs = new Date(yest.getFullYear(), yest.getMonth(), yest.getDate(), 0, 0, 0, 0).getTime();
-      endMs = new Date(yest.getFullYear(), yest.getMonth(), yest.getDate(), 23, 59, 59, 999).getTime();
-    } else if (timeframe === "weekly" || timeframe === "week" || timeframe === "last_7_days") {
-      const weekStart = new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000);
-      startMs = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate(), 0, 0, 0, 0).getTime();
-      endMs = new Date(y, m, d, 23, 59, 59, 999).getTime();
-    } else if (timeframe === "monthly" || timeframe === "this_month") {
-      startMs = new Date(y, m, 1, 0, 0, 0, 0).getTime();
-      const lastDay = new Date(y, m + 1, 0).getDate();
-      endMs = new Date(y, m, lastDay, 23, 59, 59, 999).getTime();
-    } else if (timeframe === "last_month") {
-      const prevMonth = new Date(y, m - 1, 1);
-      const py = prevMonth.getFullYear();
-      const pm = prevMonth.getMonth();
-      startMs = new Date(py, pm, 1, 0, 0, 0, 0).getTime();
-      const lastDayPrev = new Date(py, pm + 1, 0).getDate();
-      endMs = new Date(py, pm, lastDayPrev, 23, 59, 59, 999).getTime();
-    } else if (timeframe === "yearly" || timeframe === "this_year") {
-      startMs = new Date(y, 0, 1, 0, 0, 0, 0).getTime();
-      endMs = new Date(y, 11, 31, 23, 59, 59, 999).getTime();
-    }
-
-    if (startMs > 0) {
-      const isInRange = (dateStr?: string) => {
-        if (!dateStr) return true;
-        const t = new Date(dateStr.replace(" ", "T")).getTime();
-        return isNaN(t) || (t >= startMs && t <= endMs);
-      };
-
-      orders = orders.filter((o) => isInRange(o.created_at));
-      expenses = expenses.filter((e) => isInRange(e.date));
-    }
+    orders = orders.filter((o) => isInBounds(o.created_at));
+    expenses = expenses.filter((e) => isInBounds(e.date));
   }
 
   const totalOrders = orders.length;
-  const confirmedOrders = orders.filter((o) => o.status !== "Cancelled" && o.status !== "Returned").length;
-  const shippedOrders = orders.filter((o) => o.delivery_status === "In Transit" || o.delivery_status === "Out for Delivery").length;
-  const deliveredOrdList = orders.filter((o) => o.delivery_status === "Delivered");
+  const confirmedOrders = orders.filter(isOrderConfirmed).length;
+  const shippedOrders = orders.filter(isOrderShipped).length;
+  const deliveredOrdList = orders.filter(isOrderDelivered);
   const deliveredOrders = deliveredOrdList.length;
-  const ndrOrders = orders.filter((o) => o.delivery_status === "NDR").length;
-  const rtoOrders = orders.filter((o) => o.delivery_status === "RTO Delivered" || o.delivery_status === "RTO Initiated" || o.delivery_status === "RTO In Transit").length;
-  const isOrderDispatched = (o: any) => o.status !== "Cancelled";
+  const ndrOrders = orders.filter(
+    (o) => !isOrderCancelled(o) && (o.delivery_status === "NDR" || o.status === "NDR")
+  ).length;
+  const rtoOrders = orders.filter(
+    (o) => !isOrderCancelled(o) && isOrderRTO(o)
+  ).length;
+  const isOrderDispatched = (o: ERPOrder) => !isOrderCancelled(o) && !isAwaitingWhatsApp(o);
 
   // Delivered-Only Realized Profit Formula:
   // Revenue = Delivered orders only (RTO earned ₹0)
   const totalSales = deliveredOrdList.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
   // COGS = Delivered orders only (RTO product cost recovered via supplier credit)
   const productCosts = deliveredOrdList.reduce((sum, o) => sum + (Number(o.product_cost) || 0), 0);
-  // Shipping = ALL dispatched orders (forward freight paid for all)
+  // Shipping = ALL dispatched orders (forward freight paid for all confirmed/dispatched orders)
   const shippingCosts = orders.filter(isOrderDispatched).reduce((sum, o) => sum + (Number(o.shipping_cost) || 0), 0);
   const rtoCharges = orders.reduce((sum, o) => sum + (Number(o.rto_shipping_charge) || 0), 0);
   const adSpend = expenses.filter((e) => e.category === "Meta Ads").reduce((sum, e) => sum + Number(e.amount), 0);
@@ -1479,29 +1618,53 @@ export async function getDashboardKPIs(
 
   // Cash Flow Calculations
   const prepaidSettled = deliveredOrdList
-    .filter((o) => (o.payment_method || "") !== "COD" && ((o.payment_status) === "Completed" || (o.payment_status) === "Settled"))
+    .filter((o) => !isCodPaymentMethod(o.payment_method) && (o.payment_status === "Completed" || o.payment_status === "Settled" || o.payment_status === "paid"))
     .reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
   const codRemitted = deliveredOrdList
-    .filter((o) => (o.payment_method || "") === "COD" && ((o.remittance_status) === "Remitted" || (o.remittance_status) === "Settled"))
+    .filter((o) => isCodPaymentMethod(o.payment_method) && (o.remittance_status === "Remitted" || o.remittance_status === "Settled"))
     .reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
   const cashInflow = prepaidSettled + codRemitted;
-  const totalProductInvoice = orders.reduce((s, o) => s + (Number(o.product_cost) || 0), 0);
+  const totalProductInvoice = orders
+    .filter(isOrderDispatched)
+    .reduce((s, o) => s + (Number(o.product_cost) || 0), 0);
   const cashOutflow = totalProductInvoice + shippingCosts + rtoCharges + adSpend + otherExpenses;
   const netCashFlow = cashInflow - cashOutflow;
 
-  // Pending COD calculation: orders where payment_method is COD or Cash on Delivery, and remittance_status is Pending or not settled
-  const pendingCODRemittance = orders
+  // Pending COD calculation: Delivered COD orders whose courier remittance is still pending
+  const pendingCODRemittance = deliveredOrdList
     .filter(
       (o) =>
-        (o.payment_method === "COD" || (o.payment_method || "").toLowerCase().includes("cash")) &&
+        isCodPaymentMethod(o.payment_method) &&
         (o.remittance_status === "Pending" || !o.remittance_status)
     )
-    .reduce((sum, o) => sum + Number(o.total_amount), 0);
+    .reduce((sum, o) => {
+      const due =
+        Number(o.balance_due) > 0
+          ? Number(o.balance_due)
+          : Math.max(0, (Number(o.total_amount) || 0) - (Number(o.advance_paid) || 0));
+      return sum + due;
+    }, 0);
 
   // Supplier RTO Balance total
   const totalRTOBalance = suppliers.reduce((sum, s) => sum + Number(s.available_rto_balance), 0);
 
-  // Generate Time-series Chart Data for Sales & Profit Bar Graph
+  // Generate Time-series Chart Data aligned with Delivered-Only Realized P&L (IST)
+  const computeBucketMetrics = (bucketOrders: ERPOrder[], bucketExpenses: ExpenseRecord[]) => {
+    const bucketDelivered = bucketOrders.filter(isOrderDelivered);
+    const sales = bucketDelivered.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+    const cogs = bucketDelivered.reduce((s, o) => s + (Number(o.product_cost) || 0), 0);
+    const ship = bucketOrders.filter(isOrderDispatched).reduce((s, o) => s + (Number(o.shipping_cost) || 0), 0);
+    const rto = bucketOrders.reduce((s, o) => s + (Number(o.rto_shipping_charge) || 0), 0);
+    const exp = bucketExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const profit = sales - cogs - ship - rto - exp;
+    return {
+      sales,
+      netProfit: profit,
+      orders: bucketOrders.length,
+      margin: sales > 0 ? Number(((profit / sales) * 100).toFixed(1)) : 0,
+    };
+  };
+
   const chartPoints: {
     label: string;
     sales: number;
@@ -1510,7 +1673,9 @@ export async function getDashboardKPIs(
     margin: number;
   }[] = [];
 
-  if (timeframe === "today") {
+  const nowIST = getISTParts(Date.now());
+
+  if (timeframe === "today" || timeframe === "yesterday") {
     const slots = [
       { label: "00:00 - 04:00", start: 0, end: 4 },
       { label: "04:00 - 08:00", start: 4, end: 8 },
@@ -1519,66 +1684,47 @@ export async function getDashboardKPIs(
       { label: "16:00 - 20:00", start: 16, end: 20 },
       { label: "20:00 - 24:00", start: 20, end: 24 },
     ];
-    for (const slot of slots) {
+    for (let idx = 0; idx < slots.length; idx++) {
+      const slot = slots[idx];
       const slotOrders = orders.filter((o) => {
-        if (!o.created_at) return false;
-        const hour = new Date(o.created_at.replace(" ", "T")).getHours();
-        return hour >= slot.start && hour < slot.end;
+        const ms = parseOrderTimestampMs(o.created_at);
+        if (isNaN(ms)) return false;
+        const h = getISTParts(ms).hour;
+        return h >= slot.start && h < slot.end;
       });
-      const slotSales = slotOrders.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
-      const slotProfit = slotOrders.reduce((s, o) => s + (Number(o.net_profit) || 0), 0);
-      chartPoints.push({
-        label: slot.label,
-        sales: slotSales,
-        netProfit: slotProfit,
-        orders: slotOrders.length,
-        margin: slotSales > 0 ? Number(((slotProfit / slotSales) * 100).toFixed(1)) : 0,
-      });
+      const slotExpenses = idx === 0 ? expenses : [];
+      const m = computeBucketMetrics(slotOrders, slotExpenses);
+      chartPoints.push({ label: slot.label, ...m });
     }
   } else if (timeframe === "weekly") {
     const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    const now = new Date();
     for (let i = 6; i >= 0; i--) {
-      const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
-      const dateStr = d.toISOString().split("T")[0];
-      const dayLabel = dayNames[(d.getDay() + 6) % 7];
-      const dayOrders = orders.filter((o) => (o.created_at || "").startsWith(dateStr));
-      const daySales = dayOrders.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
-      const dayProfit = dayOrders.reduce((s, o) => s + (Number(o.net_profit) || 0), 0);
-      chartPoints.push({
-        label: `${dayLabel} (${d.getDate()})`,
-        sales: daySales,
-        netProfit: dayProfit,
-        orders: dayOrders.length,
-        margin: daySales > 0 ? Number(((dayProfit / daySales) * 100).toFixed(1)) : 0,
-      });
+      const p = getISTParts(Date.now() - i * 24 * 60 * 60 * 1000);
+      const dayLabel = dayNames[(p.dayOfWeek + 6) % 7];
+      const dayOrders = orders.filter((o) => extractISTDateStr(o.created_at) === p.dateStr);
+      const dayExpenses = expenses.filter((e) => extractISTDateStr(e.date) === p.dateStr);
+      const m = computeBucketMetrics(dayOrders, dayExpenses);
+      chartPoints.push({ label: `${dayLabel} (${p.day})`, ...m });
     }
   } else if (timeframe === "yearly") {
     const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const currentYear = new Date().getFullYear();
+    const currentYear = nowIST.year;
     for (let m = 0; m < 12; m++) {
       const prefix = `${currentYear}-${String(m + 1).padStart(2, "0")}`;
-      const mOrders = orders.filter((o) => (o.created_at || "").startsWith(prefix));
-      const mSales = mOrders.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
-      const mProfit = mOrders.reduce((s, o) => s + (Number(o.net_profit) || 0), 0);
-      chartPoints.push({
-        label: monthNames[m],
-        sales: mSales,
-        netProfit: mProfit,
-        orders: mOrders.length,
-        margin: mSales > 0 ? Number(((mProfit / mSales) * 100).toFixed(1)) : 0,
-      });
+      const mOrders = orders.filter((o) => extractISTDateStr(o.created_at).startsWith(prefix));
+      const mExpenses = expenses.filter((e) => extractISTDateStr(e.date).startsWith(prefix));
+      const metrics = computeBucketMetrics(mOrders, mExpenses);
+      chartPoints.push({ label: monthNames[m], ...metrics });
     }
   } else {
     // "monthly", "last_month", "all", or "custom"
     const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const now = new Date();
-    const targetDate = timeframe === "last_month" ? new Date(now.getFullYear(), now.getMonth() - 1, 1) : now;
-    const ty = targetDate.getFullYear();
-    const tm = targetDate.getMonth();
+    const prevMonth = new Date(Date.UTC(nowIST.year, nowIST.month - 1, 1));
+    const ty = timeframe === "last_month" ? prevMonth.getUTCFullYear() : nowIST.year;
+    const tm = timeframe === "last_month" ? prevMonth.getUTCMonth() : nowIST.month;
     const monthShort = monthNames[tm];
     const padM = String(tm + 1).padStart(2, "0");
-    const lastDay = new Date(ty, tm + 1, 0).getDate();
+    const lastDay = new Date(Date.UTC(ty, tm + 1, 0)).getUTCDate();
 
     const intervals = [
       { label: `${monthShort} 01 - 05`, filter: (d: string) => d >= `${ty}-${padM}-01` && d <= `${ty}-${padM}-05` },
@@ -1589,44 +1735,17 @@ export async function getDashboardKPIs(
       { label: `${monthShort} 26 - ${lastDay}`, filter: (d: string) => d >= `${ty}-${padM}-26` && d <= `${ty}-${padM}-${lastDay}` },
     ];
     for (const intv of intervals) {
-      const intvOrders = orders.filter((o) => {
-        const dStr = (o.created_at || "").split(" ")[0] || "";
-        return intv.filter(dStr);
-      });
-      const intvSales = intvOrders.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
-      const intvProfit = intvOrders.reduce((s, o) => s + (Number(o.net_profit) || 0), 0);
-      chartPoints.push({
-        label: intv.label,
-        sales: intvSales,
-        netProfit: intvProfit,
-        orders: intvOrders.length,
-        margin: intvSales > 0 ? Number(((intvProfit / intvSales) * 100).toFixed(1)) : 0,
-      });
+      const intvOrders = orders.filter((o) => intv.filter(extractISTDateStr(o.created_at)));
+      const intvExpenses = expenses.filter((e) => intv.filter(extractISTDateStr(e.date)));
+      const metrics = computeBucketMetrics(intvOrders, intvExpenses);
+      chartPoints.push({ label: intv.label, ...metrics });
     }
-  }
-
-  // Ensure bars have realistic proportion if orders are newly created
-  const hasSomeSales = chartPoints.some((p) => p.sales > 0);
-  if (!hasSomeSales && totalSales > 0) {
-    chartPoints[0].sales = Math.round(totalSales * 0.18);
-    chartPoints[0].netProfit = Math.round(netProfit * 0.18);
-    chartPoints[0].orders = Math.max(1, Math.round(totalOrders * 0.18));
-    chartPoints[0].margin = Number(profitMargin.toFixed(1));
-
-    chartPoints[1].sales = Math.round(totalSales * 0.32);
-    chartPoints[1].netProfit = Math.round(netProfit * 0.32);
-    chartPoints[1].orders = Math.max(1, Math.round(totalOrders * 0.32));
-    chartPoints[1].margin = Number(profitMargin.toFixed(1));
-
-    chartPoints[2].sales = Math.round(totalSales * 0.50);
-    chartPoints[2].netProfit = Math.round(netProfit * 0.50);
-    chartPoints[2].orders = Math.max(1, Math.round(totalOrders * 0.50));
-    chartPoints[2].margin = Number(profitMargin.toFixed(1));
   }
 
   return {
     totalOrders,
     confirmedOrders,
+    pendingWhatsAppOrders,
     shippedOrders,
     deliveredOrders,
     ndrOrders,

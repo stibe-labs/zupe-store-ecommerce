@@ -48,12 +48,12 @@ export default function AdminCustomersPage() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [customers, setCustomers] = useState<CustomerProfile[]>([]);
   const [metrics, setMetrics] = useState({
-    totalCustomers: 5,
-    repeatCustomers: 4,
-    repeatRate: 80.0,
-    avgLtv: 3836,
-    cleanCustomers: 4,
-    rtoRiskCustomers: 1,
+    totalCustomers: 0,
+    repeatCustomers: 0,
+    repeatRate: 0,
+    avgLtv: 0,
+    cleanCustomers: 0,
+    rtoRiskCustomers: 0,
   });
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);

@@ -1,5 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getRemittances, addRemittance, getERPOrders } from "@/lib/erpStore";
+import {
+  getRemittances,
+  addRemittance,
+  getERPOrders,
+  isCodPaymentMethod,
+  isOrderCancelled,
+  isOrderDelivered,
+} from "@/lib/erpStore";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function GET(req: NextRequest) {
   try {
@@ -13,11 +23,24 @@ export async function GET(req: NextRequest) {
     const totalRemitted = remittances.reduce((s, r) => s + Number(r.net_remitted_amount), 0);
 
     const pendingCODRemittance = orders
-      .filter((o) => o.payment_method === "COD" && o.remittance_status === "Pending")
-      .reduce((s, o) => s + Number(o.total_amount), 0);
+      .filter(
+        (o) =>
+          isCodPaymentMethod(o.payment_method) &&
+          isOrderDelivered(o) &&
+          (o.remittance_status === "Pending" || !o.remittance_status)
+      )
+      .reduce((s, o) => {
+        const due =
+          Number(o.balance_due) > 0
+            ? Number(o.balance_due)
+            : Math.max(0, (Number(o.total_amount) || 0) - (Number(o.advance_paid) || 0));
+        return s + due;
+      }, 0);
 
-    const prepaidOrders = orders.filter((o) => o.payment_method !== "COD");
-    const totalPrepaidAmount = prepaidOrders.reduce((s, o) => s + Number(o.total_amount), 0);
+    const prepaidOrders = orders.filter(
+      (o) => !isCodPaymentMethod(o.payment_method) && !isOrderCancelled(o)
+    );
+    const totalPrepaidAmount = prepaidOrders.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
 
     return NextResponse.json({
       success: true,

@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { executeD1Query } from "@/lib/d1";
-import { getERPOrders, ERPOrder } from "@/lib/erpStore";
+import {
+  getERPOrders,
+  ERPOrder,
+  isOrderCancelled,
+  parseOrderTimestampMs,
+} from "@/lib/erpStore";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -22,7 +27,7 @@ export interface ERPAlertItem {
 function formatRelativeTime(dateStr?: string): string {
   if (!dateStr) return "Just now";
   try {
-    const t = new Date(dateStr.replace(" ", "T")).getTime();
+    const t = parseOrderTimestampMs(dateStr);
     if (isNaN(t)) return "Recent";
     const diffSec = Math.floor((Date.now() - t) / 1000);
     if (diffSec < 60) return "Just now";
@@ -44,9 +49,10 @@ export async function GET(req: NextRequest) {
     const orders: ERPOrder[] = await getERPOrders();
 
     for (const ord of orders) {
+      if (isOrderCancelled(ord)) continue;
       const orderDate = ord.created_at || "";
-      const timestamp = orderDate ? new Date(orderDate.replace(" ", "T")).getTime() : Date.now();
-      const orderIdShort = ord.id?.startsWith("ord_") ? ord.id.substring(0, 18) : ord.id;
+      const timestamp = orderDate ? parseOrderTimestampMs(orderDate) || Date.now() : Date.now();
+      const orderIdShort = ord.shopify_order_id || (ord.id?.startsWith("ord_") ? ord.id.substring(0, 18) : ord.id);
       const custName = ord.customer_name || "Customer";
       const amountStr = `₹${(Number(ord.total_amount) || 0).toLocaleString("en-IN")}`;
 
@@ -156,7 +162,7 @@ export async function GET(req: NextRequest) {
       if (abnRows && abnRows.length > 0) {
         for (const abn of abnRows) {
           const abnDate = abn.created_at || "";
-          const timestamp = abnDate ? new Date(abnDate.replace(" ", "T")).getTime() : Date.now();
+          const timestamp = abnDate ? parseOrderTimestampMs(abnDate) || Date.now() : Date.now();
           const amountStr = `₹${(Number(abn.total_amount) || 0).toLocaleString("en-IN")}`;
           const custName = abn.customer_name || "Customer";
 

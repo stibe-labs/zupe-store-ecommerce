@@ -171,6 +171,7 @@ export default function AdminDashboardPage() {
   const [kpis, setKpis] = useState<{
     totalOrders: number;
     confirmedOrders: number;
+    pendingWhatsAppOrders?: number;
     shippedOrders: number;
     deliveredOrders: number;
     ndrOrders: number;
@@ -189,28 +190,30 @@ export default function AdminDashboardPage() {
     totalRTOBalance: number;
     chartData?: ChartPoint[];
   }>({
-    totalOrders: 29,
-    confirmedOrders: 25,
-    shippedOrders: 4,
-    deliveredOrders: 6,
-    ndrOrders: 1,
-    rtoOrders: 3,
-    totalSales: 33512,
-    productCosts: 13974,
-    shippingCosts: 2260,
-    rtoCharges: 125,
-    adSpend: 4500,
-    otherExpenses: 9169,
-    grossProfit: 19538,
-    netProfit: 3484,
-    profitMargin: 10.4,
-    rtoPercentage: 10.3,
-    pendingCODRemittance: 7794,
-    totalRTOBalance: 8320,
+    totalOrders: 0,
+    confirmedOrders: 0,
+    pendingWhatsAppOrders: 0,
+    shippedOrders: 0,
+    deliveredOrders: 0,
+    ndrOrders: 0,
+    rtoOrders: 0,
+    totalSales: 0,
+    productCosts: 0,
+    shippingCosts: 0,
+    rtoCharges: 0,
+    adSpend: 0,
+    otherExpenses: 0,
+    grossProfit: 0,
+    netProfit: 0,
+    profitMargin: 0,
+    rtoPercentage: 0,
+    pendingCODRemittance: 0,
+    totalRTOBalance: 0,
     chartData: [],
   });
 
   const [recentOrders, setRecentOrders] = useState<ERPOrder[]>([]);
+  const [totalPendingWACount, setTotalPendingWACount] = useState<number>(0);
 
   const loadDashboardData = async () => {
     setIsRefreshing(true);
@@ -228,9 +231,22 @@ export default function AdminDashboardPage() {
 
       if (statsData.success && statsData.kpis) {
         setKpis(statsData.kpis);
+        if (typeof statsData.kpis.pendingWhatsAppOrders === "number") {
+          setTotalPendingWACount(statsData.kpis.pendingWhatsAppOrders);
+        }
       }
       if (ordersData.success && Array.isArray(ordersData.orders)) {
         setRecentOrders(ordersData.orders.slice(0, 6));
+        if (typeof statsData?.kpis?.pendingWhatsAppOrders !== "number") {
+          setTotalPendingWACount(
+            ordersData.orders.filter(
+              (o: ERPOrder) =>
+                o.whatsapp_confirm_status === "pending_whatsapp" &&
+                o.status !== "Cancelled" &&
+                o.delivery_status !== "Cancelled"
+            ).length
+          );
+        }
       }
     } catch (err) {
       console.warn("Error loading dashboard data:", err);
@@ -279,15 +295,11 @@ export default function AdminDashboardPage() {
     }
   };
 
-  // Derive points for chart
-  const chartPoints: ChartPoint[] = (kpis.chartData && kpis.chartData.length > 0)
-    ? kpis.chartData
-    : [
-        { label: "Oct 01 - 05", sales: 8200, netProfit: 1420, orders: 7, margin: 17.3 },
-        { label: "Oct 06 - 10", sales: 11450, netProfit: 2180, orders: 10, margin: 19.0 },
-        { label: "Oct 11 - 15", sales: 9860, netProfit: 1790, orders: 8, margin: 18.2 },
-        { label: "Oct 16 - 20", sales: 4002, netProfit: 890, orders: 4, margin: 22.2 },
-      ];
+  // Derive points for chart from live stats API
+  const chartPoints: ChartPoint[] =
+    kpis.chartData && kpis.chartData.length > 0
+      ? kpis.chartData
+      : [{ label: "No Data", sales: 0, netProfit: 0, orders: 0, margin: 0 }];
 
   const maxSalesVal = Math.max(...chartPoints.map((p) => p.sales), 1000);
   const peakPoint = [...chartPoints].sort((a, b) => b.sales - a.sales)[0] || chartPoints[0];
@@ -419,7 +431,7 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Awaiting WhatsApp Confirmation Alert Banner */}
-          {recentOrders.some((o) => o.whatsapp_confirm_status === "pending_whatsapp") && (
+          {totalPendingWACount > 0 && (
             <div className="bg-gradient-to-r from-amber-50 to-orange-50 p-4 rounded-2xl border border-amber-200/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-amber-100 border border-amber-200 text-amber-800 flex items-center justify-center shrink-0">
@@ -428,7 +440,7 @@ export default function AdminDashboardPage() {
                 <div>
                   <h3 className="text-sm font-bold text-amber-950 flex items-center gap-2">
                     <span>
-                      {recentOrders.filter((o) => o.whatsapp_confirm_status === "pending_whatsapp").length} Order(s) Awaiting WhatsApp Confirmation
+                      {totalPendingWACount} Order(s) Awaiting WhatsApp Confirmation
                     </span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 text-amber-900">
                       Pending Action
@@ -949,8 +961,25 @@ export default function AdminDashboardPage() {
                         </span>
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
-                        <p className="font-semibold text-slate-800">{ord.courier_partner || "Delhivery"}</p>
-                        <p className="text-[11px] text-slate-500 font-mono">{ord.shiprocket_awb || "AWB Pending"}</p>
+                        {ord.whatsapp_confirm_status === "pending_whatsapp" ? (
+                          <div>
+                            <p className="font-semibold text-amber-700 text-xs">Awaiting Confirmation</p>
+                            <p className="text-[11px] text-slate-400">AWB generated on verify</p>
+                          </div>
+                        ) : (
+                          <>
+                            <p className="font-semibold text-slate-800">
+                              {ord.courier_partner && ord.courier_partner.trim() !== ""
+                                ? ord.courier_partner
+                                : "Unassigned"}
+                            </p>
+                            <p className="text-[11px] text-slate-500 font-mono">
+                              {ord.shiprocket_awb && ord.shiprocket_awb.trim() !== ""
+                                ? ord.shiprocket_awb
+                                : "Pending Pickup"}
+                            </p>
+                          </>
+                        )}
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         {ord.whatsapp_confirm_status === "pending_whatsapp" ? (

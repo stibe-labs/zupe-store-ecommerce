@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getERPOrders, ERPOrder } from "@/lib/erpStore";
+import { getERPOrders, isOrderCancelled, isOrderRTO } from "@/lib/erpStore";
 import { executeD1Query } from "@/lib/d1";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export interface CustomerProfile {
   id: string;
@@ -38,18 +41,18 @@ export async function GET(req: NextRequest) {
       console.warn("D1 users query warning:", err);
     }
 
-    // Map customers by normalized email or phone
+    // Map customers by normalized 10-digit phone (primary), email, or name
     const customerMap = new Map<string, CustomerProfile>();
 
     for (const ord of orders) {
-      const key = (ord.guest_email || ord.customer_phone || ord.customer_name).toLowerCase().trim();
+      const phoneDigits = (ord.customer_phone || "").replace(/\D/g, "").slice(-10);
+      const normEmail = (ord.guest_email || "").toLowerCase().trim();
+      const key = phoneDigits || normEmail || (ord.customer_name || "").toLowerCase().trim();
       if (!key) continue;
 
       let profile = customerMap.get(key);
-      const isRTO =
-        ord.delivery_status === "RTO Delivered" ||
-        ord.delivery_status === "RTO Initiated" ||
-        ord.status === "Returned";
+      const isRTO = isOrderRTO(ord);
+      const isCancelled = isOrderCancelled(ord);
 
       // Attempt to extract city from address
       let city = "India";
@@ -80,8 +83,10 @@ export async function GET(req: NextRequest) {
         customerMap.set(key, profile);
       }
 
-      profile.ordersCount += 1;
-      profile.totalSpend += Number(ord.total_amount) || 0;
+      if (!isCancelled) {
+        profile.ordersCount += 1;
+        profile.totalSpend += Number(ord.total_amount) || 0;
+      }
       if (isRTO) {
         profile.rtoCount += 1;
       }
@@ -103,7 +108,9 @@ export async function GET(req: NextRequest) {
 
     // Include registered users who haven't ordered yet
     for (const u of registeredUsers) {
-      const key = (u.email || u.phone || u.name || "").toLowerCase().trim();
+      const phoneDigits = (u.phone || "").replace(/\D/g, "").slice(-10);
+      const normEmail = (u.email || "").toLowerCase().trim();
+      const key = phoneDigits || normEmail || (u.name || "").toLowerCase().trim();
       if (key && !customerMap.has(key)) {
         customerMap.set(key, {
           id: u.id || `cust_${key.replace(/[^a-z0-9]/g, "")}`,
