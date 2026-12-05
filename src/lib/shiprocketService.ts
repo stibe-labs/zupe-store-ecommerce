@@ -1,6 +1,7 @@
 import { executeD1Query } from "@/lib/d1";
 import { getSettings, ERPOrder } from "@/lib/erpStore";
 import { OrderRecord } from "@/lib/orderStore";
+import { isIndiaPostShipment } from "@/lib/couriers";
 
 export interface ShiprocketAWBResult {
   success: boolean;
@@ -1165,11 +1166,12 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
     }
   }
 
-  // 2. Filter orders that have an AWB and are not yet in final terminal state
+  // 2. Filter orders that have a Shiprocket AWB and are not yet in final terminal state
   const activeOrders = orders.filter(
     (o) =>
       Boolean(o.shiprocket_awb) &&
       !o.shiprocket_awb.startsWith("SR-AWB-") &&
+      !isIndiaPostShipment(o.courier_partner, o.shiprocket_awb) &&
       o.delivery_status !== "Delivered" &&
       o.delivery_status !== "RTO Delivered"
   );

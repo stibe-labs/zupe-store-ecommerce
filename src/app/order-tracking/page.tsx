@@ -41,7 +41,11 @@ import {
   buildWhatsAppSupportUrl,
   extractCityAndPincode,
 } from "@/lib/whatsappSupportMessage";
-import { getCourierTrackingUrl } from "@/lib/couriers";
+import {
+  getCourierTrackingUrl,
+  INDIA_POST_TRACKING_URL,
+  isIndiaPostShipment,
+} from "@/lib/couriers";
 
 interface TrackingCheckpoint {
   title: string;
@@ -245,7 +249,15 @@ function buildTrackingCheckpoints(order: ERPOrder, liveTracking?: any): Tracking
 
   const city = order.shipping_address?.split(",")?.slice(-2)?.[0]?.trim() || "Destination City";
   const hasAwb = Boolean(order.shiprocket_awb && !order.shiprocket_awb.startsWith("SR-AWB-"));
-  const courier = order.courier_partner || (hasAwb ? "Courier Partner" : "");
+  const isIndiaPost = hasAwb && isIndiaPostShipment(order.courier_partner, order.shiprocket_awb);
+  const courier = isIndiaPost
+    ? "India Post"
+    : order.courier_partner || (hasAwb ? "Courier Partner" : "");
+  const isUnsyncedExternalAwb =
+    hasAwb &&
+    (isIndiaPost ||
+      !order.shiprocket_shipment_id ||
+      (Array.isArray(liveTracking?.activities) && liveTracking.activities.length === 0));
   const status = (order.delivery_status || "Processing").toLowerCase();
   const orderStatus = (order.order_status || "").toLowerCase();
   const rawStatus = (order.status || "").toLowerCase();
@@ -463,6 +475,71 @@ function buildTrackingCheckpoints(order: ERPOrder, liveTracking?: any): Tracking
 
   // If In Transit or NDR / Pickup
   if (status.includes("transit") || status.includes("shipped") || status.includes("ndr") || status.includes("pickup")) {
+    if (isUnsyncedExternalAwb && !status.includes("pickup")) {
+      if (status.includes("ndr")) {
+        return [
+          {
+            title: "Delivery Attempted / Exception",
+            location: `${courier || "Courier"} Hub`,
+            timestamp: "NDR Update",
+            completed: true,
+            active: true,
+            description:
+              order.ndr_status && order.ndr_status !== "None"
+                ? order.ndr_status
+                : `Delivery update from ${courier || "courier partner"} (AWB: ${order.shiprocket_awb}). Open the courier portal above for detailed remarks.`,
+          },
+          {
+            title: `Dispatched with ${courier || "Courier Partner"}`,
+            location: "Zupe Fulfillment Center",
+            timestamp: formatPlacedDate,
+            completed: true,
+            active: false,
+            description: `AWB: ${order.shiprocket_awb}`,
+          },
+          {
+            title: "Order Placed & Verified",
+            location: "Online Storefront",
+            timestamp: formatPlacedDate,
+            completed: true,
+            active: false,
+            description: "Order placed and confirmed.",
+          },
+        ];
+      }
+
+      return [
+        {
+          title: isIndiaPost
+            ? "In Transit with India Post"
+            : `In Transit with ${courier || "Courier Partner"}`,
+          location: isIndiaPost ? "India Post Network" : `${courier || "Courier"} Network`,
+          timestamp: "In Transit",
+          completed: true,
+          active: true,
+          description: isIndiaPost
+            ? `Your parcel is in transit via India Post (AWB: ${order.shiprocket_awb}). Copy your AWB and click Open India Post Portal to view live postal checkpoints.`
+            : `Your parcel is in transit via ${courier || "our courier partner"} (AWB: ${order.shiprocket_awb}). Use the external courier portal link above to view live carrier scans.`,
+        },
+        {
+          title: `Dispatched with ${courier || "Courier Partner"}`,
+          location: "Zupe Fulfillment Center",
+          timestamp: formatPlacedDate,
+          completed: true,
+          active: false,
+          description: `Handed over to ${courier || "courier partner"} (AWB: ${order.shiprocket_awb}).`,
+        },
+        {
+          title: "Order Placed & Verified",
+          location: "Online Storefront",
+          timestamp: formatPlacedDate,
+          completed: true,
+          active: false,
+          description: "Order placed and confirmed.",
+        },
+      ];
+    }
+
     return [
       {
         title: "Pickup Requested",
@@ -491,8 +568,62 @@ function buildTrackingCheckpoints(order: ERPOrder, liveTracking?: any): Tracking
     ];
   }
 
-  // If AWB has been assigned, but awaiting courier pickup scan
+  // If AWB has been assigned
   if (hasAwb) {
+    if (isIndiaPost) {
+      return [
+        {
+          title: "Dispatched via India Post",
+          location: "India Post Speed Post Network",
+          timestamp: `AWB: ${order.shiprocket_awb}`,
+          completed: true,
+          active: true,
+          description: `Your parcel has been dispatched via India Post (AWB: ${order.shiprocket_awb}). Live postal scan events are not auto-synced here — please copy your AWB and open the India Post portal to view live tracking.`,
+        },
+        {
+          title: "Packed & Tamper Sealed",
+          location: "Zupe Warehouse",
+          timestamp: formatPlacedDate,
+          completed: true,
+          description: "Package sealed and shipping label affixed.",
+        },
+        {
+          title: "Order Placed & Verified",
+          location: "Online Storefront",
+          timestamp: formatPlacedDate,
+          completed: true,
+          description: "Order placed and confirmed successfully.",
+        },
+      ];
+    }
+
+    if (isUnsyncedExternalAwb) {
+      return [
+        {
+          title: "AWB Assigned for Dispatch",
+          location: "Zupe Fulfillment Center",
+          timestamp: `AWB: ${order.shiprocket_awb}`,
+          completed: true,
+          active: true,
+          description: `Courier partner ${courier} assigned with AWB: ${order.shiprocket_awb}. Click Open Courier Portal above to check carrier tracking updates.`,
+        },
+        {
+          title: "Packed & Tamper Sealed",
+          location: "Zupe Warehouse",
+          timestamp: formatPlacedDate,
+          completed: true,
+          description: "Package sealed and shipping label affixed.",
+        },
+        {
+          title: "Order Placed & Verified",
+          location: "Online Storefront",
+          timestamp: formatPlacedDate,
+          completed: true,
+          description: "Order placed and confirmed successfully.",
+        },
+      ];
+    }
+
     return [
       {
         title: "AWB Assigned & Ready for Courier Pickup",
@@ -578,6 +709,15 @@ function getStatusTitle(status?: string, liveCurrentStatus?: string, order?: ERP
   }
   if (norm.includes("rto") || norm.includes("return")) {
     return "RTO Return Initiated";
+  }
+  const hasRealOrderAwb = Boolean(
+    order?.shiprocket_awb && !order.shiprocket_awb.startsWith("SR-AWB-")
+  );
+  if (
+    hasRealOrderAwb &&
+    isIndiaPostShipment(order?.courier_partner, order?.shiprocket_awb)
+  ) {
+    return "Dispatched via India Post";
   }
   return "Processing at Warehouse";
 }
@@ -744,10 +884,31 @@ function OrderTrackingContent() {
   const hasRealAwb = Boolean(
     hasAwb && !selectedOrder?.shiprocket_awb?.startsWith("SR-AWB-")
   );
+  const isIndiaPost = Boolean(
+    hasRealAwb &&
+      isIndiaPostShipment(
+        selectedOrder?.courier_partner,
+        selectedOrder?.shiprocket_awb
+      )
+  );
+  const displayCourierPartner = isIndiaPost
+    ? "India Post"
+    : selectedOrder?.courier_partner;
 
   const cleanOrderId = (selectedOrder?.shopify_order_id || selectedOrder?.id || "").replace(/^#*/, "");
 
-  const milestoneStep = getMilestoneStep(selectedOrder?.delivery_status || selectedOrder?.status);
+  const rawMilestoneStep = getMilestoneStep(
+    selectedOrder?.delivery_status || selectedOrder?.status
+  );
+  const isOrderCancelled = [
+    selectedOrder?.delivery_status,
+    selectedOrder?.order_status,
+    selectedOrder?.status,
+  ].some((s) => (s || "").toLowerCase().includes("cancel"));
+  const milestoneStep =
+    isIndiaPost && !isOrderCancelled && rawMilestoneStep < 2
+      ? 2
+      : rawMilestoneStep;
 
   const steps = [
     { label: "Ordered", icon: Package },
@@ -1088,13 +1249,13 @@ function OrderTrackingContent() {
             <div>
               <p className="text-[11px] text-gray-400 font-medium">Courier Partner</p>
               <p className="text-sm font-extrabold text-gray-900">
-                {selectedOrder.courier_partner || (hasAwb ? "Courier Partner" : "Assigned upon dispatch")}
+                {displayCourierPartner || (hasAwb ? "Courier Partner" : "Assigned upon dispatch")}
               </p>
             </div>
           </div>
-          {selectedOrder.courier_partner ? (
+          {displayCourierPartner ? (
             <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold italic border border-blue-200">
-              {selectedOrder.courier_partner} &gt;
+              {displayCourierPartner} &gt;
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 text-gray-500 text-[11px] font-semibold border border-gray-200">
@@ -1144,7 +1305,7 @@ function OrderTrackingContent() {
               {hasAwb ? (
                 <a
                   href={getCourierTrackingUrl(
-                    selectedOrder.courier_partner,
+                    displayCourierPartner,
                     selectedOrder.shiprocket_awb
                   )}
                   target="_blank"
@@ -1163,6 +1324,46 @@ function OrderTrackingContent() {
           </div>
           {hasAwb ? <ChevronRight className="w-4 h-4 text-gray-400" /> : null}
         </div>
+
+        {/* India Post External Tracking Notice */}
+        {isIndiaPost && !isOrderCancelled && (
+          <div className="bg-amber-50/80 border border-amber-200/90 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+            <div className="flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+              <p className="text-xs text-amber-900 leading-relaxed font-medium">
+                This shipment is dispatched via <strong>India Post</strong>, so live postal scan events are not auto-synced here. Copy your AWB number and track it directly on the official India Post portal.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pl-6">
+              <button
+                type="button"
+                onClick={() => copyToClipboard(selectedOrder.shiprocket_awb!, "awb")}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 hover:bg-amber-100/60 text-xs font-bold transition-colors cursor-pointer"
+              >
+                {copiedAWB ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>AWB Copied ({selectedOrder.shiprocket_awb})</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Copy AWB: {selectedOrder.shiprocket_awb}</span>
+                  </>
+                )}
+              </button>
+              <a
+                href={INDIA_POST_TRACKING_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FF7A00] hover:bg-[#E66E00] text-white text-xs font-bold transition-colors shadow-2xs"
+              >
+                <span>Open Courier Portal</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+        )}
       </div>
     );
   };

@@ -6,11 +6,33 @@ export const COURIER_PARTNERS = [
   "India Post",
 ] as const;
 
+export const INDIA_POST_TRACKING_URL =
+  "https://www.indiapost.gov.in/#trackandtrace";
+
+const INDIA_POST_AWB_REGEX = /^[A-Z]{2}\d{9}IN$/i;
+
+/**
+ * Identifies India Post shipments either by courier name or UPU S10 India Post AWB format (e.g. EL885608737IN).
+ */
+export function isIndiaPostShipment(courier?: string, awb?: string): boolean {
+  const c = (courier || "").toLowerCase();
+  const cleanAwb = (awb || "").trim();
+  return (
+    c.includes("india post") ||
+    c.includes("indiapost") ||
+    c.includes("speed post") ||
+    INDIA_POST_AWB_REGEX.test(cleanAwb)
+  );
+}
+
 /**
  * Returns the external tracking portal URL for a courier partner and AWB.
  */
 export function getCourierTrackingUrl(courier?: string, awb?: string): string {
   if (!awb || awb.startsWith("SR-AWB-")) return "#";
+  if (isIndiaPostShipment(courier, awb)) {
+    return INDIA_POST_TRACKING_URL;
+  }
   const c = (courier || "").toLowerCase();
   if (c.includes("dtdc")) {
     return "https://www.dtdc.in/";
@@ -26,14 +48,6 @@ export function getCourierTrackingUrl(courier?: string, awb?: string): string {
   }
   if (c.includes("shadow")) {
     return `https://tracker.shadowfax.in/#/track?awb=${encodeURIComponent(awb)}`;
-  }
-  if (
-    c.includes("india post") ||
-    c.includes("indiapost") ||
-    c.includes("speed post") ||
-    (!c && /^[A-Z]{2}\d{9}IN$/i.test(awb.trim()))
-  ) {
-    return "https://www.indiapost.gov.in/#trackandtrace";
   }
   return `https://shiprocket.co/tracking/${encodeURIComponent(awb)}`;
 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getERPOrders, ERPOrder } from "@/lib/erpStore";
 import { getOrders, OrderRecord } from "@/lib/orderStore";
+import { isIndiaPostShipment } from "@/lib/couriers";
 
 export async function GET(req: NextRequest) {
   try {
@@ -53,8 +54,11 @@ export async function GET(req: NextRequest) {
     if (matchedErp.length > 0) {
       const target = matchedErp[0];
 
+      const existingAwb = (target.shiprocket_awb || (target as any).tracking_number || "").trim();
+      const isIndiaPostInitial = isIndiaPostShipment(target.courier_partner, existingAwb);
+
       // If AWB is not yet present, query Shiprocket to check if Admin clicked "Ship Now"
-      if (!target.shiprocket_awb || target.shiprocket_awb.startsWith("SR-AWB-")) {
+      if (!isIndiaPostInitial && (!target.shiprocket_awb || target.shiprocket_awb.startsWith("SR-AWB-"))) {
         try {
           const { syncShiprocketOrderById } = await import("@/lib/shiprocketService");
           const syncRes = await syncShiprocketOrderById(target.id);
@@ -70,37 +74,49 @@ export async function GET(req: NextRequest) {
 
       const awb = (target.shiprocket_awb || (target as any).tracking_number || "").trim();
       if (awb && !awb.startsWith("SR-AWB-")) {
-        try {
-          const { getShiprocketLiveTracking } = await import("@/lib/shiprocketService");
-          liveTracking = await getShiprocketLiveTracking(awb);
-          if (liveTracking?.success) {
-            let hasChanged = false;
-            const updates: Partial<ERPOrder> = {};
-            if (
-              liveTracking.delivery_status &&
-              liveTracking.delivery_status !== target.delivery_status &&
-              (liveTracking.activities?.length > 0 || liveTracking.current_status)
-            ) {
-              target.delivery_status = liveTracking.delivery_status;
-              updates.delivery_status = liveTracking.delivery_status;
-              hasChanged = true;
-            }
-            if (liveTracking.courier_name && liveTracking.courier_name !== target.courier_partner) {
-              target.courier_partner = liveTracking.courier_name;
-              updates.courier_partner = liveTracking.courier_name;
-              hasChanged = true;
-            }
-            if (hasChanged) {
-              try {
-                const { updateERPOrder } = await import("@/lib/erpStore");
-                await updateERPOrder(target.id, updates);
-              } catch (saveErr) {
-                console.warn("Could not persist tracking update:", saveErr);
+        if (isIndiaPostShipment(target.courier_partner, awb)) {
+          liveTracking = {
+            success: false,
+            awb,
+            courier_name: target.courier_partner || "India Post",
+            current_status: "",
+            activities: [],
+            isSimulated: false,
+            external_only: true,
+          };
+        } else {
+          try {
+            const { getShiprocketLiveTracking } = await import("@/lib/shiprocketService");
+            liveTracking = await getShiprocketLiveTracking(awb);
+            if (liveTracking?.success) {
+              let hasChanged = false;
+              const updates: Partial<ERPOrder> = {};
+              if (
+                liveTracking.delivery_status &&
+                liveTracking.delivery_status !== target.delivery_status &&
+                (liveTracking.activities?.length > 0 || liveTracking.current_status)
+              ) {
+                target.delivery_status = liveTracking.delivery_status;
+                updates.delivery_status = liveTracking.delivery_status;
+                hasChanged = true;
+              }
+              if (liveTracking.courier_name && liveTracking.courier_name !== target.courier_partner) {
+                target.courier_partner = liveTracking.courier_name;
+                updates.courier_partner = liveTracking.courier_name;
+                hasChanged = true;
+              }
+              if (hasChanged) {
+                try {
+                  const { updateERPOrder } = await import("@/lib/erpStore");
+                  await updateERPOrder(target.id, updates);
+                } catch (saveErr) {
+                  console.warn("Could not persist tracking update:", saveErr);
+                }
               }
             }
+          } catch (e) {
+            console.warn("Live track fetch error:", e);
           }
-        } catch (e) {
-          console.warn("Live track fetch error:", e);
         }
       }
 
