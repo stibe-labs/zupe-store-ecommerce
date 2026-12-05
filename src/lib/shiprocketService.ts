@@ -7,10 +7,54 @@ export interface ShiprocketAWBResult {
   awb?: string;
   courier?: string;
   shipmentId?: string | number;
+  shipping_cost?: number;
   delivery_status?: string;
   isSimulated?: boolean;
   message?: string;
   error?: string;
+}
+
+function extractFreightCharge(obj: any): number | undefined {
+  if (!obj || typeof obj !== "object") return undefined;
+  const candidates = [
+    obj.freight_charges,
+    obj.freight_charge,
+    obj.shipping_charges,
+    obj.charges?.freight_charges,
+    obj.charges?.total_charges,
+    obj.applied_weight_amount,
+  ];
+  for (const raw of candidates) {
+    if (raw === undefined || raw === null || raw === "") continue;
+    const val = Number(raw);
+    if (Number.isFinite(val) && val > 0) {
+      return Math.round(val * 100) / 100;
+    }
+  }
+  return undefined;
+}
+
+async function fetchShipmentFreightCharge(
+  token: string,
+  shipmentId: string | number
+): Promise<number | undefined> {
+  try {
+    const res = await fetch(
+      `https://apiv2.shiprocket.in/v1/external/shipments/${encodeURIComponent(String(shipmentId))}`,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        signal: AbortSignal.timeout(6000),
+      }
+    );
+    if (!res.ok) return undefined;
+    const data = (await res.json()) as any;
+    return extractFreightCharge(data?.data || data);
+  } catch {
+    return undefined;
+  }
 }
 
 export interface LiveTrackingCheckpoint {
@@ -326,6 +370,12 @@ export async function dispatchShiprocketOrder(
         throw new Error(errorMsg);
       }
 
+      // Resolve actual freight charge from AWB response or Shipments endpoint
+      let freightCharge = extractFreightCharge(awbData?.response?.data);
+      if (freightCharge === undefined && shipmentId) {
+        freightCharge = await fetchShipmentFreightCharge(token, shipmentId);
+      }
+
       // 2c. Auto-schedule carrier pickup (best effort)
       try {
         const pickupUrl = "https://apiv2.shiprocket.in/v1/external/courier/generate/pickup";
@@ -342,16 +392,40 @@ export async function dispatchShiprocketOrder(
       }
 
       // Update in D1
-      await executeD1Query(
-        `UPDATE orders 
-         SET shiprocket_awb = ?,
-             tracking_number = ?,
-             courier_partner = ?,
-             delivery_status = 'In Transit',
-             status = 'In Transit'
-         WHERE id = ? OR shopify_order_id = ?;`,
-        [awbCode, awbCode, courierName, order.id, (order as any).shopify_order_id || order.id]
-      );
+      if (freightCharge !== undefined) {
+        const newNetProfit =
+          Number(order.total_amount || 0) -
+          Number((order as any).product_cost || 0) -
+          freightCharge -
+          Number((order as any).rto_shipping_charge || 0) -
+          Number((order as any).ad_spend_attributed || 0);
+
+        await executeD1Query(
+          `UPDATE orders 
+           SET shiprocket_awb = ?,
+               tracking_number = ?,
+               courier_partner = ?,
+               shipping_cost = ?,
+               net_profit = ?,
+               delivery_status = 'In Transit',
+               status = 'In Transit'
+           WHERE id = ? OR shopify_order_id = ?;`,
+          [awbCode, awbCode, courierName, freightCharge, newNetProfit, order.id, (order as any).shopify_order_id || order.id]
+        );
+        (order as any).shipping_cost = freightCharge;
+        (order as any).net_profit = newNetProfit;
+      } else {
+        await executeD1Query(
+          `UPDATE orders 
+           SET shiprocket_awb = ?,
+               tracking_number = ?,
+               courier_partner = ?,
+               delivery_status = 'In Transit',
+               status = 'In Transit'
+           WHERE id = ? OR shopify_order_id = ?;`,
+          [awbCode, awbCode, courierName, order.id, (order as any).shopify_order_id || order.id]
+        );
+      }
 
       (order as any).shiprocket_awb = awbCode;
       (order as any).tracking_number = awbCode;
@@ -364,6 +438,7 @@ export async function dispatchShiprocketOrder(
         awb: awbCode,
         courier: courierName,
         shipmentId,
+        shipping_cost: freightCharge,
         delivery_status: "In Transit",
         isSimulated: false,
         message: `Live AWB ${awbCode} generated via ${courierName}. Status updated to In Transit.`,
@@ -976,8 +1051,8 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
 
         // Recalculate net profit on RTO:
         // Net profit = 0 (revenue lost) - forward freight - RTO charge - ad spend + supplier credit
-        const shipCost = targetOrder.shipping_cost || 75;
-        const rtoCharge = targetOrder.rto_shipping_charge || 65;
+        const shipCost = Number(targetOrder.shipping_cost) || 0;
+        const rtoCharge = Number(targetOrder.rto_shipping_charge) || 0;
         const adSpend = targetOrder.ad_spend_attributed || 0;
         updates.net_profit = 0 - shipCost - rtoCharge - adSpend + creditAmount;
       } catch (creditErr) {
@@ -1015,24 +1090,135 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
   message: string;
   details: any[];
 }> {
-  const { getERPOrders } = await import("@/lib/erpStore");
+  const { getERPOrders, updateERPOrder } = await import("@/lib/erpStore");
   const orders = await getERPOrders();
 
   // Use the authoritative token resolver (auto-logins with email+password if needed)
   const token = await getShiprocketToken();
   const isMock = !token;
 
-  // Filter orders that have an AWB and are not yet in final terminal state
+  let updatedCount = 0;
+  let rtoCreditsTriggered = 0;
+  const details: any[] = [];
+  const syncedOrderIds = new Set<string>();
+
+  // Step 1: When live Shiprocket is connected, pull recent Shiprocket orders to sync AWB, courier & freight charges
+  if (!isMock) {
+    try {
+      const srOrdersRes = await fetch(
+        "https://apiv2.shiprocket.in/v1/external/orders?per_page=50",
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          signal: AbortSignal.timeout(10000),
+        }
+      );
+
+      if (srOrdersRes.ok) {
+        const srOrdersData = (await srOrdersRes.json()) as any;
+        const srList: any[] = Array.isArray(srOrdersData?.data) ? srOrdersData.data : [];
+
+        const byChannelId = new Map<string, any>();
+        const byAwb = new Map<string, any>();
+        for (const sr of srList) {
+          if (sr.channel_order_id) {
+            const norm = String(sr.channel_order_id).trim().toLowerCase();
+            byChannelId.set(norm, sr);
+            byChannelId.set(norm.replace(/^#/, ""), sr);
+          }
+          const shipment = Array.isArray(sr.shipments) ? sr.shipments[0] : sr.shipments;
+          if (shipment?.awb) {
+            byAwb.set(String(shipment.awb).trim().toLowerCase(), sr);
+          }
+        }
+
+        for (const ord of orders) {
+          if (ord.status === "Cancelled" || ord.delivery_status === "Cancelled") continue;
+
+          const normId = String(ord.id || "").trim().toLowerCase();
+          const normShopify = String(ord.shopify_order_id || "").trim().toLowerCase();
+          const normShopifyBare = normShopify.replace(/^#/, "");
+          const normAwb = String(ord.shiprocket_awb || "").trim().toLowerCase();
+
+          const srOrder =
+            byChannelId.get(normId) ||
+            byChannelId.get(normShopify) ||
+            byChannelId.get(normShopifyBare) ||
+            (normAwb ? byAwb.get(normAwb) : undefined);
+
+          if (!srOrder) continue;
+
+          const shipment = Array.isArray(srOrder.shipments)
+            ? srOrder.shipments[0]
+            : srOrder.shipments;
+
+          const srAwb = String(shipment?.awb || "").trim();
+          const srCourier = String(shipment?.courier || "").trim();
+          const srShipmentId = shipment?.id;
+          let srFreight = extractFreightCharge(shipment) ?? extractFreightCharge(srOrder);
+          if (srFreight === undefined && srShipmentId && srAwb) {
+            srFreight = await fetchShipmentFreightCharge(token, srShipmentId);
+          }
+
+          const srStatusRaw = String(shipment?.status || srOrder.status || "").trim();
+          const mapped = srStatusRaw ? mapShiprocketStatus(srStatusRaw) : null;
+
+          const orderUpdates: Partial<ERPOrder> = {};
+          if (srAwb && srAwb !== ord.shiprocket_awb) {
+            orderUpdates.shiprocket_awb = srAwb;
+            orderUpdates.tracking_number = srAwb;
+          }
+          if (srCourier && srCourier !== ord.courier_partner) {
+            orderUpdates.courier_partner = srCourier;
+          }
+          if (srFreight !== undefined && Number(ord.shipping_cost) !== srFreight) {
+            orderUpdates.shipping_cost = srFreight;
+            orderUpdates.net_profit =
+              Number(ord.total_amount || 0) -
+              Number(ord.product_cost || 0) -
+              srFreight -
+              Number(ord.rto_shipping_charge || 0) -
+              Number(ord.ad_spend_attributed || 0);
+          }
+          if (
+            mapped &&
+            srStatusRaw.toUpperCase() !== "NEW" &&
+            mapped.deliveryStatus !== ord.delivery_status
+          ) {
+            orderUpdates.delivery_status = mapped.deliveryStatus;
+            orderUpdates.status = mapped.orderStatus;
+          }
+
+          if (Object.keys(orderUpdates).length > 0) {
+            await updateERPOrder(ord.id, orderUpdates);
+            updatedCount++;
+            syncedOrderIds.add(ord.id);
+            details.push({
+              orderId: ord.id,
+              shopifyOrderId: ord.shopify_order_id,
+              awb: srAwb || ord.shiprocket_awb,
+              courier: srCourier || ord.courier_partner,
+              shipping_cost: srFreight ?? ord.shipping_cost,
+              updatedFields: Object.keys(orderUpdates),
+            });
+          }
+        }
+      }
+    } catch (srOrdersErr: any) {
+      console.warn("Shiprocket orders list sync error:", srOrdersErr?.message || srOrdersErr);
+    }
+  }
+
+  // Step 2: Track active orders that have an AWB and are not yet in final terminal state
   const activeOrders = orders.filter(
     (o) =>
       Boolean(o.shiprocket_awb) &&
       o.delivery_status !== "Delivered" &&
       o.delivery_status !== "RTO Delivered"
   );
-
-  let updatedCount = 0;
-  let rtoCreditsTriggered = 0;
-  const details: any[] = [];
 
   for (const ord of activeOrders) {
     if (!ord.shiprocket_awb) continue;

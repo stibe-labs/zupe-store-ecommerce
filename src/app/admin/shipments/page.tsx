@@ -26,10 +26,12 @@ export default function AdminShipmentsPage() {
   const [statusFilter, setStatusFilter] = useState("all");
 
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isSyncingShiprocket, setIsSyncingShiprocket] = useState(false);
+  const [syncBanner, setSyncBanner] = useState<string | null>(null);
   const [isGeneratingAWB, setIsGeneratingAWB] = useState<string | null>(null);
   const [selectedShipment, setSelectedShipment] = useState<ERPOrder | null>(null);
   const [editDeliveryStatus, setEditDeliveryStatus] = useState("In Transit");
-  const [editCourier, setEditCourier] = useState("Delhivery");
+  const [editCourier, setEditCourier] = useState("");
   const [editAWB, setEditAWB] = useState("");
   const [editNDR, setEditNDR] = useState("None");
   const [isSaving, setIsSaving] = useState(false);
@@ -50,14 +52,32 @@ export default function AdminShipmentsPage() {
     }
   };
 
+  const handleSyncShiprocket = async (silent = false) => {
+    setIsSyncingShiprocket(true);
+    if (!silent) setSyncBanner(null);
+    try {
+      const res = await fetch("/api/admin/sync/shiprocket");
+      const data = await res.json();
+      await fetchOrders();
+      if (!silent || (data.updatedCount && data.updatedCount > 0)) {
+        setSyncBanner(data.message || "Synced with Shiprocket.");
+      }
+    } catch (e) {
+      if (!silent) setSyncBanner("Could not reach Shiprocket sync endpoint.");
+    } finally {
+      setIsSyncingShiprocket(false);
+    }
+  };
+
   useEffect(() => {
     fetchOrders();
+    handleSyncShiprocket(true);
   }, []);
 
   useEffect(() => {
     if (selectedShipment) {
       setEditDeliveryStatus(selectedShipment.delivery_status || "In Transit");
-      setEditCourier(selectedShipment.courier_partner || "Delhivery");
+      setEditCourier(selectedShipment.courier_partner || "");
       setEditAWB(selectedShipment.shiprocket_awb || "");
       setEditNDR(selectedShipment.ndr_status || "None");
       setModalMsg(null);
@@ -135,6 +155,7 @@ export default function AdminShipmentsPage() {
                   shiprocket_awb: data.awb,
                   tracking_number: data.awb,
                   courier_partner: data.courier || o.courier_partner,
+                  shipping_cost: data.shipping_cost !== undefined ? data.shipping_cost : o.shipping_cost,
                   delivery_status: data.delivery_status || "In Transit",
                   status: data.delivery_status || "In Transit",
                 }
@@ -150,6 +171,7 @@ export default function AdminShipmentsPage() {
                   shiprocket_awb: data.awb,
                   tracking_number: data.awb,
                   courier_partner: data.courier || prev.courier_partner,
+                  shipping_cost: data.shipping_cost !== undefined ? data.shipping_cost : prev.shipping_cost,
                   delivery_status: data.delivery_status || "In Transit",
                   status: data.delivery_status || "In Transit",
                 }
@@ -255,7 +277,29 @@ export default function AdminShipmentsPage() {
                 Real-time tracking of packages across Delhivery, Bluedart, Xpressbees, and Shadowfax.
               </p>
             </div>
+            <button
+              type="button"
+              onClick={() => handleSyncShiprocket(false)}
+              disabled={isSyncingShiprocket}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 shadow-xs transition-all disabled:opacity-50 self-start sm:self-auto"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isSyncingShiprocket ? "animate-spin" : ""}`} />
+              <span>{isSyncingShiprocket ? "Syncing Shiprocket..." : "Sync Shiprocket"}</span>
+            </button>
           </div>
+
+          {syncBanner && (
+            <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+              <span>{syncBanner}</span>
+              <button
+                type="button"
+                onClick={() => setSyncBanner(null)}
+                className="text-emerald-600 hover:text-emerald-900"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
 
           {/* Filters Bar */}
           <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
@@ -376,7 +420,11 @@ export default function AdminShipmentsPage() {
                         {item.shopify_order_id}
                       </td>
                       <td className="py-3.5 px-4 font-semibold text-slate-800 whitespace-nowrap">
-                        {item.courier_partner || "Delhivery"}
+                        {item.courier_partner ? (
+                          item.courier_partner
+                        ) : (
+                          <span className="text-slate-400 font-medium">Pending</span>
+                        )}
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <p className="font-semibold text-slate-900">{item.customer_name}</p>
@@ -425,7 +473,13 @@ export default function AdminShipmentsPage() {
                         )}
                       </td>
                       <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
-                        ₹{item.shipping_cost}
+                        {Number(item.shipping_cost) > 0 ? (
+                          `₹${item.shipping_cost}`
+                        ) : (
+                          <span className="text-slate-400 font-medium">
+                            {item.shiprocket_awb ? "₹0" : "Pending"}
+                          </span>
+                        )}
                       </td>
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">

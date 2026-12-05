@@ -937,7 +937,7 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     : Math.round(total * 0.42);
   const shipCost = orderData.shipping_cost !== undefined
     ? Number(orderData.shipping_cost)
-    : 75;
+    : 0;
   const rtoCharge = Number(orderData.rto_shipping_charge || 0);
   const adSpend = orderData.ad_spend_attributed !== undefined
     ? Number(orderData.ad_spend_attributed)
