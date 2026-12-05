@@ -9,7 +9,6 @@ import {
   ShoppingBag,
   Truck,
   Box,
-  Users,
   DollarSign,
   CreditCard,
   RotateCcw,
@@ -120,7 +119,6 @@ export default function AdminSidebar({
     { name: "Promo Codes", href: "/admin/promo-codes", icon: Tag },
     { name: "Social Proof", href: "/admin/reviews", icon: Sparkles },
     { name: "Website Content", href: "/admin/website-content", icon: Palette },
-    { name: "Suppliers", href: "/admin/suppliers", icon: Users },
     { name: "Expenses", href: "/admin/expenses", icon: DollarSign },
     { name: "Payments", href: "/admin/payments", icon: CreditCard },
     {

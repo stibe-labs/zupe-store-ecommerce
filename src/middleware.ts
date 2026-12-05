@@ -69,7 +69,6 @@ export async function middleware(req: NextRequest) {
       "promo-codes",
       "reviews",
       "website-content",
-      "suppliers",
       "expenses",
       "payments",
       "rto-refund-balance",
