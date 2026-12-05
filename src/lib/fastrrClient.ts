@@ -23,7 +23,6 @@ export async function launchFastrrCheckout(items: any[]): Promise<boolean> {
     const data = await res.json();
     if (!data.success || !data.token) {
       console.warn("[Fastrr Checkout] Token failed, falling back to standard checkout:", data);
-      window.location.href = "/checkout";
       return false;
     }
 
@@ -35,12 +34,10 @@ export async function launchFastrrCheckout(items: any[]): Promise<boolean> {
       });
       return true;
     } else {
-      window.location.href = "/checkout";
       return false;
     }
   } catch (err) {
     console.error("[Fastrr Checkout] Exception:", err);
-    window.location.href = "/checkout";
     return false;
   }
 }

@@ -527,7 +527,7 @@ export default function ProductDetailPage() {
     } catch {}
   };
 
-  const handleBuyNow = () => {
+  const handleBuyNow = async () => {
     if (!activeProduct || isOutOfStock) return;
     const selectedVariantLabel = selectedVariant?.label || "";
     const colorSuffix = selectedColor?.name && selectedColor.name.toLowerCase() !== "standard" ? ` - ${selectedColor.name}` : "";
@@ -571,7 +571,10 @@ export default function ProductDetailPage() {
     if (!added) return;
 
     try {
-      launchFastrrCheckout([{ id, name, price: unitPrice, quantity, image }]);
+      const launched = await launchFastrrCheckout([{ id, name, price: unitPrice, quantity, image }]);
+      if (!launched) {
+        router.push(`/checkout?productId=${id}&qty=${quantity}`);
+      }
     } catch {
       router.push(`/checkout?productId=${id}&qty=${quantity}`);
     }
