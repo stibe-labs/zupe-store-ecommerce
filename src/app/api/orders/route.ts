@@ -171,6 +171,8 @@ export async function GET(req: NextRequest) {
           customer_email: o.guest_email || "",
           customer_phone: o.customer_phone,
           total_amount: finalTotal,
+          advance_paid: Number((o as any).advance_paid || 0),
+          balance_due: Number((o as any).balance_due ?? Math.max(0, finalTotal - Number((o as any).advance_paid || 0))),
           discount_amount: (o as any).discount_amount || 0,
           shipping_address: o.shipping_address,
           city: "",

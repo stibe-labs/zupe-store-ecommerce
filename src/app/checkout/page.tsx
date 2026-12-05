@@ -314,6 +314,7 @@ function CheckoutContent() {
   const [switchSuccess, setSwitchSuccess] = useState(false);
   const [switchSuccessOrderId, setSwitchSuccessOrderId] = useState("");
   const [switchSuccessAmount, setSwitchSuccessAmount] = useState(0);
+  const [switchSuccessAdvance, setSwitchSuccessAdvance] = useState(0);
 
   const lookupCodOrder = async (term: string) => {
     const trimmed = term.trim();
@@ -484,6 +485,7 @@ function CheckoutContent() {
                   is_cod_switch: true,
                   existing_order_id: switchOrder.id,
                   discounted_amount: payableAmount,
+                  advance_paid: Number((switchOrder as any).advance_paid ?? 0),
                   customer_name: switchOrder.customer_name,
                   customer_phone: switchOrder.customer_phone,
                   items: switchOrder.items,
@@ -496,6 +498,7 @@ function CheckoutContent() {
               setSwitchSuccess(true);
               setSwitchSuccessOrderId(switchOrder.id);
               setSwitchSuccessAmount(payableAmount);
+              setSwitchSuccessAdvance(Number((switchOrder as any).advance_paid ?? 0));
             } else {
               setSwitchError(verifyData.error || "Payment verification failed. Please contact support.");
             }
@@ -818,11 +821,11 @@ function CheckoutContent() {
     }
   };
 
-  // Shipping & Payment Calculations (Unified with Cart's ₹1,499 Free Express Shipping threshold):
-  // - Express Shipping: FREE on orders ₹1,499+, else ₹99
-  // - COD Handling Fee: ₹49 only when Cash on Delivery is selected (clearly itemized)
+  // Shipping & Payment Calculations:
+  // - Prepaid Express Delivery: FREE (₹0) on all orders
+  // - Cash on Delivery (COD): +₹49 Shipping & Handling Fee (₹1 paid online advance, balance at doorstep)
   const isCod = paymentMethod === "cod";
-  const expressShippingFee = subtotal >= 1499 || subtotal === 0 ? 0 : 99;
+  const expressShippingFee = 0;
   const codHandlingFee = isCod ? 49 : 0;
   const shippingFee = expressShippingFee + codHandlingFee;
   const codAdvance = 0;
@@ -1420,9 +1423,21 @@ function CheckoutContent() {
                 <span className="text-neutral-500">Shipping:</span>
                 <span className="font-bold text-[#0B5D44]">FREE (Saved ₹49)</span>
               </div>
+              {switchSuccessAdvance > 0 && (
+                <div className="flex justify-between items-center py-1.5 border-b border-neutral-100">
+                  <span className="text-neutral-500">Earlier COD Advance Paid:</span>
+                  <span className="font-bold text-neutral-800">₹{switchSuccessAdvance.toLocaleString()}</span>
+                </div>
+              )}
+              <div className="flex justify-between items-center py-1.5 border-b border-neutral-100">
+                <span className="text-neutral-500">Paid Online Now:</span>
+                <span className="font-bold text-neutral-900">₹{switchSuccessAmount.toLocaleString()}</span>
+              </div>
               <div className="flex justify-between items-center pt-2 text-sm">
-                <span className="font-bold text-neutral-900">Total Paid:</span>
-                <span className="font-extrabold text-[#0B5D44] text-lg">₹{switchSuccessAmount.toLocaleString()}</span>
+                <span className="font-bold text-neutral-900">Total Order Value (Prepaid):</span>
+                <span className="font-extrabold text-[#0B5D44] text-lg">
+                  ₹{(switchSuccessAmount + switchSuccessAdvance).toLocaleString()}
+                </span>
               </div>
             </div>
 
@@ -2668,7 +2683,7 @@ function CheckoutContent() {
                         <div>
                           <p className="text-[11px] text-neutral-500 font-medium">Payable Now</p>
                           <p className="text-lg sm:text-xl font-black text-neutral-950">
-                            ₹{(paymentMethod === "prepaid" ? grandTotal : Math.max(0, grandTotal - 49)).toLocaleString()}
+                            ₹{Math.max(0, subtotal - promoDiscount).toLocaleString()}
                           </p>
                         </div>
                         <div className="px-3 py-1.5 rounded-full bg-[#FAFAFA] border border-[#10B981]/40 text-[#0A2E22] text-xs font-bold flex items-center gap-1.5">
@@ -2740,7 +2755,7 @@ function CheckoutContent() {
                         <div className="p-2.5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
                           <p className="text-[10px] text-neutral-500 font-bold uppercase tracking-wider">At Doorstep</p>
                           <p className="text-lg sm:text-xl font-black text-neutral-950 mt-0.5">
-                            ₹{Math.max(0, (paymentMethod === "cod" ? grandTotal : (grandTotal + 49)) - 1).toLocaleString()}
+                            ₹{Math.max(0, subtotal - promoDiscount + 49 - 1).toLocaleString()}
                           </p>
                           <span className="text-[10px] text-neutral-500 block mt-0.5">Pay Cash or UPI to Courier</span>
                         </div>
@@ -2750,7 +2765,7 @@ function CheckoutContent() {
                       <div className="p-2.5 rounded-xl bg-white border border-neutral-200 flex items-start gap-2 mt-3 font-normal">
                         <ShieldCheck className="w-3.5 h-3.5 text-[#0B5D44] shrink-0 mt-0.5" />
                         <p className="text-[11px] text-neutral-600 leading-snug">
-                          Pay ₹1 online now to confirm your COD order. Remaining ₹{Math.max(0, (paymentMethod === "cod" ? grandTotal : (grandTotal + 49)) - 1).toLocaleString()} is payable in cash or UPI on delivery. Shipped in tamper-sealed insured packaging.
+                          Pay ₹1 online now to confirm your COD order. Remaining ₹{Math.max(0, subtotal - promoDiscount + 49 - 1).toLocaleString()} is payable in cash or UPI on delivery. Shipped in tamper-sealed insured packaging.
                         </p>
                       </div>
                     </div>

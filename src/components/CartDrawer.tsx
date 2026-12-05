@@ -100,26 +100,16 @@ export function CartDrawer() {
             </div>
 
             {/* Free Shipping Progress */}
-            {cart.length > 0 && (
-              <div className="px-5 py-3.5 bg-[#FAFAFA] border-b border-[#D9D9D9]">
-                <div className="flex items-center justify-between mb-1.5">
+                    {cart.length > 0 && (
+              <div className="px-5 py-3 bg-[#FAFAFA] border-b border-[#D9D9D9]">
+                <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5 text-xs font-bold text-[#0A2E22]">
                     <Truck className="w-4 h-4 text-[#0B5D44] shrink-0" />
-                    {freeShippingRemaining > 0
-                      ? `Add ₹${freeShippingRemaining.toLocaleString("en-IN")} more for free express shipping`
-                      : "🎉 You've unlocked free express shipping!"}
+                    FREE Express Shipping on Prepaid Orders!
                   </span>
-                  <span className="text-[11px] font-bold text-[#0A2E22]">
-                    {Math.round(shippingProgress)}%
+                  <span className="text-[11px] font-bold text-[#0B5D44]">
+                    Save ₹49
                   </span>
-                </div>
-                <div className="w-full h-2 bg-[#D9D9D9] rounded-full overflow-hidden">
-                  <motion.div
-                    className="h-full bg-gradient-to-r from-[#10B981] to-[#0B5D44] rounded-full"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${shippingProgress}%` }}
-                    transition={{ duration: 0.6, ease: "easeOut" }}
-                  />
                 </div>
               </div>
             )}

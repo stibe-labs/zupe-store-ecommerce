@@ -71,10 +71,10 @@ export default function CartPage() {
   const [undoEntry, setUndoEntry] = useState<UndoEntry | null>(null);
   const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const shippingFee = subtotal >= freeShippingThreshold || subtotal === 0 ? 0 : 99;
-  const grandTotal = Math.max(0, subtotal - discount + shippingFee);
+  const shippingFee = 0;
+  const grandTotal = Math.max(0, subtotal - discount);
   const bagMrp = subtotal + contextSavings;
-  const totalSavings = contextSavings + discount + (shippingFee === 0 && subtotal > 0 ? 99 : 0);
+  const totalSavings = contextSavings + discount;
   const freeShippingProgress = Math.min(
     100,
     Math.round((subtotal / freeShippingThreshold) * 100)
@@ -516,21 +516,9 @@ export default function CartPage() {
               <span className="w-7 h-7 rounded-full bg-[#E8F3EC] text-[#0B5D44] flex items-center justify-center shrink-0">
                 <Truck className="w-4 h-4" />
               </span>
-              {freeShippingRemaining === 0 ? (
-                <span className="text-[#0A2E22] font-bold">
-                  You&apos;ve unlocked <span className="text-[#0B5D44]">FREE Insured Express Delivery</span> across India
-                </span>
-              ) : (
-                <span>
-                  Add{" "}
-                  <strong className="text-[#0B5D44] font-extrabold tabular-nums">
-                    ₹{freeShippingRemaining.toLocaleString("en-IN")}
-                  </strong>{" "}
-                  more to unlock{" "}
-                  <span className="font-bold text-[#1D1D1F]">FREE Express Shipping</span>{" "}
-                  <span className="text-neutral-500 font-normal">(saves ₹99)</span>
-                </span>
-              )}
+              <span className="text-[#0A2E22] font-bold">
+                <span className="text-[#0B5D44]">FREE Insured Express Delivery</span> on all Prepaid Orders across India
+              </span>
             </span>
             <span className="text-xs font-extrabold text-[#0B5D44] tabular-nums shrink-0">
               {freeShippingProgress}%
@@ -966,14 +954,10 @@ export default function CartPage() {
                 )}
 
                 <div className="flex justify-between items-center">
-                  <span>Insured Express Shipping</span>
-                  {shippingFee === 0 ? (
-                    <span className="px-2 py-0.5 rounded-full bg-[#E8F3EC] text-[#0A2E22] font-bold text-[11px] uppercase tracking-wider">
-                      FREE
-                    </span>
-                  ) : (
-                    <span className="font-semibold text-neutral-900 tabular-nums">₹{shippingFee}</span>
-                  )}
+                  <span>Prepaid Express Shipping</span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#E8F3EC] text-[#0A2E22] font-bold text-[11px] uppercase tracking-wider">
+                    FREE
+                  </span>
                 </div>
 
                 <hr className="border-neutral-200/80 my-1" />

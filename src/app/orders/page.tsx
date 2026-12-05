@@ -752,11 +752,22 @@ function OrdersPageContent() {
                       {/* Status Badge */}
                       {getStatusBadge(isDelivered ? "delivered" : ord.order_status, ord.whatsapp_confirm_status)}
 
-                      {/* Cash on Delivery Badge */}
-                      <span className="inline-flex items-center justify-center gap-1.5 px-3 py-1 min-h-[34px] rounded-full text-[11px] sm:text-xs font-semibold bg-neutral-100 text-neutral-800 border border-neutral-200/80 whitespace-nowrap tracking-tight select-none">
-                        <ShoppingBag className="w-3.5 h-3.5 text-neutral-600 shrink-0" />
-                        <span>Cash on Delivery</span>
-                      </span>
+                      {/* Payment Method Badge */}
+                      {isPaid ? (
+                        <span className="inline-flex items-center justify-center gap-1.5 px-3 py-1 min-h-[34px] rounded-full text-[11px] sm:text-xs font-semibold bg-emerald-50 text-[#0B5D44] border border-emerald-200 whitespace-nowrap tracking-tight select-none">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#0B5D44] shrink-0" />
+                          <span>Prepaid (Paid Online)</span>
+                        </span>
+                      ) : isRefunded ? (
+                        <span className="inline-flex items-center justify-center gap-1.5 px-3 py-1 min-h-[34px] rounded-full text-[11px] sm:text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200 whitespace-nowrap tracking-tight select-none">
+                          <span>Refunded</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center justify-center gap-1.5 px-3 py-1 min-h-[34px] rounded-full text-[11px] sm:text-xs font-semibold bg-neutral-100 text-neutral-800 border border-neutral-200/80 whitespace-nowrap tracking-tight select-none">
+                          <ShoppingBag className="w-3.5 h-3.5 text-neutral-600 shrink-0" />
+                          <span>Cash on Delivery</span>
+                        </span>
+                      )}
 
                       {/* Track Package Button */}
                       {ord.order_status !== "cancelled" && (
@@ -1111,6 +1122,14 @@ function OrdersPageContent() {
                           Delivery: <strong>FREE (Saved ₹49)</strong>
                         </span>
                       )}
+                      {isCod && Number((ord as any).advance_paid || 0) > 0 && (
+                        <>
+                          <span>•</span>
+                          <span className="text-[#0B5D44] font-semibold">
+                            Advance Paid: <strong>₹{Number((ord as any).advance_paid).toLocaleString()}</strong>
+                          </span>
+                        </>
+                      )}
                       {ord.discount_amount && ord.discount_amount > 0 ? (
                         <>
                           <span>•</span>
@@ -1123,7 +1142,10 @@ function OrdersPageContent() {
                     <div className="text-left sm:text-right font-bold text-neutral-900 text-xs sm:text-sm">
                       {isCod ? "Payable on Delivery:" : "Total Paid:"}{" "}
                       <span className={`text-sm sm:text-base font-extrabold ${isPaid ? "text-[#0B5D44]" : "text-neutral-900"}`}>
-                        ₹{displayedTotal.toLocaleString()}
+                        ₹{(isCod
+                          ? Math.max(0, displayedTotal - Number((ord as any).advance_paid || 0))
+                          : displayedTotal
+                        ).toLocaleString()}
                       </span>
                     </div>
                   </div>

@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
       await updateERPOrder(existingOrderId, {
         payment_method: "Prepaid",
         payment_status: "Completed",
-        total_amount: discountedAmount,
+        total_amount: totalPaidNow,
         advance_paid: totalPaidNow,
         balance_due: 0,
         whatsapp_confirm_status: "confirmed",
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
                remittance_status = 'Settled',
                net_profit = ?
            WHERE id = ? OR shopify_order_id = ?`,
-          [totalPaidNow, razorpay_payment_id, razorpay_order_id, discountedAmount, newNetProfit, existingOrderId, existingOrderId]
+          [totalPaidNow, razorpay_payment_id, razorpay_order_id, totalPaidNow, newNetProfit, existingOrderId, existingOrderId]
         );
       } catch (d1Err) {
         console.warn("D1 update order switch error:", d1Err);
@@ -101,7 +101,7 @@ export async function POST(req: NextRequest) {
         updateStorefrontOrder(existingOrderId, {
           payment_method: "Prepaid",
           payment_status: "paid",
-          total_amount: discountedAmount,
+          total_amount: totalPaidNow,
           whatsapp_confirm_status: "confirmed",
         });
       } catch {}
@@ -117,7 +117,7 @@ export async function POST(req: NextRequest) {
           customerName: custName,
           customerPhone: custPhone,
           orderId: existingOrder?.shopify_order_id || existingOrderId,
-          totalAmount: discountedAmount,
+          totalAmount: totalPaidNow,
           paymentMethod: "prepaid",
           isCodSwitch: true,
           items: orderItems.map((it: any) => ({
@@ -144,7 +144,7 @@ export async function POST(req: NextRequest) {
             shippingAddress: existingOrder?.shipping_address || order_payload?.shipping_address || "",
             city: (existingOrder as any)?.city || order_payload?.city || "",
             postalCode: (existingOrder as any)?.postal_code || order_payload?.postal_code || "",
-            totalAmount: discountedAmount,
+            totalAmount: totalPaidNow,
             discountAmount: (existingOrder?.discount_amount || 0) + 49,
             paymentMethod: "Prepaid (Switched to Online - Saved ₹49)",
             paymentStatus: "paid",
@@ -168,7 +168,9 @@ export async function POST(req: NextRequest) {
         success: true,
         message: "Order successfully converted to Prepaid!",
         orderId: existingOrderId,
-        totalAmount: discountedAmount,
+        paidNow: discountedAmount,
+        advancePaid,
+        totalAmount: totalPaidNow,
         paymentId: razorpay_payment_id,
       });
     }

@@ -204,7 +204,7 @@ export function Navbar() {
           <div className="flex md:hidden items-center gap-2 text-[10.5px] text-white/95 truncate">
             <ShieldCheck className="w-3.5 h-3.5 text-[#E8F3EC] shrink-0" />
             <span className="truncate">
-              100% Original Brands · Free Express Shipping Above ₹1,499
+              100% Original Brands · Free Express Shipping on Prepaid Orders
             </span>
           </div>
 
@@ -217,7 +217,7 @@ export function Navbar() {
             <span className="text-white/25" aria-hidden="true">•</span>
             <span className="inline-flex items-center gap-1.5 text-white/90">
               <Truck className="w-3.5 h-3.5 text-[#E8F3EC] shrink-0" />
-              <span>Free Express Shipping Above ₹1,499</span>
+              <span>Free Express Shipping on Prepaid Orders</span>
             </span>
             <span className="hidden xl:inline text-white/25" aria-hidden="true">•</span>
             <span className="hidden xl:inline-flex items-center gap-1.5 text-white/85">

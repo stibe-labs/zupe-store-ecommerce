@@ -198,6 +198,7 @@ export async function POST(req: NextRequest) {
     const order = await getOrderById(orderId);
     let originalTotal = order ? Number(order.total_amount) : 0;
     let orderItems: any[] = (order?.items as any[]) || [];
+    let advancePaidRaw: number | undefined = order ? Number((order as any).advance_paid ?? 0) : undefined;
 
     if (!order) {
       const sfOrders = getOrders();
@@ -205,6 +206,7 @@ export async function POST(req: NextRequest) {
       if (sfMatched) {
         originalTotal = Number(sfMatched.total_amount);
         orderItems = (sfMatched.items as any[]) || [];
+        advancePaidRaw = Number((sfMatched as any).advance_paid ?? 0);
       }
     }
 
@@ -230,9 +232,9 @@ export async function POST(req: NextRequest) {
     }
 
     // Doorstep balance was originalTotal - advancePaid
-    const advancePaid = Number((order as any)?.advance_paid) || 10;
+    const advancePaid = Number(advancePaidRaw ?? 0);
     const doorstepBalance = Math.max(0, originalTotal - advancePaid);
-    // Apply the Rs 49 discount from doorstep balance for switching to prepaid (removes shipping fee)
+    // Apply the Rs 49 discount from doorstep balance for switching to prepaid (removes COD shipping handling fee)
     const payableAmount = Math.max(1, doorstepBalance - 49);
 
     // Initialize Razorpay order
