@@ -41,6 +41,7 @@ import {
   buildWhatsAppSupportUrl,
   extractCityAndPincode,
 } from "@/lib/whatsappSupportMessage";
+import { getCourierTrackingUrl } from "@/lib/couriers";
 
 interface TrackingCheckpoint {
   title: string;
@@ -189,27 +190,6 @@ function getProductImageFallback(productName: string): string {
     return match.poster_image || match.images[0] || "/products/ripple/ripple-amber.jpg";
   }
   return "/products/ripple/ripple-amber.jpg";
-}
-
-function getCourierTrackingUrl(courier?: string, awb?: string): string {
-  if (!awb || awb.startsWith("SR-AWB-")) return "#";
-  const c = (courier || "").toLowerCase();
-  if (c.includes("dtdc")) {
-    return `https://www.dtdc.in/`;
-  }
-  if (c.includes("blue")) {
-    return `https://www.bluedart.com/tracking`;
-  }
-  if (c.includes("delhivery")) {
-    return `https://www.delhivery.com/track/package/${encodeURIComponent(awb)}`;
-  }
-  if (c.includes("xpress")) {
-    return `https://www.xpressbees.com/shipment/tracking?awb=${encodeURIComponent(awb)}`;
-  }
-  if (c.includes("shadow")) {
-    return `https://tracker.shadowfax.in/#/track?awb=${encodeURIComponent(awb)}`;
-  }
-  return `https://shiprocket.co/tracking/${encodeURIComponent(awb)}`;
 }
 
 function getMilestoneStep(status?: string): number {
@@ -1409,7 +1389,7 @@ function OrderTrackingContent() {
                 Express Logistics
               </h4>
               <p className="text-xs text-gray-500 leading-relaxed mt-1 max-w-[260px] sm:max-w-sm">
-                Shipped through our trusted courier partners (Delhivery, Bluedart, Shadowfax) with live tracking updates.
+                Shipped through our trusted courier partners (Delhivery, Bluedart, Shadowfax, India Post) with live tracking updates.
               </p>
             </div>
           </div>

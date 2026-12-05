@@ -18,6 +18,7 @@ import {
   Send,
 } from "lucide-react";
 import { ERPOrder } from "@/lib/erpStore";
+import { COURIER_PARTNERS } from "@/lib/couriers";
 
 export default function AdminShipmentsPage() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -254,7 +255,12 @@ export default function AdminShipmentsPage() {
       o.whatsapp_confirm_status === "cancelled";
     if (isCancelled) return false;
 
-    if (courierFilter !== "all" && o.courier_partner !== courierFilter) return false;
+    if (
+      courierFilter !== "all" &&
+      !(o.courier_partner || "").toLowerCase().includes(courierFilter.toLowerCase())
+    ) {
+      return false;
+    }
     if (statusFilter !== "all") {
       if (statusFilter === "NDR") {
         const isNdr =
@@ -308,7 +314,7 @@ export default function AdminShipmentsPage() {
                 Shiprocket Logistics & Consignments
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                Real-time tracking of packages across Delhivery, Bluedart, Xpressbees, and Shadowfax.
+                Real-time tracking of packages across Delhivery, Bluedart, Xpressbees, Shadowfax, and India Post.
               </p>
             </div>
           </div>
@@ -384,10 +390,11 @@ export default function AdminShipmentsPage() {
                 className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] focus:outline-none"
               >
                 <option value="all">All Courier Partners</option>
-                <option value="Delhivery">Delhivery</option>
-                <option value="Bluedart">Bluedart</option>
-                <option value="Xpressbees">Xpressbees</option>
-                <option value="Shadowfax">Shadowfax</option>
+                {COURIER_PARTNERS.map((partner) => (
+                  <option key={partner} value={partner}>
+                    {partner}
+                  </option>
+                ))}
               </select>
 
               <button
@@ -663,10 +670,15 @@ export default function AdminShipmentsPage() {
                   onChange={(e) => setEditCourier(e.target.value)}
                   className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
                 >
-                  <option value="Delhivery">Delhivery</option>
-                  <option value="Bluedart">Bluedart</option>
-                  <option value="Xpressbees">Xpressbees</option>
-                  <option value="Shadowfax">Shadowfax</option>
+                  {COURIER_PARTNERS.map((partner) => (
+                    <option key={partner} value={partner}>
+                      {partner}
+                    </option>
+                  ))}
+                  {editCourier &&
+                    !(COURIER_PARTNERS as readonly string[]).includes(editCourier) && (
+                      <option value={editCourier}>{editCourier}</option>
+                    )}
                 </select>
               </div>
 
