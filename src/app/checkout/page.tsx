@@ -293,8 +293,10 @@ function CheckoutContent() {
     }
   }, [subtotal]);
 
-  // COD to Prepaid Switch Mode disabled (COD Only store)
-  const isCodSwitchMode = false;
+  const isCodSwitchMode =
+    searchParams.get("mode") === "switch" ||
+    searchParams.get("switch") === "1" ||
+    Boolean(searchParams.get("switch_order"));
 
   const [switchQuery, setSwitchQuery] = useState(() => {
     return (

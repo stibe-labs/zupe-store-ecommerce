@@ -602,19 +602,18 @@ async function sendViaTemplate(
     ? TEMPLATE_COD
     : TEMPLATE_PREPAID;
 
+  const cleanButtonOrderId = (orderId || "").replace(/^#/, "");
   const bodyParams = isCodSwitch
     ? [
         { type: "text", text: firstName },
-        { type: "text", text: "Rs " + totalAmount.toLocaleString("en-IN") },
-        { type: "text", text: orderId },
+        { type: "text", text: cleanButtonOrderId },
+        { type: "text", text: totalAmount.toLocaleString("en-IN") },
       ]
     : [
         { type: "text", text: firstName },
         { type: "text", text: orderId },
         { type: "text", text: "Rs " + totalAmount.toLocaleString("en-IN") },
       ];
-
-  const cleanButtonOrderId = (orderId || "").replace(/^#/, "");
   const trackButtonParam = { type: "text", text: cleanButtonOrderId };
 
   // Try both: 1) With dynamic URL button, 2) Body only (if template uses a static URL button or no buttons)
