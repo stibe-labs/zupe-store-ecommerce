@@ -1136,7 +1136,20 @@ function AdminOrdersContent() {
                           </span>
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          {ord.whatsapp_confirm_status === "pending_whatsapp" ? (
+                          {(ord.whatsapp_confirm_status === "cancelled" || ord.delivery_status === "Cancelled" || ord.status === "Cancelled") ? (
+                            <div>
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200/80">
+                                Cancelled
+                              </span>
+                              <span className="block text-[10px] text-slate-400 mt-0.5">
+                                {ord.shiprocket_awb &&
+                                !ord.shiprocket_awb.startsWith("SR-AWB-") &&
+                                ord.shiprocket_awb.trim() !== ""
+                                  ? ord.shiprocket_awb
+                                  : "Before Dispatch"}
+                              </span>
+                            </div>
+                          ) : ord.whatsapp_confirm_status === "pending_whatsapp" ? (
                             <div>
                               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/80">
                                 <Clock className="w-3 h-3 text-amber-600" /> Awaiting Confirmation
@@ -1161,13 +1174,13 @@ function AdminOrdersContent() {
                           )}
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          {ord.whatsapp_confirm_status === "pending_whatsapp" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
-                              <Clock className="w-3.5 h-3.5 text-amber-600" /> Awaiting WA
-                            </span>
-                          ) : (ord.whatsapp_confirm_status === "cancelled" || ord.delivery_status === "Cancelled" || ord.status === "Cancelled") ? (
+                          {(ord.whatsapp_confirm_status === "cancelled" || ord.delivery_status === "Cancelled" || ord.status === "Cancelled") ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
                               <X className="w-3.5 h-3.5" /> Cancelled
+                            </span>
+                          ) : ord.whatsapp_confirm_status === "pending_whatsapp" ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+                              <Clock className="w-3.5 h-3.5 text-amber-600" /> Awaiting WA
                             </span>
                           ) : ord.delivery_status === "Delivered" ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
@@ -1605,10 +1618,10 @@ function AdminOrdersContent() {
               {/* WhatsApp Order Verification Status Card */}
               <div
                 className={`p-4 rounded-xl border flex flex-col gap-3.5 ${
-                  selectedOrder.whatsapp_confirm_status === "pending_whatsapp"
-                    ? "bg-amber-50/80 border-amber-300"
-                    : (selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled")
+                  (selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled" || selectedOrder.status === "Cancelled")
                     ? "bg-rose-50/80 border-rose-300"
+                    : selectedOrder.whatsapp_confirm_status === "pending_whatsapp"
+                    ? "bg-amber-50/80 border-amber-300"
                     : "bg-emerald-50/80 border-emerald-300"
                 }`}
               >
@@ -1616,17 +1629,17 @@ function AdminOrdersContent() {
                   <div className="flex items-start gap-3">
                     <div
                       className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
-                        selectedOrder.whatsapp_confirm_status === "pending_whatsapp"
-                          ? "bg-amber-100 text-amber-700"
-                          : (selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled")
+                        (selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled" || selectedOrder.status === "Cancelled")
                           ? "bg-rose-100 text-rose-700"
+                          : selectedOrder.whatsapp_confirm_status === "pending_whatsapp"
+                          ? "bg-amber-100 text-amber-700"
                           : "bg-emerald-100 text-emerald-700"
                       }`}
                     >
-                      {selectedOrder.whatsapp_confirm_status === "pending_whatsapp" ? (
-                        <Clock className="w-5 h-5 stroke-[2.2]" />
-                      ) : (selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled") ? (
+                      {(selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled" || selectedOrder.status === "Cancelled") ? (
                         <X className="w-5 h-5 stroke-[2.2]" />
+                      ) : selectedOrder.whatsapp_confirm_status === "pending_whatsapp" ? (
+                        <Clock className="w-5 h-5 stroke-[2.2]" />
                       ) : (
                         <CheckCircle2 className="w-5 h-5 stroke-[2.2]" />
                       )}
@@ -1636,13 +1649,13 @@ function AdminOrdersContent() {
                         <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                           WhatsApp Status:
                         </span>
-                        {selectedOrder.whatsapp_confirm_status === "pending_whatsapp" ? (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-200 text-amber-900 animate-pulse">
-                            Awaiting Customer Confirmation
-                          </span>
-                        ) : (selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled") ? (
+                        {(selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled" || selectedOrder.status === "Cancelled") ? (
                           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-200 text-rose-900">
                             Order Cancelled
+                          </span>
+                        ) : selectedOrder.whatsapp_confirm_status === "pending_whatsapp" ? (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-200 text-amber-900 animate-pulse">
+                            Awaiting Customer Confirmation
                           </span>
                         ) : (
                           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-200 text-emerald-900">
@@ -1651,10 +1664,10 @@ function AdminOrdersContent() {
                         )}
                       </div>
                       <p className="text-[12px] text-slate-600 mt-1">
-                        {selectedOrder.whatsapp_confirm_status === "pending_whatsapp"
+                        {(selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled" || selectedOrder.status === "Cancelled")
+                          ? "Order is cancelled before dispatch. Inventory was restocked and customer received cancellation notice."
+                          : selectedOrder.whatsapp_confirm_status === "pending_whatsapp"
                           ? `Interactive message with Confirm & Cancel buttons was sent to ${selectedOrder.customer_phone || "customer"}. Awaiting customer button tap.`
-                          : (selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled")
-                          ? "Order is cancelled. Customer received standard cancellation notice."
                           : "Order verified and confirmed. Standard confirmation template dispatched to customer WhatsApp."}
                       </p>
                     </div>

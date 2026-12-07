@@ -539,21 +539,6 @@ export async function cancelWhatsAppOrder(
     ord.whatsapp_confirm_status = "cancelled";
     ord.whatsapp_token_used = true;
     ord.order_status = "cancelled";
-
-    // Restock inventory
-    if (ord.items && ord.items.length > 0) {
-      try {
-        await restockInventory(
-          ord.items.map((it) => ({
-            product_id: it.product_id,
-            name: it.name,
-            quantity: it.quantity,
-          }))
-        );
-      } catch (restockErr) {
-        console.warn("Restock error on WhatsApp cancel:", restockErr);
-      }
-    }
   } else {
     const erpOrd = await getOrderById(norm);
     if (erpOrd && !opts?.isDirectCustomerCancel && (erpOrd.whatsapp_token_used || erpOrd.whatsapp_confirm_status === "cancelled")) {
@@ -566,8 +551,9 @@ export async function cancelWhatsAppOrder(
   }
 
   const targetId = ord?.id || norm;
+  let erpUpdated: any = null;
   try {
-    await updateERPOrder(targetId, {
+    erpUpdated = await updateERPOrder(targetId, {
       delivery_status: "Cancelled" as any,
       status: "Cancelled",
       whatsapp_confirm_status: "cancelled",
@@ -575,6 +561,21 @@ export async function cancelWhatsAppOrder(
     });
   } catch (e) {
     console.warn("ERP cancel update error:", e);
+  }
+
+  // Fallback restock only if ERP record didn't exist to handle restocking
+  if (!erpUpdated && ord?.items && ord.items.length > 0) {
+    try {
+      await restockInventory(
+        ord.items.map((it) => ({
+          product_id: it.product_id,
+          name: it.name,
+          quantity: it.quantity,
+        }))
+      );
+    } catch (restockErr) {
+      console.warn("Restock error on WhatsApp cancel:", restockErr);
+    }
   }
 
   // Update Cloudflare D1 immediately

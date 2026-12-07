@@ -45,6 +45,12 @@ function OrdersPageContent() {
   const [cancellingOrderId, setCancellingOrderId] = useState<string | null>(null);
   const [cancelPromptId, setCancelPromptId] = useState<string | null>(null);
   const [cancelSuccessMsg, setCancelSuccessMsg] = useState<string | null>(null);
+  const [orderAlert, setOrderAlert] = useState<{
+    title: string;
+    message: string;
+    orderId?: string;
+    type: "dispatched" | "error";
+  } | null>(null);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [autoConfirmedOrderId, setAutoConfirmedOrderId] = useState<string | null>(null);
@@ -116,8 +122,45 @@ function OrdersPageContent() {
       );
       if (targetOrd) {
         cancelPromptHandledRef.current = cancelPromptParam;
-        if (targetOrd.order_status === "cancelled" || targetOrd.whatsapp_confirm_status === "cancelled") {
+        const stList = [
+          targetOrd.order_status,
+          (targetOrd as any).delivery_status,
+          (targetOrd as any).status,
+        ].map((s) => String(s || "").trim().toLowerCase());
+        const isAlreadyCancelled =
+          stList.includes("cancelled") || targetOrd.whatsapp_confirm_status === "cancelled";
+        const isAlreadyDispatched = stList.some((s) =>
+          [
+            "shipped",
+            "dispatched",
+            "in transit",
+            "out for delivery",
+            "picked up",
+            "delivered",
+            "rto initiated",
+            "rto in transit",
+            "rto delivered",
+            "returned",
+            "ndr",
+          ].includes(s)
+        );
+
+        if (isAlreadyCancelled) {
           // If the target order is already cancelled, clear the parameter from URL so it doesn't linger
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.delete("cancelPrompt");
+            url.searchParams.delete("cancel");
+            window.history.replaceState({}, "", url.pathname + (url.search ? url.search : ""));
+          } catch {}
+        } else if (isAlreadyDispatched) {
+          setOrderAlert({
+            title: "Order Already Dispatched",
+            message:
+              "This order has already been dispatched with our courier partner and can no longer be cancelled online.",
+            orderId: targetOrd.id,
+            type: "dispatched",
+          });
           try {
             const url = new URL(window.location.href);
             url.searchParams.delete("cancelPrompt");
@@ -418,10 +461,24 @@ function OrdersPageContent() {
           window.history.replaceState({}, "", url.pathname + (url.search ? url.search : ""));
         } catch {}
       } else {
-        alert(data.error || "Failed to cancel order.");
+        setCancelPromptId(null);
+        const isDispatchedErr =
+          data.code === "ALREADY_DISPATCHED" ||
+          (data.error || "").toLowerCase().includes("dispatch");
+        setOrderAlert({
+          title: isDispatchedErr ? "Order Already Dispatched" : "Unable to Cancel Order",
+          message: data.error || "Failed to cancel order.",
+          orderId,
+          type: isDispatchedErr ? "dispatched" : "error",
+        });
       }
     } catch (e: any) {
-      alert(e.message || "Network error while cancelling order.");
+      setOrderAlert({
+        title: "Connection Issue",
+        message: e.message || "Network error while cancelling order. Please try again.",
+        orderId,
+        type: "error",
+      });
     } finally {
       setCancellingOrderId(null);
     }
@@ -645,8 +702,8 @@ function OrdersPageContent() {
                 ((ord as any).delivery_status || "").toLowerCase() === "delivered";
 
               const isShipped =
-                ["shipped", "in transit", "out for delivery"].includes((ord.order_status || "").toLowerCase()) ||
-                ["shipped", "in transit", "out for delivery"].includes(((ord as any).delivery_status || "").toLowerCase());
+                ["shipped", "dispatched", "in transit", "out for delivery", "picked up", "rto initiated", "rto in transit", "rto delivered", "returned", "ndr"].includes((ord.order_status || "").toLowerCase()) ||
+                ["shipped", "dispatched", "in transit", "out for delivery", "picked up", "rto initiated", "rto in transit", "rto delivered", "returned", "ndr"].includes(((ord as any).delivery_status || "").toLowerCase());
 
               // Safely extract items whether array or string
               let rawItems: any[] = [];
@@ -1465,6 +1522,120 @@ function OrdersPageContent() {
                     </>
                   )}
                 </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Custom Vittal Lifestyle Branded Alert Notification Modal */}
+      {orderAlert && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150"
+          onClick={() => setOrderAlert(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="vittal-order-alert-title"
+        >
+          <div
+            className="bg-white rounded-3xl max-w-md w-full border border-neutral-200/90 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {orderAlert.type === "dispatched" ? (
+              <div className="bg-gradient-to-r from-[#0A2E22] via-[#0B221A] to-[#0A2E22] px-6 py-5 text-white relative overflow-hidden">
+                <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-[#0B5D44]/40 blur-xl pointer-events-none" />
+                <div className="flex items-start justify-between gap-3 relative z-10">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-2xl bg-[#0B5D44]/60 border border-[#34D399]/35 flex items-center justify-center text-[#6EE7B7] shrink-0 shadow-inner">
+                      <Truck className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/10 text-[#A7F3D0] border border-white/15 mb-1">
+                        Shipment In Progress
+                      </span>
+                      <h3 id="vittal-order-alert-title" className="text-base sm:text-lg font-bold tracking-tight text-white">
+                        {orderAlert.title}
+                      </h3>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setOrderAlert(null)}
+                    className="p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                    aria-label="Close alert"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-rose-50/90 border-b border-rose-100 px-6 py-5 relative">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-2xl bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
+                      <AlertTriangle className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <span className="inline-flex items-center text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200 mb-1">
+                        Order Notice
+                      </span>
+                      <h3 id="vittal-order-alert-title" className="text-base sm:text-lg font-bold tracking-tight text-rose-950">
+                        {orderAlert.title}
+                      </h3>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setOrderAlert(null)}
+                    className="p-1.5 rounded-full text-rose-500 hover:text-rose-800 hover:bg-rose-100 transition-colors cursor-pointer"
+                    aria-label="Close alert"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="p-6 space-y-4">
+              {orderAlert.orderId && (
+                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-neutral-50 border border-neutral-200/80">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                    Order Reference
+                  </span>
+                  <span className="font-mono text-xs font-bold text-neutral-900">
+                    {orderAlert.orderId}
+                  </span>
+                </div>
+              )}
+
+              <p className="text-sm text-neutral-700 leading-relaxed font-medium">
+                {orderAlert.message}
+              </p>
+
+              {orderAlert.type === "dispatched" && (
+                <div className="p-3.5 rounded-2xl bg-[#F0F8E6] border border-[#78B928]/30 text-[12px] text-[#0C1412] leading-relaxed">
+                  Once your package is handed over to our courier partner, online cancellation is locked. You can track real-time transit updates below.
+                </div>
+              )}
+
+              <div className="pt-2 flex flex-col-reverse sm:flex-row items-center justify-end gap-2.5">
+                {orderAlert.type === "dispatched" && orderAlert.orderId && (
+                  <Link
+                    href={`/order-tracking?query=${encodeURIComponent(orderAlert.orderId)}`}
+                    onClick={() => setOrderAlert(null)}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-bold text-[#0B5D44] bg-[#E6F4EF] hover:bg-[#d5ece4] border border-[#0B5D44]/20 transition-colors"
+                  >
+                    <Truck className="w-3.5 h-3.5" />
+                    <span>Track Package</span>
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setOrderAlert(null)}
+                  className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#0B5D44] hover:bg-[#0A2E22] shadow-sm transition-all cursor-pointer"
+                >
+                  Got It
+                </button>
               </div>
             </div>
           </div>

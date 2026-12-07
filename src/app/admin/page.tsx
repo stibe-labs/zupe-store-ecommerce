@@ -171,6 +171,7 @@ export default function AdminDashboardPage() {
   const [kpis, setKpis] = useState<{
     totalOrders: number;
     confirmedOrders: number;
+    cancelledOrders?: number;
     pendingWhatsAppOrders?: number;
     shippedOrders: number;
     deliveredOrders: number;
@@ -192,6 +193,7 @@ export default function AdminDashboardPage() {
   }>({
     totalOrders: 0,
     confirmedOrders: 0,
+    cancelledOrders: 0,
     pendingWhatsAppOrders: 0,
     shippedOrders: 0,
     deliveredOrders: 0,
@@ -470,8 +472,15 @@ export default function AdminDashboardPage() {
               <p className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
                 <AnimatedCounter value={kpis.totalOrders} />
               </p>
-              <span className="text-[11px] text-[#0B5D44] font-semibold flex items-center mt-1">
-                <ShoppingBag className="w-3 h-3 mr-1" /> 100% Volume
+              <span className="text-[11px] text-[#0B5D44] font-semibold flex items-center gap-1.5 mt-1 flex-wrap">
+                <span className="inline-flex items-center">
+                  <ShoppingBag className="w-3 h-3 mr-1" /> 100% Volume
+                </span>
+                {(kpis.cancelledOrders ?? 0) > 0 && (
+                  <span className="text-rose-600 font-bold">
+                    • {kpis.cancelledOrders} Cancelled
+                  </span>
+                )}
               </span>
             </div>
 
@@ -961,7 +970,16 @@ export default function AdminDashboardPage() {
                         </span>
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
-                        {ord.whatsapp_confirm_status === "pending_whatsapp" ? (
+                        {(ord.whatsapp_confirm_status === "cancelled" || ord.delivery_status === "Cancelled" || ord.status === "Cancelled") ? (
+                          <div>
+                            <p className="font-semibold text-rose-600 text-xs">Cancelled</p>
+                            <p className="text-[11px] text-slate-400">
+                              {ord.shiprocket_awb && ord.shiprocket_awb.trim() !== ""
+                                ? ord.shiprocket_awb
+                                : "Before Dispatch"}
+                            </p>
+                          </div>
+                        ) : ord.whatsapp_confirm_status === "pending_whatsapp" ? (
                           <div>
                             <p className="font-semibold text-amber-700 text-xs">Awaiting Confirmation</p>
                             <p className="text-[11px] text-slate-400">AWB generated on verify</p>
@@ -982,13 +1000,13 @@ export default function AdminDashboardPage() {
                         )}
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
-                        {ord.whatsapp_confirm_status === "pending_whatsapp" ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
-                            <Clock className="w-3 h-3 text-amber-600" /> Awaiting WA
-                          </span>
-                        ) : (ord.whatsapp_confirm_status === "cancelled" || ord.delivery_status === "Cancelled" || ord.status === "Cancelled") ? (
+                        {(ord.whatsapp_confirm_status === "cancelled" || ord.delivery_status === "Cancelled" || ord.status === "Cancelled") ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
                             <span className="w-1.5 h-1.5 rounded-full bg-rose-600" /> Cancelled
+                          </span>
+                        ) : ord.whatsapp_confirm_status === "pending_whatsapp" ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+                            <Clock className="w-3 h-3 text-amber-600" /> Awaiting WA
                           </span>
                         ) : ord.delivery_status === "Delivered" ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">

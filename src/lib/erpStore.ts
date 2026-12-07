@@ -1279,8 +1279,12 @@ export async function updateERPOrder(
   );
 
   let targetOrder: ERPOrder | null = null;
+  let wasAlreadyCancelled = false;
+  let wasAlreadyRTODelivered = false;
   if (index >= 0) {
     const existing = inMemoryERPOrders[index];
+    wasAlreadyCancelled = isOrderCancelled(existing);
+    wasAlreadyRTODelivered = existing.delivery_status === "RTO Delivered";
     const merged: ERPOrder = {
       ...existing,
       ...updates,
@@ -1339,6 +1343,8 @@ export async function updateERPOrder(
           ...row,
           items: Array.isArray(items) ? items : [],
         };
+        wasAlreadyCancelled = isOrderCancelled(existing);
+        wasAlreadyRTODelivered = existing.delivery_status === "RTO Delivered";
         const merged: ERPOrder = {
           ...existing,
           ...updates,
@@ -1408,6 +1414,10 @@ export async function updateERPOrder(
     if (updates.status !== undefined) {
       fieldsToUpdate.push("status = ?");
       values.push(updates.status);
+    }
+    if (updates.status === "Cancelled" || updates.delivery_status === "Cancelled") {
+      fieldsToUpdate.push("order_status = ?");
+      values.push("cancelled");
     }
     if (updates.courier_partner !== undefined) {
       fieldsToUpdate.push("courier_partner = ?");
@@ -1514,11 +1524,17 @@ export async function updateERPOrder(
     } catch {}
   }
 
-  // Restock inventory if order was cancelled or returned via RTO
+  // Restock inventory only on first transition into Cancelled or RTO Delivered
+  const transitioningToCancelled =
+    (updates.status === "Cancelled" || updates.delivery_status === "Cancelled") &&
+    !wasAlreadyCancelled;
+  const transitioningToRTODelivered =
+    updates.delivery_status === "RTO Delivered" && !wasAlreadyRTODelivered;
+
   if (
     targetOrder &&
     targetOrder.items &&
-    (updates.status === "Cancelled" || updates.delivery_status === "RTO Delivered")
+    (transitioningToCancelled || transitioningToRTODelivered)
   ) {
     try {
       await restockInventory(
@@ -1589,6 +1605,7 @@ export async function getDashboardKPIs(
 
   const totalOrders = orders.length;
   const confirmedOrders = orders.filter(isOrderConfirmed).length;
+  const cancelledOrders = orders.filter(isOrderCancelled).length;
   const shippedOrders = orders.filter(isOrderShipped).length;
   const deliveredOrdList = orders.filter(isOrderDelivered);
   const deliveredOrders = deliveredOrdList.length;
@@ -1745,6 +1762,7 @@ export async function getDashboardKPIs(
   return {
     totalOrders,
     confirmedOrders,
+    cancelledOrders,
     pendingWhatsAppOrders,
     shippedOrders,
     deliveredOrders,

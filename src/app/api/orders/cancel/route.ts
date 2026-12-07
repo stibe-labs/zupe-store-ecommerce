@@ -19,31 +19,53 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const ord = getStorefrontOrderById(orderId) || (await getOrderById(orderId));
+    const ord = (await getOrderById(orderId)) || getStorefrontOrderById(orderId);
+    const resolvedOrderId = (ord as any)?.id || orderId;
+    const displayOrderId = (ord as any)?.shopify_order_id || resolvedOrderId;
+
     if (ord) {
-      const currentStatus = ((ord as any).order_status || (ord as any).delivery_status || "").toLowerCase();
-      if (currentStatus === "delivered" || currentStatus === "shipped") {
+      const statusFields = [
+        (ord as any).order_status,
+        (ord as any).delivery_status,
+        (ord as any).status,
+      ].map((s) => String(s || "").trim().toLowerCase());
+      const waStatus = String((ord as any).whatsapp_confirm_status || "").trim().toLowerCase();
+
+      if (statusFields.includes("cancelled") || waStatus === "cancelled") {
         return NextResponse.json(
-          { success: false, error: "This order has already been dispatched and cannot be cancelled online." },
+          { success: false, code: "ALREADY_CANCELLED", error: "This order is already cancelled." },
           { status: 400 }
         );
       }
-      if (currentStatus === "cancelled") {
+
+      const DISPATCHED_STATUSES = new Set([
+        "shipped",
+        "dispatched",
+        "in transit",
+        "out for delivery",
+        "picked up",
+        "delivered",
+        "rto initiated",
+        "rto in transit",
+        "rto delivered",
+        "returned",
+        "ndr",
+      ]);
+
+      if (statusFields.some((s) => DISPATCHED_STATUSES.has(s))) {
         return NextResponse.json(
-          { success: false, error: "This order is already cancelled." },
-          { status: 400 }
-        );
-      }
-      if ((ord as any).whatsapp_confirm_status === "confirmed") {
-        return NextResponse.json(
-          { success: false, error: "This order has already been confirmed and is being processed for dispatch." },
+          {
+            success: false,
+            code: "ALREADY_DISPATCHED",
+            error: "This order has already been dispatched and can no longer be cancelled online.",
+          },
           { status: 400 }
         );
       }
     }
 
-    // Cancel order and restock inventory
-    const result = await cancelWhatsAppOrder(orderId, {
+    // Cancel order and update storefront/ERP/D1 status (restocks inventory once)
+    await cancelWhatsAppOrder(resolvedOrderId, {
       isDirectCustomerCancel: true,
       reason: reason || "Customer requested cancellation from My Orders page",
     });
@@ -141,18 +163,19 @@ export async function POST(req: NextRequest) {
       };
 
       // 2. Update status to Refunded in stores and D1
-      updateStorefrontOrder(orderId, {
+      updateStorefrontOrder(resolvedOrderId, {
         payment_status: "refunded" as any,
         order_status: "cancelled",
         whatsapp_confirm_status: "cancelled",
       });
 
       try {
-        await updateERPOrder(orderId, {
+        await updateERPOrder(resolvedOrderId, {
           payment_status: "Refunded",
           status: "Cancelled",
           delivery_status: "Cancelled" as any,
           whatsapp_confirm_status: "cancelled",
+          whatsapp_token_used: true,
           remittance_status: "Settled",
         });
       } catch (erpErr) {
@@ -164,9 +187,16 @@ export async function POST(req: NextRequest) {
         await executeD1Query(
           `UPDATE orders
            SET payment_status = 'Refunded',
-               status = 'Cancelled'
+               remittance_status = 'Settled',
+               status = 'Cancelled',
+               delivery_status = 'Cancelled',
+               order_status = 'cancelled',
+               whatsapp_confirm_status = 'cancelled',
+               whatsapp_token_used = 1,
+               net_profit = 0,
+               updated_at = CURRENT_TIMESTAMP
            WHERE id = ? OR shopify_order_id = ?`,
-          [orderId, orderId]
+          [resolvedOrderId, resolvedOrderId]
         );
       } catch (d1Err) {
         console.warn("D1 update error on refund:", d1Err);
@@ -176,7 +206,7 @@ export async function POST(req: NextRequest) {
       if (custEmail) {
         try {
           await sendOrderCancellationEmail({
-            orderId,
+            orderId: displayOrderId,
             customerName: custName,
             customerEmail: custEmail,
             totalAmount,
@@ -196,7 +226,7 @@ export async function POST(req: NextRequest) {
           await sendOrderCancellationRefundWhatsApp({
             customerName: custName,
             customerPhone: custPhone,
-            orderId,
+            orderId: displayOrderId,
             refundAmount: totalAmount,
             refundId,
             isPrepaid: true,
@@ -208,16 +238,17 @@ export async function POST(req: NextRequest) {
       }
     } else {
       // Cash on Delivery cancellation - Update stores and D1 immediately everywhere
-      updateStorefrontOrder(orderId, {
+      updateStorefrontOrder(resolvedOrderId, {
         order_status: "cancelled",
         whatsapp_confirm_status: "cancelled",
       });
 
       try {
-        await updateERPOrder(orderId, {
+        await updateERPOrder(resolvedOrderId, {
           status: "Cancelled",
           delivery_status: "Cancelled" as any,
           whatsapp_confirm_status: "cancelled",
+          whatsapp_token_used: true,
         });
       } catch (erpErr) {
         console.warn("ERP update error on COD cancel:", erpErr);
@@ -231,38 +262,20 @@ export async function POST(req: NextRequest) {
                delivery_status = 'Cancelled',
                order_status = 'cancelled',
                whatsapp_confirm_status = 'cancelled',
+               whatsapp_token_used = 1,
+               net_profit = 0,
                updated_at = CURRENT_TIMESTAMP
            WHERE id = ? OR shopify_order_id = ?`,
-          [orderId, orderId]
+          [resolvedOrderId, resolvedOrderId]
         );
       } catch (d1Err) {
         console.warn("D1 update error on COD cancel:", d1Err);
       }
 
-      // Restock inventory for cancelled COD items
-      try {
-        let cancelItems = (ord as any)?.items;
-        if (typeof cancelItems === "string") {
-          try { cancelItems = JSON.parse(cancelItems); } catch { cancelItems = []; }
-        }
-        if (Array.isArray(cancelItems) && cancelItems.length > 0) {
-          const { restockInventory } = await import("@/lib/inventoryService");
-          await restockInventory(
-            cancelItems.map((it: any) => ({
-              product_id: it.product_id,
-              name: it.name || it.product_name,
-              quantity: Number(it.quantity || 1),
-            }))
-          );
-        }
-      } catch (restockErr) {
-        console.warn("Restock error on COD cancel:", restockErr);
-      }
-
       if (custEmail) {
         try {
           await sendOrderCancellationEmail({
-            orderId,
+            orderId: displayOrderId,
             customerName: custName,
             customerEmail: custEmail,
             totalAmount: Number((ord as any)?.total_amount || 0),
@@ -279,7 +292,7 @@ export async function POST(req: NextRequest) {
           await sendOrderCancellationRefundWhatsApp({
             customerName: custName,
             customerPhone: custPhone,
-            orderId,
+            orderId: displayOrderId,
             isPrepaid: false,
             reason: reason || "Cancelled by Customer",
           }).catch((e) => console.warn("WhatsApp COD cancel alert error:", e));
@@ -289,7 +302,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const cleanOrderId = orderId.startsWith("#") ? orderId : `#${orderId}`;
+    const cleanOrderId = displayOrderId.startsWith("#") ? displayOrderId : `#${displayOrderId}`;
     const message = refundInfo
       ? `Order ${cleanOrderId} was cancelled. Full refund of ₹${refundInfo.amount} has been initiated to your original payment method (Ref: ${refundInfo.id}). Expected credit: UPI within 2-4 hours, Cards/Netbanking within 2-4 business days.`
       : `Order ${cleanOrderId} was successfully cancelled. Your doorstep Cash on Delivery payment is cancelled.`;
@@ -297,7 +310,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       message,
-      orderId,
+      orderId: resolvedOrderId,
+      displayOrderId: cleanOrderId,
       refund: refundInfo,
     });
   } catch (err: any) {
