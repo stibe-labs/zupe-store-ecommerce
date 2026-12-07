@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/config/siteConfig";
+import { CourierPartnerLogos } from "@/components/CourierPartnerLogos";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   Search,
@@ -1362,16 +1363,7 @@ function OrderTrackingContent() {
                       We partner with India&apos;s leading logistics networks to guarantee timely and insured delivery.
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                    {["Delhivery Air", "Blue Dart Express", "DTDC Courier", "Shadowfax", "Xpressbees", "India Post Speed"].map((courier) => (
-                      <span
-                        key={courier}
-                        className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs border border-slate-200/80 transition-colors"
-                      >
-                        {courier}
-                      </span>
-                    ))}
-                  </div>
+                  <CourierPartnerLogos />
                 </div>
               </div>
 
