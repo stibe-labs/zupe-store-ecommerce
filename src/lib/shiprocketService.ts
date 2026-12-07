@@ -2,6 +2,7 @@ import { executeD1Query } from "@/lib/d1";
 import { getSettings, ERPOrder } from "@/lib/erpStore";
 import { OrderRecord } from "@/lib/orderStore";
 import { isIndiaPostShipment } from "@/lib/couriers";
+import { roundCurrency } from "@/lib/currency";
 
 export interface ShiprocketAWBResult {
   success: boolean;
@@ -1211,7 +1212,7 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
         const shipCost = updates.shipping_cost ?? (Number(targetOrder.shipping_cost) || 0);
         const rtoCharge = targetOrder.rto_shipping_charge || 65;
         const adSpend = targetOrder.ad_spend_attributed || 0;
-        updates.net_profit = 0 - shipCost - rtoCharge - adSpend + creditAmount;
+        updates.net_profit = roundCurrency(0 - shipCost - rtoCharge - adSpend + creditAmount);
       } catch (creditErr) {
         console.warn("Failed to automatically add RTO credit:", creditErr);
       }

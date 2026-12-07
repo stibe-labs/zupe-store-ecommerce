@@ -5,6 +5,7 @@ import {
   getOrderPaymentBreakdown,
   isCodPaymentMethod,
 } from "@/lib/payments";
+import { roundCurrency } from "@/lib/currency";
 
 export interface Supplier {
   id: string;
@@ -1042,7 +1043,7 @@ export async function getERPOrders(filters?: {
           (row as any).order_status === "cancelled" ||
           row.whatsapp_confirm_status === "cancelled";
 
-        const netProfit = isCancelled ? 0 : Number(row.net_profit || 0);
+        const netProfit = isCancelled ? 0 : roundCurrency(row.net_profit || 0);
 
         return {
           ...row,
@@ -1136,7 +1137,7 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
   const adSpend = orderData.ad_spend_attributed !== undefined
     ? Number(orderData.ad_spend_attributed)
     : Math.round(total * 0.15);
-  const netProfit = total - prodCost - shipCost - rtoCharge - adSpend;
+  const netProfit = roundCurrency(total - prodCost - shipCost - rtoCharge - adSpend);
   const paymentMethod = orderData.payment_method || "COD";
   const isCodOrder = isCodPaymentMethod(paymentMethod);
 
@@ -1349,14 +1350,14 @@ export async function updateERPOrder(
       merged.whatsapp_confirm_status === "cancelled";
 
     if (isDelivered) {
-      merged.net_profit = total - prodCost - shipCost - adSpend;
+      merged.net_profit = roundCurrency(total - prodCost - shipCost - adSpend);
     } else if (isRTO) {
       // Realized formula: Revenue is 0, product cost is recovered via supplier credit
-      merged.net_profit = 0 - shipCost - rtoCharge - adSpend;
+      merged.net_profit = roundCurrency(0 - shipCost - rtoCharge - adSpend);
     } else if (isCancelled) {
       merged.net_profit = 0;
     } else {
-      merged.net_profit = total - prodCost - shipCost - adSpend;
+      merged.net_profit = roundCurrency(total - prodCost - shipCost - adSpend);
     }
 
     inMemoryERPOrders[index] = merged;
@@ -1401,13 +1402,13 @@ export async function updateERPOrder(
           merged.whatsapp_confirm_status === "cancelled";
 
         if (isDelivered) {
-          merged.net_profit = total - prodCost - shipCost - adSpend;
+          merged.net_profit = roundCurrency(total - prodCost - shipCost - adSpend);
         } else if (isRTO) {
-          merged.net_profit = 0 - shipCost - rtoCharge - adSpend;
+          merged.net_profit = roundCurrency(0 - shipCost - rtoCharge - adSpend);
         } else if (isCancelled) {
           merged.net_profit = 0;
         } else {
-          merged.net_profit = total - prodCost - shipCost - adSpend;
+          merged.net_profit = roundCurrency(total - prodCost - shipCost - adSpend);
         }
 
         inMemoryERPOrders.unshift(merged);
@@ -1966,24 +1967,28 @@ export async function getDashboardKPIs(
     deliveredOrders,
     ndrOrders,
     rtoOrders,
-    totalSales,
-    productCosts,
-    shippingCosts,
-    rtoCharges,
-    adSpend,
-    otherExpenses,
-    grossProfit,
-    netProfit,
+    totalSales: roundCurrency(totalSales),
+    productCosts: roundCurrency(productCosts),
+    shippingCosts: roundCurrency(shippingCosts),
+    rtoCharges: roundCurrency(rtoCharges),
+    adSpend: roundCurrency(adSpend),
+    otherExpenses: roundCurrency(otherExpenses),
+    grossProfit: roundCurrency(grossProfit),
+    netProfit: roundCurrency(netProfit),
     profitMargin: Number(profitMargin.toFixed(1)),
     rtoPercentage: Number(rtoPercentage.toFixed(1)),
-    pendingCODRemittance,
-    totalRTOBalance,
-    cashInflow,
-    cashOutflow,
-    netCashFlow,
-    prepaidSettled,
-    codRemitted,
-    chartData: chartPoints,
+    pendingCODRemittance: roundCurrency(pendingCODRemittance),
+    totalRTOBalance: roundCurrency(totalRTOBalance),
+    cashInflow: roundCurrency(cashInflow),
+    cashOutflow: roundCurrency(cashOutflow),
+    netCashFlow: roundCurrency(netCashFlow),
+    prepaidSettled: roundCurrency(prepaidSettled),
+    codRemitted: roundCurrency(codRemitted),
+    chartData: chartPoints.map((pt) => ({
+      ...pt,
+      sales: roundCurrency(pt.sales),
+      netProfit: roundCurrency(pt.netProfit),
+    })),
   };
 }
 

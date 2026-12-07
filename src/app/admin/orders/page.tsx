@@ -39,6 +39,7 @@ import {
 } from "lucide-react";
 import { ERPOrder } from "@/lib/erpStore";
 import { COURIER_PARTNERS } from "@/lib/couriers";
+import { formatINR, formatSignedINR, roundCurrency } from "@/lib/currency";
 
 function AdminOrdersContent() {
   const searchParams = useSearchParams();
@@ -948,10 +949,10 @@ function AdminOrdersContent() {
       `"${o.created_at}"`,
       `"${o.customer_name}"`,
       `"${o.customer_phone || ""}"`,
-      o.total_amount,
-      o.product_cost,
-      o.shipping_cost,
-      o.net_profit,
+      roundCurrency(o.total_amount),
+      roundCurrency(o.product_cost),
+      roundCurrency(o.shipping_cost),
+      roundCurrency(o.net_profit),
       `"${o.payment_method}"`,
       `"${o.courier_partner || ""}"`,
       `"${o.shiprocket_awb || ""}"`,
@@ -1298,7 +1299,7 @@ function AdminOrdersContent() {
                           </span>
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span className="font-bold text-slate-900">₹{ord.total_amount}</span>
+                          <span className="font-bold text-slate-900">₹{formatINR(ord.total_amount)}</span>
                           {(() => {
                             const pm = (ord.payment_method || "").toLowerCase();
                             const isCodRow = pm.includes("cash on delivery") || pm === "cod" || pm.includes("partial");
@@ -1307,20 +1308,20 @@ function AdminOrdersContent() {
                             const adv = Number((ord as any).advance_paid) || defFee;
                             return (
                               <span className="block text-[10px] text-amber-700 font-medium">
-                                (₹{adv} COD Advance)
+                                (₹{formatINR(adv)} COD Advance)
                               </span>
                             );
                           })()}
                         </td>
                         <td className="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">
-                          <span>Cost: ₹{ord.product_cost}</span>
+                          <span>Cost: ₹{formatINR(ord.product_cost)}</span>
                           <span className="block text-[11px] text-slate-400">
                             {Boolean(
                               ord.shiprocket_awb &&
                                 !ord.shiprocket_awb.includes("PENDING") &&
                                 !ord.shiprocket_awb.startsWith("SR-AWB-")
                             ) || (Boolean(ord.delivery_status) && ord.delivery_status !== "Processing")
-                              ? `Ship: ₹${ord.shipping_cost || 0}`
+                              ? `Ship: ₹${formatINR(ord.shipping_cost || 0)}`
                               : "Ship: Pending"}
                           </span>
                         </td>
@@ -1410,14 +1411,14 @@ function AdminOrdersContent() {
                               ord.delivery_status === "Cancelled" ||
                               ord.status === "Cancelled" ||
                               ord.whatsapp_confirm_status === "cancelled";
-                            const profit = isCancelled ? 0 : Number(ord.net_profit || 0);
+                            const profit = isCancelled ? 0 : roundCurrency(ord.net_profit || 0);
                             return (
                               <span
                                 className={`font-bold ${
                                   profit >= 0 ? "text-emerald-600" : "text-rose-600"
                                 }`}
                               >
-                                {profit >= 0 ? `+₹${profit}` : `-₹${Math.abs(profit)}`}
+                                {formatSignedINR(profit)}
                               </span>
                             );
                           })()}
@@ -2435,25 +2436,25 @@ function AdminOrdersContent() {
               <div className="space-y-1.5 pt-1 text-xs">
                 <div className="flex justify-between py-1 border-b border-slate-100">
                   <span className="text-slate-500">Selling Price (Revenue):</span>
-                  <span className="font-bold text-slate-900">₹{selectedOrder.total_amount}</span>
+                  <span className="font-bold text-slate-900">₹{formatINR(selectedOrder.total_amount)}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-100">
                   <span className="text-slate-500">Product Supplier Cost (COGS):</span>
-                  <span className="font-semibold text-slate-700">₹{selectedOrder.product_cost}</span>
+                  <span className="font-semibold text-slate-700">₹{formatINR(selectedOrder.product_cost)}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-100">
                   <span className="text-slate-500">Forward Shipping (Shiprocket):</span>
-                  <span className="font-semibold text-slate-700">₹{selectedOrder.shipping_cost}</span>
+                  <span className="font-semibold text-slate-700">₹{formatINR(selectedOrder.shipping_cost)}</span>
                 </div>
                 {selectedOrder.rto_shipping_charge > 0 && (
                   <div className="flex justify-between py-1 border-b border-slate-100">
                     <span className="text-slate-500">Reverse RTO Freight:</span>
-                    <span className="font-semibold text-rose-600">₹{selectedOrder.rto_shipping_charge}</span>
+                    <span className="font-semibold text-rose-600">₹{formatINR(selectedOrder.rto_shipping_charge)}</span>
                   </div>
                 )}
                 <div className="flex justify-between py-1 border-b border-slate-100">
                   <span className="text-slate-500">Attributed Ad Spend (Meta):</span>
-                  <span className="font-semibold text-purple-600">₹{selectedOrder.ad_spend_attributed}</span>
+                  <span className="font-semibold text-purple-600">₹{formatINR(selectedOrder.ad_spend_attributed)}</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-t border-slate-200">
                   <span className="font-bold text-slate-900">Net Profit:</span>
@@ -2462,10 +2463,10 @@ function AdminOrdersContent() {
                       selectedOrder.delivery_status === "Cancelled" ||
                       selectedOrder.status === "Cancelled" ||
                       selectedOrder.whatsapp_confirm_status === "cancelled";
-                    const profit = isCancelled ? 0 : Number(selectedOrder.net_profit || 0);
+                    const profit = isCancelled ? 0 : roundCurrency(selectedOrder.net_profit || 0);
                     return (
                       <span className={`font-black text-base ${profit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
-                        ₹{profit}
+                        {formatSignedINR(profit)}
                       </span>
                     );
                   })()}

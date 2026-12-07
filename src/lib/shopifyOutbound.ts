@@ -1,6 +1,7 @@
 import { executeD1Query } from "@/lib/d1";
 import { getSettings, ERPOrder } from "@/lib/erpStore";
 import { OrderRecord } from "@/lib/orderStore";
+import { roundCurrency } from "@/lib/currency";
 
 export interface ShopifyPushResult {
   success: boolean;
@@ -373,7 +374,7 @@ export async function processShopifyOrder(shopifyOrder: any): Promise<{
   const productCost = Math.round(totalAmount * 0.42);
   const forwardShipping = shippingCharged > 0 ? shippingCharged : 75;
   const adSpendAttributed = Math.round(totalAmount * 0.15);
-  const netProfit = totalAmount - productCost - forwardShipping - adSpendAttributed;
+  const netProfit = roundCurrency(totalAmount - productCost - forwardShipping - adSpendAttributed);
 
   // Status mapping
   let orderStatus = "Processing";

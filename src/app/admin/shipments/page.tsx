@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { ERPOrder } from "@/lib/erpStore";
 import { COURIER_PARTNERS, isIndiaPostShipment } from "@/lib/couriers";
+import { formatINR } from "@/lib/currency";
 
 export default function AdminShipmentsPage() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -612,7 +613,7 @@ export default function AdminShipmentsPage() {
                           if (!item.shipping_cost || Number(item.shipping_cost) <= 0) {
                             return <span className="text-slate-400 font-medium">—</span>;
                           }
-                          return `₹${Number(item.shipping_cost).toLocaleString("en-IN")}`;
+                          return `₹${formatINR(item.shipping_cost)}`;
                         })()}
                       </td>
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">

@@ -29,6 +29,7 @@ import {
   Clock,
 } from "lucide-react";
 import { ERPOrder } from "@/lib/erpStore";
+import { formatINR, formatSignedINR, roundCurrency } from "@/lib/currency";
 
 // ==========================================
 // SMOOTH NUMBER COUNT-UP INTRO ANIMATION
@@ -1009,7 +1010,7 @@ export default function AdminDashboardPage() {
                         )}
                       </td>
                       <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
-                        ₹{ord.total_amount}
+                        ₹{formatINR(ord.total_amount)}
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         {(() => {
@@ -1017,14 +1018,14 @@ export default function AdminDashboardPage() {
                             ord.delivery_status === "Cancelled" ||
                             ord.status === "Cancelled" ||
                             ord.whatsapp_confirm_status === "cancelled";
-                          const profit = isCancelled ? 0 : Number(ord.net_profit || 0);
+                          const profit = isCancelled ? 0 : roundCurrency(ord.net_profit || 0);
                           return (
                             <span
                               className={`font-bold ${
                                 profit >= 0 ? "text-emerald-600" : "text-rose-600"
                               }`}
                             >
-                              {profit >= 0 ? `+₹${profit}` : `-₹${Math.abs(profit)}`}
+                              {formatSignedINR(profit)}
                             </span>
                           );
                         })()}

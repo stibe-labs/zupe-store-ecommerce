@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getERPOrders, getExpenses, getSuppliers, getRTOLedger } from "@/lib/erpStore";
+import { roundCurrency } from "@/lib/currency";
 
 export async function GET(req: NextRequest) {
   try {
@@ -447,12 +448,12 @@ export async function GET(req: NextRequest) {
         product: ord.items?.[0]?.product_name || "Store Item",
         quantity: ord.items?.[0]?.quantity || 1,
         paymentMethod: ord.payment_method || "COD",
-        sellingPrice,
-        cogs,
-        shipping,
-        rtoShipping,
-        adSpend,
-        netProfit,
+        sellingPrice: roundCurrency(sellingPrice),
+        cogs: roundCurrency(cogs),
+        shipping: roundCurrency(shipping),
+        rtoShipping: roundCurrency(rtoShipping),
+        adSpend: roundCurrency(adSpend),
+        netProfit: roundCurrency(netProfit),
         margin,
         deliveryStatus: ord.delivery_status || "Processing",
         status: ord.status,
