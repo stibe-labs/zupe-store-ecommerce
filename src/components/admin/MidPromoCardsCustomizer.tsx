@@ -44,20 +44,20 @@ interface MidPromoCardsCustomizerProps {
 // Curated Background Presets
 const BG_PRESETS = [
   {
-    label: "Vittal Light Sky Gradient (Default Card 1 & 3)",
+    label: "Vittal Soft Airy Sky (Default)",
+    gradient: "linear-gradient(135deg, #FFFFFF 0%, #F4F7FA 55%, #E3F3FC 100%)",
+    theme: "light" as const,
+    textColor: "#061B2B",
+    subtitleColor: "#475569",
+    previewBg: "bg-gradient-to-br from-[#FFFFFF] via-[#F4F7FA] to-[#E3F3FC] border border-slate-200",
+  },
+  {
+    label: "Vittal Pale Grey & Azure",
     gradient: "linear-gradient(135deg, #F4F7FA 0%, #CFEAF9 60%, #5CC9FF 100%)",
     theme: "light" as const,
     textColor: "#061B2B",
     subtitleColor: "#475569",
     previewBg: "bg-gradient-to-br from-[#F4F7FA] via-[#CFEAF9] to-[#5CC9FF] border border-[#CFEAF9]",
-  },
-  {
-    label: "Vittal Pale Grey & Azure (Default Card 2)",
-    gradient: "linear-gradient(135deg, #CFEAF9 0%, #F4F7FA 55%, #5CC9FF 100%)",
-    theme: "light" as const,
-    textColor: "#061B2B",
-    subtitleColor: "#475569",
-    previewBg: "bg-gradient-to-br from-[#CFEAF9] via-[#F4F7FA] to-[#5CC9FF] border border-[#CFEAF9]",
   },
   {
     label: "Vittal Midnight Navy (Dark)",

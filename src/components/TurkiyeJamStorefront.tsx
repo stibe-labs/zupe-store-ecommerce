@@ -164,12 +164,12 @@ const MID_PROMO_CARDS: StorefrontMidPromoCard[] = [
     subtitle: "Earn 20% Back in Rewards",
     theme: "light",
     bgColor: "#F4F7FA",
-    bgGradient: "linear-gradient(135deg, #F4F7FA 0%, #CFEAF9 60%, #5CC9FF 100%)",
+    bgGradient: "linear-gradient(135deg, #FFFFFF 0%, #F4F7FA 55%, #E3F3FC 100%)",
     textColor: "#061B2B",
     subtitleColor: "#475569",
     btnBgColor: "#27AAE1",
     btnTextColor: "#FFFFFF",
-    cardBg: "bg-gradient-to-br from-[#F4F7FA] via-[#CFEAF9] to-[#5CC9FF] border border-[#CFEAF9] text-[#061B2B]",
+    cardBg: "bg-gradient-to-br from-[#FFFFFF] via-[#F4F7FA] to-[#E3F3FC] border border-slate-200/70 text-[#061B2B]",
     ctaText: "Shop Now",
     ctaLink: "/products?category=Speakers",
     ctaType: "button",
@@ -186,10 +186,10 @@ const MID_PROMO_CARDS: StorefrontMidPromoCard[] = [
     priceColor: "#061B2B",
     theme: "light",
     bgColor: "#F4F7FA",
-    bgGradient: "linear-gradient(135deg, #CFEAF9 0%, #F4F7FA 55%, #5CC9FF 100%)",
+    bgGradient: "linear-gradient(135deg, #FFFFFF 0%, #F4F7FA 55%, #E3F3FC 100%)",
     textColor: "#061B2B",
     subtitleColor: "#475569",
-    cardBg: "bg-gradient-to-br from-[#CFEAF9] via-[#F4F7FA] to-[#5CC9FF] border border-[#CFEAF9] text-[#061B2B]",
+    cardBg: "bg-gradient-to-br from-[#FFFFFF] via-[#F4F7FA] to-[#E3F3FC] border border-slate-200/70 text-[#061B2B]",
     ctaLink: "/products?category=Accessories",
     ctaType: "price",
     image: "/vittal/promo-powerbank-nobg.png",
@@ -206,10 +206,10 @@ const MID_PROMO_CARDS: StorefrontMidPromoCard[] = [
     badgeTextColor: "#FFFFFF",
     theme: "light",
     bgColor: "#F4F7FA",
-    bgGradient: "linear-gradient(135deg, #F4F7FA 0%, #CFEAF9 60%, #5CC9FF 100%)",
+    bgGradient: "linear-gradient(135deg, #FFFFFF 0%, #F4F7FA 55%, #E3F3FC 100%)",
     textColor: "#061B2B",
     subtitleColor: "#475569",
-    cardBg: "bg-gradient-to-br from-[#F4F7FA] via-[#CFEAF9] to-[#5CC9FF] border border-[#CFEAF9] text-[#061B2B]",
+    cardBg: "bg-gradient-to-br from-[#FFFFFF] via-[#F4F7FA] to-[#E3F3FC] border border-slate-200/70 text-[#061B2B]",
     ctaLink: "/products?category=Gaming+%26+Accessories",
     ctaType: "badge",
     image: "/vittal/promo-console-nobg.png",
@@ -1356,7 +1356,7 @@ export function VittalDigitalStorefront({
                 style={{
                   background: hasCustomBg ? (card.bgGradient || card.bgColor) : undefined,
                 }}
-                className={`relative rounded-2xl overflow-hidden border border-[#CFEAF9] ${!hasCustomBg ? (card.cardBg || "bg-gradient-to-br from-[#F4F7FA] via-[#CFEAF9] to-[#5CC9FF] text-[#061B2B]") : ""} ${
+                className={`relative rounded-2xl overflow-hidden border border-slate-200/70 ${!hasCustomBg ? (card.cardBg || "bg-gradient-to-br from-[#FFFFFF] via-[#F4F7FA] to-[#E3F3FC] text-[#061B2B]") : ""} ${
                   card.theme === 'dark' ? 'text-white' : 'text-[#061B2B]'
                 } p-6 sm:p-7 flex items-center justify-between gap-4 min-h-[175px] shadow-sm hover:shadow-md transition-all group`}
               >
@@ -1451,7 +1451,7 @@ export function VittalDigitalStorefront({
                     style={{
                       background: hasCustomBg ? (currentCard.bgGradient || currentCard.bgColor) : undefined,
                     }}
-                    className={`relative rounded-2xl overflow-hidden border border-[#CFEAF9] ${!hasCustomBg ? (currentCard.cardBg || "bg-gradient-to-br from-[#F4F7FA] via-[#CFEAF9] to-[#5CC9FF] text-[#061B2B]") : ""} ${
+                    className={`relative rounded-2xl overflow-hidden border border-slate-200/70 ${!hasCustomBg ? (currentCard.cardBg || "bg-gradient-to-br from-[#FFFFFF] via-[#F4F7FA] to-[#E3F3FC] text-[#061B2B]") : ""} ${
                       currentCard.theme === 'dark' ? 'text-white' : 'text-[#061B2B]'
                     } p-5 sm:p-6 flex items-center justify-between gap-3 min-h-[160px] shadow-sm`}
                   >
