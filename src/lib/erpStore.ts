@@ -1415,10 +1415,6 @@ export async function updateERPOrder(
       fieldsToUpdate.push("status = ?");
       values.push(updates.status);
     }
-    if (updates.status === "Cancelled" || updates.delivery_status === "Cancelled") {
-      fieldsToUpdate.push("order_status = ?");
-      values.push("cancelled");
-    }
     if (updates.courier_partner !== undefined) {
       fieldsToUpdate.push("courier_partner = ?");
       values.push(updates.courier_partner);

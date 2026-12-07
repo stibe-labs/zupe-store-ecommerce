@@ -190,11 +190,9 @@ export async function POST(req: NextRequest) {
                remittance_status = 'Settled',
                status = 'Cancelled',
                delivery_status = 'Cancelled',
-               order_status = 'cancelled',
                whatsapp_confirm_status = 'cancelled',
                whatsapp_token_used = 1,
-               net_profit = 0,
-               updated_at = CURRENT_TIMESTAMP
+               net_profit = 0
            WHERE id = ? OR shopify_order_id = ?`,
           [resolvedOrderId, resolvedOrderId]
         );
@@ -260,11 +258,9 @@ export async function POST(req: NextRequest) {
           `UPDATE orders
            SET status = 'Cancelled',
                delivery_status = 'Cancelled',
-               order_status = 'cancelled',
                whatsapp_confirm_status = 'cancelled',
                whatsapp_token_used = 1,
-               net_profit = 0,
-               updated_at = CURRENT_TIMESTAMP
+               net_profit = 0
            WHERE id = ? OR shopify_order_id = ?`,
           [resolvedOrderId, resolvedOrderId]
         );

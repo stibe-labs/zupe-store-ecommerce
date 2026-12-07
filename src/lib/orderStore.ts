@@ -487,10 +487,8 @@ export async function confirmWhatsAppOrder(token: string, orderId: string): Prom
       `UPDATE orders 
        SET whatsapp_confirm_status = 'confirmed',
            whatsapp_token_used = 1,
-           order_status = CASE WHEN order_status IN ('shipped', 'delivered') THEN order_status ELSE 'processing' END,
            delivery_status = CASE WHEN delivery_status IN ('Delivered', 'In Transit') THEN delivery_status ELSE 'Processing' END,
-           status = CASE WHEN status IN ('Delivered', 'In Transit') THEN status ELSE 'Processing' END,
-           updated_at = CURRENT_TIMESTAMP
+           status = CASE WHEN status IN ('Delivered', 'In Transit') THEN status ELSE 'Processing' END
        WHERE id = ? OR shopify_order_id = ? OR whatsapp_confirm_token = ?`,
       [normId, normId, normToken]
     );
@@ -583,12 +581,11 @@ export async function cancelWhatsAppOrder(
     const { executeD1Query } = await import("@/lib/d1");
     await executeD1Query(
       `UPDATE orders 
-       SET order_status = 'cancelled',
-           delivery_status = 'Cancelled',
+       SET delivery_status = 'Cancelled',
            status = 'Cancelled',
            whatsapp_confirm_status = 'cancelled',
            whatsapp_token_used = 1,
-           updated_at = CURRENT_TIMESTAMP
+           net_profit = 0
        WHERE id = ? OR shopify_order_id = ? OR whatsapp_confirm_token = ?`,
       [targetId, targetId, norm]
     );
