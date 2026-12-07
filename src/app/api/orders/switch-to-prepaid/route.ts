@@ -23,37 +23,56 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const qLower = query.toLowerCase();
-    const cleanNoHash = qLower.replace(/^#/, "");
-    const cleanNoOrd = cleanNoHash.replace(/^ord_/, "");
-    const digitsOnly = query.replace(/\D/g, "");
+    const buildCandidate = (raw: string) => {
+      const qLower = raw.toLowerCase();
+      const cleanNoHash = qLower.replace(/^#/, "");
+      const cleanNoOrd = cleanNoHash.replace(/^ord_/, "");
+      const digitsOnly = raw.replace(/\D/g, "");
+      return { qLower, cleanNoHash, cleanNoOrd, digitsOnly };
+    };
+
+    const primary = buildCandidate(query);
+    const candidates = [primary];
+    // Meta WhatsApp template `vittallifestyle_cod_to_prepaid` has a static `1067` prefix
+    // in its URL button before `{{1}}` (producing e.g. `10671548` for order `#1548`).
+    if (/^1067(?:\d{3,}|ord_.+)$/i.test(primary.cleanNoHash)) {
+      candidates.push(buildCandidate(primary.cleanNoHash.slice(4)));
+    }
 
     // 1. Look up in ERP orders
     const erpOrders = await getERPOrders();
-    const matched = erpOrders.find((o) => {
-      const oId = (o.id || "").toLowerCase();
-      const sId = (o.shopify_order_id || "").toLowerCase();
-      const sClean = sId.replace(/^#/, "");
-      const oClean = oId.replace(/^ord_/, "");
-      const phoneDigits = (o.customer_phone || "").replace(/\D/g, "");
+    let matched: (typeof erpOrders)[number] | undefined;
+    for (const c of candidates) {
+      matched = erpOrders.find((o) => {
+        const oId = (o.id || "").toLowerCase();
+        const sId = (o.shopify_order_id || "").toLowerCase();
+        const sClean = sId.replace(/^#/, "");
+        const oClean = oId.replace(/^ord_/, "");
+        const phoneDigits = (o.customer_phone || "").replace(/\D/g, "");
 
-      if (oId === qLower || oClean === cleanNoOrd || oClean === cleanNoHash) return true;
-      if (sId === qLower || sClean === cleanNoHash || sClean === cleanNoOrd) return true;
-      if (digitsOnly.length >= 10 && phoneDigits.includes(digitsOnly.slice(-10))) return true;
-      return false;
-    });
+        if (oId === c.qLower || oClean === c.cleanNoOrd || oClean === c.cleanNoHash) return true;
+        if (sId === c.qLower || sClean === c.cleanNoHash || sClean === c.cleanNoOrd) return true;
+        if (c.digitsOnly.length >= 10 && phoneDigits.includes(c.digitsOnly.slice(-10))) return true;
+        return false;
+      });
+      if (matched) break;
+    }
 
     if (!matched) {
       // 2. Check storefront in-memory orders
       const sfOrders = getOrders();
-      const sfMatched = sfOrders.find((o) => {
-        const oId = (o.id || "").toLowerCase();
-        const oClean = oId.replace(/^ord_/, "");
-        const phoneDigits = (o.customer_phone || "").replace(/\D/g, "");
-        if (oId === qLower || oClean === cleanNoOrd || oClean === cleanNoHash) return true;
-        if (digitsOnly.length >= 10 && phoneDigits.includes(digitsOnly.slice(-10))) return true;
-        return false;
-      });
+      let sfMatched: (typeof sfOrders)[number] | undefined;
+      for (const c of candidates) {
+        sfMatched = sfOrders.find((o) => {
+          const oId = (o.id || "").toLowerCase();
+          const oClean = oId.replace(/^ord_/, "");
+          const phoneDigits = (o.customer_phone || "").replace(/\D/g, "");
+          if (oId === c.qLower || oClean === c.cleanNoOrd || oClean === c.cleanNoHash) return true;
+          if (c.digitsOnly.length >= 10 && phoneDigits.includes(c.digitsOnly.slice(-10))) return true;
+          return false;
+        });
+        if (sfMatched) break;
+      }
 
       if (!sfMatched) {
         return NextResponse.json(
