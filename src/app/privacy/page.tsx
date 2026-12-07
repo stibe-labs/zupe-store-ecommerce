@@ -173,7 +173,7 @@ export default function PrivacyPolicyPage() {
           </p>
           <p>
             To submit a data access or deletion request, please email our privacy desk at{" "}
-            <a href="mailto:support@vittaldigital.com" className="text-[#002D62] font-semibold underline underline-offset-2">
+            <a href="mailto:support@vittaldigital.com" className="text-[#061B2B] font-semibold underline underline-offset-2">
               support@vittaldigital.com
             </a>{" "}
             with the subject line &quot;Data Privacy Request&quot;. We fulfill verified requests within 15 business days.
@@ -198,13 +198,13 @@ export default function PrivacyPolicyPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 flex flex-col justify-between selection:bg-[#002D62] selection:text-white font-sans">
+    <div className="min-h-screen bg-[#F4F7FA] text-slate-800 flex flex-col justify-between selection:bg-[#061B2B] selection:text-white font-sans">
       <Navbar />
 
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-16 w-full">
         {/* Navigation Breadcrumb */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 mb-6">
-          <Link href="/" className="hover:text-[#002D62] transition-colors">
+          <Link href="/" className="hover:text-[#061B2B] transition-colors">
             Home
           </Link>
           <BreadcrumbChevron className="w-3.5 h-3.5 text-slate-400" />
@@ -213,8 +213,8 @@ export default function PrivacyPolicyPage() {
 
         {/* Page Header */}
         <div className="mb-8">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-xs font-semibold text-[#002D62] mb-3 shadow-2xs">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#002D62]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-xs font-semibold text-[#061B2B] mb-3 shadow-2xs">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#061B2B]" />
             <span>Data Protection • RBI &amp; DPDP Compliant</span>
           </div>
 
@@ -237,11 +237,11 @@ export default function PrivacyPolicyPage() {
             return (
               <section key={section.id} className="py-6 first:pt-0 last:pb-0 space-y-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 text-[#002D62] flex items-center justify-center font-semibold text-xs shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 text-[#061B2B] flex items-center justify-center font-semibold text-xs shrink-0">
                     {section.number}
                   </div>
                   <div className="flex items-center gap-2">
-                    <Icon className="w-4 h-4 text-[#002D62]" />
+                    <Icon className="w-4 h-4 text-[#061B2B]" />
                     <h2 className="text-base sm:text-lg font-semibold text-slate-900">
                       {section.title}
                     </h2>
@@ -264,9 +264,9 @@ export default function PrivacyPolicyPage() {
           <div className="flex flex-wrap items-center gap-3">
             <a
               href="mailto:support@vittaldigital.com"
-              className="inline-flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-[#002D62] text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl border border-blue-200 transition-colors"
+              className="inline-flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-[#061B2B] text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl border border-blue-200 transition-colors"
             >
-              <Mail className="w-4 h-4 text-[#002D62]" />
+              <Mail className="w-4 h-4 text-[#061B2B]" />
               support@vittaldigital.com
             </a>
             <a

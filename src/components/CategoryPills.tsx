@@ -191,8 +191,8 @@ export function formatCategoryItems(rawCategories: StoreCategory[]): CategoryIte
         id: c.id,
         name: c.name,
         href: isAll ? "/products" : `/products?category=${encodeURIComponent(c.slug || c.name)}`,
-        bgColor: c.bgColor || (isAll ? "bg-[#EEF2FF]" : "bg-rose-50"),
-        iconColor: c.iconColor || (isAll ? "text-[#3B82F6]" : "text-[#cb0805]"),
+        bgColor: c.bgColor || (isAll ? "bg-[#CFEAF9]/50" : "bg-[#F4F7FA]"),
+        iconColor: c.iconColor || (isAll ? "text-[#27AAE1]" : "text-[#061B2B]"),
         iconShape: shape,
         icon: c.customIcon ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -321,7 +321,7 @@ export function CategoryPills({ initialCategories }: CategoryPillsProps) {
                 {cat.icon}
               </div>
               {/* Category Name Label */}
-              <span className="text-[11px] sm:text-xs font-semibold text-gray-700 group-hover:text-[#cb0805] transition-colors leading-tight">
+              <span className="text-[11px] sm:text-xs font-semibold text-[#171C24] group-hover:text-[#27AAE1] transition-colors leading-tight">
                 {cat.name}
               </span>
             </Link>

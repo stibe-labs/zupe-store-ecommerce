@@ -182,9 +182,9 @@ export function AuthCard({
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-4 sm:mb-5 p-3.5 sm:p-4 rounded-xl bg-blue-50 text-blue-950 border border-blue-200 shadow-sm flex items-start gap-3 relative overflow-hidden"
+          className="mb-4 sm:mb-5 p-3.5 sm:p-4 rounded-xl bg-[#CFEAF9]/50 text-[#061B2B] border border-[#27AAE1]/30 shadow-sm flex items-start gap-3 relative overflow-hidden"
         >
-          <div className="w-7 h-7 rounded-full bg-[#FFBE00] text-slate-950 font-black text-sm flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+          <div className="w-7 h-7 rounded-full bg-[#27AAE1] text-white font-black text-sm flex items-center justify-center shrink-0 shadow-sm mt-0.5">
             !
           </div>
           <div className="flex-1 min-w-0">
@@ -201,14 +201,14 @@ export function AuthCard({
       {/* Main Form Card - Sleek Tech Electronics aesthetic matching Home Page */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xl relative overflow-hidden transition-all duration-300">
         {/* Brand Top Header Banner */}
-        <div className="bg-gradient-to-r from-[#0A2540] via-[#0F172A] to-[#0A2540] px-6 py-4 border-b border-slate-800 relative flex items-center justify-center">
+        <div className="bg-gradient-to-r from-[#061B2B] via-[#0A253A] to-[#171C24] px-6 py-4 border-b border-white/10 relative flex items-center justify-center">
           <div className="flex items-center justify-center py-1">
             <Image
-              src={siteConfig.logoUrl}
+              src="/vittal-digital-logo-white.png"
               alt={siteConfig.name}
-              width={140}
-              height={42}
-              className="h-8 w-auto object-contain drop-shadow-md brightness-105"
+              width={150}
+              height={46}
+              className="h-8 w-auto object-contain drop-shadow-md"
               priority
             />
           </div>
@@ -309,10 +309,10 @@ export function AuthCard({
               <button
                 type="submit"
                 disabled={loading || phone.length !== 10}
-                className="w-full mt-3 py-3 px-5 rounded-xl bg-[#FFBE00] hover:bg-[#E5AA00] active:bg-[#CC9600] text-slate-950 font-black text-sm tracking-wide shadow-sm hover:shadow-md active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full mt-3 py-3 px-5 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-black text-sm tracking-wide shadow-sm hover:shadow-md active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
-                  <Loader2 className="w-5 h-5 animate-spin text-slate-950" />
+                  <Loader2 className="w-5 h-5 animate-spin text-white" />
                 ) : (
                   <>
                     <span>Continue</span>
@@ -323,14 +323,14 @@ export function AuthCard({
 
               {/* Trust badges footer */}
               <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-2 flex-wrap">
-                <span className="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-700 font-bold text-[11px] flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-blue-600" /> 100% Genuine
+                <span className="px-2.5 py-1 rounded-full bg-[#F4F7FA] border border-slate-200 text-[#171C24] font-bold text-[11px] flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#27AAE1]" /> 100% Genuine
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-700 font-bold text-[11px] flex items-center gap-1">
+                <span className="px-2.5 py-1 rounded-full bg-[#F4F7FA] border border-slate-200 text-[#171C24] font-bold text-[11px] flex items-center gap-1">
                   <Truck className="w-3.5 h-3.5 text-emerald-600" /> All-India Delivery
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-slate-700 font-bold text-[11px] flex items-center gap-1">
-                  <Zap className="w-3.5 h-3.5 text-amber-500" /> 1-Year Warranty
+                <span className="px-2.5 py-1 rounded-full bg-[#F4F7FA] border border-slate-200 text-[#171C24] font-bold text-[11px] flex items-center gap-1">
+                  <Zap className="w-3.5 h-3.5 text-[#27AAE1]" /> 1-Year Warranty
                 </span>
               </div>
             </form>
@@ -438,10 +438,10 @@ export function AuthCard({
               <button
                 type="submit"
                 disabled={loading || otp.length < 6 || expiryCountdown <= 0}
-                className="w-full mt-2 py-3 px-4 rounded-xl bg-[#FFBE00] hover:bg-[#E5AA00] active:bg-[#CC9600] text-slate-950 font-black text-sm tracking-wide shadow-sm hover:shadow-md active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full mt-2 py-3 px-4 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-black text-sm tracking-wide shadow-sm hover:shadow-md active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
-                  <Loader2 className="w-5 h-5 animate-spin text-slate-950" />
+                  <Loader2 className="w-5 h-5 animate-spin text-white" />
                 ) : (
                   <>
                     <span>Verify & Continue</span>

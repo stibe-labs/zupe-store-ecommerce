@@ -473,8 +473,8 @@ function OrdersPageContent() {
       case "processing":
       default:
         return (
-          <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-[42px] sm:min-h-[44px] rounded-xl text-[10px] sm:text-[11px] font-bold bg-orange-50 text-[#FF7A00] border border-orange-200/80 whitespace-nowrap w-full sm:w-auto tracking-tight select-none">
-            <Clock className="w-3.5 h-3.5 shrink-0" />
+          <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-[42px] sm:min-h-[44px] rounded-xl text-[10px] sm:text-[11px] font-bold bg-[#CFEAF9]/55 text-[#061B2B] border border-[#27AAE1]/30 whitespace-nowrap w-full sm:w-auto tracking-tight select-none">
+            <Clock className="w-3.5 h-3.5 shrink-0 text-[#27AAE1]" />
             <span>Processing</span>
           </span>
         );
@@ -482,16 +482,16 @@ function OrdersPageContent() {
   };
 
   return (
-    <div className="min-h-screen tj-diamonds-cream text-stone-900 flex flex-col justify-between">
+    <div className="min-h-screen bg-[#F4F7FA] text-[#171C24] flex flex-col justify-between font-sans">
       <Navbar />
 
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-16 flex-1 w-full">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-stone-300">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-slate-200">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black font-tj-serif text-stone-900 tracking-tight whitespace-nowrap">
+            <h1 className="text-2xl sm:text-3xl font-black font-display text-[#061B2B] tracking-tight whitespace-nowrap">
               My Orders
             </h1>
-            <p className="text-xs text-stone-600 mt-1">
+            <p className="text-xs text-slate-600 mt-1">
               Track packages, check shipping updates, rate & review delivered purchases
             </p>
           </div>
@@ -500,12 +500,12 @@ function OrdersPageContent() {
             <button
               onClick={() => fetchOrders(false)}
               disabled={loading || isSilentSyncing}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-stone-800 bg-white border-2 border-stone-800 rounded-xl hover:bg-stone-50 transition shadow-[0_2px_0_0_#2b2b2b] disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#061B2B] bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition shadow-xs disabled:opacity-60 cursor-pointer"
               title="Refresh order statuses"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${
-                  loading || isSilentSyncing ? "animate-spin text-[#5b1420]" : "text-stone-700"
+                  loading || isSilentSyncing ? "animate-spin text-[#27AAE1]" : "text-slate-700"
                 }`}
               />
               <span>{isSilentSyncing ? "Syncing..." : "Refresh"}</span>
@@ -514,7 +514,7 @@ function OrdersPageContent() {
             {!isAuthenticated && (
               <Link
                 href="/signin?redirect=/orders&notice=Please sign in to view and track your orders"
-                className="text-xs font-black text-[#5b1420] hover:underline ml-1"
+                className="text-xs font-black text-[#27AAE1] hover:underline ml-1"
               >
                 Sign In
               </Link>
@@ -620,19 +620,19 @@ function OrdersPageContent() {
           </div>
         ) : orders.length === 0 ? (
           <div className="max-w-md mx-auto py-16 text-center">
-            <div className="bg-white rounded-3xl p-8 border-2 border-stone-800 shadow-[0_8px_0_0_#2b2b2b]">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#f8bac5] border-2 border-stone-800 flex items-center justify-center text-[#5b1420] shadow-[0_3px_0_0_#2b2b2b]">
+            <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#CFEAF9] border border-[#27AAE1]/30 flex items-center justify-center text-[#061B2B]">
                 <Package className="w-8 h-8" />
               </div>
-              <h3 className="text-xl font-bold font-tj-serif text-stone-900 mb-2">
+              <h3 className="text-xl font-bold font-display text-[#061B2B] mb-2">
                 No orders placed yet
               </h3>
-              <p className="text-xs text-stone-600 mb-6 leading-relaxed">
+              <p className="text-xs text-slate-600 mb-6 leading-relaxed">
                 When you place an order, its details, tracking, and product reviews will appear here.
               </p>
               <Link
                 href="/#shop"
-                className="inline-flex items-center justify-center px-6 py-3 rounded-xl btn-shimmer bg-[#fed000] hover:bg-[#fab005] text-stone-900 text-xs font-black border-2 border-stone-800 shadow-[0_4px_0_0_#2b2b2b] active:translate-y-0.5 active:shadow-none transition-all"
+                className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-xs font-black shadow-sm transition-all"
               >
                 Start Shopping
               </Link>
@@ -666,10 +666,10 @@ function OrdersPageContent() {
                 rawItems = [
                   {
                     product_id: "vittal-digital",
-                    name: "Vittal Digital - Authentic Herbal Formulations",
+                    name: "Vittal Digital - Authentic Electronics",
                     price: ord.total_amount || 1499,
                     quantity: 1,
-                    image: "/tj/turkiye-jam-jar-2-strips.png",
+                    image: "/vittal-digital-logo.png",
                   },
                 ];
               }
@@ -711,7 +711,7 @@ function OrdersPageContent() {
               return (
                 <div
                   key={ord.id}
-                  className="bg-white rounded-3xl border-2 border-stone-800 shadow-[0_6px_0_0_#2b2b2b] p-5 sm:p-8"
+                  className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8"
                 >
                   {/* Header row */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200 mb-6">
@@ -731,7 +731,7 @@ function OrdersPageContent() {
                     </div>
                     <div>
                       <span className="text-[10px] text-stone-500 uppercase font-bold block">Total Amount</span>
-                      <span className="text-base font-black text-[#5b1420]">
+                      <span className="text-base font-black text-[#061B2B]">
                         ₹{displayedTotal.toLocaleString()}
                       </span>
                       {isRefunded ? (
@@ -763,7 +763,7 @@ function OrdersPageContent() {
                       {ord.order_status !== "cancelled" && (
                         <Link
                           href={`/order-tracking?query=${encodeURIComponent(ord.id)}`}
-                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] sm:min-h-[44px] rounded-xl text-[10.5px] sm:text-xs font-bold tracking-tight bg-white hover:bg-stone-50 text-stone-900 border-2 border-stone-800 shadow-[0_2px_0_0_#2b2b2b] transition-all duration-300 hover:scale-[1.02] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] sm:min-h-[44px] rounded-xl text-[10.5px] sm:text-xs font-bold tracking-tight bg-white hover:bg-slate-50 text-[#061B2B] border border-slate-300 shadow-xs transition-all duration-300 hover:scale-[1.02] whitespace-nowrap"
                         >
                           <Truck className="w-3.5 h-3.5 shrink-0" />
                           <span>Track Package</span>
@@ -775,7 +775,7 @@ function OrdersPageContent() {
                         <button
                           type="button"
                           onClick={() => handleOpenReviewModal(ord, rawItems[0])}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] sm:min-h-[44px] rounded-xl text-[10.5px] sm:text-xs font-black tracking-tight btn-shimmer bg-[#fed000] hover:bg-[#fab005] text-stone-900 border-2 border-stone-800 shadow-[0_2px_0_0_#2b2b2b] transition-all duration-300 hover:scale-[1.02] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] sm:min-h-[44px] rounded-xl text-[10.5px] sm:text-xs font-black tracking-tight bg-[#27AAE1] hover:bg-[#1D96CA] text-white shadow-xs transition-all duration-300 hover:scale-[1.02] cursor-pointer whitespace-nowrap"
                         >
                           <Star className="w-3.5 h-3.5 fill-current shrink-0" />
                           <span>Rate & Review</span>

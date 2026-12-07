@@ -62,7 +62,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="bg-[#00223D] text-slate-300 border-t border-blue-950/60 pt-5 sm:pt-8 pb-24 md:pb-16 font-sans">
+    <footer className="bg-[#061B2B] text-slate-300 border-t border-white/10 pt-5 sm:pt-8 pb-24 md:pb-16 font-sans">
       <div className="max-w-[1680px] mx-auto px-4 sm:px-8">
         {/* ================================================================= */}
         {/* UPPER INSIDE FOOTER: SLIM WHITE CURVED CARD (4 BADGES IN 1 ROW)   */}
@@ -99,8 +99,8 @@ export function Footer() {
                   key={item.label}
                   className="flex flex-col items-center justify-center px-1 sm:px-2 md:px-3 text-center"
                 >
-                  <div className="w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center shadow-2xs mb-0.5 sm:mb-1 shrink-0">
-                    <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-[#002D62]" />
+                  <div className="w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-[#CFEAF9]/55 border border-[#CFEAF9] flex items-center justify-center shadow-2xs mb-0.5 sm:mb-1 shrink-0">
+                    <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-[#061B2B]" />
                   </div>
                   <p className="text-[10px] sm:text-xs md:text-sm font-bold text-slate-900 leading-tight">
                     <span className="sm:hidden">{item.label}</span>
@@ -116,7 +116,7 @@ export function Footer() {
         </div>
 
         {/* Main Footer Columns (Desktop 4 Columns, Mobile Stacked/Accordion) */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 pb-12 border-b border-blue-900/50">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 pb-12 border-b border-white/10">
           {/* Brand Info Column */}
           <div className="md:col-span-4 space-y-4">
             <Link href="/" className="inline-flex items-center group" aria-label={siteConfig.name}>
@@ -138,27 +138,27 @@ export function Footer() {
             <div className="pt-2 space-y-1.5 text-xs">
               <a
                 href="mailto:support@vittaldigital.com"
-                className="flex items-center gap-2 text-slate-300 hover:text-[#FFBE00] transition-colors"
+                className="flex items-center gap-2 text-slate-300 hover:text-[#5CC9FF] transition-colors"
               >
-                <Mail className="w-3.5 h-3.5 text-[#FFBE00] shrink-0" />
+                <Mail className="w-3.5 h-3.5 text-[#27AAE1] shrink-0" />
                 <span className="font-semibold text-slate-200">support@vittaldigital.com</span>
               </a>
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-1.5 text-blue-300 hover:text-white transition-colors font-medium text-[11px]"
+                className="inline-flex items-center gap-1.5 text-[#5CC9FF] hover:text-white transition-colors font-medium text-[11px]"
               >
                 <span>Visit Contact &amp; Support Page</span>
                 <ArrowUpRight className="w-3 h-3" />
               </Link>
             </div>
 
-            <div className="pt-2 flex items-center gap-3 text-xs text-blue-200/80">
-              <span className="flex items-center gap-1.5 bg-blue-950/80 border border-blue-800/60 px-3 py-1 rounded-full">
-                <Truck className="w-3.5 h-3.5 text-amber-400" />
+            <div className="pt-2 flex items-center gap-3 text-xs text-[#CFEAF9]">
+              <span className="flex items-center gap-1.5 bg-[#171C24]/90 border border-white/10 px-3 py-1 rounded-full">
+                <Truck className="w-3.5 h-3.5 text-[#27AAE1]" />
                 Pan-India Express
               </span>
-              <span className="flex items-center gap-1.5 bg-blue-950/80 border border-blue-800/60 px-3 py-1 rounded-full">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="flex items-center gap-1.5 bg-[#171C24]/90 border border-white/10 px-3 py-1 rounded-full">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#5CC9FF]" />
                 1-Year Warranty
               </span>
             </div>
@@ -224,16 +224,16 @@ export function Footer() {
           {/* Mobile Accordion Sections */}
           <div className="md:hidden space-y-3">
             {/* Mobile Shop Accordion */}
-            <div className="border border-blue-900/60 rounded-xl overflow-hidden bg-blue-950/40">
+            <div className="border border-white/10 rounded-xl overflow-hidden bg-[#171C24]/50">
               <button
                 onClick={() => toggleSection("shop")}
                 className="w-full p-4 flex items-center justify-between text-left text-white font-bold text-sm"
               >
                 <span>Shop</span>
-                {openSections.shop ? <Minus className="w-4 h-4 text-blue-300" /> : <Plus className="w-4 h-4 text-blue-300" />}
+                {openSections.shop ? <Minus className="w-4 h-4 text-[#5CC9FF]" /> : <Plus className="w-4 h-4 text-[#5CC9FF]" />}
               </button>
               {openSections.shop && (
-                <div className="px-4 pb-4 pt-1 space-y-2 text-sm border-t border-blue-900/40">
+                <div className="px-4 pb-4 pt-1 space-y-2 text-sm border-t border-white/10">
                   {shopLinks.map((link) => (
                     <Link
                       key={link.label}
@@ -248,16 +248,16 @@ export function Footer() {
             </div>
 
             {/* Mobile Support Accordion */}
-            <div className="border border-blue-900/60 rounded-xl overflow-hidden bg-blue-950/40">
+            <div className="border border-white/10 rounded-xl overflow-hidden bg-[#171C24]/50">
               <button
                 onClick={() => toggleSection("support")}
                 className="w-full p-4 flex items-center justify-between text-left text-white font-bold text-sm"
               >
                 <span>Customer Support</span>
-                {openSections.support ? <Minus className="w-4 h-4 text-blue-300" /> : <Plus className="w-4 h-4 text-blue-300" />}
+                {openSections.support ? <Minus className="w-4 h-4 text-[#5CC9FF]" /> : <Plus className="w-4 h-4 text-[#5CC9FF]" />}
               </button>
               {openSections.support && (
-                <div className="px-4 pb-4 pt-1 space-y-2 text-sm border-t border-blue-900/40">
+                <div className="px-4 pb-4 pt-1 space-y-2 text-sm border-t border-white/10">
                   {supportLinks.map((link) => (
                     <Link
                       key={link.label}
@@ -272,16 +272,16 @@ export function Footer() {
             </div>
 
             {/* Mobile About Accordion */}
-            <div className="border border-blue-900/60 rounded-xl overflow-hidden bg-blue-950/40">
+            <div className="border border-white/10 rounded-xl overflow-hidden bg-[#171C24]/50">
               <button
                 onClick={() => toggleSection("about")}
                 className="w-full p-4 flex items-center justify-between text-left text-white font-bold text-sm"
               >
                 <span>About</span>
-                {openSections.about ? <Minus className="w-4 h-4 text-blue-300" /> : <Plus className="w-4 h-4 text-blue-300" />}
+                {openSections.about ? <Minus className="w-4 h-4 text-[#5CC9FF]" /> : <Plus className="w-4 h-4 text-[#5CC9FF]" />}
               </button>
               {openSections.about && (
-                <div className="px-4 pb-4 pt-1 space-y-2 text-sm border-t border-blue-900/40">
+                <div className="px-4 pb-4 pt-1 space-y-2 text-sm border-t border-white/10">
                   {aboutLinks.map((link) => (
                     <Link
                       key={link.label}

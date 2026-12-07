@@ -163,7 +163,7 @@ const MID_PROMO_CARDS: StorefrontMidPromoCard[] = [
     titleLine2: "Price",
     subtitle: "Earn 20% Back in Rewards",
     theme: "dark",
-    cardBg: "bg-[#002D62] text-white",
+    cardBg: "bg-[#061B2B] text-white",
     ctaText: "Shop Now",
     ctaLink: "/products?category=Speakers",
     ctaType: "button",
@@ -192,7 +192,7 @@ const MID_PROMO_CARDS: StorefrontMidPromoCard[] = [
     subtitle: "for PS5 & Xbox",
     badgeText: "Up to 30% Off",
     theme: "dark",
-    cardBg: "bg-[#002D62] text-white",
+    cardBg: "bg-[#061B2B] text-white",
     ctaLink: "/products?category=Gaming+%26+Accessories",
     ctaType: "badge",
     image: "/vittal/promo-console-nobg.png",
@@ -676,22 +676,22 @@ export function VittalDigitalStorefront({
             data.banners.map((b: any, idx: number) => ({
               id: b.id || `card-${idx + 1}`,
               badge: b.badge || PROMO_CARDS[idx].badge,
-              badgeBg: b.badgeBg || "#002D62",
+              badgeBg: b.badgeBg || "#061B2B",
               badgeText: b.badgeText || "#FFFFFF",
               titleLine1: b.titleLine1 || PROMO_CARDS[idx].titleLine1,
               titleLine2: b.titleLine2 || PROMO_CARDS[idx].titleLine2,
               subtitle: b.subtitle || PROMO_CARDS[idx].subtitle,
               link: b.ctaLink || b.link || PROMO_CARDS[idx].link,
               ctaText: b.ctaText || "Shop Now",
-              btnBgColor: b.btnBgColor || "#FFBE00",
-              btnTextColor: b.btnTextColor || "#020617",
+              btnBgColor: b.btnBgColor || "#27AAE1",
+              btnTextColor: b.btnTextColor || "#FFFFFF",
               image: b.image || b.image1 || PROMO_CARDS[idx].image,
               imageAlt: b.imageAlt || PROMO_CARDS[idx].imageAlt,
               imageClass: b.imageClass || PROMO_CARDS[idx].imageClass,
               imageScale: typeof b.imageScale === "number" ? b.imageScale : 100,
               bgGradient:
                 b.bgGradient || b.bgColor || PROMO_CARDS[idx].bgGradient,
-              textColor: b.textColor || "#002D62",
+              textColor: b.textColor || "#061B2B",
               subtitleColor: b.subtitleColor || "#475569",
             }))
           );
@@ -728,13 +728,13 @@ export function VittalDigitalStorefront({
               ctaType: c.ctaType || MID_PROMO_CARDS[idx].ctaType || "button",
               ctaText: c.ctaText || MID_PROMO_CARDS[idx].ctaText || "Shop Now",
               ctaLink: c.ctaLink || MID_PROMO_CARDS[idx].ctaLink,
-              btnBgColor: c.btnBgColor || "#FFBE00",
-              btnTextColor: c.btnTextColor || "#020617",
+              btnBgColor: c.btnBgColor || "#27AAE1",
+              btnTextColor: c.btnTextColor || "#FFFFFF",
               priceText: c.priceText || MID_PROMO_CARDS[idx].priceText || "₹799",
               priceColor: c.priceColor,
               badgeText: c.badgeText || MID_PROMO_CARDS[idx].badgeText || "Up to 30% Off",
-              badgeBgColor: c.badgeBgColor || "#FFBE00",
-              badgeTextColor: c.badgeTextColor || "#020617",
+              badgeBgColor: c.badgeBgColor || "#27AAE1",
+              badgeTextColor: c.badgeTextColor || "#FFFFFF",
               image: c.image || MID_PROMO_CARDS[idx].image,
               imageAlt: c.imageAlt || MID_PROMO_CARDS[idx].imageAlt,
               imageBg: c.imageBg || "#FFFFFF",
@@ -911,10 +911,10 @@ export function VittalDigitalStorefront({
                   href={cat.link}
                   className="flex flex-col items-center gap-1 group min-w-[70px] sm:min-w-[90px] shrink-0 text-center flex-1"
                 >
-                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-slate-50 border border-slate-100 group-hover:border-[#002D62] group-hover:bg-blue-50/50 flex items-center justify-center transition-all group-hover:scale-105 shadow-xs">
-                    <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#002D62] group-hover:text-[#002D62] transition-colors" />
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#F4F7FA] border border-slate-100 group-hover:border-[#27AAE1] group-hover:bg-[#CFEAF9]/50 flex items-center justify-center transition-all group-hover:scale-105 shadow-xs">
+                    <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#061B2B] group-hover:text-[#27AAE1] transition-colors" />
                   </div>
-                  <span className="text-[10px] sm:text-[11px] font-semibold text-slate-700 group-hover:text-[#002D62] leading-tight max-w-[85px]">
+                  <span className="text-[10px] sm:text-[11px] font-semibold text-slate-700 group-hover:text-[#27AAE1] leading-tight max-w-[85px]">
                     {cat.name}
                   </span>
                 </Link>
@@ -925,7 +925,7 @@ export function VittalDigitalStorefront({
           {/* Right Chevron Button */}
           <button
             onClick={() => scrollCategories("right")}
-            className="hidden md:flex shrink-0 ml-3 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#002D62] hover:bg-blue-900 text-white items-center justify-center shadow-md transition-colors"
+            className="hidden md:flex shrink-0 ml-3 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#061B2B] hover:bg-[#27AAE1] text-white items-center justify-center shadow-md transition-colors"
             aria-label="Scroll categories right"
           >
             <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -952,7 +952,7 @@ export function VittalDigitalStorefront({
                 <div className="z-10 max-w-[210px]">
                   <span
                     style={{
-                      backgroundColor: card.badgeBg || "#002D62",
+                      backgroundColor: card.badgeBg || "#061B2B",
                       color: card.badgeText || "#FFFFFF",
                     }}
                     className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded shadow-xs inline-block mb-2"
@@ -960,7 +960,7 @@ export function VittalDigitalStorefront({
                     {card.badge}
                   </span>
                   <h3
-                    style={{ color: card.textColor || "#002D62" }}
+                    style={{ color: card.textColor || "#061B2B" }}
                     className="text-xl sm:text-2xl font-bold leading-tight mt-1"
                   >
                     {card.titleLine1}
@@ -980,8 +980,8 @@ export function VittalDigitalStorefront({
                   <Link
                     href={card.link}
                     style={{
-                      backgroundColor: card.btnBgColor || "#FFBE00",
-                      color: card.btnTextColor || "#020617",
+                      backgroundColor: card.btnBgColor || "#27AAE1",
+                      color: card.btnTextColor || "#FFFFFF",
                     }}
                     className="inline-flex items-center gap-1.5 mt-5 font-bold text-xs px-4 py-2.5 rounded-md transition-colors shadow-sm hover:opacity-90 active:scale-95"
                   >
@@ -1028,7 +1028,7 @@ export function VittalDigitalStorefront({
                       <div className="z-10 max-w-[200px]">
                         <span
                           style={{
-                            backgroundColor: currentCard.badgeBg || "#002D62",
+                            backgroundColor: currentCard.badgeBg || "#061B2B",
                             color: currentCard.badgeText || "#FFFFFF",
                           }}
                           className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded shadow-xs inline-block mb-2"
@@ -1036,7 +1036,7 @@ export function VittalDigitalStorefront({
                           {currentCard.badge}
                         </span>
                         <h3
-                          style={{ color: currentCard.textColor || "#002D62" }}
+                          style={{ color: currentCard.textColor || "#061B2B" }}
                           className="text-xl font-bold leading-tight mt-1"
                         >
                           {currentCard.titleLine1}
@@ -1056,8 +1056,8 @@ export function VittalDigitalStorefront({
                         <Link
                           href={currentCard.link}
                           style={{
-                            backgroundColor: currentCard.btnBgColor || "#FFBE00",
-                            color: currentCard.btnTextColor || "#020617",
+                            backgroundColor: currentCard.btnBgColor || "#27AAE1",
+                            color: currentCard.btnTextColor || "#FFFFFF",
                           }}
                           className="inline-flex items-center gap-1.5 mt-4 font-bold text-xs px-4 py-2 rounded-md transition-colors shadow-sm hover:opacity-90 active:scale-95"
                         >
@@ -1092,7 +1092,7 @@ export function VittalDigitalStorefront({
                 onClick={() => setPromoSlide(idx)}
                 className={`transition-all duration-300 rounded-full ${
                   idx === promoSlide
-                    ? "bg-[#002D62] w-6 h-1.5"
+                    ? "bg-[#27AAE1] w-6 h-1.5"
                     : "bg-slate-300 hover:bg-slate-400 w-1.5 h-1.5"
                 }`}
                 aria-label={`Go to promo card ${idx + 1}`}
@@ -1107,10 +1107,10 @@ export function VittalDigitalStorefront({
       {/* Mobile: 3 cards + 25% of 4th; Desktop: 6 cards + 25% of 7th in 1 row   */}
       {/* ===================================================================== */}
       <section className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pt-1 pb-2 sm:pt-1.5 sm:pb-2.5">
-        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#001D40] via-[#002D62] to-[#0A3D78] p-3 sm:p-4 lg:py-3.5 lg:px-5 shadow-xl border border-[#0A3D78]/50">
+        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#061B2B] via-[#0A273F] to-[#171C24] p-3 sm:p-4 lg:py-3.5 lg:px-5 shadow-xl border border-white/10">
           {/* Ambient decorative glowing lights */}
-          <div className="absolute -top-16 -right-16 w-56 h-56 bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-16 -left-16 w-56 h-56 bg-sky-400/10 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -top-16 -right-16 w-56 h-56 bg-[#27AAE1]/20 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-16 -left-16 w-56 h-56 bg-[#5CC9FF]/15 rounded-full blur-3xl pointer-events-none" />
 
           {/* Banner Header (Star icon removed as requested) */}
           <div className="relative z-10 flex items-center justify-between gap-3 mb-2.5 sm:mb-3">
@@ -1118,13 +1118,13 @@ export function VittalDigitalStorefront({
               <h2 className="text-sm sm:text-base lg:text-lg font-bold text-white tracking-tight truncate">
                 {customerName ? (
                   <>
-                    <span className="text-[#FFBE00] font-black">{customerName}</span>, still looking for this?
+                    <span className="text-[#5CC9FF] font-black">{customerName}</span>, still looking for this?
                   </>
                 ) : (
                   "Are you still looking for this?"
                 )}
               </h2>
-              <p className="text-[11px] sm:text-xs text-slate-300/90 font-medium hidden sm:block mt-0.5">
+              <p className="text-[11px] sm:text-xs text-[#CFEAF9]/80 font-medium hidden sm:block mt-0.5">
                 Handpicked favorites based on your browsing and trending electronics
               </p>
             </div>
@@ -1133,7 +1133,7 @@ export function VittalDigitalStorefront({
             <div className="flex items-center gap-2 shrink-0">
               <Link
                 href="/products"
-                className="text-[11px] sm:text-xs font-semibold text-amber-300 hover:text-amber-200 flex items-center gap-1 transition-colors px-2 py-1 rounded-md hover:bg-white/10"
+                className="text-[11px] sm:text-xs font-semibold text-[#5CC9FF] hover:text-[#CFEAF9] flex items-center gap-1 transition-colors px-2 py-1 rounded-md hover:bg-white/10"
               >
                 <span>View All</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -1202,14 +1202,14 @@ export function VittalDigitalStorefront({
                 </div>
 
                 {/* Product Title (clamped like reference) */}
-                <h3 className="text-slate-800 font-semibold text-[11px] sm:text-xs leading-tight line-clamp-1 mb-1 group-hover:text-[#002D62] transition-colors">
+                <h3 className="text-[#171C24] font-semibold text-[11px] sm:text-xs leading-tight line-clamp-1 mb-1 group-hover:text-[#27AAE1] transition-colors">
                   {item.name}
                 </h3>
 
                 {/* Product Price & Action */}
                 <div className="flex items-center justify-between gap-1 mt-auto pt-0.5">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-[12px] sm:text-sm font-bold text-[#002D62] tracking-tight">
+                    <span className="text-[12px] sm:text-sm font-bold text-[#061B2B] tracking-tight">
                       ₹{item.price.toLocaleString("en-IN")}
                     </span>
                     {item.mrp > item.price && (
@@ -1218,7 +1218,7 @@ export function VittalDigitalStorefront({
                       </span>
                     )}
                   </div>
-                  <span className="text-[10px] sm:text-[11px] font-semibold text-amber-600 group-hover:text-amber-700 flex items-center gap-0.5 shrink-0 group-hover:translate-x-0.5 transition-transform">
+                  <span className="text-[10px] sm:text-[11px] font-semibold text-[#27AAE1] group-hover:text-[#061B2B] flex items-center gap-0.5 shrink-0 group-hover:translate-x-0.5 transition-transform">
                     <span>View</span>
                     <ArrowRight className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                   </span>
@@ -1231,7 +1231,7 @@ export function VittalDigitalStorefront({
 
       
       {/* ===================================================================== */}
-      {/* SECTION 5: TODAY'S FEATURED DEALS (With Golden Countdown Boxes)       */}
+      {/* SECTION 5: TODAY'S FEATURED DEALS (With Vittal Blue Countdown Boxes)  */}
       {/* ===================================================================== */}
       <section className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pt-2.5 sm:pt-3 pb-4 sm:pb-5">
         {/* Section Header: Heading + (Timer & View All Deals beside each other) */}
@@ -1242,24 +1242,24 @@ export function VittalDigitalStorefront({
 
           {/* Countdown Timer & View All Deals positioned right beside each other */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0 flex-nowrap">
-            <div className="flex items-center gap-1 text-[10px] sm:text-xs font-bold text-slate-600 bg-slate-50 px-2 sm:px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">
+            <div className="flex items-center gap-1 text-[10px] sm:text-xs font-bold text-slate-600 bg-[#F4F7FA] px-2 sm:px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">
               <span className="text-slate-500 font-semibold mr-0.5 whitespace-nowrap">Deal Ends In :</span>
-              <span className="bg-[#FFBE00] text-slate-950 px-1.5 py-0.5 rounded font-bold text-[10px] sm:text-xs min-w-[18px] sm:min-w-[22px] text-center">
+              <span className="bg-[#27AAE1] text-white px-1.5 py-0.5 rounded font-bold text-[10px] sm:text-xs min-w-[18px] sm:min-w-[22px] text-center">
                 {String(timeLeft.hours).padStart(2, "0")}
               </span>
               <span className="font-bold text-slate-400">:</span>
-              <span className="bg-[#FFBE00] text-slate-950 px-1.5 py-0.5 rounded font-bold text-[10px] sm:text-xs min-w-[18px] sm:min-w-[22px] text-center">
+              <span className="bg-[#27AAE1] text-white px-1.5 py-0.5 rounded font-bold text-[10px] sm:text-xs min-w-[18px] sm:min-w-[22px] text-center">
                 {String(timeLeft.minutes).padStart(2, "0")}
               </span>
               <span className="font-bold text-slate-400">:</span>
-              <span className="bg-[#FFBE00] text-slate-950 px-1.5 py-0.5 rounded font-bold text-[10px] sm:text-xs min-w-[18px] sm:min-w-[22px] text-center">
+              <span className="bg-[#27AAE1] text-white px-1.5 py-0.5 rounded font-bold text-[10px] sm:text-xs min-w-[18px] sm:min-w-[22px] text-center">
                 {String(timeLeft.seconds).padStart(2, "0")}
               </span>
             </div>
 
             <Link
               href="/products"
-              className="text-[11px] sm:text-xs lg:text-sm font-bold text-[#002D62] hover:text-[#0A3D78] hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap"
+              className="text-[11px] sm:text-xs lg:text-sm font-bold text-[#061B2B] hover:text-[#27AAE1] hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap"
             >
               <span>View All Deals</span>
               <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
@@ -1306,7 +1306,7 @@ export function VittalDigitalStorefront({
                 </div>
 
                 {/* Product Title (1-line truncate like reference) */}
-                <h3 className="text-slate-800 text-xs sm:text-[13px] font-medium leading-tight truncate mt-1.5 group-hover:text-[#002D62] transition-colors">
+                  <h3 className="text-slate-800 text-xs sm:text-[13px] font-medium leading-tight truncate mt-1.5 group-hover:text-[#27AAE1] transition-colors">
                   {deal.name}
                 </h3>
 
@@ -1339,7 +1339,7 @@ export function VittalDigitalStorefront({
                 style={{
                   background: hasCustomBg ? (card.bgGradient || card.bgColor) : undefined,
                 }}
-                className={`relative rounded-2xl overflow-hidden ${!hasCustomBg ? (card.cardBg || "bg-[#002D62] text-white") : ""} ${
+                className={`relative rounded-2xl overflow-hidden ${!hasCustomBg ? (card.cardBg || "bg-[#061B2B] text-white") : ""} ${
                   card.theme === 'dark' ? 'text-white' : 'text-slate-900'
                 } p-6 sm:p-7 flex items-center justify-between gap-4 min-h-[175px] shadow-sm hover:shadow-md transition-all group`}
               >
@@ -1352,7 +1352,7 @@ export function VittalDigitalStorefront({
                   </h3>
                   <p
                     style={{ color: card.subtitleColor }}
-                    className={`text-xs mt-1 font-medium ${!card.subtitleColor ? (card.theme === 'dark' ? 'text-blue-200' : 'text-slate-500') : ''}`}
+                    className={`text-xs mt-1 font-medium ${!card.subtitleColor ? (card.theme === 'dark' ? 'text-[#CFEAF9]' : 'text-slate-500') : ''}`}
                   >
                     {card.subtitle}
                   </p>
@@ -1361,8 +1361,8 @@ export function VittalDigitalStorefront({
                     <Link
                       href={card.ctaLink}
                       style={{
-                        backgroundColor: card.btnBgColor || "#FFBE00",
-                        color: card.btnTextColor || "#020617",
+                        backgroundColor: card.btnBgColor || "#27AAE1",
+                        color: card.btnTextColor || "#FFFFFF",
                       }}
                       className="inline-flex items-center gap-1.5 mt-4 font-bold text-xs px-4 py-2 rounded-md transition-colors shadow-xs w-fit hover:opacity-90 active:scale-95"
                     >
@@ -1375,9 +1375,9 @@ export function VittalDigitalStorefront({
                     <Link href={card.ctaLink} className="block mt-3">
                       <p
                         style={{
-                          color: card.priceColor || (card.theme === 'dark' ? '#FFFFFF' : '#0F172A'),
+                          color: card.priceColor || (card.theme === 'dark' ? '#FFFFFF' : '#061B2B'),
                         }}
-                        className="text-2xl font-bold hover:text-blue-600 transition-colors"
+                        className="text-2xl font-bold hover:text-[#27AAE1] transition-colors"
                       >
                         {card.priceText || "₹799"}
                       </p>
@@ -1388,8 +1388,8 @@ export function VittalDigitalStorefront({
                     <Link href={card.ctaLink} className="inline-block mt-3.5">
                       <span
                         style={{
-                          backgroundColor: card.badgeBgColor || "#FFBE00",
-                          color: card.badgeTextColor || "#020617",
+                          backgroundColor: card.badgeBgColor || "#27AAE1",
+                          color: card.badgeTextColor || "#FFFFFF",
                         }}
                         className="font-bold text-xs px-3.5 py-1.5 rounded-md inline-block shadow-xs hover:opacity-90 transition-colors"
                       >
@@ -1434,7 +1434,7 @@ export function VittalDigitalStorefront({
                     style={{
                       background: hasCustomBg ? (currentCard.bgGradient || currentCard.bgColor) : undefined,
                     }}
-                    className={`relative rounded-2xl overflow-hidden ${!hasCustomBg ? (currentCard.cardBg || "bg-[#002D62] text-white") : ""} ${
+                    className={`relative rounded-2xl overflow-hidden ${!hasCustomBg ? (currentCard.cardBg || "bg-[#061B2B] text-white") : ""} ${
                       currentCard.theme === 'dark' ? 'text-white' : 'text-slate-900'
                     } p-5 sm:p-6 flex items-center justify-between gap-3 min-h-[160px] shadow-sm`}
                   >
@@ -1447,7 +1447,7 @@ export function VittalDigitalStorefront({
                       </h3>
                       <p
                         style={{ color: currentCard.subtitleColor }}
-                        className={`text-[11px] mt-1 font-medium ${!currentCard.subtitleColor ? (currentCard.theme === 'dark' ? 'text-blue-200' : 'text-slate-500') : ''}`}
+                        className={`text-[11px] mt-1 font-medium ${!currentCard.subtitleColor ? (currentCard.theme === 'dark' ? 'text-[#CFEAF9]' : 'text-slate-500') : ''}`}
                       >
                         {currentCard.subtitle}
                       </p>
@@ -1456,8 +1456,8 @@ export function VittalDigitalStorefront({
                         <Link
                           href={currentCard.ctaLink}
                           style={{
-                            backgroundColor: currentCard.btnBgColor || "#FFBE00",
-                            color: currentCard.btnTextColor || "#020617",
+                            backgroundColor: currentCard.btnBgColor || "#27AAE1",
+                            color: currentCard.btnTextColor || "#FFFFFF",
                           }}
                           className="inline-flex items-center gap-1.5 mt-3.5 font-bold text-xs px-3.5 py-1.5 rounded-md transition-colors shadow-xs w-fit"
                         >
@@ -1470,7 +1470,7 @@ export function VittalDigitalStorefront({
                         <Link href={currentCard.ctaLink} className="block mt-2.5">
                           <p
                             style={{
-                              color: currentCard.priceColor || (currentCard.theme === 'dark' ? '#FFFFFF' : '#0F172A'),
+                              color: currentCard.priceColor || (currentCard.theme === 'dark' ? '#FFFFFF' : '#061B2B'),
                             }}
                             className="text-xl font-bold"
                           >
@@ -1483,8 +1483,8 @@ export function VittalDigitalStorefront({
                         <Link href={currentCard.ctaLink} className="inline-block mt-3">
                           <span
                             style={{
-                              backgroundColor: currentCard.badgeBgColor || "#FFBE00",
-                              color: currentCard.badgeTextColor || "#020617",
+                              backgroundColor: currentCard.badgeBgColor || "#27AAE1",
+                              color: currentCard.badgeTextColor || "#FFFFFF",
                             }}
                             className="font-bold text-xs px-3 py-1 rounded-md inline-block shadow-xs"
                           >
@@ -1523,7 +1523,7 @@ export function VittalDigitalStorefront({
                 onClick={() => setMidPromoSlide(idx)}
                 className={`transition-all duration-300 rounded-full ${
                   idx === midPromoSlide
-                    ? "w-6 h-2 bg-[#002D62]"
+                    ? "w-6 h-2 bg-[#27AAE1]"
                     : "w-2 h-2 bg-slate-300 hover:bg-slate-400"
                 }`}
                 aria-label={`Go to promo card ${idx + 1}`}
@@ -1540,7 +1540,7 @@ export function VittalDigitalStorefront({
         {/* Section Header with Tabs */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5 sm:mb-4 pb-2 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <Zap className="w-5 h-5 text-[#FFBE00] fill-[#FFBE00]" />
+            <Zap className="w-5 h-5 text-[#27AAE1] fill-[#27AAE1]" />
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               Trending This Week
             </h2>
@@ -1553,7 +1553,7 @@ export function VittalDigitalStorefront({
                 onClick={() => setActiveTrendTab(tab)}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   activeTrendTab === tab
-                    ? "bg-[#002D62] text-white shadow-sm"
+                    ? "bg-[#061B2B] text-white shadow-sm"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
@@ -1562,7 +1562,7 @@ export function VittalDigitalStorefront({
             ))}
             <Link
               href="/products"
-              className="text-xs font-bold text-[#002D62] hover:underline flex items-center gap-0.5 ml-2"
+              className="text-xs font-bold text-[#061B2B] hover:text-[#27AAE1] hover:underline flex items-center gap-0.5 ml-2"
             >
               <span>View All</span>
               <ArrowRight className="w-3 h-3" />
@@ -1714,7 +1714,7 @@ export function VittalDigitalStorefront({
                       image: currentSpotlight.image,
                     })
                   }
-                  className="bg-[#FFBE00] hover:bg-[#E5AA00] active:bg-[#CC9600] text-slate-950 font-bold text-xs px-5 py-2.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"
+                  className="bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-bold text-xs px-5 py-2.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
                 >
                   <ShoppingCart className="w-3.5 h-3.5 stroke-[2.5]" />
                   <span>Add to Cart</span>
@@ -1742,21 +1742,21 @@ export function VittalDigitalStorefront({
       {/* SECTION 8: NEW COLLECTION FULL-WIDTH BANNER                           */}
       {/* ===================================================================== */}
       <section className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-5 sm:pt-4 sm:pb-6">
-        <div className="w-full bg-gradient-to-r from-[#001428] via-[#002D62] to-[#003B80] rounded-2xl overflow-hidden p-8 sm:p-12 relative flex flex-col md:flex-row items-center justify-between shadow-xl">
+        <div className="w-full bg-gradient-to-r from-[#061B2B] via-[#0B2A43] to-[#171C24] rounded-2xl overflow-hidden p-8 sm:p-12 relative flex flex-col md:flex-row items-center justify-between shadow-xl">
           {/* Left Text Content */}
           <div className="text-white max-w-xl z-10 text-center md:text-left mb-8 md:mb-0">
-            <span className="text-[11px] font-bold tracking-widest uppercase text-white bg-white/10 px-3.5 py-1 rounded-full border border-white/20 inline-block mb-3">
+            <span className="text-[11px] font-bold tracking-widest uppercase text-[#CFEAF9] bg-[#27AAE1]/20 px-3.5 py-1 rounded-full border border-[#27AAE1]/40 inline-block mb-3">
               NEW COLLECTION
             </span>
             <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white mb-2">
               Up to 30% Off<br />Instant Discount
             </h2>
-            <p className="text-blue-200 text-xs sm:text-sm mb-6">
+            <p className="text-[#CFEAF9]/85 text-xs sm:text-sm mb-6">
               Laptops, Tablets, Smartphones, Accessories &amp; More
             </p>
             <Link
               href="/products"
-              className="inline-flex items-center gap-2 bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-bold text-xs sm:text-sm px-7 py-3 rounded-lg transition-colors shadow-lg"
+              className="inline-flex items-center gap-2 bg-[#27AAE1] hover:bg-[#5CC9FF] text-white font-bold text-xs sm:text-sm px-7 py-3 rounded-lg transition-colors shadow-lg"
             >
               <span>Shop the Collection</span>
               <ArrowRight className="w-4 h-4" />
@@ -1783,7 +1783,7 @@ export function VittalDigitalStorefront({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 sm:mb-6">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="w-2 h-2 rounded-full bg-[#FFBE00]" />
+                <span className="w-2 h-2 rounded-full bg-[#27AAE1]" />
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   100% Genuine • 1-Year Warranty
                 </span>
@@ -1853,14 +1853,14 @@ export function VittalDigitalStorefront({
                     <div className="flex gap-2">
                       <button
                         onClick={() => addItem(prod, 1)}
-                        className="flex-1 py-2 rounded-xl bg-[#FFBE00] hover:bg-[#E5AA00] active:bg-[#CC9600] text-slate-950 text-xs font-bold flex items-center justify-center gap-1 transition-colors shadow-xs cursor-pointer"
+                        className="flex-1 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white text-xs font-bold flex items-center justify-center gap-1 transition-colors shadow-xs cursor-pointer"
                       >
                         <ShoppingCart className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>Add</span>
                       </button>
                       <button
                         onClick={() => handleBuyNow(prod)}
-                        className="flex-1 py-2 rounded-xl bg-[#002D62] hover:bg-blue-900 text-white text-xs font-bold transition-colors shadow-xs cursor-pointer"
+                        className="flex-1 py-2 rounded-xl bg-[#061B2B] hover:bg-[#171C24] text-white text-xs font-bold transition-colors shadow-xs cursor-pointer"
                       >
                         Buy Now
                       </button>
@@ -1939,7 +1939,7 @@ function TrendingSmallCard({
       <div className="p-3 flex flex-col flex-1 justify-between">
         <div>
           <Link href={`/products/${prod.id}`}>
-            <h4 className="text-xs font-bold text-slate-900 line-clamp-2 leading-snug hover:text-[#002D62] transition-colors mb-1 min-h-[32px]">
+            <h4 className="text-xs font-bold text-slate-900 line-clamp-2 leading-snug hover:text-[#27AAE1] transition-colors mb-1 min-h-[32px]">
               {prod.name}
             </h4>
           </Link>
@@ -1961,7 +1961,7 @@ function TrendingSmallCard({
           </div>
           <button
             onClick={() => onAddToCart(prod)}
-            className="w-full py-2 rounded-lg bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors shadow-xs"
+            className="w-full py-2 rounded-lg bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors shadow-xs cursor-pointer"
           >
             <ShoppingCart className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>Add to Cart</span>

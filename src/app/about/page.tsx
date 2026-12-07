@@ -22,6 +22,8 @@ import {
   Lock,
   MessageCircle,
   Check,
+  Rocket,
+  Lightbulb,
   ChevronRight as BreadcrumbChevron,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
@@ -83,7 +85,7 @@ function CountUpNumber({
   }, [hasStarted, target, duration]);
 
   return (
-    <div ref={ref} className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#001D40] tracking-tight">
+    <div ref={ref} className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#061B2B] tracking-tight">
       {count.toLocaleString()}
       {suffix}
     </div>
@@ -266,46 +268,73 @@ export default function AboutPage() {
     VOICES_OF_TRUST.length;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 flex flex-col justify-between selection:bg-[#002D62] selection:text-white font-sans">
+    <div className="min-h-screen bg-[#F4F7FA] text-[#171C24] flex flex-col justify-between selection:bg-[#27AAE1] selection:text-white font-sans">
       <Navbar />
 
       <main className="flex-1">
         {/* ========================================================
             1. HERO SECTION: BRAND INTRODUCTION
            ======================================================== */}
-        <section className="relative pt-6 sm:pt-10 pb-12 sm:pb-16 bg-gradient-to-b from-white via-slate-50 to-[#F8FAFC] border-b border-slate-200/80 overflow-hidden">
+        <section className="relative pt-6 sm:pt-10 pb-12 sm:pb-16 bg-gradient-to-b from-white via-[#F4F7FA] to-[#F4F7FA] border-b border-slate-200/80 overflow-hidden">
           {/* Subtle Ambient Background Gradients */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full pointer-events-none overflow-hidden opacity-60">
-            <div className="absolute -top-32 left-1/4 w-96 h-96 rounded-full bg-blue-100/50 blur-3xl" />
-            <div className="absolute top-10 right-1/4 w-80 h-80 rounded-full bg-amber-50/60 blur-3xl" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full pointer-events-none overflow-hidden opacity-70">
+            <div className="absolute -top-32 left-1/4 w-96 h-96 rounded-full bg-[#CFEAF9]/70 blur-3xl" />
+            <div className="absolute top-10 right-1/4 w-80 h-80 rounded-full bg-[#5CC9FF]/25 blur-3xl" />
           </div>
 
           <div className="relative max-w-5xl mx-auto px-4 sm:px-6">
             {/* Clean Breadcrumb */}
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 mb-6">
-              <Link href="/" className="hover:text-[#002D62] transition-colors">
+              <Link href="/" className="hover:text-[#27AAE1] transition-colors">
                 Home
               </Link>
               <BreadcrumbChevron className="w-3.5 h-3.5 text-slate-400" />
-              <span className="font-medium text-slate-800">About Us</span>
+              <span className="font-medium text-[#171C24]">About Us</span>
             </nav>
 
             <div className="text-center max-w-3xl mx-auto">
               {/* Tagline Badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-xs font-semibold text-[#002D62] mb-4 shadow-2xs">
-                <Sparkles className="w-3.5 h-3.5 text-[#002D62]" />
-                <span>Direct Brand Sourcing • 100% Factory Sealed</span>
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#CFEAF9]/60 border border-[#27AAE1]/30 text-xs font-semibold text-[#061B2B] mb-4 shadow-2xs">
+                <Sparkles className="w-3.5 h-3.5 text-[#27AAE1]" />
+                <span>Bringing Global Technology Closer.</span>
               </div>
 
               {/* Title */}
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-slate-900 tracking-tight leading-tight">
-                The Vittal Digital Story
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#061B2B] tracking-tight leading-tight">
+                About Vittal Digital
               </h1>
 
               {/* Subtitle */}
               <p className="mt-4 text-sm sm:text-base md:text-lg text-slate-600 leading-relaxed font-normal max-w-2xl mx-auto">
-                We bring world-class flagship consumer electronics directly to doorstep locations across India. Enjoy authentic, factory-sealed hardware with 1-year comprehensive warranty support and rapid insured logistics.
+                Vittal Digital is a premium electronics retail brand connecting customers across India with leading global technology. From flagship smartphones and high-performance laptops to premium audio devices, smart wearables and everyday gadgets, we bring together authentic products, competitive pricing and a dependable shopping experience.
               </p>
+            </div>
+
+            {/* Mission & Vision Cards */}
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto">
+              <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
+                <div className="inline-flex items-center gap-2.5 pr-4 py-1 pl-1 rounded-full bg-[#27AAE1] text-white font-bold text-sm mb-3">
+                  <span className="w-8 h-8 rounded-full bg-[#CFEAF9] text-[#061B2B] flex items-center justify-center">
+                    <Rocket className="w-4 h-4" />
+                  </span>
+                  <span>Mission</span>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  To bridge the gap between global technology and Indian consumers by delivering authentic electronics, exceptional value and reliable customer service.
+                </p>
+              </div>
+
+              <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
+                <div className="inline-flex items-center gap-2.5 pr-4 py-1 pl-1 rounded-full bg-[#061B2B] text-white font-bold text-sm mb-3">
+                  <span className="w-8 h-8 rounded-full bg-[#CFEAF9] text-[#061B2B] flex items-center justify-center">
+                    <Lightbulb className="w-4 h-4" />
+                  </span>
+                  <span>Vision</span>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  To establish Vittal Digital as a globally recognised technology retail brand, defined by innovation, trust, accessibility and an exceptional customer experience.
+                </p>
+              </div>
             </div>
           </div>
         </section>
@@ -320,8 +349,8 @@ export default function AboutPage() {
                 const Icon = item.icon;
                 return (
                   <div key={item.title} className="flex items-center gap-3">
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0">
-                      <Icon className="w-5 h-5 text-[#002D62]" />
+                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#CFEAF9]/60 border border-[#CFEAF9] flex items-center justify-center shrink-0">
+                      <Icon className="w-5 h-5 text-[#061B2B]" />
                     </div>
                     <div>
                       <h4 className="text-xs sm:text-sm font-semibold text-slate-900 leading-tight">
@@ -379,7 +408,7 @@ export default function AboutPage() {
 
               {/* Stat 4 */}
               <div className="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-5 sm:p-6 text-center transition-all hover:bg-white hover:shadow-md">
-                <div className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#001D40] tracking-tight">5–7 Days</div>
+                <div className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#061B2B] tracking-tight">5–7 Days</div>
                 <span className="block mt-2 text-xs sm:text-sm font-semibold text-slate-900">
                   Avg. Insured Air Delivery
                 </span>
@@ -396,7 +425,7 @@ export default function AboutPage() {
            ======================================================== */}
         <section className="py-8 sm:py-10 lg:py-12 max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#002D62] bg-blue-50 px-3 py-1 rounded-full border border-blue-200/70 inline-block mb-3">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#061B2B] bg-[#CFEAF9]/60 px-3 py-1 rounded-full border border-[#27AAE1]/30 inline-block mb-3">
               The Vittal Digital Guarantee
             </span>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-semibold text-slate-900 tracking-tight">
@@ -411,8 +440,8 @@ export default function AboutPage() {
             {/* Pillar 1 */}
             <div className="p-6 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-lg transition-all group flex flex-col justify-between">
               <div>
-                <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#002D62] flex items-center justify-center mb-5 group-hover:scale-110 transition-transform border border-blue-100">
-                  <BadgeCheck className="w-6 h-6" />
+                <div className="w-12 h-12 rounded-2xl bg-[#CFEAF9]/60 text-[#061B2B] flex items-center justify-center mb-5 group-hover:scale-110 transition-transform border border-[#CFEAF9]">
+                  <BadgeCheck className="w-6 h-6 text-[#27AAE1]" />
                 </div>
                 <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-2">
                   100% Genuine Sealed Stock
@@ -421,7 +450,7 @@ export default function AboutPage() {
                   Direct procurement from authorized brand retail channels. Each item arrives brand new in sealed manufacturer retail packaging with serial number authenticity.
                 </p>
               </div>
-              <div className="mt-5 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-medium text-[#002D62]">
+              <div className="mt-5 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-medium text-[#27AAE1]">
                 <Check className="w-3.5 h-3.5" />
                 <span>Verified Seals</span>
               </div>
@@ -430,8 +459,8 @@ export default function AboutPage() {
             {/* Pillar 2 */}
             <div className="p-6 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-lg transition-all group flex flex-col justify-between">
               <div>
-                <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform border border-amber-200/60">
-                  <ShieldCheck className="w-6 h-6 text-[#002D62]" />
+                <div className="w-12 h-12 rounded-2xl bg-[#CFEAF9]/60 text-[#061B2B] flex items-center justify-center mb-5 group-hover:scale-110 transition-transform border border-[#CFEAF9]">
+                  <ShieldCheck className="w-6 h-6 text-[#061B2B]" />
                 </div>
                 <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-2">
                   1-Year Pan-India Warranty
@@ -440,7 +469,7 @@ export default function AboutPage() {
                   Enjoy complete peace of mind with 1-Year Comprehensive Warranty coverage, backed by our technical repair centers and dedicated doorstep assistance across India.
                 </p>
               </div>
-              <div className="mt-5 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-medium text-[#002D62]">
+              <div className="mt-5 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-medium text-[#061B2B]">
                 <Check className="w-3.5 h-3.5" />
                 <span>All-India Service</span>
               </div>
@@ -468,8 +497,8 @@ export default function AboutPage() {
             {/* Pillar 4 */}
             <div className="p-6 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 shadow-xs hover:shadow-lg transition-all group flex flex-col justify-between">
               <div>
-                <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform border border-purple-100">
-                  <Headphones className="w-6 h-6 text-[#002D62]" />
+                <div className="w-12 h-12 rounded-2xl bg-[#CFEAF9]/60 text-[#061B2B] flex items-center justify-center mb-5 group-hover:scale-110 transition-transform border border-[#CFEAF9]">
+                  <Headphones className="w-6 h-6 text-[#27AAE1]" />
                 </div>
                 <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-2">
                   Live WhatsApp Care
@@ -487,7 +516,7 @@ export default function AboutPage() {
                   . Need live unboxing advice, tracking updates, or setup help? We are just a message away.
                 </p>
               </div>
-              <div className="mt-5 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-medium text-[#002D62]">
+              <div className="mt-5 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-medium text-[#27AAE1]">
                 <Check className="w-3.5 h-3.5" />
                 <span>Instant Responses</span>
               </div>
@@ -501,7 +530,7 @@ export default function AboutPage() {
         <section className="py-8 sm:py-10 bg-white border-y border-slate-200/80">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#002D62] bg-blue-50 px-3 py-1 rounded-full border border-blue-200/70 inline-block mb-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#061B2B] bg-[#CFEAF9]/60 px-3 py-1 rounded-full border border-[#27AAE1]/30 inline-block mb-3">
                 Seamless Logistics Process
               </span>
               <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
@@ -537,9 +566,9 @@ export default function AboutPage() {
               ].map((item) => (
                 <div
                   key={item.step}
-                  className="relative p-6 rounded-2xl bg-slate-50 border border-slate-200/80 hover:bg-blue-50/40 transition-colors"
+                  className="relative p-6 rounded-2xl bg-[#F4F7FA] border border-slate-200/80 hover:bg-[#CFEAF9]/30 transition-colors"
                 >
-                  <span className="text-3xl font-semibold text-[#002D62]/25 font-mono block mb-2">
+                  <span className="text-3xl font-semibold text-[#27AAE1]/40 font-mono block mb-2">
                     {item.step}
                   </span>
                   <h4 className="text-sm sm:text-base font-semibold text-slate-900 mb-2">
@@ -557,11 +586,11 @@ export default function AboutPage() {
         {/* ========================================================
             5. VOICES OF TRUST: CAROUSEL TESTIMONIALS
            ======================================================== */}
-        <section className="py-14 sm:py-20 bg-gradient-to-b from-[#F8FAFC] to-white overflow-hidden border-b border-slate-200/80">
+        <section className="py-14 sm:py-20 bg-gradient-to-b from-[#F4F7FA] to-white overflow-hidden border-b border-slate-200/80">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="text-center mb-10 max-w-xl mx-auto">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-[#002D62] text-xs font-semibold uppercase tracking-wider mb-3">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#002D62]" />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CFEAF9]/60 border border-[#27AAE1]/30 text-[#061B2B] text-xs font-semibold uppercase tracking-wider mb-3">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#27AAE1]" />
                 <span>Verified Buyer Reviews</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
@@ -642,7 +671,7 @@ export default function AboutPage() {
                           <span className="text-[11px] text-slate-500 font-normal">{item.location}</span>
                         </div>
 
-                        <span className="text-[11px] font-medium text-[#002D62] bg-blue-50 border border-blue-100 px-3 py-1 rounded-full self-start sm:self-auto">
+                        <span className="text-[11px] font-medium text-[#061B2B] bg-[#CFEAF9]/55 border border-[#CFEAF9] px-3 py-1 rounded-full self-start sm:self-auto">
                           {item.product}
                         </span>
                       </div>
@@ -664,7 +693,7 @@ export default function AboutPage() {
                     }}
                     className={`h-2 rounded-full transition-all cursor-pointer ${
                       dotIdx === realActiveIndex
-                        ? "w-8 bg-[#001D40]"
+                        ? "w-8 bg-[#27AAE1]"
                         : "w-2 bg-slate-300 hover:bg-slate-400"
                     }`}
                     aria-label={`Go to slide ${dotIdx + 1}`}
@@ -696,14 +725,14 @@ export default function AboutPage() {
             6. FINAL CALL TO ACTION (CTA)
            ======================================================== */}
         <section className="py-8 sm:py-10 max-w-5xl mx-auto px-4 sm:px-6">
-          <div className="rounded-3xl bg-[#001D40] text-white p-8 sm:p-12 md:p-14 text-center relative overflow-hidden shadow-2xl">
+          <div className="rounded-3xl bg-[#061B2B] text-white p-8 sm:p-12 md:p-14 text-center relative overflow-hidden shadow-2xl">
             {/* Ambient Lighting Gradients */}
-            <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-blue-600/20 blur-3xl pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-amber-500/15 blur-3xl pointer-events-none" />
+            <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-[#27AAE1]/25 blur-3xl pointer-events-none" />
+            <div className="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-[#5CC9FF]/15 blur-3xl pointer-events-none" />
 
             <div className="relative z-10 max-w-2xl mx-auto">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-medium text-white/90 mb-4 border border-white/15">
-                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                <Sparkles className="w-3.5 h-3.5 text-[#5CC9FF]" />
                 <span>Ready to Upgrade Your Electronics?</span>
               </div>
 
@@ -718,7 +747,7 @@ export default function AboutPage() {
               <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
                   href="/products"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white hover:bg-slate-100 text-[#001D40] text-sm font-semibold shadow-md hover:shadow-lg transition-all"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#27AAE1] hover:bg-[#5CC9FF] text-white text-sm font-semibold shadow-md hover:shadow-lg transition-all"
                 >
                   <span>Explore All Products</span>
                   <ArrowRight className="w-4 h-4" />

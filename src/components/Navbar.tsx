@@ -128,7 +128,7 @@ export function Navbar() {
           {/* Left Trust Badges */}
           <div className="flex items-center gap-2 sm:gap-3">
             <span className="flex items-center gap-1.5 font-medium text-slate-700">
-              <BadgeCheck className="w-3 h-3 text-[#002D62]" />
+              <BadgeCheck className="w-3 h-3 text-[#27AAE1]" />
               <span>100% Genuine Products</span>
             </span>
             <span className="text-slate-300">|</span>
@@ -138,7 +138,7 @@ export function Navbar() {
             </span>
             <span className="hidden md:inline text-slate-300">|</span>
             <span className="hidden md:flex items-center gap-1.5 font-medium text-slate-700">
-              <ShieldCheck className="w-3 h-3 text-blue-600" />
+              <ShieldCheck className="w-3 h-3 text-[#061B2B]" />
               <span>Warranty Across India</span>
             </span>
           </div>
@@ -151,7 +151,7 @@ export function Navbar() {
             <span className="hidden sm:inline text-slate-300">|</span>
             <Link
               href="/order-tracking"
-              className="hover:text-[#002D62] transition-colors flex items-center gap-1"
+              className="hover:text-[#27AAE1] transition-colors flex items-center gap-1"
             >
               <span>Track Order</span>
             </Link>
@@ -160,7 +160,7 @@ export function Navbar() {
               href={`https://wa.me/${siteConfig.whatsappNumber}?text=Hi%2C%20I%20need%20help%20with%20Vittal%20Digital`}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-[#002D62] transition-colors flex items-center gap-1"
+              className="hover:text-[#27AAE1] transition-colors flex items-center gap-1"
             >
               <span>Help</span>
             </a>
@@ -197,18 +197,18 @@ export function Navbar() {
           </div>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-6 text-xs sm:text-sm font-semibold text-slate-800">
+          <nav className="hidden lg:flex items-center gap-6 text-xs sm:text-sm font-semibold text-[#171C24]">
             <Link
               href="/"
               className={`transition-colors ${
-                pathname === "/" ? "text-[#002D62] font-bold" : "hover:text-[#002D62]"
+                pathname === "/" ? "text-[#27AAE1] font-bold" : "hover:text-[#27AAE1]"
               }`}
             >
               Home
             </Link>
             <Link
               href="/products"
-              className="hover:text-[#002D62] transition-colors flex items-center gap-1"
+              className="hover:text-[#27AAE1] transition-colors flex items-center gap-1"
             >
               <span>Shop</span>
               <ChevronDown className="w-3 h-3 text-slate-400" />
@@ -216,7 +216,7 @@ export function Navbar() {
             <Link
               href="/about"
               className={`transition-colors ${
-                pathname === "/about" ? "text-[#002D62] font-bold" : "hover:text-[#002D62]"
+                pathname === "/about" ? "text-[#27AAE1] font-bold" : "hover:text-[#27AAE1]"
               }`}
             >
               About
@@ -224,7 +224,7 @@ export function Navbar() {
             <Link
               href="/contact"
               className={`transition-colors ${
-                pathname === "/contact" ? "text-[#002D62] font-bold" : "hover:text-[#002D62]"
+                pathname === "/contact" ? "text-[#27AAE1] font-bold" : "hover:text-[#27AAE1]"
               }`}
             >
               Contact
@@ -236,57 +236,57 @@ export function Navbar() {
             {/* Wishlist */}
             <Link
               href="/wishlist"
-              className="hidden sm:flex items-center gap-1.5 text-slate-700 hover:text-[#002D62] transition-colors group"
+              className="hidden sm:flex items-center gap-1.5 text-[#171C24] hover:text-[#27AAE1] transition-colors group"
               aria-label="Wishlist"
             >
               <div className="relative">
-                <Heart className="w-4.5 h-4.5 text-slate-700 group-hover:text-[#002D62] transition-colors" />
+                <Heart className="w-4.5 h-4.5 text-[#171C24] group-hover:text-[#27AAE1] transition-colors" />
                 {totalWishlistItems > 0 && (
-                  <span className="absolute -top-1.5 -right-2 bg-[#FFBE00] text-slate-950 text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-2 bg-[#27AAE1] text-white text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center">
                     {totalWishlistItems}
                   </span>
                 )}
               </div>
               <div className="text-left text-xs font-semibold leading-tight">
                 <span className="block text-slate-400 text-[9px]">Wishlist</span>
-                <span className="block text-slate-800 font-bold">({totalWishlistItems})</span>
+                <span className="block text-[#171C24] font-bold">({totalWishlistItems})</span>
               </div>
             </Link>
 
             {/* Account */}
             <button
               onClick={handleAccountClick}
-              className="hidden sm:flex items-center gap-1.5 text-slate-700 hover:text-[#002D62] transition-colors group"
+              className="hidden sm:flex items-center gap-1.5 text-[#171C24] hover:text-[#27AAE1] transition-colors group"
               aria-label="Account"
             >
-              <div className="w-7.5 h-7.5 rounded-full bg-slate-100 group-hover:bg-blue-50 flex items-center justify-center text-slate-700 group-hover:text-[#002D62] transition-colors">
+              <div className="w-7.5 h-7.5 rounded-full bg-[#F4F7FA] group-hover:bg-[#CFEAF9] flex items-center justify-center text-[#061B2B] group-hover:text-[#061B2B] transition-colors">
                 <User className="w-4 h-4" />
               </div>
               <div className="text-left text-xs font-semibold leading-tight">
                 <span className="block text-slate-400 text-[9px]">Account</span>
-                <span className="block text-slate-800 font-bold">
+                <span className="block text-[#171C24] font-bold">
                   {isAuthenticated ? "My Profile" : "Sign In"}
                 </span>
               </div>
             </button>
 
-            {/* Cart Button with Yellow Badge & Total */}
+            {/* Cart Button with Vittal Blue Badge & Total */}
             <button
               onClick={openCart}
-              className="flex items-center gap-2 p-1 sm:px-2.5 sm:py-1 rounded-lg hover:bg-slate-50 transition-colors group cursor-pointer"
+              className="flex items-center gap-2 p-1 sm:px-2.5 sm:py-1 rounded-lg hover:bg-[#F4F7FA] transition-colors group cursor-pointer"
               aria-label="View Shopping Cart"
             >
               <div className="relative">
-                <div className="w-8 h-8 rounded-full bg-amber-50 group-hover:bg-amber-100 flex items-center justify-center transition-colors">
-                  <ShoppingBag className="w-4.5 h-4.5 text-slate-900" />
+                <div className="w-8 h-8 rounded-full bg-[#CFEAF9]/70 group-hover:bg-[#CFEAF9] flex items-center justify-center transition-colors">
+                  <ShoppingBag className="w-4.5 h-4.5 text-[#061B2B]" />
                 </div>
-                <span className="absolute -top-1 -right-1 bg-[#FFBE00] text-slate-950 text-[9px] font-black rounded-full min-w-[17px] h-[17px] px-1 flex items-center justify-center border-2 border-white shadow-xs">
+                <span className="absolute -top-1 -right-1 bg-[#27AAE1] text-white text-[9px] font-black rounded-full min-w-[17px] h-[17px] px-1 flex items-center justify-center border-2 border-white shadow-xs">
                   {totalItems}
                 </span>
               </div>
               <div className="hidden sm:block text-left text-xs leading-tight">
                 <span className="block text-slate-400 text-[9px] font-medium">Cart</span>
-                <span className="block text-slate-900 font-black">
+                <span className="block text-[#061B2B] font-black">
                   ₹{subtotal.toLocaleString("en-IN")}
                 </span>
               </div>
@@ -296,17 +296,17 @@ export function Navbar() {
       </div>
 
       {/* =================================================================== */}
-      {/* TIER 3: UTILITY BAR (Deep Navy #002D62 with Curved Edge Card Style) */}
+      {/* TIER 3: UTILITY BAR (Midnight Navy #061B2B with Curved Edge Style)  */}
       {/* =================================================================== */}
       <div className="bg-white py-1.5 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-[1680px] mx-auto bg-[#002D62] text-white rounded-xl sm:rounded-2xl px-3 sm:px-4 py-1.5 shadow-md flex items-center justify-between gap-3 sm:gap-4">
+        <div className="max-w-[1680px] mx-auto bg-[#061B2B] text-white rounded-xl sm:rounded-2xl px-3 sm:px-4 py-1.5 shadow-md flex items-center justify-between gap-3 sm:gap-4">
           {/* Shop by Department Dropdown */}
           <div className="relative shrink-0" ref={departmentRef}>
             <button
               onClick={() => setDepartmentOpen((prev) => !prev)}
               className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 bg-white/10 hover:bg-white/15 active:bg-white/20 text-white rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm transition-colors border border-white/15 shrink-0"
             >
-              <Menu className="w-3.5 h-3.5 text-[#FFBE00]" />
+              <Menu className="w-3.5 h-3.5 text-[#27AAE1]" />
               <span className="tracking-wide md:hidden">Categories</span>
               <span className="tracking-wide hidden md:inline">Shop by Department</span>
               <ChevronDown
@@ -329,10 +329,10 @@ export function Navbar() {
                       key={dep.name}
                       href={dep.href}
                       onClick={() => setDepartmentOpen(false)}
-                      className="flex items-center justify-between px-4 py-2 text-slate-700 hover:bg-blue-50 hover:text-[#002D62] text-xs font-semibold transition-colors"
+                      className="flex items-center justify-between px-4 py-2 text-slate-700 hover:bg-[#CFEAF9]/50 hover:text-[#061B2B] text-xs font-semibold transition-colors"
                     >
                       <span className="flex items-center gap-3">
-                        <Icon className="w-4 h-4 text-[#002D62]" />
+                        <Icon className="w-4 h-4 text-[#27AAE1]" />
                         <span>{dep.name}</span>
                       </span>
                       <ArrowRight className="w-3 h-3 text-slate-400" />
@@ -343,7 +343,7 @@ export function Navbar() {
                   <Link
                     href="/products"
                     onClick={() => setDepartmentOpen(false)}
-                    className="text-xs font-bold text-[#002D62] hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-[#27AAE1] hover:underline flex items-center gap-1"
                   >
                     View All Products →
                   </Link>
@@ -378,8 +378,8 @@ export function Navbar() {
                         setSearchCategory(cat);
                         setCategoryDropdownOpen(false);
                       }}
-                      className={`w-full text-left px-3 py-1.5 text-xs font-medium hover:bg-blue-50 hover:text-[#002D62] transition-colors ${
-                        searchCategory === cat ? "font-bold text-[#002D62] bg-blue-50/60" : ""
+                      className={`w-full text-left px-3 py-1.5 text-xs font-medium hover:bg-[#CFEAF9]/50 hover:text-[#061B2B] transition-colors ${
+                        searchCategory === cat ? "font-bold text-[#061B2B] bg-[#CFEAF9]/60" : ""
                       }`}
                     >
                       {cat}
@@ -398,10 +398,10 @@ export function Navbar() {
               className="flex-1 px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none min-w-0"
             />
 
-            {/* Vibrant Golden Yellow Search Button */}
+            {/* Vittal Blue Search Button */}
             <button
               type="submit"
-              className="bg-[#FFBE00] hover:bg-[#E5AA00] active:bg-[#CC9600] text-slate-950 px-2.5 sm:px-3.5 py-1.5 sm:py-2 transition-colors flex items-center justify-center shrink-0"
+              className="bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white px-2.5 sm:px-3.5 py-1.5 sm:py-2 transition-colors flex items-center justify-center shrink-0 cursor-pointer"
               aria-label="Search"
             >
               <Search className="w-4 h-4 stroke-[2.5]" />
@@ -414,12 +414,12 @@ export function Navbar() {
             <div className="relative" ref={recentlyViewedRef}>
               <button
                 onClick={() => setRecentlyViewedOpen((prev) => !prev)}
-                className="flex items-center gap-1.5 hover:text-[#FFBE00] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 hover:text-[#5CC9FF] transition-colors cursor-pointer"
                 aria-label="Toggle Recently Viewed Products"
               >
                 <span>Recently Viewed</span>
                 {recentlyViewedItems.length > 0 && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FFBE00] inline-block" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#27AAE1] inline-block" />
                 )}
                 <ChevronDown className="w-3 h-3 text-white/70" />
               </button>
@@ -429,7 +429,7 @@ export function Navbar() {
                   {/* Dropdown Header */}
                   <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-slate-100">
                     <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-[#002D62]" />
+                      <Clock className="w-3.5 h-3.5 text-[#27AAE1]" />
                       <span className="text-[11px] font-bold text-slate-900 tracking-wide uppercase">
                         Recently Viewed {recentlyViewedItems.length > 0 && `(${recentlyViewedItems.length})`}
                       </span>
@@ -469,14 +469,14 @@ export function Navbar() {
                               />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <h5 className="text-xs font-semibold text-slate-900 group-hover:text-[#002D62] transition-colors truncate">
+                              <h5 className="text-xs font-semibold text-slate-900 group-hover:text-[#27AAE1] transition-colors truncate">
                                 {item.name}
                               </h5>
                               <p className="text-[10px] text-slate-400 truncate mt-0.5">
                                 {item.category || "Flagship Electronics"}
                               </p>
                               <div className="flex items-center gap-1.5 mt-1">
-                                <span className="text-xs font-bold text-[#002D62]">
+                                <span className="text-xs font-bold text-[#061B2B]">
                                   ₹{item.price.toLocaleString("en-IN")}
                                 </span>
                                 {item.mrp && item.mrp > item.price && (
@@ -486,14 +486,14 @@ export function Navbar() {
                                 )}
                               </div>
                             </div>
-                            <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#002D62] group-hover:translate-x-0.5 transition-all shrink-0" />
+                            <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#27AAE1] group-hover:translate-x-0.5 transition-all shrink-0" />
                           </div>
                         </Link>
                       ))}
                     </div>
                   ) : (
                     <div className="py-3 text-center">
-                      <div className="w-10 h-10 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center mx-auto mb-2 text-[#002D62]">
+                      <div className="w-10 h-10 rounded-full bg-[#CFEAF9]/55 border border-[#CFEAF9] flex items-center justify-center mx-auto mb-2 text-[#061B2B]">
                         <Clock className="w-5 h-5" />
                       </div>
                       <p className="text-xs font-semibold text-slate-800">
@@ -527,10 +527,10 @@ export function Navbar() {
                                 />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <span className="block text-[11px] font-semibold text-slate-900 group-hover:text-[#002D62] truncate">
+                                <span className="block text-[11px] font-semibold text-slate-900 group-hover:text-[#27AAE1] truncate">
                                   {pop.name}
                                 </span>
-                                <span className="text-[10px] font-bold text-[#002D62]">
+                                <span className="text-[10px] font-bold text-[#061B2B]">
                                   ₹{pop.price.toLocaleString("en-IN")}
                                 </span>
                               </div>
@@ -546,7 +546,7 @@ export function Navbar() {
                     <Link
                       href="/products"
                       onClick={() => setRecentlyViewedOpen(false)}
-                      className="flex items-center justify-center gap-1.5 text-center text-xs font-bold text-[#002D62] hover:text-[#001D40] py-1 transition-colors"
+                      className="flex items-center justify-center gap-1.5 text-center text-xs font-bold text-[#061B2B] hover:text-[#27AAE1] py-1 transition-colors"
                     >
                       <span>Explore All Products</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -556,12 +556,12 @@ export function Navbar() {
               )}
             </div>
 
-            <span className="text-blue-300/40">|</span>
+            <span className="text-white/20">|</span>
 
             {/* Order Status */}
             <Link
               href="/order-tracking"
-              className="flex items-center gap-1.5 hover:text-[#FFBE00] transition-colors"
+              className="flex items-center gap-1.5 hover:text-[#5CC9FF] transition-colors"
             >
               <span>Order Status</span>
               <ChevronDown className="w-3 h-3 text-white/70" />
@@ -608,7 +608,7 @@ export function Navbar() {
                 <Link
                   href="/"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-lg text-sm font-bold text-[#002D62] bg-blue-50"
+                  className="block px-3 py-2 rounded-lg text-sm font-bold text-[#061B2B] bg-[#CFEAF9]/50"
                 >
                   Home
                 </Link>
@@ -624,7 +624,7 @@ export function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className={`block px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
                     pathname === "/about"
-                      ? "text-[#002D62] bg-blue-50 font-bold"
+                      ? "text-[#061B2B] bg-[#CFEAF9]/50 font-bold"
                       : "text-slate-700 hover:bg-slate-50"
                   }`}
                 >
@@ -635,7 +635,7 @@ export function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className={`block px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
                     pathname === "/contact"
-                      ? "text-[#002D62] bg-blue-50 font-bold"
+                      ? "text-[#061B2B] bg-[#CFEAF9]/50 font-bold"
                       : "text-slate-700 hover:bg-slate-50"
                   }`}
                 >
@@ -679,9 +679,9 @@ export function Navbar() {
                         key={dep.name}
                         href={dep.href}
                         onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#002D62]"
+                        className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-[#CFEAF9]/40 hover:text-[#061B2B]"
                       >
-                        <Icon className="w-4 h-4 text-[#002D62]" />
+                        <Icon className="w-4 h-4 text-[#27AAE1]" />
                         <span>{dep.name}</span>
                       </Link>
                     );
@@ -693,11 +693,11 @@ export function Navbar() {
               <div className="border-t border-slate-200 pt-3 space-y-2">
                 <a
                   href="mailto:support@vittaldigital.com"
-                  className="flex items-center gap-3 p-3 rounded-xl bg-blue-50/70 hover:bg-blue-100/70 transition-colors"
+                  className="flex items-center gap-3 p-3 rounded-xl bg-[#CFEAF9]/40 hover:bg-[#CFEAF9]/70 transition-colors"
                 >
-                  <Mail className="w-5 h-5 text-[#002D62] shrink-0" />
+                  <Mail className="w-5 h-5 text-[#061B2B] shrink-0" />
                   <div className="truncate">
-                    <span className="block text-[10px] text-blue-900 font-bold uppercase tracking-wider">
+                    <span className="block text-[10px] text-[#061B2B] font-bold uppercase tracking-wider">
                       Email Support
                     </span>
                     <span className="block text-xs font-bold text-slate-900 truncate">

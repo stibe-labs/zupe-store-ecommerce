@@ -67,16 +67,16 @@ export function ProductDealTimer({
 
   return (
     <div
-      className={`w-full py-1.5 px-3 sm:px-4 mb-0 sm:mb-3 rounded-none sm:rounded-2xl bg-[#5b1420] border-b-2 sm:border-2 border-stone-800 text-white flex items-center justify-between sm:shadow-[0_3px_0_0_#2b2b2b] select-none ${className}`}
+      className={`w-full py-1.5 px-3 sm:px-4 mb-0 sm:mb-3 rounded-none sm:rounded-2xl bg-[#061B2B] border-b-2 sm:border-2 border-[#171C24] text-white flex items-center justify-between sm:shadow-[0_3px_0_0_#171C24] select-none ${className}`}
     >
       {/* Left: Deal Badge */}
       <div className="flex items-center gap-1.5 min-w-0">
-        <Flame className="w-3.5 h-3.5 text-[#fed000] fill-[#fed000] animate-pulse shrink-0" />
+        <Flame className="w-3.5 h-3.5 text-[#5CC9FF] fill-[#27AAE1] animate-pulse shrink-0" />
         <div className="flex flex-col sm:flex-row sm:items-center sm:gap-1.5 truncate">
-          <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-[#fed000] truncate">
+          <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-[#5CC9FF] truncate">
             DEAL UP TO {discountPercent}% OFF
           </span>
-          <span className="text-[10px] font-medium text-stone-300 hidden sm:inline">
+          <span className="text-[10px] font-medium text-[#CFEAF9]/80 hidden sm:inline">
             • Limited-time imported batch
           </span>
         </div>
@@ -84,49 +84,49 @@ export function ProductDealTimer({
 
       {/* Right: Small Stacked Countdown Timer */}
       <div className="flex items-center gap-1.5 shrink-0">
-        <span className="text-[10px] font-medium text-stone-300 hidden md:inline">
+        <span className="text-[10px] font-medium text-[#CFEAF9]/80 hidden md:inline">
           Ends in:
         </span>
         <div className="flex items-center gap-1 text-center font-mono">
           {/* Days */}
           <div className="flex flex-col items-center">
-            <span className="px-1.5 py-0.5 rounded bg-black/40 text-white font-extrabold text-[11px] sm:text-xs leading-none shadow-2xs">
+            <span className="px-1.5 py-0.5 rounded bg-[#171C24] text-white font-extrabold text-[11px] sm:text-xs leading-none shadow-2xs">
               {pad(timeLeft.days)}
             </span>
-            <span className="text-[7.5px] sm:text-[8px] font-sans font-semibold text-stone-300 uppercase mt-0.5 leading-none">
+            <span className="text-[7.5px] sm:text-[8px] font-sans font-semibold text-slate-300 uppercase mt-0.5 leading-none">
               days
             </span>
           </div>
-          <span className="text-[#fed000] font-bold text-xs pb-2">:</span>
+          <span className="text-[#27AAE1] font-bold text-xs pb-2">:</span>
 
           {/* Hours */}
           <div className="flex flex-col items-center">
-            <span className="px-1.5 py-0.5 rounded bg-black/40 text-white font-extrabold text-[11px] sm:text-xs leading-none shadow-2xs">
+            <span className="px-1.5 py-0.5 rounded bg-[#171C24] text-white font-extrabold text-[11px] sm:text-xs leading-none shadow-2xs">
               {pad(timeLeft.hours)}
             </span>
-            <span className="text-[7.5px] sm:text-[8px] font-sans font-semibold text-stone-300 uppercase mt-0.5 leading-none">
+            <span className="text-[7.5px] sm:text-[8px] font-sans font-semibold text-slate-300 uppercase mt-0.5 leading-none">
               hours
             </span>
           </div>
-          <span className="text-[#fed000] font-bold text-xs pb-2">:</span>
+          <span className="text-[#27AAE1] font-bold text-xs pb-2">:</span>
 
           {/* Minutes */}
           <div className="flex flex-col items-center">
-            <span className="px-1.5 py-0.5 rounded bg-black/40 text-white font-extrabold text-[11px] sm:text-xs leading-none shadow-2xs">
+            <span className="px-1.5 py-0.5 rounded bg-[#171C24] text-white font-extrabold text-[11px] sm:text-xs leading-none shadow-2xs">
               {pad(timeLeft.minutes)}
             </span>
-            <span className="text-[7.5px] sm:text-[8px] font-sans font-semibold text-stone-300 uppercase mt-0.5 leading-none">
+            <span className="text-[7.5px] sm:text-[8px] font-sans font-semibold text-slate-300 uppercase mt-0.5 leading-none">
               mins
             </span>
           </div>
-          <span className="text-[#fed000] font-bold text-xs pb-2">:</span>
+          <span className="text-[#27AAE1] font-bold text-xs pb-2">:</span>
 
           {/* Seconds */}
           <div className="flex flex-col items-center">
-            <span className="px-1.5 py-0.5 rounded bg-black/40 text-[#fed000] font-extrabold text-[11px] sm:text-xs leading-none shadow-2xs">
+            <span className="px-1.5 py-0.5 rounded bg-[#27AAE1] text-white font-extrabold text-[11px] sm:text-xs leading-none shadow-2xs">
               {pad(timeLeft.seconds)}
             </span>
-            <span className="text-[7.5px] sm:text-[8px] font-sans font-semibold text-[#fed000] uppercase mt-0.5 leading-none">
+            <span className="text-[7.5px] sm:text-[8px] font-sans font-semibold text-[#5CC9FF] uppercase mt-0.5 leading-none">
               secs
             </span>
           </div>

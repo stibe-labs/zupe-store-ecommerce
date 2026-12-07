@@ -44,7 +44,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500;1,600;1,700;1,800&family=Bricolage+Grotesque:opsz,wght@12..96,400;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&display=swap"
         />
         {/* Shiprocket Fastrr Smart 1-Click Checkout */}
         <link rel="stylesheet" href="https://checkout-ui.shiprocket.com/assets/styles/shopify.css" />
@@ -60,7 +60,7 @@ export default function RootLayout({
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
-                background-color: #ffffff;
+                background: radial-gradient(circle at 18% 82%, rgba(39, 170, 225, 0.22) 0%, rgba(6, 27, 43, 0) 48%), #061B2B;
                 pointer-events: auto;
                 transition: opacity 0.4s ease-in-out, visibility 0.4s ease-in-out;
               }
@@ -89,7 +89,7 @@ export default function RootLayout({
                 width: 8px;
                 height: 8px;
                 border-radius: 9999px;
-                background-color: rgba(0, 0, 0, 0.85);
+                background-color: #27AAE1;
                 animation: splash-bounce 1s infinite ease-in-out;
               }
               .splash-dot-1 { animation-delay: -0.3s; }
@@ -115,20 +115,20 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="antialiased font-sans bg-[#FCFBF8] text-[#1A1A1A]"
+        className="antialiased font-sans bg-[#F4F7FA] text-[#171C24]"
         suppressHydrationWarning
       >
         <div id="initial-splash-screen" aria-hidden="true">
           <div
             className="splash-logo-pulse select-none"
-            style={{ position: "relative", width: "140px", height: "90px", display: "flex", alignItems: "center", justifyContent: "center" }}
+            style={{ position: "relative", width: "200px", height: "72px", display: "flex", alignItems: "center", justifyContent: "center" }}
           >
             <img
-              src={siteConfig.logoUrl}
+              src="/vittal-digital-logo-white.png"
               alt={siteConfig.name}
-              width={160}
-              height={70}
-              style={{ objectFit: "contain", width: "100%", height: "100%", filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.08))" }}
+              width={200}
+              height={64}
+              style={{ objectFit: "contain", width: "100%", height: "100%", filter: "drop-shadow(0 8px 24px rgba(0,0,0,0.35))" }}
             />
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "18px" }}>

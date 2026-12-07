@@ -27,7 +27,7 @@ export default async function Home() {
   const initialProducts = await getInitialProducts();
 
   return (
-    <main className="min-h-screen bg-[#FAFBFD] text-slate-900 selection:bg-[#003055] selection:text-white">
+    <main className="min-h-screen bg-[#F4F7FA] text-[#171C24] selection:bg-[#27AAE1] selection:text-white">
       {/* 1. Vittal Digital Navigation Bar */}
       <Navbar />
 

@@ -250,10 +250,10 @@ function ProductsContent() {
       {/* ===================================================================== */}
       {/* HERO BANNER: Royal Navy with Radiant Studio Glow                       */}
       {/* ===================================================================== */}
-      <div className="pt-28 sm:pt-32 pb-8 sm:pb-12 bg-gradient-to-r from-[#0A2540] via-[#0F172A] to-[#0A2540] text-white border-b border-slate-800 relative overflow-hidden">
+      <div className="pt-28 sm:pt-32 pb-8 sm:pb-12 bg-gradient-to-r from-[#061B2B] via-[#0F172A] to-[#061B2B] text-white border-b border-slate-800 relative overflow-hidden">
         {/* Subtle Ambient Radial Glow */}
         <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-96 h-96 bg-[#FFBE00]/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-96 h-96 bg-[#27AAE1]/15 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Breadcrumb */}
@@ -262,13 +262,13 @@ function ProductsContent() {
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-            <span className="text-[#FFBE00] font-bold">Explore All Products</span>
+            <span className="text-[#5CC9FF] font-bold">Explore All Products</span>
           </div>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-200 text-xs font-bold uppercase tracking-wider mb-2">
-                <Sparkles className="w-3.5 h-3.5 text-[#FFBE00]" />
+                <Sparkles className="w-3.5 h-3.5 text-[#5CC9FF]" />
                 <span>100% Genuine • 1-Year Pan-India Warranty</span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
@@ -327,28 +327,28 @@ function ProductsContent() {
                   <div
                     className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all shadow-xs ${
                       isSelected
-                        ? "bg-[#002D62] border-2 border-[#002D62] text-[#FFBE00] ring-2 ring-[#002D62]/20 scale-105 shadow-sm"
-                        : "bg-slate-50 border border-slate-200/90 text-[#002D62] group-hover:border-[#002D62] group-hover:bg-blue-50/60 group-hover:scale-105"
+                        ? "bg-[#061B2B] border-2 border-[#061B2B] text-[#5CC9FF] ring-2 ring-[#061B2B]/20 scale-105 shadow-sm"
+                        : "bg-slate-50 border border-slate-200/90 text-[#061B2B] group-hover:border-[#061B2B] group-hover:bg-blue-50/60 group-hover:scale-105"
                     }`}
                   >
                     <Icon
                       className={`w-4 h-4 sm:w-4.5 sm:h-4.5 transition-colors ${
-                        isSelected ? "text-[#FFBE00]" : "text-[#002D62]"
+                        isSelected ? "text-[#5CC9FF]" : "text-[#061B2B]"
                       }`}
                     />
                   </div>
                   <span
                     className={`text-[10px] sm:text-[11px] leading-tight text-center line-clamp-2 transition-colors ${
                       isSelected
-                        ? "font-bold text-[#002D62]"
-                        : "font-semibold text-slate-600 group-hover:text-[#002D62]"
+                        ? "font-bold text-[#061B2B]"
+                        : "font-semibold text-slate-600 group-hover:text-[#061B2B]"
                     }`}
                   >
                     {cat.name}
                   </span>
                   <span
                     className={`w-1.5 h-1.5 rounded-full transition-all mt-0.5 ${
-                      isSelected ? "bg-[#002D62] opacity-100 scale-100" : "bg-transparent opacity-0 scale-0"
+                      isSelected ? "bg-[#061B2B] opacity-100 scale-100" : "bg-transparent opacity-0 scale-0"
                     }`}
                   />
                 </button>
@@ -471,7 +471,7 @@ function ProductsContent() {
                 step={2000}
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="w-full accent-[#0A2540] cursor-pointer"
+                className="w-full accent-[#061B2B] cursor-pointer"
               />
               <div className="flex justify-between text-[10px] text-slate-400 font-medium mt-1">
                 <span>₹1,000</span>
@@ -486,7 +486,7 @@ function ProductsContent() {
                   type="checkbox"
                   checked={onlyInStock}
                   onChange={(e) => setOnlyInStock(e.target.checked)}
-                  className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 accent-[#0A2540] cursor-pointer"
+                  className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 accent-[#061B2B] cursor-pointer"
                 />
                 <span className="text-xs font-bold text-slate-800">
                   In-Stock Items Only
@@ -555,7 +555,7 @@ function ProductsContent() {
                     setOnlyInStock(false);
                     router.push("/products");
                   }}
-                  className="px-6 py-2.5 rounded-xl bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 text-xs font-black transition-all shadow-sm cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-xs font-black transition-all shadow-sm cursor-pointer"
                 >
                   Reset All Filters
                 </button>
@@ -616,7 +616,7 @@ function ProductsContent() {
                       <div className="p-4 flex flex-col flex-1 justify-between">
                         <div>
                           <div className="flex items-center gap-1 mb-1.5">
-                            <Star className="w-3.5 h-3.5 fill-[#FFBE00] text-[#FFBE00]" />
+                            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                             <span className="text-xs font-bold text-slate-800">
                               {product.rating || 4.8}
                             </span>
@@ -651,14 +651,14 @@ function ProductsContent() {
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleAddToCart(product)}
-                              className="flex-1 py-2 rounded-xl bg-[#FFBE00] hover:bg-[#E5AA00] active:bg-[#CC9600] text-slate-950 text-xs font-black flex items-center justify-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+                              className="flex-1 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white text-xs font-black flex items-center justify-center gap-1.5 transition-colors shadow-xs cursor-pointer"
                             >
                               <ShoppingCart className="w-3.5 h-3.5 stroke-[2.5]" />
                               <span>Add</span>
                             </button>
                             <button
                               onClick={() => handleBuyNow(product)}
-                              className="flex-1 py-2 rounded-xl bg-[#002D62] hover:bg-blue-900 active:bg-blue-950 text-white text-xs font-bold transition-colors shadow-xs cursor-pointer"
+                              className="flex-1 py-2 rounded-xl bg-[#061B2B] hover:bg-blue-900 active:bg-blue-950 text-white text-xs font-bold transition-colors shadow-xs cursor-pointer"
                             >
                               Buy Now
                             </button>
@@ -719,7 +719,7 @@ function ProductsContent() {
                   step={2000}
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
-                  className="w-full accent-[#0A2540]"
+                  className="w-full accent-[#061B2B]"
                 />
               </div>
 
@@ -730,7 +730,7 @@ function ProductsContent() {
                     type="checkbox"
                     checked={onlyInStock}
                     onChange={(e) => setOnlyInStock(e.target.checked)}
-                    className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 accent-[#0A2540]"
+                    className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 accent-[#061B2B]"
                   />
                   <span className="text-xs font-bold text-slate-800">
                     In-Stock Items Only
@@ -755,7 +755,7 @@ function ProductsContent() {
                         }}
                         className={`p-2.5 rounded-xl text-xs font-bold text-left transition-colors ${
                           isSelected
-                            ? "bg-[#0A2540] text-white"
+                            ? "bg-[#061B2B] text-white"
                             : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                         }`}
                       >
@@ -768,7 +768,7 @@ function ProductsContent() {
 
               <button
                 onClick={() => setMobileFilterOpen(false)}
-                className="w-full py-3.5 bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-black text-sm rounded-xl shadow-md"
+                className="w-full py-3.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-black text-sm rounded-xl shadow-md"
               >
                 Apply Filters ({filteredProducts.length} devices)
               </button>
@@ -788,7 +788,7 @@ export default function ProductsPage() {
       fallback={
         <div className="min-h-screen bg-slate-50 flex items-center justify-center font-sans">
           <div className="flex flex-col items-center gap-3">
-            <div className="w-10 h-10 border-4 border-[#0A2540] border-t-transparent rounded-full animate-spin" />
+            <div className="w-10 h-10 border-4 border-[#061B2B] border-t-transparent rounded-full animate-spin" />
             <p className="text-sm font-bold text-slate-700">Loading catalog...</p>
           </div>
         </div>

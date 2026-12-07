@@ -100,9 +100,9 @@ function HowToUseCard({
       ref={cardRef}
       className={`flex flex-col h-full bg-white select-none transition-all duration-200 overflow-hidden ${cardRadius} ${cardBorder} ${cardShadow}`}
     >
-      {/* 1. Square 1:1 Media Container with #FFF3E8 background */}
+      {/* 1. Square 1:1 Media Container with Pale Grey background */}
       {hasMedia ? (
-        <div className="relative w-full aspect-square bg-[#FFF3E8] overflow-hidden flex items-center justify-center shrink-0">
+        <div className="relative w-full aspect-square bg-[#F4F7FA] overflow-hidden flex items-center justify-center shrink-0">
           {isVideo ? (
             <video
               ref={videoRef}
@@ -133,8 +133,8 @@ function HowToUseCard({
           )}
         </div>
       ) : (
-        <div className="relative w-full aspect-square bg-[#FFF3E8]/85 border-b border-[#FF7A00]/10 flex flex-col items-center justify-center p-2 text-center shrink-0">
-          <div className="w-8 h-8 rounded-full bg-[#FF7A00]/10 flex items-center justify-center mb-1 text-[#FF7A00]">
+        <div className="relative w-full aspect-square bg-[#F4F7FA] border-b border-[#27AAE1]/15 flex flex-col items-center justify-center p-2 text-center shrink-0">
+          <div className="w-8 h-8 rounded-full bg-[#CFEAF9] flex items-center justify-center mb-1 text-[#061B2B]">
             <svg
               className="w-4 h-4 stroke-[2]"
               viewBox="0 0 24 24"
@@ -148,7 +148,7 @@ function HowToUseCard({
               <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
             </svg>
           </div>
-          <span className="text-[9px] font-bold text-[#FF7A00]/80 uppercase tracking-wider">
+          <span className="text-[9px] font-bold text-[#27AAE1] uppercase tracking-wider">
             {isPreview ? "Upload Media" : stepBadge}
           </span>
         </div>
@@ -157,7 +157,7 @@ function HowToUseCard({
       {/* 2. Text Content: Step Badge, Optional Title, Optional Description */}
       <div className={`flex flex-col flex-1 min-w-0 ${isMobilePreview ? "p-2" : "p-2 sm:p-2.5"}`}>
         {/* Step Badge (Always displayed automatically in sequential order) */}
-        <span className={`font-extrabold uppercase tracking-wider text-[#FF7A00] leading-none ${
+        <span className={`font-extrabold uppercase tracking-wider text-[#27AAE1] leading-none ${
           isMobilePreview ? "text-[10px]" : "text-[10px] sm:text-[11px]"
         }`}>
           {stepBadge}
@@ -234,9 +234,9 @@ export function HowToUseSection({
   // 2. Styling Tokens Mapping
   const sectionBgClass =
     config.section_bg === "soft_gray"
-      ? "bg-[#F3F4F6]"
+      ? "bg-[#F4F7FA]"
       : config.section_bg === "light_orange"
-      ? "bg-[#FFF3E8]"
+      ? "bg-[#CFEAF9]/35"
       : "bg-white";
 
   const cardRadiusClass =
@@ -248,7 +248,7 @@ export function HowToUseSection({
 
   const cardBorderClass =
     config.card_border === "orange"
-      ? "border border-[#FF7A00]/40 shadow-[0_0_0_1px_rgba(255,122,0,0.12)]"
+      ? "border border-[#27AAE1]/40 shadow-[0_0_0_1px_rgba(39,170,225,0.12)]"
       : config.card_border === "none"
       ? "border-0"
       : "border border-gray-100";
@@ -339,7 +339,7 @@ export function HowToUseSection({
         {/* 1. SECTION HEADER (Fixed Text, Center-Aligned, Compact Spacing) */}
         <div className="text-center mb-3 sm:mb-4">
           <h2
-            className={`font-display font-extrabold text-[#0F172A] tracking-tight leading-tight ${
+            className={`font-display font-extrabold text-[#061B2B] tracking-tight leading-tight ${
               isMobilePreview ? "text-[16px]" : "text-[17px] sm:text-[20px]"
             }`}
           >
@@ -364,7 +364,7 @@ export function HowToUseSection({
               aria-label="Previous step"
               className={`${
                 isDesktopPreview ? "flex" : "hidden md:flex"
-              } absolute -left-3.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/95 border border-gray-200/90 text-gray-700 shadow-md items-center justify-center hover:bg-[#FF7A00] hover:text-white hover:border-[#FF7A00] active:scale-95 transition-all duration-150`}
+              } absolute -left-3.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/95 border border-gray-200/90 text-gray-700 shadow-md items-center justify-center hover:bg-[#27AAE1] hover:text-white hover:border-[#27AAE1] active:scale-95 transition-all duration-150`}
             >
               <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
             </button>
@@ -378,7 +378,7 @@ export function HowToUseSection({
               aria-label="Next step"
               className={`${
                 isDesktopPreview ? "flex" : "hidden md:flex"
-              } absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/95 border border-gray-200/90 text-gray-700 shadow-md items-center justify-center hover:bg-[#FF7A00] hover:text-white hover:border-[#FF7A00] active:scale-95 transition-all duration-150`}
+              } absolute -right-3.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/95 border border-gray-200/90 text-gray-700 shadow-md items-center justify-center hover:bg-[#27AAE1] hover:text-white hover:border-[#27AAE1] active:scale-95 transition-all duration-150`}
             >
               <ChevronRight className="w-4 h-4 stroke-[2.5]" />
             </button>
@@ -495,7 +495,7 @@ export function HowToUseSection({
                   aria-label={`Go to step ${dotIdx + 1}`}
                   className={`h-1.5 rounded-full transition-all duration-300 ${
                     dotIdx === activeMobileIndex
-                      ? "w-4 bg-[#FF7A00]"
+                      ? "w-4 bg-[#27AAE1]"
                       : "w-1.5 bg-gray-300 hover:bg-gray-400"
                   }`}
                 />

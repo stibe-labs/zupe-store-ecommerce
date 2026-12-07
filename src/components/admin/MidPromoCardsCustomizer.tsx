@@ -45,11 +45,11 @@ interface MidPromoCardsCustomizerProps {
 const BG_PRESETS = [
   {
     label: "Vittal Navy (Default Card 1 & 3)",
-    gradient: "linear-gradient(135deg, #002D62 0%, #001f44 100%)",
+    gradient: "linear-gradient(135deg, #061B2B 0%, #171C24 100%)",
     theme: "dark" as const,
     textColor: "#FFFFFF",
     subtitleColor: "#BFDBFE",
-    previewBg: "bg-[#002D62]",
+    previewBg: "bg-[#061B2B]",
   },
   {
     label: "Clean White / Light Slate (Default Card 2)",
@@ -95,7 +95,7 @@ const BG_PRESETS = [
     label: "Soft Warm Cream (Light)",
     gradient: "linear-gradient(135deg, #FFF4EB 0%, #FCEAE0 100%)",
     theme: "light" as const,
-    textColor: "#002D62",
+    textColor: "#061B2B",
     subtitleColor: "#64748B",
     previewBg: "bg-amber-50 border border-amber-200",
   },
@@ -103,19 +103,19 @@ const BG_PRESETS = [
     label: "Sky Breeze (Light)",
     gradient: "linear-gradient(135deg, #E6F3FA 0%, #D8ECF7 100%)",
     theme: "light" as const,
-    textColor: "#002D62",
+    textColor: "#061B2B",
     subtitleColor: "#475569",
     previewBg: "bg-sky-50 border border-sky-200",
   },
 ];
 
 const BUTTON_BG_PRESETS = [
-  { label: "Vittal Gold", value: "#FFBE00" },
-  { label: "Brand Navy", value: "#002D62" },
-  { label: "Deep Cobalt", value: "#003055" },
-  { label: "Solid Black", value: "#020617" },
+  { label: "Vittal Blue", value: "#27AAE1" },
+  { label: "Midnight Navy", value: "#061B2B" },
+  { label: "Azure Blue", value: "#5CC9FF" },
+  { label: "Graphite", value: "#171C24" },
   { label: "Pure White", value: "#FFFFFF" },
-  { label: "Vibrant Orange", value: "#FF7A00" },
+  { label: "Sky Blue", value: "#CFEAF9" },
   { label: "Emerald Green", value: "#059669" },
   { label: "Crimson Red", value: "#DC2626" },
 ];
@@ -295,7 +295,7 @@ export function MidPromoCardsCustomizer({
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <span>Feature Promo Cards Customizer</span>
             </h2>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 text-[#002D62]">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 text-[#061B2B]">
               3 CARDS (SECTION 6)
             </span>
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
@@ -323,7 +323,7 @@ export function MidPromoCardsCustomizer({
             disabled={saving || !isDirty}
             className={`px-5 py-2 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-sm ${
               isDirty
-                ? "bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-extrabold shadow-amber-200 animate-pulse"
+                ? "bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-extrabold shadow-amber-200 animate-pulse"
                 : "bg-slate-100 text-slate-400 cursor-not-allowed"
             }`}
           >
@@ -362,7 +362,7 @@ export function MidPromoCardsCustomizer({
               onClick={() => setPreviewDevice("desktop")}
               className={`px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
                 previewDevice === "desktop"
-                  ? "bg-[#FFBE00] text-slate-950 shadow-xs"
+                  ? "bg-[#27AAE1] text-white shadow-xs"
                   : "text-slate-400 hover:text-white"
               }`}
             >
@@ -373,7 +373,7 @@ export function MidPromoCardsCustomizer({
               onClick={() => setPreviewDevice("mobile")}
               className={`px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
                 previewDevice === "mobile"
-                  ? "bg-[#FFBE00] text-slate-950 shadow-xs"
+                  ? "bg-[#27AAE1] text-white shadow-xs"
                   : "text-slate-400 hover:text-white"
               }`}
             >
@@ -400,7 +400,7 @@ export function MidPromoCardsCustomizer({
                     style={{
                       background: hasCustomBg ? (card.bgGradient || card.bgColor) : undefined,
                     }}
-                    className={`relative rounded-2xl overflow-hidden ${!hasCustomBg ? (card.cardBg || "bg-[#002D62]") : ""} ${
+                    className={`relative rounded-2xl overflow-hidden ${!hasCustomBg ? (card.cardBg || "bg-[#061B2B]") : ""} ${
                       card.theme === "dark" ? "text-white" : "text-slate-900"
                     } p-6 sm:p-7 flex items-center justify-between gap-4 min-h-[175px] shadow-sm hover:shadow-md transition-all border border-slate-200/50 group`}
                   >
@@ -421,8 +421,8 @@ export function MidPromoCardsCustomizer({
                       {card.ctaType === "button" && (
                         <div
                           style={{
-                            backgroundColor: card.btnBgColor || "#FFBE00",
-                            color: card.btnTextColor || "#020617",
+                            backgroundColor: card.btnBgColor || "#27AAE1",
+                            color: card.btnTextColor || "#FFFFFF",
                           }}
                           className="inline-flex items-center gap-1.5 mt-4 font-bold text-xs px-4 py-2 rounded-md transition-colors shadow-xs w-fit"
                         >
@@ -448,8 +448,8 @@ export function MidPromoCardsCustomizer({
                         <div className="inline-block mt-3.5">
                           <span
                             style={{
-                              backgroundColor: card.badgeBgColor || "#FFBE00",
-                              color: card.badgeTextColor || "#020617",
+                              backgroundColor: card.badgeBgColor || "#27AAE1",
+                              color: card.badgeTextColor || "#FFFFFF",
                             }}
                             className="font-bold text-xs px-3.5 py-1.5 rounded-md inline-block shadow-xs"
                           >
@@ -511,7 +511,7 @@ export function MidPromoCardsCustomizer({
                         background: hasCustomBg ? (currentCard.bgGradient || currentCard.bgColor) : undefined,
                       }}
                       className={`relative rounded-2xl overflow-hidden ${
-                        !hasCustomBg ? (currentCard.cardBg || "bg-[#002D62]") : ""
+                        !hasCustomBg ? (currentCard.cardBg || "bg-[#061B2B]") : ""
                       } ${
                         currentCard.theme === "dark" ? "text-white" : "text-slate-900"
                       } p-5 flex items-center justify-between gap-3 min-h-[160px] shadow-sm`}
@@ -533,8 +533,8 @@ export function MidPromoCardsCustomizer({
                         {currentCard.ctaType === "button" && (
                           <div
                             style={{
-                              backgroundColor: currentCard.btnBgColor || "#FFBE00",
-                              color: currentCard.btnTextColor || "#020617",
+                              backgroundColor: currentCard.btnBgColor || "#27AAE1",
+                              color: currentCard.btnTextColor || "#FFFFFF",
                             }}
                             className="inline-flex items-center gap-1.5 mt-3.5 font-bold text-xs px-3.5 py-1.5 rounded-md shadow-xs w-fit"
                           >
@@ -560,8 +560,8 @@ export function MidPromoCardsCustomizer({
                           <div className="inline-block mt-3">
                             <span
                               style={{
-                                backgroundColor: currentCard.badgeBgColor || "#FFBE00",
-                                color: currentCard.badgeTextColor || "#020617",
+                                backgroundColor: currentCard.badgeBgColor || "#27AAE1",
+                                color: currentCard.badgeTextColor || "#FFFFFF",
                               }}
                               className="font-bold text-xs px-3 py-1 rounded-md inline-block shadow-xs"
                             >
@@ -597,7 +597,7 @@ export function MidPromoCardsCustomizer({
                       onClick={() => setMobileSlide(idx)}
                       className={`transition-all duration-300 rounded-full cursor-pointer ${
                         idx === mobileSlide
-                          ? "w-6 h-2 bg-[#002D62]"
+                          ? "w-6 h-2 bg-[#061B2B]"
                           : "w-2 h-2 bg-slate-300 hover:bg-slate-400"
                       }`}
                       aria-label={`Slide ${idx + 1}`}
@@ -621,7 +621,7 @@ export function MidPromoCardsCustomizer({
           onClick={() => setActiveCardTab("all")}
           className={`px-4 py-2 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
             activeCardTab === "all"
-              ? "bg-[#002D62] text-white shadow-xs"
+              ? "bg-[#061B2B] text-white shadow-xs"
               : "bg-slate-100 text-slate-600 hover:bg-slate-200"
           }`}
         >
@@ -635,7 +635,7 @@ export function MidPromoCardsCustomizer({
             onClick={() => setActiveCardTab(`card-${idx}` as any)}
             className={`px-4 py-2 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
               activeCardTab === `card-${idx}`
-                ? "bg-[#002D62] text-white shadow-xs"
+                ? "bg-[#061B2B] text-white shadow-xs"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
           >
@@ -662,7 +662,7 @@ export function MidPromoCardsCustomizer({
               {/* Card Header */}
               <div className="bg-slate-50 border-b border-slate-200 p-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-[#002D62] text-white text-xs font-black flex items-center justify-center">
+                  <span className="w-6 h-6 rounded-lg bg-[#061B2B] text-white text-xs font-black flex items-center justify-center">
                     {idx + 1}
                   </span>
                   <div>
@@ -697,7 +697,7 @@ export function MidPromoCardsCustomizer({
                           updateCard(idx, "subtitleColor", "#BFDBFE");
                         }}
                         className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
-                          card.theme === "dark" ? "bg-[#002D62] text-white" : "text-slate-500"
+                          card.theme === "dark" ? "bg-[#061B2B] text-white" : "text-slate-500"
                         }`}
                       >
                         Dark
@@ -731,7 +731,7 @@ export function MidPromoCardsCustomizer({
                         className={`h-8 rounded-lg border text-[9px] font-bold p-1 text-left overflow-hidden transition-all cursor-pointer relative ${
                           preset.previewBg
                         } ${
-                          card.bgGradient === preset.gradient ? "ring-2 ring-[#002D62] scale-102" : "hover:scale-102"
+                          card.bgGradient === preset.gradient ? "ring-2 ring-[#061B2B] scale-102" : "hover:scale-102"
                         }`}
                         title={preset.label}
                       >
@@ -751,7 +751,7 @@ export function MidPromoCardsCustomizer({
                         updateCard(idx, "bgGradient", e.target.value);
                         updateCard(idx, "bgColor", e.target.value);
                       }}
-                      placeholder="linear-gradient(...) or #002D62"
+                      placeholder="linear-gradient(...) or #061B2B"
                       className="w-full px-2.5 py-1.5 text-[11px] font-mono rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                   </div>
@@ -875,13 +875,13 @@ export function MidPromoCardsCustomizer({
                           <div className="flex items-center gap-1.5 mt-0.5">
                             <input
                               type="color"
-                              value={card.btnBgColor || "#FFBE00"}
+                              value={card.btnBgColor || "#27AAE1"}
                               onChange={(e) => updateCard(idx, "btnBgColor", e.target.value)}
                               className="w-6 h-6 rounded cursor-pointer border border-slate-300 p-0"
                             />
                             <input
                               type="text"
-                              value={card.btnBgColor || "#FFBE00"}
+                              value={card.btnBgColor || "#27AAE1"}
                               onChange={(e) => updateCard(idx, "btnBgColor", e.target.value)}
                               className="w-full px-2 py-1 text-[10px] font-mono rounded border border-slate-300"
                             />
@@ -892,13 +892,13 @@ export function MidPromoCardsCustomizer({
                           <div className="flex items-center gap-1.5 mt-0.5">
                             <input
                               type="color"
-                              value={card.btnTextColor || "#020617"}
+                              value={card.btnTextColor || "#FFFFFF"}
                               onChange={(e) => updateCard(idx, "btnTextColor", e.target.value)}
                               className="w-6 h-6 rounded cursor-pointer border border-slate-300 p-0"
                             />
                             <input
                               type="text"
-                              value={card.btnTextColor || "#020617"}
+                              value={card.btnTextColor || "#FFFFFF"}
                               onChange={(e) => updateCard(idx, "btnTextColor", e.target.value)}
                               className="w-full px-2 py-1 text-[10px] font-mono rounded border border-slate-300"
                             />
@@ -951,13 +951,13 @@ export function MidPromoCardsCustomizer({
                           <div className="flex items-center gap-1.5 mt-0.5">
                             <input
                               type="color"
-                              value={card.badgeBgColor || "#FFBE00"}
+                              value={card.badgeBgColor || "#27AAE1"}
                               onChange={(e) => updateCard(idx, "badgeBgColor", e.target.value)}
                               className="w-6 h-6 rounded cursor-pointer border border-slate-300 p-0"
                             />
                             <input
                               type="text"
-                              value={card.badgeBgColor || "#FFBE00"}
+                              value={card.badgeBgColor || "#27AAE1"}
                               onChange={(e) => updateCard(idx, "badgeBgColor", e.target.value)}
                               className="w-full px-2 py-1 text-[10px] font-mono rounded border border-slate-300"
                             />
@@ -968,13 +968,13 @@ export function MidPromoCardsCustomizer({
                           <div className="flex items-center gap-1.5 mt-0.5">
                             <input
                               type="color"
-                              value={card.badgeTextColor || "#020617"}
+                              value={card.badgeTextColor || "#FFFFFF"}
                               onChange={(e) => updateCard(idx, "badgeTextColor", e.target.value)}
                               className="w-6 h-6 rounded cursor-pointer border border-slate-300 p-0"
                             />
                             <input
                               type="text"
-                              value={card.badgeTextColor || "#020617"}
+                              value={card.badgeTextColor || "#FFFFFF"}
                               onChange={(e) => updateCard(idx, "badgeTextColor", e.target.value)}
                               className="w-full px-2 py-1 text-[10px] font-mono rounded border border-slate-300"
                             />
@@ -1114,7 +1114,7 @@ export function MidPromoCardsCustomizer({
                           key={fbIdx}
                           onClick={() => updateCard(idx, "imageBg", fb.value)}
                           className={`px-2 py-1 text-[9px] font-bold rounded border cursor-pointer ${
-                            card.imageBg === fb.value ? "ring-2 ring-[#002D62] border-transparent" : "border-slate-200"
+                            card.imageBg === fb.value ? "ring-2 ring-[#061B2B] border-transparent" : "border-slate-200"
                           }`}
                           style={{ backgroundColor: fb.value, color: fb.value === "#0F172A" ? "#FFF" : "#000" }}
                         >

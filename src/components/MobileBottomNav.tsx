@@ -151,7 +151,7 @@ export function MobileBottomNav() {
       className="fixed inset-x-3 sm:hidden z-40 max-w-[420px] mx-auto select-none"
     >
       {/* ── 1. Floating Pill Bar Background ── */}
-      <div className="relative w-full h-full bg-white/95 backdrop-blur-md rounded-full border border-slate-200/90 shadow-[0_8px_30px_rgba(0,29,64,0.13)]">
+      <div className="relative w-full h-full bg-white/95 backdrop-blur-md rounded-full border border-slate-200/90 shadow-[0_8px_30px_rgba(6,27,43,0.14)]">
         {/* ── 2. Sliding Active Bubble Indicator (Completely Inside Bar) ── */}
         <motion.div
           className="absolute top-1/2 -translate-y-1/2 z-20 pointer-events-none"
@@ -163,7 +163,7 @@ export function MobileBottomNav() {
           }}
         >
           <div
-            className="relative w-full h-full rounded-full bg-[#001D40] flex items-center justify-center shadow-[0_4px_14px_rgba(0,29,64,0.28)]"
+            className="relative w-full h-full rounded-full bg-[#061B2B] flex items-center justify-center shadow-[0_4px_14px_rgba(39,170,225,0.35)]"
           >
             {/* Active Icon with Crossfade / Pop Animation */}
             <AnimatePresence mode="wait" initial={false}>
@@ -215,7 +215,7 @@ export function MobileBottomNav() {
                 <span
                   className="relative flex items-center justify-center transition-all duration-200"
                   style={{
-                    color: "#001D40",
+                    color: "#061B2B",
                     opacity: isActive ? 0 : 0.68,
                     transform: isActive ? "scale(0.55)" : "scale(1)",
                     pointerEvents: isActive ? "none" : "auto",

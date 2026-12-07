@@ -414,10 +414,10 @@ export default function AccountPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col justify-between font-sans">
+      <div className="min-h-screen bg-[#F4F7FA] text-slate-900 flex flex-col justify-between font-sans">
         <Navbar />
         <div className="flex-1 flex items-center justify-center py-32">
-          <div className="w-10 h-10 border-4 border-slate-200 border-t-[#002D62] rounded-full animate-spin" />
+          <div className="w-10 h-10 border-4 border-slate-200 border-t-[#061B2B] rounded-full animate-spin" />
         </div>
         <Footer />
       </div>
@@ -426,11 +426,11 @@ export default function AccountPage() {
 
   if (!isAuthenticated || !user) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col justify-between font-sans">
+      <div className="min-h-screen bg-[#F4F7FA] text-slate-900 flex flex-col justify-between font-sans">
         <Navbar />
         <div className="max-w-md mx-auto px-4 pt-32 pb-24 text-center">
           <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm">
-            <div className="w-16 h-16 rounded-2xl bg-blue-50 text-[#002D62] border border-blue-100 flex items-center justify-center mx-auto mb-4 shadow-xs">
+            <div className="w-16 h-16 rounded-2xl bg-blue-50 text-[#061B2B] border border-blue-100 flex items-center justify-center mx-auto mb-4 shadow-xs">
               <User className="w-8 h-8" />
             </div>
             <h2 className="text-2xl font-bold text-slate-900 mb-2 font-sans tracking-tight">Sign In to Your Account</h2>
@@ -440,7 +440,7 @@ export default function AccountPage() {
             <div className="space-y-3">
               <Link
                 href="/signin?redirect=/account"
-                className="w-full inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#002D62] hover:bg-[#0A3D78] text-white font-bold text-sm shadow-xs transition-colors"
+                className="w-full inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#061B2B] hover:bg-[#171C24] text-white font-bold text-sm shadow-xs transition-colors"
               >
                 Sign In
               </Link>
@@ -461,18 +461,18 @@ export default function AccountPage() {
   const initial = user.name ? user.name.charAt(0).toUpperCase() : "U";
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col justify-between pb-24 sm:pb-0 font-sans">
+    <div className="min-h-screen bg-[#F4F7FA] text-slate-900 flex flex-col justify-between pb-24 sm:pb-0 font-sans">
       <Navbar />
 
       <main className="flex-1 max-w-[1400px] mx-auto w-full px-4 sm:px-6 pt-24 sm:pt-28 pb-16">
         {/* Profile Header Banner in Vittal Digital Luxury Navy Theme */}
-        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#001D40] via-[#002D62] to-[#0A3D78] text-white p-5 sm:p-7 shadow-lg border border-[#0A3D78]/40 mb-6 sm:mb-8">
+        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#061B2B] via-[#061B2B] to-[#171C24] text-white p-5 sm:p-7 shadow-lg border border-[#171C24]/40 mb-6 sm:mb-8">
           <div className="absolute -top-16 -right-16 w-64 h-64 bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-16 -left-16 w-64 h-64 bg-sky-400/10 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6">
             <div className="flex items-center gap-4 sm:gap-5">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#FFBE00] text-slate-950 font-black text-2xl sm:text-3xl flex items-center justify-center shadow-md flex-shrink-0">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#27AAE1] text-white font-black text-2xl sm:text-3xl flex items-center justify-center shadow-md flex-shrink-0">
                 {initial}
               </div>
               <div className="min-w-0">
@@ -486,7 +486,7 @@ export default function AccountPage() {
                   </span>
                   {isSuperAdmin && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-bold tracking-wide uppercase border border-amber-400/30">
-                      <Shield className="w-3 h-3 text-[#FFBE00]" />
+                      <Shield className="w-3 h-3 text-[#5CC9FF]" />
                       Super Admin
                     </span>
                   )}
@@ -521,14 +521,14 @@ export default function AccountPage() {
                     onClick={handleOpenProfileModal}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition-colors cursor-pointer"
                   >
-                    <Edit2 className="w-3 h-3 text-[#FFBE00]" />
+                    <Edit2 className="w-3 h-3 text-[#5CC9FF]" />
                     <span>Edit Profile Details</span>
                   </button>
 
                   {isSuperAdmin && (
                     <Link
                       href="/admin"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-[#FFBE00] text-xs font-bold border border-amber-400/30 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-[#5CC9FF] text-xs font-bold border border-amber-400/30 transition-colors cursor-pointer"
                     >
                       <LayoutDashboard className="w-3 h-3" />
                       <span>Admin Portal</span>
@@ -543,7 +543,7 @@ export default function AccountPage() {
               {isSuperAdmin && (
                 <Link
                   href="/admin"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FFBE00] hover:bg-[#E5AA00] text-xs font-bold text-slate-950 transition-colors shadow-xs"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-xs font-bold text-white transition-colors shadow-xs"
                 >
                   <Shield className="w-3.5 h-3.5" />
                   <span>Admin Portal</span>
@@ -580,16 +580,16 @@ export default function AccountPage() {
             className="group bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between"
           >
             <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 text-[#002D62] flex items-center justify-center group-hover:scale-105 transition-transform">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 text-[#061B2B] flex items-center justify-center group-hover:scale-105 transition-transform">
                 <Package className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
               </div>
-              <span className="text-[11px] font-semibold text-slate-400 group-hover:text-[#002D62] transition-colors flex items-center gap-0.5">
+              <span className="text-[11px] font-semibold text-slate-400 group-hover:text-[#061B2B] transition-colors flex items-center gap-0.5">
                 <span>View</span>
                 <ChevronRight className="w-3 h-3" />
               </span>
             </div>
             <div>
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-[#002D62] transition-colors leading-tight">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-[#061B2B] transition-colors leading-tight">
                 My Orders
               </h3>
               <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-1 mt-0.5">
@@ -613,7 +613,7 @@ export default function AccountPage() {
               </span>
             </div>
             <div>
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-[#002D62] transition-colors leading-tight">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-[#061B2B] transition-colors leading-tight">
                 Order Tracking
               </h3>
               <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-1 mt-0.5">
@@ -636,14 +636,14 @@ export default function AccountPage() {
                   {totalWishlistItems} saved
                 </span>
               ) : (
-                <span className="text-[11px] font-semibold text-slate-400 group-hover:text-[#002D62] transition-colors flex items-center gap-0.5">
+                <span className="text-[11px] font-semibold text-slate-400 group-hover:text-[#061B2B] transition-colors flex items-center gap-0.5">
                   <span>View</span>
                   <ChevronRight className="w-3 h-3" />
                 </span>
               )}
             </div>
             <div>
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-[#002D62] transition-colors leading-tight">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-[#061B2B] transition-colors leading-tight">
                 My Wishlist
               </h3>
               <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-1 mt-0.5">
@@ -667,7 +667,7 @@ export default function AccountPage() {
               </span>
             </div>
             <div>
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-[#002D62] transition-colors leading-tight">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-[#061B2B] transition-colors leading-tight">
                 Shopping Bag
               </h3>
               <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-1 mt-0.5">
@@ -682,7 +682,7 @@ export default function AccountPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
             <div>
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#002D62] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#061B2B] flex items-center justify-center">
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div>
@@ -702,7 +702,7 @@ export default function AccountPage() {
             <button
               type="button"
               onClick={handleOpenAddAddress}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#002D62] hover:bg-[#0A3D78] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer whitespace-nowrap self-start sm:self-center"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#061B2B] hover:bg-[#171C24] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer whitespace-nowrap self-start sm:self-center"
             >
               <Plus className="w-4 h-4" />
               <span>Add New Address</span>
@@ -713,11 +713,11 @@ export default function AccountPage() {
           <div className="pt-5">
             {loadingAddresses ? (
               <div className="py-12 flex items-center justify-center">
-                <Loader2 className="w-7 h-7 text-[#002D62] animate-spin" />
+                <Loader2 className="w-7 h-7 text-[#061B2B] animate-spin" />
               </div>
             ) : addresses.length === 0 ? (
               <div className="text-center py-10 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-300">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 text-[#002D62] flex items-center justify-center mx-auto mb-3">
+                <div className="w-12 h-12 rounded-xl bg-blue-50 text-[#061B2B] flex items-center justify-center mx-auto mb-3">
                   <MapPin className="w-6 h-6" />
                 </div>
                 <h3 className="text-sm font-bold text-slate-900 mb-1">No Delivery Addresses Saved Yet</h3>
@@ -727,7 +727,7 @@ export default function AccountPage() {
                 <button
                   type="button"
                   onClick={handleOpenAddAddress}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#002D62] hover:bg-[#0A3D78] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#061B2B] hover:bg-[#171C24] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add First Address</span>
@@ -760,7 +760,7 @@ export default function AccountPage() {
                         </div>
 
                         {addr.is_default ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#002D62] text-white text-[10px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#061B2B] text-white text-[10px] font-bold">
                             <Star className="w-2.5 h-2.5 fill-amber-300 text-amber-300" />
                             Default
                           </span>
@@ -768,7 +768,7 @@ export default function AccountPage() {
                           <button
                             type="button"
                             onClick={() => handleSetDefaultAddress(addr.id)}
-                            className="text-[11px] font-semibold text-slate-500 hover:text-[#002D62] hover:underline cursor-pointer"
+                            className="text-[11px] font-semibold text-slate-500 hover:text-[#061B2B] hover:underline cursor-pointer"
                           >
                             Set Default
                           </button>
@@ -830,7 +830,7 @@ export default function AccountPage() {
         </div>
 
         {/* Dedicated Support Banner in Vittal Digital Luxury Theme */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#001D40] via-[#002D62] to-[#0A3D78] text-white p-5 sm:p-6 shadow-md border border-[#0A3D78]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#061B2B] via-[#061B2B] to-[#171C24] text-white p-5 sm:p-6 shadow-md border border-[#171C24]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
             <div className="flex items-center gap-2 text-amber-300 mb-1">
               <Sparkles className="w-4 h-4" />
@@ -878,7 +878,7 @@ export default function AccountPage() {
             </button>
 
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#002D62] border border-blue-100 flex items-center justify-center shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#061B2B] border border-blue-100 flex items-center justify-center shadow-xs">
                 <MapPin className="w-5 h-5" />
               </div>
               <div>
@@ -910,7 +910,7 @@ export default function AccountPage() {
                     value={recipientName}
                     onChange={(e) => setRecipientName(e.target.value)}
                     placeholder="e.g. John Doe"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#002D62] focus:border-transparent transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#061B2B] focus:border-transparent transition-all"
                   />
                 </div>
 
@@ -924,7 +924,7 @@ export default function AccountPage() {
                     value={addressPhone}
                     onChange={(e) => setAddressPhone(e.target.value)}
                     placeholder="10-digit mobile number"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#002D62] focus:border-transparent transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#061B2B] focus:border-transparent transition-all"
                   />
                 </div>
               </div>
@@ -939,7 +939,7 @@ export default function AccountPage() {
                   value={street}
                   onChange={(e) => setStreet(e.target.value)}
                   placeholder="Flat / House No., Apartment, Street, Landmark"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#002D62] focus:border-transparent transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#061B2B] focus:border-transparent transition-all"
                 />
               </div>
 
@@ -954,7 +954,7 @@ export default function AccountPage() {
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="City"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#002D62] focus:border-transparent transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#061B2B] focus:border-transparent transition-all"
                   />
                 </div>
 
@@ -967,7 +967,7 @@ export default function AccountPage() {
                     value={state}
                     onChange={(e) => setState(e.target.value)}
                     placeholder="State"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#002D62] focus:border-transparent transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#061B2B] focus:border-transparent transition-all"
                   />
                 </div>
 
@@ -981,7 +981,7 @@ export default function AccountPage() {
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
                     placeholder="6-digit PIN"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#002D62] focus:border-transparent transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#061B2B] focus:border-transparent transition-all"
                   />
                 </div>
               </div>
@@ -999,7 +999,7 @@ export default function AccountPage() {
                       onClick={() => setTag(t)}
                       className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 border ${
                         tag === t
-                          ? "bg-[#002D62] text-white border-[#002D62] shadow-sm"
+                          ? "bg-[#061B2B] text-white border-[#061B2B] shadow-sm"
                           : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                       }`}
                     >
@@ -1018,7 +1018,7 @@ export default function AccountPage() {
                   type="checkbox"
                   checked={isDefault}
                   onChange={(e) => setIsDefault(e.target.checked)}
-                  className="w-4 h-4 rounded text-[#002D62] focus:ring-[#002D62] border-slate-300 cursor-pointer"
+                  className="w-4 h-4 rounded text-[#061B2B] focus:ring-[#061B2B] border-slate-300 cursor-pointer"
                 />
                 <span className="text-xs font-medium text-slate-700">
                   Make this my default delivery address
@@ -1036,7 +1036,7 @@ export default function AccountPage() {
                 <button
                   type="submit"
                   disabled={addressSaving}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#002D62] hover:bg-[#0A3D78] text-white text-xs font-bold transition-all shadow-md shadow-[#002D62]/20 cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#061B2B] hover:bg-[#171C24] text-white text-xs font-bold transition-all shadow-md shadow-[#061B2B]/20 cursor-pointer disabled:opacity-50"
                 >
                   {addressSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Save Address</span>
@@ -1060,7 +1060,7 @@ export default function AccountPage() {
             </button>
 
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#002D62] border border-blue-100 flex items-center justify-center shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#061B2B] border border-blue-100 flex items-center justify-center shadow-xs">
                 <User className="w-5 h-5" />
               </div>
               <div>
@@ -1098,7 +1098,7 @@ export default function AccountPage() {
                   value={profileName}
                   onChange={(e) => setProfileName(e.target.value)}
                   placeholder="Your full name"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#002D62] focus:border-transparent transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#061B2B] focus:border-transparent transition-all"
                 />
               </div>
 
@@ -1111,7 +1111,7 @@ export default function AccountPage() {
                   value={profilePhone}
                   onChange={(e) => setProfilePhone(e.target.value)}
                   placeholder="e.g. 9876543210"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#002D62] focus:border-transparent transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#061B2B] focus:border-transparent transition-all"
                 />
                 <p className="text-[11px] text-slate-500 mt-1">
                   Used for order tracking SMS, courier OTP, and delivery coordination.
@@ -1144,7 +1144,7 @@ export default function AccountPage() {
                 <button
                   type="submit"
                   disabled={profileSaving || profileSuccess}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#002D62] hover:bg-[#0A3D78] text-white text-xs font-bold transition-all shadow-md shadow-[#002D62]/20 cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#061B2B] hover:bg-[#171C24] text-white text-xs font-bold transition-all shadow-md shadow-[#061B2B]/20 cursor-pointer disabled:opacity-50"
                 >
                   {profileSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Save Changes</span>

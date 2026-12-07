@@ -34,13 +34,13 @@ export const metadata = {
 
 export default function ShippingAndDeliveryPage() {
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 flex flex-col justify-between selection:bg-[#002D62] selection:text-white font-sans">
+    <div className="min-h-screen bg-[#F4F7FA] text-slate-800 flex flex-col justify-between selection:bg-[#061B2B] selection:text-white font-sans">
       <Navbar />
 
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-16 w-full">
         {/* Navigation Breadcrumb */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 mb-6">
-          <Link href="/" className="hover:text-[#002D62] transition-colors">
+          <Link href="/" className="hover:text-[#061B2B] transition-colors">
             Home
           </Link>
           <BreadcrumbChevron className="w-3.5 h-3.5 text-slate-400" />
@@ -49,8 +49,8 @@ export default function ShippingAndDeliveryPage() {
 
         {/* Header Intro */}
         <div className="mb-8">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-xs font-semibold text-[#002D62] mb-3 shadow-2xs">
-            <Truck className="w-3.5 h-3.5 text-[#002D62]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-xs font-semibold text-[#061B2B] mb-3 shadow-2xs">
+            <Truck className="w-3.5 h-3.5 text-[#061B2B]" />
             <span>Priority Air Logistics • Pan-India Doorstep Delivery</span>
           </div>
 
@@ -67,10 +67,10 @@ export default function ShippingAndDeliveryPage() {
         </div>
 
         {/* Live Order Tracking Action Banner */}
-        <div className="bg-gradient-to-r from-[#001D40] via-[#002D62] to-[#0A3D78] rounded-2xl p-5 sm:p-6 text-white shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+        <div className="bg-gradient-to-r from-[#061B2B] via-[#061B2B] to-[#171C24] rounded-2xl p-5 sm:p-6 text-white shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
           <div className="flex items-center gap-3.5">
             <div className="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 text-white">
-              <PackageSearch className="w-6 h-6 text-[#FFBE00]" />
+              <PackageSearch className="w-6 h-6 text-[#5CC9FF]" />
             </div>
             <div>
               <h3 className="font-semibold text-base sm:text-lg text-white">Looking to track your parcel?</h3>
@@ -81,7 +81,7 @@ export default function ShippingAndDeliveryPage() {
           </div>
           <Link
             href="/order-tracking"
-            className="inline-flex items-center justify-center gap-2 bg-[#FFBE00] hover:bg-[#e6ab00] text-[#001D40] font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition-all shadow-xs shrink-0 active:scale-[0.98]"
+            className="inline-flex items-center justify-center gap-2 bg-[#27AAE1] hover:bg-[#e6ab00] text-[#061B2B] font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition-all shadow-xs shrink-0 active:scale-[0.98]"
           >
             <span>Track Your Order</span>
             <ArrowRight className="w-4 h-4" />
@@ -91,7 +91,7 @@ export default function ShippingAndDeliveryPage() {
         {/* 3 Key Highlights Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 text-[#002D62] flex items-center justify-center mb-3">
+            <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 text-[#061B2B] flex items-center justify-center mb-3">
               <Clock className="w-4 h-4" />
             </div>
             <h4 className="font-semibold text-slate-900 text-xs sm:text-sm">24-Hour Dispatch</h4>
@@ -126,7 +126,7 @@ export default function ShippingAndDeliveryPage() {
           {/* Section 1 */}
           <section className="space-y-3">
             <div className="flex items-center gap-2.5 text-slate-900 font-semibold text-base sm:text-lg border-b border-slate-100 pb-2.5">
-              <Box className="w-5 h-5 text-[#002D62]" />
+              <Box className="w-5 h-5 text-[#061B2B]" />
               <h2>1. Order Processing &amp; Serialization</h2>
             </div>
             <p>
@@ -140,7 +140,7 @@ export default function ShippingAndDeliveryPage() {
           {/* Section 2 */}
           <section className="space-y-3">
             <div className="flex items-center gap-2.5 text-slate-900 font-semibold text-base sm:text-lg border-b border-slate-100 pb-2.5">
-              <Truck className="w-5 h-5 text-[#002D62]" />
+              <Truck className="w-5 h-5 text-[#061B2B]" />
               <h2>2. Delivery Timelines Across India</h2>
             </div>
             <p>
@@ -148,7 +148,7 @@ export default function ShippingAndDeliveryPage() {
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
               <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5">
-                <span className="text-[10px] font-semibold text-[#002D62] uppercase tracking-wider bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">Tier-1 &amp; Metros</span>
+                <span className="text-[10px] font-semibold text-[#061B2B] uppercase tracking-wider bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">Tier-1 &amp; Metros</span>
                 <h4 className="font-semibold text-xs sm:text-sm text-slate-900 mt-2">5 to 6 Business Days</h4>
                 <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
                   Delhi NCR, Mumbai, Bengaluru, Chennai, Hyderabad, Kolkata, Pune, Ahmedabad.
@@ -156,7 +156,7 @@ export default function ShippingAndDeliveryPage() {
               </div>
 
               <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5">
-                <span className="text-[10px] font-semibold text-[#002D62] uppercase tracking-wider bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">Tier-2 &amp; Regional</span>
+                <span className="text-[10px] font-semibold text-[#061B2B] uppercase tracking-wider bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">Tier-2 &amp; Regional</span>
                 <h4 className="font-semibold text-xs sm:text-sm text-slate-900 mt-2">6 to 7 Business Days</h4>
                 <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
                   Major state capitals, commercial centers, and district headquarters nationwide.
@@ -164,7 +164,7 @@ export default function ShippingAndDeliveryPage() {
               </div>
 
               <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5">
-                <span className="text-[10px] font-semibold text-[#002D62] uppercase tracking-wider bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">Remote &amp; Islands</span>
+                <span className="text-[10px] font-semibold text-[#061B2B] uppercase tracking-wider bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">Remote &amp; Islands</span>
                 <h4 className="font-semibold text-xs sm:text-sm text-slate-900 mt-2">7 to 8 Business Days</h4>
                 <p className="text-[11px] sm:text-xs text-slate-500 mt-1">
                   North-East states, Jammu &amp; Kashmir, Andaman &amp; Nicobar, Lakshadweep.
@@ -176,7 +176,7 @@ export default function ShippingAndDeliveryPage() {
           {/* Section 3 */}
           <section className="space-y-3">
             <div className="flex items-center gap-2.5 text-slate-900 font-semibold text-base sm:text-lg border-b border-slate-100 pb-2.5">
-              <Layers className="w-5 h-5 text-[#002D62]" />
+              <Layers className="w-5 h-5 text-[#061B2B]" />
               <h2>3. Heavy-Duty Shockproof Packaging Standards</h2>
             </div>
             <p>
@@ -201,7 +201,7 @@ export default function ShippingAndDeliveryPage() {
           {/* Section 4 */}
           <section className="space-y-3">
             <div className="flex items-center gap-2.5 text-slate-900 font-semibold text-base sm:text-lg border-b border-slate-100 pb-2.5">
-              <MessageCircle className="w-5 h-5 text-[#002D62]" />
+              <MessageCircle className="w-5 h-5 text-[#061B2B]" />
               <h2>4. Real-Time WhatsApp &amp; SMS Milestone Tracking</h2>
             </div>
             <p>
@@ -209,15 +209,15 @@ export default function ShippingAndDeliveryPage() {
             </p>
             <ul className="space-y-1.5 list-none pl-2">
               <li className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#002D62]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#061B2B]" />
                 <span><strong className="font-semibold text-slate-900">Order Dispatched:</strong> Handed over to air cargo with active AWB link.</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#002D62]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#061B2B]" />
                 <span><strong className="font-semibold text-slate-900">Hub Arrival:</strong> Landed at your destination city airport logistics terminal.</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#002D62]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#061B2B]" />
                 <span><strong className="font-semibold text-slate-900">Out for Delivery:</strong> Executive name and contact details with delivery OTP.</span>
               </li>
             </ul>
@@ -226,7 +226,7 @@ export default function ShippingAndDeliveryPage() {
           {/* Section 5 */}
           <section className="space-y-3">
             <div className="flex items-center gap-2.5 text-slate-900 font-semibold text-base sm:text-lg border-b border-slate-100 pb-2.5">
-              <Video className="w-5 h-5 text-[#002D62]" />
+              <Video className="w-5 h-5 text-[#061B2B]" />
               <h2>5. Doorstep Handover &amp; Unboxing Recommendation</h2>
             </div>
             <p>
@@ -239,7 +239,7 @@ export default function ShippingAndDeliveryPage() {
               </div>
               <p>
                 When receiving your electronics package, inspect the outer tamper-evident holographic tape. We strongly advise recording a continuous unboxing video from before opening the box through powering on the device. This guarantees immediate zero-hassle coverage under our{" "}
-                <Link href="/return" className="text-[#002D62] font-semibold underline underline-offset-2">
+                <Link href="/return" className="text-[#061B2B] font-semibold underline underline-offset-2">
                   7-Day Replacement Guarantee
                 </Link>.
               </p>
@@ -256,9 +256,9 @@ export default function ShippingAndDeliveryPage() {
           <div className="flex flex-wrap items-center gap-3">
             <a
               href="mailto:support@vittaldigital.com"
-              className="inline-flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-[#002D62] text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl border border-blue-200 transition-colors"
+              className="inline-flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-[#061B2B] text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl border border-blue-200 transition-colors"
             >
-              <Mail className="w-4 h-4 text-[#002D62]" />
+              <Mail className="w-4 h-4 text-[#061B2B]" />
               support@vittaldigital.com
             </a>
             <a

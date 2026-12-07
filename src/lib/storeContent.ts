@@ -457,20 +457,20 @@ export async function saveCategories(categories: StoreCategory[]): Promise<Store
 export interface PromoBannerCard {
   id: string; // "card-1" | "card-2" | "card-3" (or "smartphones" | "earbuds" | "smartwatches")
   badge: string; // e.g. "BEST DEALS", "NEW ARRIVAL", "TOP SELLER"
-  badgeBg?: string; // e.g. "#002D62"
+  badgeBg?: string; // e.g. "#061B2B"
   badgeText?: string; // e.g. "#FFFFFF"
   titleLine1: string; // e.g. "Save Up To"
   titleLine2: string; // e.g. "50% Off"
   title?: string; // optional fallback title
   subtitle: string; // e.g. "On Smartphones"
-  bgColor?: string; // e.g. "#EAEBFF"
+  bgColor?: string; // e.g. "#F4F7FA"
   bgGradient?: string; // CSS gradient string or tailwind gradient classes
-  textColor: string; // Heading text color, e.g. "#002D62"
+  textColor: string; // Heading text color, e.g. "#061B2B"
   subtitleColor: string; // Subtitle text color, e.g. "#475569"
   ctaText: string; // Button text, e.g. "Shop Now"
   ctaLink: string; // Destination URL e.g. "/products?category=Smartphones"
-  btnBgColor: string; // Button background e.g. "#FFBE00"
-  btnTextColor: string; // Button text e.g. "#020617"
+  btnBgColor: string; // Button background e.g. "#27AAE1"
+  btnTextColor: string; // Button text e.g. "#FFFFFF"
   image: string; // Product photo e.g. "/vittal/products/iphone-15-transparent.png"
   imageAlt?: string; // Alt text
   imageClass?: string; // CSS classes for sizing
@@ -484,20 +484,20 @@ export const DEFAULT_PROMO_BANNERS: PromoBannerCard[] = [
   {
     id: "card-1",
     badge: "BEST DEALS",
-    badgeBg: "#002D62",
+    badgeBg: "#061B2B",
     badgeText: "#FFFFFF",
     titleLine1: "Save Up To",
     titleLine2: "50% Off",
     title: "Save Up To 50% Off",
     subtitle: "On Smartphones",
-    bgColor: "#EAEBFF",
-    bgGradient: "linear-gradient(135deg, #EAEBFF 0%, #E2E6FF 50%, #D5DCFF 100%)",
-    textColor: "#002D62",
+    bgColor: "#F4F7FA",
+    bgGradient: "linear-gradient(135deg, #F4F7FA 0%, #E6F2FA 55%, #CFEAF9 100%)",
+    textColor: "#061B2B",
     subtitleColor: "#475569",
     ctaText: "Shop Now",
     ctaLink: "/products?category=Smartphones",
-    btnBgColor: "#FFBE00",
-    btnTextColor: "#020617",
+    btnBgColor: "#27AAE1",
+    btnTextColor: "#FFFFFF",
     image: "/vittal/products/iphone-15-transparent.png",
     imageAlt: "Smartphone Sale",
     imageClass: "w-40 sm:w-44 h-44 sm:h-48",
@@ -506,20 +506,20 @@ export const DEFAULT_PROMO_BANNERS: PromoBannerCard[] = [
   {
     id: "card-2",
     badge: "NEW ARRIVAL",
-    badgeBg: "#002D62",
+    badgeBg: "#061B2B",
     badgeText: "#FFFFFF",
     titleLine1: "B&O Beoplay E8",
     titleLine2: "3.0 Wireless",
     title: "B&O Beoplay E8 3.0 Wireless",
     subtitle: "True Wireless Earbuds with Rich Sound",
-    bgColor: "#FFF4EB",
-    bgGradient: "linear-gradient(135deg, #FFF4EB 0%, #FCEAE0 50%, #F5D8CA 100%)",
-    textColor: "#002D62",
+    bgColor: "#F4F7FA",
+    bgGradient: "linear-gradient(135deg, #FFFFFF 0%, #F4F7FA 55%, #E3F3FC 100%)",
+    textColor: "#061B2B",
     subtitleColor: "#475569",
     ctaText: "Shop Now",
     ctaLink: "/products?category=Headphones+%26+Earbuds",
-    btnBgColor: "#FFBE00",
-    btnTextColor: "#020617",
+    btnBgColor: "#27AAE1",
+    btnTextColor: "#FFFFFF",
     image: "/vittal/products/airpods-pro-transparent.png",
     imageAlt: "B&O Beoplay E8 3.0",
     imageClass: "w-40 sm:w-44 h-40 sm:h-44",
@@ -528,20 +528,20 @@ export const DEFAULT_PROMO_BANNERS: PromoBannerCard[] = [
   {
     id: "card-3",
     badge: "TOP SELLER",
-    badgeBg: "#002D62",
+    badgeBg: "#061B2B",
     badgeText: "#FFFFFF",
     titleLine1: "Beauty on",
     titleLine2: "Your Wrist",
     title: "Beauty on Your Wrist",
     subtitle: "Shop Smartwatches for Every Lifestyle",
-    bgColor: "#E6F3FA",
-    bgGradient: "linear-gradient(135deg, #E6F3FA 0%, #D8ECF7 50%, #C9E4F4 100%)",
-    textColor: "#002D62",
+    bgColor: "#CFEAF9",
+    bgGradient: "linear-gradient(135deg, #E8F5FD 0%, #CFEAF9 55%, #B8E2F8 100%)",
+    textColor: "#061B2B",
     subtitleColor: "#475569",
     ctaText: "Shop Now",
     ctaLink: "/products?category=Smartwatches",
-    btnBgColor: "#FFBE00",
-    btnTextColor: "#020617",
+    btnBgColor: "#27AAE1",
+    btnTextColor: "#FFFFFF",
     image: "/vittal/products/smart-watch-1-transparent.png",
     imageAlt: "Smartwatches",
     imageClass: "w-36 sm:w-40 h-44 sm:h-48",
@@ -568,7 +568,7 @@ export async function getPromoBanners(): Promise<PromoBannerCard[]> {
             return {
               id: card.id || fallback.id,
               badge: card.badge || fallback.badge,
-              badgeBg: card.badgeBg || fallback.badgeBg || "#002D62",
+              badgeBg: card.badgeBg || fallback.badgeBg || "#061B2B",
               badgeText: card.badgeText || fallback.badgeText || "#FFFFFF",
               titleLine1: card.titleLine1 || card.title || fallback.titleLine1,
               titleLine2: card.titleLine2 || fallback.titleLine2,
@@ -662,15 +662,15 @@ export const DEFAULT_MID_PROMO_CARDS: MidPromoCard[] = [
     title: "Super Cheap Price",
     subtitle: "Earn 20% Back in Rewards",
     theme: "dark",
-    bgColor: "#002D62",
-    bgGradient: "linear-gradient(135deg, #002D62 0%, #001f44 100%)",
+    bgColor: "#061B2B",
+    bgGradient: "linear-gradient(135deg, #061B2B 0%, #171C24 100%)",
     textColor: "#FFFFFF",
-    subtitleColor: "#BFDBFE",
+    subtitleColor: "#CFEAF9",
     ctaType: "button",
     ctaText: "Shop Now",
     ctaLink: "/products?category=Speakers",
-    btnBgColor: "#FFBE00",
-    btnTextColor: "#020617",
+    btnBgColor: "#27AAE1",
+    btnTextColor: "#FFFFFF",
     image: "/vittal/promo-speaker-nobg.png",
     imageAlt: "Wireless Bluetooth Speaker",
     imageBg: "#FFFFFF",
@@ -685,15 +685,15 @@ export const DEFAULT_MID_PROMO_CARDS: MidPromoCard[] = [
     subtitle: "Compact, Fast & Reliable",
     theme: "light",
     bgColor: "#FFFFFF",
-    bgGradient: "linear-gradient(135deg, #F8FAFC 0%, #FFFFFF 50%, #EFF6FF 100%)",
-    textColor: "#0F172A",
+    bgGradient: "linear-gradient(135deg, #F4F7FA 0%, #FFFFFF 50%, #CFEAF9 100%)",
+    textColor: "#171C24",
     subtitleColor: "#64748B",
     ctaType: "price",
     priceText: "₹799",
-    priceColor: "#0F172A",
+    priceColor: "#061B2B",
     ctaLink: "/products?category=Accessories",
-    btnBgColor: "#FFBE00",
-    btnTextColor: "#020617",
+    btnBgColor: "#27AAE1",
+    btnTextColor: "#FFFFFF",
     image: "/vittal/promo-powerbank-nobg.png",
     imageAlt: "Power Bank 10000mAh",
     imageBg: "#FFFFFF",
@@ -707,17 +707,17 @@ export const DEFAULT_MID_PROMO_CARDS: MidPromoCard[] = [
     title: "Console Accessories",
     subtitle: "for PS5 & Xbox",
     theme: "dark",
-    bgColor: "#002D62",
-    bgGradient: "linear-gradient(135deg, #002D62 0%, #001f44 100%)",
+    bgColor: "#061B2B",
+    bgGradient: "linear-gradient(135deg, #061B2B 0%, #171C24 100%)",
     textColor: "#FFFFFF",
-    subtitleColor: "#BFDBFE",
+    subtitleColor: "#CFEAF9",
     ctaType: "badge",
     badgeText: "Up to 30% Off",
-    badgeBgColor: "#FFBE00",
-    badgeTextColor: "#020617",
+    badgeBgColor: "#27AAE1",
+    badgeTextColor: "#FFFFFF",
     ctaLink: "/products?category=Gaming+%26+Accessories",
-    btnBgColor: "#FFBE00",
-    btnTextColor: "#020617",
+    btnBgColor: "#27AAE1",
+    btnTextColor: "#FFFFFF",
     image: "/vittal/promo-console-nobg.png",
     imageAlt: "DualSense Wireless Controller",
     imageBg: "#FFFFFF",

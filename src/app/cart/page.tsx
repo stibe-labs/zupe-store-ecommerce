@@ -85,7 +85,7 @@ export default function CartPage() {
             </p>
             <Link
               href="/#shop"
-              className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-[#FFBE00] hover:bg-[#E5AA00] active:bg-[#CC9600] text-slate-950 font-black text-sm shadow-md transition-all"
+              className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-black text-sm shadow-md transition-all"
             >
               <span>Explore Collection</span>
               <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -316,7 +316,7 @@ export default function CartPage() {
                   }
                   router.push("/checkout");
                 }}
-                className="w-full py-3.5 px-6 rounded-xl bg-[#FFBE00] hover:bg-[#E5AA00] active:bg-[#CC9600] text-slate-950 font-black text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 px-6 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-black text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Proceed to Checkout</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />

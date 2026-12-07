@@ -109,7 +109,7 @@ export default function AdminHeader({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search orders, customers, AWB..."
-            className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62] transition-all"
+            className="w-full pl-9 pr-8 py-2 bg-[#F4F7FA] border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#27AAE1]/25 focus:border-[#27AAE1] transition-all"
           />
           {searchQuery && (
             <button
@@ -130,17 +130,17 @@ export default function AdminHeader({
           <button
             onClick={onRefresh}
             disabled={isRefreshing}
-            className="p-2 text-slate-500 hover:text-[#002D62] hover:bg-blue-50 rounded-xl transition-all"
+            className="p-2 text-slate-500 hover:text-[#27AAE1] hover:bg-[#CFEAF9]/40 rounded-xl transition-all"
             title="Refresh ERP Data"
           >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin text-[#002D62]" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin text-[#27AAE1]" : ""}`} />
           </button>
         )}
 
         <Link
           href="https://vittaldigital.com"
           target="_blank"
-          className="hidden md:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-[#002D62] hover:bg-blue-50 hover:border-blue-200 rounded-xl border border-slate-200/70 transition-all"
+          className="hidden md:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-[#061B2B] hover:bg-[#CFEAF9]/40 hover:border-[#27AAE1]/40 rounded-xl border border-slate-200/70 transition-all"
         >
           <span>Live Storefront</span>
           <ExternalLink className="w-3.5 h-3.5" />
@@ -192,7 +192,7 @@ export default function AdminHeader({
                     setShowRangeDropdown(false);
                   }}
                   className={`w-full text-left px-4 py-2 hover:bg-slate-50 font-medium ${
-                    selectedRange === opt ? "text-[#002D62] bg-blue-50/80 font-bold" : "text-slate-700"
+                    selectedRange === opt ? "text-[#061B2B] bg-[#CFEAF9]/50 font-bold" : "text-slate-700"
                   }`}
                 >
                   {opt}
@@ -211,7 +211,7 @@ export default function AdminHeader({
           >
             <Bell className="w-4 h-4" />
             {alerts.length > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#FFBE00] text-slate-950 text-[10px] font-black rounded-full flex items-center justify-center animate-pulse">
+              <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#27AAE1] text-white text-[10px] font-black rounded-full flex items-center justify-center animate-pulse">
                 {alerts.length}
               </span>
             )}
@@ -280,7 +280,7 @@ export default function AdminHeader({
             onClick={() => setShowAdminUserDropdown(!showAdminUserDropdown)}
             className="flex items-center gap-2 hover:opacity-80 transition-opacity"
           >
-            <div className="w-8 h-8 rounded-full bg-[#003055] text-amber-300 font-extrabold flex items-center justify-center text-xs shadow-sm ring-2 ring-blue-500/30">
+            <div className="w-8 h-8 rounded-full bg-[#061B2B] text-[#5CC9FF] font-extrabold flex items-center justify-center text-xs shadow-sm ring-2 ring-[#27AAE1]/40">
               VD
             </div>
             <span className="text-xs sm:text-sm font-semibold text-slate-800 hidden md:inline">
@@ -298,14 +298,14 @@ export default function AdminHeader({
               <Link
                 href="/admin/settings"
                 onClick={() => setShowAdminUserDropdown(false)}
-                className="block px-4 py-2 text-slate-700 hover:text-[#002D62] hover:bg-blue-50/60 font-medium"
+                className="block px-4 py-2 text-slate-700 hover:text-[#061B2B] hover:bg-[#CFEAF9]/40 font-medium"
               >
                 Store Settings
               </Link>
               <Link
                 href="/admin/reports"
                 onClick={() => setShowAdminUserDropdown(false)}
-                className="block px-4 py-2 text-slate-700 hover:text-[#002D62] hover:bg-blue-50/60 font-medium"
+                className="block px-4 py-2 text-slate-700 hover:text-[#061B2B] hover:bg-[#CFEAF9]/40 font-medium"
               >
                 P&L Reports
               </Link>
@@ -315,13 +315,13 @@ export default function AdminHeader({
                   toggleTheme();
                   setShowAdminUserDropdown(false);
                 }}
-                className="w-full flex items-center justify-between px-4 py-2 text-xs font-medium text-slate-700 hover:text-[#002D62] hover:bg-blue-50/60 transition-colors"
+                className="w-full flex items-center justify-between px-4 py-2 text-xs font-medium text-slate-700 hover:text-[#061B2B] hover:bg-[#CFEAF9]/40 transition-colors"
               >
                 <span className="flex items-center gap-2">
                   {theme === "dark" ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-slate-500" />}
                   Theme
                 </span>
-                <span className="text-[11px] font-bold text-[#002D62] uppercase">
+                <span className="text-[11px] font-bold text-[#27AAE1] uppercase">
                   {theme}
                 </span>
               </button>

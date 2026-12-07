@@ -77,10 +77,10 @@ export const siteConfig: SiteConfig = {
   shortName: process.env.NEXT_PUBLIC_SITE_SHORT_NAME || "Vittal Digital",
   tagline:
     process.env.NEXT_PUBLIC_SITE_TAGLINE ||
-    "Premium Brand Electronics. Delivered across India.",
+    "Bringing Global Technology Closer.",
   description:
     process.env.NEXT_PUBLIC_SITE_DESCRIPTION ||
-    "Explore genuine electronics, smartphones, laptops, audio, and gadgets delivered across India with comprehensive 1-year warranty and express delivery.",
+    "Vittal Digital is a premium electronics retail brand connecting customers across India with authentic global technology, smartphones, laptops, audio, and smart wearables.",
   legalName: process.env.NEXT_PUBLIC_LEGAL_NAME || "Vittal Digital India",
   orderPrefix: process.env.NEXT_PUBLIC_ORDER_PREFIX || "VD",
 

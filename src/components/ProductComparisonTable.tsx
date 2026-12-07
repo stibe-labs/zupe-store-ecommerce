@@ -79,7 +79,7 @@ export function ProductComparisonTable({
     <div className={`w-full my-7 select-none ${className}`}>
       {/* Section Title */}
       <div className="text-center mb-4 sm:mb-5">
-        <h2 className="text-[17px] sm:text-[20px] font-display font-extrabold text-[#0F172A] tracking-tight leading-tight">
+        <h2 className="text-[17px] sm:text-[20px] font-display font-extrabold text-[#061B2B] tracking-tight leading-tight">
           Why Choose This Product?
         </h2>
         <p className="text-[12px] sm:text-[13px] text-gray-500 font-normal mt-0.5 leading-snug">
@@ -98,13 +98,13 @@ export function ProductComparisonTable({
                 Features
               </th>
 
-              {/* Turkiye Jam Product Column (Orange Header) */}
-              <th className="w-[29%] p-2 sm:p-3 bg-gradient-to-b from-[#cb0805] to-[#a80604] text-white text-center align-middle border-x border-red-500/30">
+              {/* Vittal Digital Product Column (Midnight Navy Header) */}
+              <th className="w-[29%] p-2 sm:p-3 bg-gradient-to-b from-[#061B2B] to-[#171C24] text-white text-center align-middle border-x border-[#27AAE1]/30">
                 <div className="flex flex-col items-center justify-center gap-1">
                   <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider block leading-tight text-white line-clamp-1">
-                    Turkiye Jam
+                    Vittal Digital
                   </span>
-                  <span className="text-[10px] sm:text-[11px] font-semibold text-orange-100 block leading-tight line-clamp-1">
+                  <span className="text-[10px] sm:text-[11px] font-semibold text-[#5CC9FF] block leading-tight line-clamp-1">
                     {shortName}
                   </span>
                   <div className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-lg overflow-hidden bg-white/20 border border-white/40 shadow-2xs mt-0.5">
@@ -118,8 +118,8 @@ export function ProductComparisonTable({
                 </div>
               </th>
 
-              {/* Regular Alternative Column (Charcoal Header) */}
-              <th className="w-[29%] p-2 sm:p-3 bg-[#0F172A] text-white text-center align-middle">
+              {/* Regular Alternative Column (Graphite Header) */}
+              <th className="w-[29%] p-2 sm:p-3 bg-[#171C24] text-white text-center align-middle">
                 <div className="flex flex-col items-center justify-center gap-1">
                   <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider block leading-tight text-gray-200 line-clamp-1">
                     Regular
@@ -149,8 +149,8 @@ export function ProductComparisonTable({
                   {item.label}
                 </td>
 
-                {/* Zupe Column (Green Check) */}
-                <td className="p-2 sm:p-3 text-center align-middle bg-orange-50/30 border-x border-orange-100/60">
+                {/* Vittal Digital Column (Green Check) */}
+                <td className="p-2 sm:p-3 text-center align-middle bg-[#CFEAF9]/25 border-x border-[#CFEAF9]">
                   <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center shadow-2xs">
                     <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
                   </div>

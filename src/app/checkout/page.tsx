@@ -398,7 +398,7 @@ function CheckoutContent() {
           method: "upi",
         },
         theme: {
-          color: "#002D62",
+          color: "#061B2B",
           backdrop_color: "rgba(17, 17, 17, 0.7)",
         },
         modal: {
@@ -1192,7 +1192,7 @@ function CheckoutContent() {
             <div className="max-w-4xl mx-auto px-4 flex items-center justify-center">
               <Link href="/" className="inline-block">
                 <Image
-                  src="/vittal-digital-logo.svg"
+                  src="/vittal-digital-logo.png"
                   alt="Vittal Digital"
                   width={140}
                   height={45}
@@ -1243,14 +1243,14 @@ function CheckoutContent() {
               </div>
               <div className="flex justify-between items-center pt-2 text-sm">
                 <span className="font-bold text-slate-900">Total Paid:</span>
-                <span className="font-extrabold text-[#002D62] text-lg">₹{switchSuccessAmount.toLocaleString()}</span>
+                <span className="font-extrabold text-[#061B2B] text-lg">₹{switchSuccessAmount.toLocaleString()}</span>
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
                 href={`/order-tracking?query=${encodeURIComponent(switchSuccessOrderId)}`}
-                className="flex-1 py-3.5 px-6 rounded-xl bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-xs"
+                className="flex-1 py-3.5 px-6 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-xs"
               >
                 <Truck className="w-4 h-4" />
                 <span>Track Order</span>
@@ -1277,7 +1277,7 @@ function CheckoutContent() {
           <div className="max-w-4xl mx-auto px-4 flex items-center justify-between">
             <Link href="/" className="inline-block">
               <Image
-                src="/vittal-digital-logo.svg"
+                src="/vittal-digital-logo.png"
                 alt="Vittal Digital"
                 width={140}
                 height={45}
@@ -1294,9 +1294,9 @@ function CheckoutContent() {
 
         <main className="max-w-xl mx-auto py-8 px-4 w-full">
           {/* Header Banner */}
-          <div className="bg-gradient-to-r from-[#002D62] via-[#003B7A] to-[#0A4D92] rounded-3xl p-6 text-white text-center shadow-lg shadow-[#002D62]/20 mb-6 relative overflow-hidden">
+          <div className="bg-gradient-to-r from-[#061B2B] via-[#0B2942] to-[#171C24] rounded-3xl p-6 text-white text-center shadow-lg shadow-[#061B2B]/20 mb-6 relative overflow-hidden">
             <div className="absolute top-0 right-0 translate-x-4 -translate-y-4 w-28 h-28 bg-white/10 rounded-full blur-xl pointer-events-none" />
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-[#FFBE00] text-slate-950 uppercase tracking-wide mb-3 shadow-xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-[#27AAE1] text-white uppercase tracking-wide mb-3 shadow-xs">
               ⚡ Instant ₹49 Discount Offer
             </span>
             <h1 className="text-2xl sm:text-3xl font-sans font-extrabold tracking-tight">
@@ -1319,7 +1319,7 @@ function CheckoutContent() {
 
           {switchLoading && (
             <div className="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm text-center">
-              <Loader2 className="w-8 h-8 text-[#002D62] animate-spin mx-auto mb-3" />
+              <Loader2 className="w-8 h-8 text-[#061B2B] animate-spin mx-auto mb-3" />
               <p className="text-sm font-semibold text-slate-700">Looking up your order details...</p>
             </div>
           )}
@@ -1395,7 +1395,7 @@ function CheckoutContent() {
                       <div className="pt-3 border-t border-slate-200 flex justify-between items-center text-base sm:text-lg">
                         <span className="font-bold text-slate-900">Final Amount to Pay Online:</span>
                         <div className="text-right">
-                          <span className="font-extrabold text-[#002D62] text-xl">
+                          <span className="font-extrabold text-[#061B2B] text-xl">
                             ₹{finalPayable.toLocaleString()}
                           </span>
                           <span className="block text-[10px] text-emerald-600 font-bold">You Save ₹49 • ₹0 at Delivery</span>
@@ -1408,7 +1408,7 @@ function CheckoutContent() {
                       type="button"
                       onClick={handlePayForCodOrder}
                       disabled={switchPaying}
-                      className="w-full py-4 px-6 rounded-2xl bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-extrabold text-base shadow-lg shadow-amber-500/25 transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 mt-4"
+                      className="w-full py-4 px-6 rounded-2xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-extrabold text-base shadow-lg shadow-[#27AAE1]/25 transition-all active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 mt-4"
                     >
                       {switchPaying ? (
                         <>
@@ -1449,7 +1449,7 @@ function CheckoutContent() {
           ) : !switchLoading ? (
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm space-y-5">
               <div className="text-center">
-                <ShoppingBag className="w-10 h-10 text-[#002D62] mx-auto mb-2" />
+                <ShoppingBag className="w-10 h-10 text-[#061B2B] mx-auto mb-2" />
                 <h3 className="font-bold text-slate-900 text-base">Find Your Cash on Delivery Order</h3>
                 <p className="text-xs text-slate-500 mt-1">
                   Enter your Order ID (e.g. ord_...) or 10-digit mobile number to claim your ₹49 instant discount.
@@ -1472,14 +1472,14 @@ function CheckoutContent() {
                     value={switchQuery}
                     onChange={(e) => setSwitchQuery(e.target.value)}
                     placeholder="e.g. ord_177374... or 9876543210"
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#002D62]/10 focus:border-[#002D62]"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/10 focus:border-[#061B2B]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={switchLoading || !switchQuery.trim()}
-                  className="w-full py-3.5 px-6 rounded-xl bg-[#002D62] hover:bg-[#0A3D78] text-white font-bold text-sm transition-all shadow-md shadow-[#002D62]/20 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+                  className="w-full py-3.5 px-6 rounded-xl bg-[#061B2B] hover:bg-[#171C24] text-white font-bold text-sm transition-all shadow-md shadow-[#061B2B]/20 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Search className="w-4 h-4" />
                   <span>Find Order &amp; Claim ₹49 Discount</span>
@@ -1511,7 +1511,7 @@ function CheckoutContent() {
           <div className="max-w-4xl mx-auto px-4 flex items-center justify-center">
             <Link href="/" className="inline-block">
               <Image
-                src="/vittal-digital-logo.svg"
+                src="/vittal-digital-logo.png"
                 alt="Vittal Digital"
                 width={140}
                 height={45}
@@ -1534,7 +1534,7 @@ function CheckoutContent() {
           </motion.div>
 
           {/* Status Badge */}
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-[#002D62] mb-2 border border-blue-200">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-[#061B2B] mb-2 border border-blue-200">
             Cash on Delivery Confirmed
           </span>
 
@@ -1586,7 +1586,7 @@ function CheckoutContent() {
             <div className="flex justify-between items-center pt-2 text-sm">
               <span className="font-bold text-slate-900">Payable on Delivery:</span>
               <div className="text-right">
-                <span className="font-extrabold text-[#002D62] text-lg block">
+                <span className="font-extrabold text-[#061B2B] text-lg block">
                   ₹{(confirmedTotal || grandTotal).toLocaleString()}
                 </span>
                 <span className="text-[10px] font-bold block text-slate-500">
@@ -1599,7 +1599,7 @@ function CheckoutContent() {
           <div className="flex flex-col sm:flex-row gap-3">
             <Link
               href={`/order-tracking?query=${encodeURIComponent(confirmedOrderId)}`}
-              className="flex-1 py-3.5 px-6 rounded-xl bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-xs"
+              className="flex-1 py-3.5 px-6 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-xs"
             >
               <Truck className="w-4 h-4" />
               <span>Track Order</span>
@@ -1623,7 +1623,7 @@ function CheckoutContent() {
   // Cart Empty State
   if (cart.length === 0) {
     return (
-      <div className="min-h-screen bg-[#FAFBFD] flex flex-col justify-between font-sans">
+      <div className="min-h-screen bg-[#F4F7FA] flex flex-col justify-between font-sans">
         <header className="py-4 border-b border-slate-200 bg-white">
           <div className="max-w-5xl mx-auto px-4 flex items-center justify-center">
             <Link href="/" className="inline-block">
@@ -1640,14 +1640,14 @@ function CheckoutContent() {
         </header>
 
         <main className="max-w-md mx-auto py-24 px-4 text-center">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-blue-50 flex items-center justify-center text-[#002D62]">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-blue-50 flex items-center justify-center text-[#061B2B]">
             <ShoppingBag className="w-8 h-8" />
           </div>
           <h2 className="text-2xl font-bold font-sans text-slate-900 mb-2">Your Bag is Empty</h2>
           <p className="text-sm text-slate-500 mb-6">You don&apos;t have any electronics items ready for checkout yet.</p>
           <Link
             href="/products"
-            className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#002D62] hover:bg-[#0A3D78] text-white font-bold text-sm shadow-xs transition-colors"
+            className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#061B2B] hover:bg-[#171C24] text-white font-bold text-sm shadow-xs transition-colors"
           >
             Explore Electronics &amp; Gadgets
           </Link>
@@ -1661,7 +1661,7 @@ function CheckoutContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFBFD] text-slate-900 font-sans antialiased selection:bg-[#002D62] selection:text-white">
+    <div className="min-h-screen bg-[#F4F7FA] text-slate-900 font-sans antialiased selection:bg-[#061B2B] selection:text-white">
       {/* 1. TOP TRUST HEADER */}
       <header className="border-b border-slate-200 bg-white sticky top-0 z-30 shadow-2xs">
         <div className="max-w-5xl mx-auto px-4 py-3 sm:py-3.5 flex items-center justify-between gap-4">
@@ -1681,14 +1681,14 @@ function CheckoutContent() {
           <div className="flex items-center gap-2 sm:gap-4">
             <div className="hidden sm:flex flex-col items-end text-right">
               <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#002D62]" />
+                <ShieldCheck className="w-4 h-4 text-[#061B2B]" />
                 100% Secure Checkout
               </span>
               <span className="text-[10px] text-slate-500 font-medium">
                 Official Brand Warranty • Pan-India Delivery
               </span>
             </div>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#002D62] text-xs font-bold">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#061B2B] text-xs font-bold">
               <Lock className="w-3.5 h-3.5" />
               <span>256-Bit SSL</span>
             </div>
@@ -1696,18 +1696,18 @@ function CheckoutContent() {
         </div>
 
         {/* Navy Trust Highlights Bar */}
-        <div className="bg-[#002D62] text-white py-1.5 px-4 overflow-x-auto scrollbar-none">
+        <div className="bg-[#061B2B] text-white py-1.5 px-4 overflow-x-auto scrollbar-none">
           <div className="max-w-5xl mx-auto flex items-center justify-center sm:justify-between gap-4 sm:gap-6 text-[10px] sm:text-[11px] font-semibold whitespace-nowrap">
             <div className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#FFBE00]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#5CC9FF]" />
               <span>100% Genuine Sealed Electronics</span>
             </div>
             <div className="hidden sm:flex items-center gap-1.5">
-              <Truck className="w-3.5 h-3.5 text-[#FFBE00]" />
+              <Truck className="w-3.5 h-3.5 text-[#5CC9FF]" />
               <span>Express 2–4 Day Dispatch with Live Tracking</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#FFBE00]" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#5CC9FF]" />
               <span>Cash on Delivery &amp; UPI Available</span>
             </div>
           </div>
@@ -1750,7 +1750,7 @@ function CheckoutContent() {
             {/* Urgency Countdown Banner */}
             <div className="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200 flex items-center justify-between gap-2 sm:gap-3 shadow-xs">
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 text-[#002D62] border border-amber-200/80 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 text-[#061B2B] border border-amber-200/80 flex items-center justify-center shrink-0">
                   <Sparkles className="w-4 h-4 text-[#D97706]" />
                 </div>
                 <div className="min-w-0">
@@ -1766,21 +1766,21 @@ function CheckoutContent() {
               {/* Digital Countdown Blocks matching Home Page Deal Timer */}
               <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                 <div className="flex flex-col items-center">
-                  <div className="bg-[#002D62] text-white font-mono font-bold text-xs sm:text-sm px-2 py-1 rounded-lg min-w-[28px] sm:min-w-[34px] text-center shadow-xs">
+                  <div className="bg-[#061B2B] text-white font-mono font-bold text-xs sm:text-sm px-2 py-1 rounded-lg min-w-[28px] sm:min-w-[34px] text-center shadow-xs">
                     {Math.floor(timeLeft / 3600).toString().padStart(2, "0")}
                   </div>
                   <span className="text-[8.5px] sm:text-[9px] text-slate-500 font-semibold mt-0.5">Hours</span>
                 </div>
                 <span className="font-bold text-slate-400 pb-2.5 text-xs sm:text-sm">:</span>
                 <div className="flex flex-col items-center">
-                  <div className="bg-[#002D62] text-white font-mono font-bold text-xs sm:text-sm px-2 py-1 rounded-lg min-w-[28px] sm:min-w-[34px] text-center shadow-xs">
+                  <div className="bg-[#061B2B] text-white font-mono font-bold text-xs sm:text-sm px-2 py-1 rounded-lg min-w-[28px] sm:min-w-[34px] text-center shadow-xs">
                     {Math.floor((timeLeft % 3600) / 60).toString().padStart(2, "0")}
                   </div>
                   <span className="text-[8.5px] sm:text-[9px] text-slate-500 font-semibold mt-0.5">Mins</span>
                 </div>
                 <span className="font-bold text-slate-400 pb-2.5 text-xs sm:text-sm">:</span>
                 <div className="flex flex-col items-center">
-                  <div className="bg-[#FFBE00] text-slate-950 font-mono font-black text-xs sm:text-sm px-2 py-1 rounded-lg min-w-[28px] sm:min-w-[34px] text-center shadow-xs">
+                  <div className="bg-[#27AAE1] text-white font-mono font-black text-xs sm:text-sm px-2 py-1 rounded-lg min-w-[28px] sm:min-w-[34px] text-center shadow-xs">
                     {(timeLeft % 60).toString().padStart(2, "0")}
                   </div>
                   <span className="text-[8.5px] sm:text-[9px] text-slate-500 font-semibold mt-0.5">Secs</span>
@@ -1796,7 +1796,7 @@ function CheckoutContent() {
                 className="w-full p-3.5 flex items-center justify-between gap-3 text-left bg-slate-50/70 hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200/60 flex items-center justify-center text-[#002D62] shrink-0">
+                  <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200/60 flex items-center justify-center text-[#061B2B] shrink-0">
                     <ShoppingBag className="w-4 h-4" />
                   </div>
                   <div>
@@ -1860,7 +1860,7 @@ function CheckoutContent() {
                             <div className="flex items-center gap-2 mt-1 flex-wrap">
                               <span className="text-[11px] text-slate-500">Qty: {item.quantity} × ₹{item.price.toLocaleString()}</span>
                               {isBundle ? (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#002D62] text-[10px] font-bold">
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#061B2B] text-[10px] font-bold">
                                   <span>✨</span>
                                   <span>{item.offer_label || `Saved ₹${itemSaving.toLocaleString()}`}</span>
                                 </span>
@@ -1896,14 +1896,14 @@ function CheckoutContent() {
                             value={promoCode}
                             onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
                             placeholder="Promo code"
-                            className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-900 placeholder:normal-case placeholder:font-normal placeholder:tracking-normal focus:outline-none focus:border-[#002D62] focus:ring-1 focus:ring-[#002D62]/10 bg-white"
+                            className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-900 placeholder:normal-case placeholder:font-normal placeholder:tracking-normal focus:outline-none focus:border-[#061B2B] focus:ring-1 focus:ring-[#061B2B]/10 bg-white"
                           />
                         </div>
                         <button
                           type="button"
                           onClick={handleApplyPromo}
                           disabled={promoLoading}
-                          className="px-4 py-2.5 rounded-xl bg-[#002D62] hover:bg-[#0A3D78] text-white font-bold text-xs shadow-2xs transition-colors flex items-center gap-1 cursor-pointer shrink-0 disabled:opacity-60"
+                          className="px-4 py-2.5 rounded-xl bg-[#061B2B] hover:bg-[#171C24] text-white font-bold text-xs shadow-2xs transition-colors flex items-center gap-1 cursor-pointer shrink-0 disabled:opacity-60"
                         >
                           {promoLoading ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1943,7 +1943,7 @@ function CheckoutContent() {
             {/* STEP 1: CONTACT DETAILS */}
             <div className="space-y-3.5">
               <div className="flex items-center gap-2.5">
-                <span className="w-6 h-6 rounded-full bg-[#002D62] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
+                <span className="w-6 h-6 rounded-full bg-[#061B2B] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
                   1
                 </span>
                 <h2 className="text-lg sm:text-xl font-bold font-sans text-slate-900">
@@ -1960,7 +1960,7 @@ function CheckoutContent() {
                 <label className="block text-[11px] font-bold text-slate-700 tracking-wider uppercase">
                   MOBILE NUMBER *
                 </label>
-                <div className="flex rounded-xl border border-slate-200 overflow-hidden focus-within:border-[#002D62] focus-within:ring-2 focus-within:ring-[#002D62]/10 transition-all bg-white shadow-2xs">
+                <div className="flex rounded-xl border border-slate-200 overflow-hidden focus-within:border-[#061B2B] focus-within:ring-2 focus-within:ring-[#061B2B]/10 transition-all bg-white shadow-2xs">
                   {/* Flag & Country Code Selector Pill */}
                   <div className="px-3 bg-slate-50 border-r border-slate-200 text-slate-800 font-semibold text-xs flex items-center gap-1.5 select-none shrink-0">
                     <svg className="w-4 h-3 rounded-xs shrink-0 shadow-2xs border border-slate-200/50" viewBox="0 0 640 480">
@@ -1993,7 +1993,7 @@ function CheckoutContent() {
                     </svg>
                   </div>
                   <p className="text-xs text-slate-700 leading-relaxed">
-                    We&apos;ll send your <span className="font-bold text-[#002D62]">order confirmation</span> and <span className="font-bold text-[#002D62]">delivery updates</span> to this number.
+                    We&apos;ll send your <span className="font-bold text-[#061B2B]">order confirmation</span> and <span className="font-bold text-[#061B2B]">delivery updates</span> to this number.
                   </p>
                 </div>
 
@@ -2010,7 +2010,7 @@ function CheckoutContent() {
             <div className="space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-2.5">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-6 h-6 rounded-full bg-[#002D62] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
+                  <span className="w-6 h-6 rounded-full bg-[#061B2B] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
                     2
                   </span>
                   <div>
@@ -2029,17 +2029,17 @@ function CheckoutContent() {
                     type="button"
                     onClick={handleFetchCurrentLocation}
                     disabled={locationLoading}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-[#002D62] bg-blue-50/90 hover:bg-blue-100 border border-[#002D62]/30 transition-all cursor-pointer shadow-2xs disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold text-[#061B2B] bg-blue-50/90 hover:bg-blue-100 border border-[#061B2B]/30 transition-all cursor-pointer shadow-2xs disabled:opacity-50"
                     title="Auto-fetch address using GPS current location"
                   >
                     {locationLoading ? (
                       <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#002D62]" />
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#061B2B]" />
                         <span>Detecting Location...</span>
                       </>
                     ) : (
                       <>
-                        <LocateFixed className="w-3.5 h-3.5 text-[#002D62]" />
+                        <LocateFixed className="w-3.5 h-3.5 text-[#061B2B]" />
                         <span>Use current location</span>
                       </>
                     )}
@@ -2049,7 +2049,7 @@ function CheckoutContent() {
                     <button
                       type="button"
                       onClick={handleUseNewAddress}
-                      className="text-xs font-bold text-[#002D62] hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-xs font-bold text-[#061B2B] hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>{isUsingNewAddress ? "Entering New Address" : "Use New Address"}</span>
@@ -2115,7 +2115,7 @@ function CheckoutContent() {
                 <div className="p-3 bg-blue-50/50 border border-blue-200/80 rounded-xl space-y-1.5 animate-in fade-in duration-200">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold text-slate-800 flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-[#002D62]" />
+                      <MapPin className="w-3.5 h-3.5 text-[#061B2B]" />
                       Select your locality / post office in {postalCode || city}:
                     </span>
                     <button
@@ -2136,7 +2136,7 @@ function CheckoutContent() {
                             setAddress((prev) => (prev ? `${prev}, ${poName}` : poName));
                           }
                         }}
-                        className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white border border-blue-200 text-slate-800 hover:border-[#002D62] hover:text-[#002D62] transition-colors shadow-2xs cursor-pointer flex items-center gap-1"
+                        className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white border border-blue-200 text-slate-800 hover:border-[#061B2B] hover:text-[#061B2B] transition-colors shadow-2xs cursor-pointer flex items-center gap-1"
                       >
                         <span>+ {poName}</span>
                       </button>
@@ -2149,7 +2149,7 @@ function CheckoutContent() {
               {savedAddresses.length > 0 && !isUsingNewAddress && (
                 <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-2.5">
                   <p className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#002D62]" />
+                    <MapPin className="w-3.5 h-3.5 text-[#061B2B]" />
                     Saved Addresses ({savedAddresses.length})
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2161,7 +2161,7 @@ function CheckoutContent() {
                           onClick={() => handleSelectSavedAddress(addr)}
                           className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
                             isSelected
-                              ? "border-[#002D62] bg-blue-50/40 ring-1 ring-[#002D62]"
+                              ? "border-[#061B2B] bg-blue-50/40 ring-1 ring-[#061B2B]"
                               : "border-slate-200 bg-white hover:border-slate-300"
                           }`}
                         >
@@ -2199,7 +2199,7 @@ function CheckoutContent() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Rahul Sharma"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:border-[#002D62] focus:ring-2 focus:ring-[#002D62]/10 transition-all bg-white shadow-2xs"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:border-[#061B2B] focus:ring-2 focus:ring-[#061B2B]/10 transition-all bg-white shadow-2xs"
                   />
                 </div>
                 {name.trim().length >= 2 && (
@@ -2223,7 +2223,7 @@ function CheckoutContent() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your email address"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#002D62] focus:ring-2 focus:ring-[#002D62]/10 transition-all bg-white shadow-2xs"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#061B2B] focus:ring-2 focus:ring-[#061B2B]/10 transition-all bg-white shadow-2xs"
                   />
                 </div>
                 <p className="text-[11px] text-slate-400 pl-1">
@@ -2237,7 +2237,7 @@ function CheckoutContent() {
                   type="checkbox"
                   checked={marketingConsent}
                   onChange={(e) => setMarketingConsent(e.target.checked)}
-                  className="mt-0.5 rounded border-slate-300 text-[#002D62] focus:ring-[#002D62] w-4 h-4 cursor-pointer"
+                  className="mt-0.5 rounded border-slate-300 text-[#061B2B] focus:ring-[#061B2B] w-4 h-4 cursor-pointer"
                 />
                 <span>
                   Keep me in the loop — shipping updates on WhatsApp and the occasional deal by email. You can opt out anytime.
@@ -2264,7 +2264,7 @@ function CheckoutContent() {
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="House number, street, area, landmark (e.g. Near bus stand)"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#002D62] focus:ring-2 focus:ring-[#002D62]/10 transition-all bg-white resize-none shadow-2xs leading-relaxed"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#061B2B] focus:ring-2 focus:ring-[#061B2B]/10 transition-all bg-white resize-none shadow-2xs leading-relaxed"
                   />
                 </div>
               </div>
@@ -2277,7 +2277,7 @@ function CheckoutContent() {
                       Pincode *
                     </label>
                     {pincodeLoading && (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#002D62]" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-[#061B2B]" />
                     )}
                     {pincodeDetected && (
                       <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold flex items-center gap-1 shrink-0">
@@ -2295,7 +2295,7 @@ function CheckoutContent() {
                       value={postalCode}
                       onChange={(e) => setPostalCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
                       placeholder="682001"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:border-[#002D62] focus:ring-2 focus:ring-[#002D62]/10 transition-all bg-white shadow-2xs"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:border-[#061B2B] focus:ring-2 focus:ring-[#061B2B]/10 transition-all bg-white shadow-2xs"
                     />
                   </div>
                   <p className="text-[11px] text-slate-400 pl-1">
@@ -2316,7 +2316,7 @@ function CheckoutContent() {
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
                       placeholder="Kochi"
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:border-[#002D62] focus:ring-2 focus:ring-[#002D62]/10 transition-all bg-white shadow-2xs"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:border-[#061B2B] focus:ring-2 focus:ring-[#061B2B]/10 transition-all bg-white shadow-2xs"
                     />
                   </div>
                 </div>
@@ -2336,7 +2336,7 @@ function CheckoutContent() {
                     value={state}
                     onChange={(e) => setState(e.target.value)}
                     placeholder="State (e.g. Maharashtra)"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:border-[#002D62] focus:ring-2 focus:ring-[#002D62]/10 transition-all bg-white shadow-2xs"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:border-[#061B2B] focus:ring-2 focus:ring-[#061B2B]/10 transition-all bg-white shadow-2xs"
                   />
                 </div>
               </div>
@@ -2349,7 +2349,7 @@ function CheckoutContent() {
                   <span className="text-[10px] text-slate-400">Hassle-free</span>
                 </div>
                 <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl bg-white border border-slate-100 shadow-2xs">
-                  <Truck className="w-4 h-4 text-[#002D62]" />
+                  <Truck className="w-4 h-4 text-[#061B2B]" />
                   <span className="text-[11px] font-bold text-slate-800">Fast Delivery</span>
                   <span className="text-[10px] text-slate-400">Across India</span>
                 </div>
@@ -2366,7 +2366,7 @@ function CheckoutContent() {
                   <button
                     type="button"
                     onClick={handleContinueToPayment}
-                    className="w-full py-4 px-6 rounded-2xl bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-bold text-base shadow-lg shadow-amber-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
+                    className="w-full py-4 px-6 rounded-2xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold text-base shadow-lg shadow-[#27AAE1]/25 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
                   >
                     <span>Continue to Payment</span>
                     <ArrowRight className="w-5 h-5" />
@@ -2418,7 +2418,7 @@ function CheckoutContent() {
                         const el = document.getElementById("name-input");
                         if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
                       }}
-                      className="text-[#002D62] hover:text-[#0A3D78] font-bold text-xs hover:underline cursor-pointer shrink-0 ml-2"
+                      className="text-[#061B2B] hover:text-[#171C24] font-bold text-xs hover:underline cursor-pointer shrink-0 ml-2"
                     >
                       Edit Address
                     </button>
@@ -2427,7 +2427,7 @@ function CheckoutContent() {
                   {/* Section 3 Header */}
                   <div className="flex items-center justify-between pb-1">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-6 h-6 rounded-full bg-[#002D62] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
+                      <span className="w-6 h-6 rounded-full bg-[#061B2B] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
                         3
                       </span>
                       <div>
@@ -2453,21 +2453,21 @@ function CheckoutContent() {
                     {/* CARD: 100% Cash on Delivery */}
                     <div
                       id="payment-cod-card"
-                      className="relative p-4 sm:p-5 pt-6 rounded-2xl border-2 border-[#002D62] bg-[#F8FAFC] shadow-sm ring-1 ring-[#002D62]/15"
+                      className="relative p-4 sm:p-5 pt-6 rounded-2xl border-2 border-[#061B2B] bg-[#F4F7FA] shadow-sm ring-1 ring-[#061B2B]/15"
                     >
                       {/* RECOMMENDED BADGE */}
-                      <span className="absolute -top-3 left-4 px-3 py-0.5 rounded-full bg-[#002D62] text-white text-[10px] font-bold uppercase tracking-wider shadow-xs flex items-center gap-1">
+                      <span className="absolute -top-3 left-4 px-3 py-0.5 rounded-full bg-[#061B2B] text-white text-[10px] font-bold uppercase tracking-wider shadow-xs flex items-center gap-1">
                         ★ CASH ON DELIVERY
                       </span>
 
                       {/* Top Row: Radio + Icon + Title */}
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
-                          <div className="w-5 h-5 rounded-full border-2 border-[#002D62] flex items-center justify-center shrink-0 bg-white">
-                            <div className="w-2.5 h-2.5 rounded-full bg-[#002D62]" />
+                          <div className="w-5 h-5 rounded-full border-2 border-[#061B2B] flex items-center justify-center shrink-0 bg-white">
+                            <div className="w-2.5 h-2.5 rounded-full bg-[#061B2B]" />
                           </div>
 
-                          <div className="w-10 h-10 rounded-xl bg-blue-100/70 border border-blue-200/60 flex items-center justify-center text-[#002D62] shrink-0">
+                          <div className="w-10 h-10 rounded-xl bg-blue-100/70 border border-blue-200/60 flex items-center justify-center text-[#061B2B] shrink-0">
                             <ShoppingBag className="w-5 h-5" />
                           </div>
 
@@ -2484,8 +2484,8 @@ function CheckoutContent() {
 
                       {/* Delivery Details Strip */}
                       <div className="mt-3.5 p-2.5 rounded-xl bg-blue-50/60 border border-blue-200/60 flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-1.5 text-[#002D62] font-bold">
-                          <Truck className="w-3.5 h-3.5 text-[#002D62]" />
+                        <div className="flex items-center gap-1.5 text-[#061B2B] font-bold">
+                          <Truck className="w-3.5 h-3.5 text-[#061B2B]" />
                           <span className="tracking-wide uppercase text-[10px]">COURIER DISPATCH</span>
                         </div>
                         <span className="text-[11px] font-semibold text-slate-800">2–4 Business Days • Brand-Sealed Box</span>
@@ -2505,7 +2505,7 @@ function CheckoutContent() {
 
                       {/* Explanation Note */}
                       <div className="p-2.5 rounded-xl bg-slate-100/70 border border-slate-200/80 flex items-start gap-2 mt-3">
-                        <ShieldCheck className="w-3.5 h-3.5 text-[#002D62] shrink-0 mt-0.5" />
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#061B2B] shrink-0 mt-0.5" />
                         <p className="text-[11px] text-slate-600 leading-snug">
                           Your order is inspected and sealed with our official warranty stickers. Pay securely via Cash or scan any UPI QR code (GPay, PhonePe, Paytm) directly to the delivery courier.
                         </p>
@@ -2544,7 +2544,7 @@ function CheckoutContent() {
                                 Qty: {item.quantity} × ₹{item.price.toLocaleString()}
                               </p>
                               {isBundle && (
-                                <span className="inline-flex items-center gap-1 mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-50 text-[#002D62] border border-blue-200">
+                                <span className="inline-flex items-center gap-1 mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-50 text-[#061B2B] border border-blue-200">
                                   <span>✨</span>
                                   <span>{item.offer_label || `Buy ${item.quantity} Save More`}</span>
                                 </span>
@@ -2615,8 +2615,8 @@ function CheckoutContent() {
                     </div>
 
                     {/* COD Pill */}
-                    <div className="p-2.5 rounded-xl bg-blue-50/70 text-[#002D62] border border-blue-200/60 text-xs font-semibold flex items-center gap-2">
-                      <div className="w-5 h-5 rounded-full bg-[#002D62] text-white flex items-center justify-center shrink-0 text-xs font-bold">
+                    <div className="p-2.5 rounded-xl bg-blue-50/70 text-[#061B2B] border border-blue-200/60 text-xs font-semibold flex items-center gap-2">
+                      <div className="w-5 h-5 rounded-full bg-[#061B2B] text-white flex items-center justify-center shrink-0 text-xs font-bold">
                         ✓
                       </div>
                       <span>100% Cash on Delivery • Zero Advance Required</span>
@@ -2631,7 +2631,7 @@ function CheckoutContent() {
                       className={`w-full py-4 px-6 rounded-2xl font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
                         loading || hasOutOfStockItems
                           ? "bg-slate-300 text-slate-500 cursor-not-allowed opacity-80"
-                          : "bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 shadow-amber-500/25 active:scale-[0.99]"
+                          : "bg-[#27AAE1] hover:bg-[#1D96CA] text-white shadow-[#27AAE1]/25 active:scale-[0.99]"
                       }`}
                     >
                       {loading ? (
@@ -2657,7 +2657,7 @@ function CheckoutContent() {
                   {/* Trust Badges below Submit Button */}
                   <div className="pt-3 grid grid-cols-3 gap-1.5 sm:gap-3 text-center">
                     <div className="flex flex-col items-center p-2 rounded-xl bg-white border border-slate-100 shadow-2xs">
-                      <div className="w-7 h-7 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-[#002D62] shrink-0 mb-1 mx-auto">
+                      <div className="w-7 h-7 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-[#061B2B] shrink-0 mb-1 mx-auto">
                         <ShoppingBag className="w-3.5 h-3.5" />
                       </div>
                       <p className="text-[10px] sm:text-xs font-bold text-slate-900 leading-tight">100% COD</p>
@@ -2673,7 +2673,7 @@ function CheckoutContent() {
                     </div>
 
                     <div className="flex flex-col items-center p-2 rounded-xl bg-white border border-slate-100 shadow-2xs">
-                      <div className="w-7 h-7 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-[#002D62] shrink-0 mb-1 mx-auto">
+                      <div className="w-7 h-7 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-[#061B2B] shrink-0 mb-1 mx-auto">
                         <Truck className="w-3.5 h-3.5" />
                       </div>
                       <p className="text-[10px] sm:text-xs font-bold text-slate-900 leading-tight">Express Courier</p>
@@ -2751,7 +2751,7 @@ function CheckoutContent() {
                           className="object-cover rounded-xl"
                         />
                         {/* Navy circle quantity badge on top-right */}
-                        <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#002D62] text-white text-[10px] font-bold flex items-center justify-center shadow-xs">
+                        <div className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#061B2B] text-white text-[10px] font-bold flex items-center justify-center shadow-xs">
                           {item.quantity}
                         </div>
                       </div>
@@ -2785,7 +2785,7 @@ function CheckoutContent() {
                         {/* Buy More Save More Badge */}
                         {isBundle && (
                           <div className="mt-1">
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-[#002D62] border border-blue-200">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-[#061B2B] border border-blue-200">
                               <span>✨</span>
                               <span>{item.offer_label || `Buy ${item.quantity} Save More`}</span>
                             </span>
@@ -2829,14 +2829,14 @@ function CheckoutContent() {
                       value={promoCode}
                       onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
                       placeholder="Promo code"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-900 placeholder:normal-case placeholder:font-normal placeholder:tracking-normal focus:outline-none focus:border-[#002D62] focus:ring-1 focus:ring-[#002D62]/10 bg-white"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-900 placeholder:normal-case placeholder:font-normal placeholder:tracking-normal focus:outline-none focus:border-[#061B2B] focus:ring-1 focus:ring-[#061B2B]/10 bg-white"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={handleApplyPromo}
                     disabled={promoLoading}
-                    className="px-4 py-2.5 rounded-xl bg-[#002D62] hover:bg-[#0A3D78] text-white font-bold text-xs shadow-2xs transition-colors flex items-center gap-1 cursor-pointer shrink-0 disabled:opacity-60"
+                    className="px-4 py-2.5 rounded-xl bg-[#061B2B] hover:bg-[#171C24] text-white font-bold text-xs shadow-2xs transition-colors flex items-center gap-1 cursor-pointer shrink-0 disabled:opacity-60"
                   >
                     {promoLoading ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2921,8 +2921,8 @@ function CheckoutContent() {
               </div>
 
               {/* COD Pill */}
-              <div className="p-2.5 rounded-xl bg-blue-50/70 text-[#002D62] border border-blue-200/60 text-xs font-semibold flex items-center gap-2">
-                <div className="w-5 h-5 rounded-full bg-[#002D62] text-white flex items-center justify-center shrink-0 text-xs font-bold">
+              <div className="p-2.5 rounded-xl bg-blue-50/70 text-[#061B2B] border border-blue-200/60 text-xs font-semibold flex items-center gap-2">
+                <div className="w-5 h-5 rounded-full bg-[#061B2B] text-white flex items-center justify-center shrink-0 text-xs font-bold">
                   ✓
                 </div>
                 <span>100% Cash on Delivery • Zero Advance Required</span>
@@ -2932,7 +2932,7 @@ function CheckoutContent() {
               {availableUpsells.length > 0 && (
                 <div className="pt-4 border-t border-slate-100 space-y-3">
                   <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 uppercase tracking-wider">
-                    <Sparkles className="w-3.5 h-3.5 text-[#FFBE00]" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#5CC9FF]" />
                     <span>You Might Also Like</span>
                   </div>
 
@@ -2967,7 +2967,7 @@ function CheckoutContent() {
                         <button
                           type="button"
                           onClick={() => addToCart(item, 1)}
-                          className="px-3 py-1.5 rounded-lg bg-[#002D62] text-white text-xs font-bold hover:bg-[#0A3D78] transition-colors shrink-0 flex items-center gap-1 cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-[#061B2B] text-white text-xs font-bold hover:bg-[#171C24] transition-colors shrink-0 flex items-center gap-1 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>Add</span>
@@ -2994,9 +2994,9 @@ export default function CheckoutPage() {
   return (
     <React.Suspense
       fallback={
-        <div className="min-h-screen bg-[#FAFBFD] flex items-center justify-center font-sans">
+        <div className="min-h-screen bg-[#F4F7FA] flex items-center justify-center font-sans">
           <div className="text-center">
-            <div className="w-8 h-8 border-3 border-[#002D62] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <div className="w-8 h-8 border-3 border-[#061B2B] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
             <p className="text-xs font-semibold text-slate-500">Loading checkout...</p>
           </div>
         </div>

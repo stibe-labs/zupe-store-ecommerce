@@ -44,7 +44,7 @@ export default function WishlistPage() {
             <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 justify-center">
               <Link
                 href="/signin?redirect=/wishlist&notice=Please sign in to access your saved wishlist"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#FFBE00] hover:bg-[#E5AA00] active:bg-[#CC9600] text-slate-950 font-black text-xs sm:text-sm shadow-sm hover:shadow-md transition-all"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-black text-xs sm:text-sm shadow-sm hover:shadow-md transition-all"
               >
                 <span>Sign In to Account</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -102,7 +102,7 @@ export default function WishlistPage() {
               </p>
               <Link
                 href="/products"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#FFBE00] hover:bg-[#E5AA00] active:bg-[#CC9600] text-slate-950 font-black text-xs sm:text-sm shadow-sm hover:shadow-md transition-all"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-black text-xs sm:text-sm shadow-sm hover:shadow-md transition-all"
               >
                 <span>Explore Gadgets</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -184,7 +184,7 @@ export default function WishlistPage() {
                   ) : (
                     <button
                       onClick={() => handleMoveToCart(item)}
-                      className="w-full py-2 px-3 rounded-lg bg-[#FFBE00] hover:bg-[#E5AA00] active:bg-[#CC9600] text-slate-950 text-xs font-black shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full py-2 px-3 rounded-lg bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white text-xs font-black shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <ShoppingCart className="w-3.5 h-3.5 stroke-[2.5]" />
                       <span>Add to Cart</span>

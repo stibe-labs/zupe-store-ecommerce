@@ -60,13 +60,13 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col justify-between selection:bg-[#002D62] selection:text-white font-sans">
+    <div className="min-h-screen bg-[#F4F7FA] text-slate-900 flex flex-col justify-between selection:bg-[#061B2B] selection:text-white font-sans">
       <Navbar />
 
       <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-16 w-full">
         {/* Navigation Breadcrumb */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 mb-6">
-          <Link href="/" className="hover:text-[#002D62] transition-colors">
+          <Link href="/" className="hover:text-[#061B2B] transition-colors">
             Home
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
@@ -75,8 +75,8 @@ export default function ContactPage() {
 
         {/* Hero Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-xs font-semibold text-[#002D62] mb-3 shadow-2xs">
-            <Headphones className="w-3.5 h-3.5 text-[#002D62]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-xs font-semibold text-[#061B2B] mb-3 shadow-2xs">
+            <Headphones className="w-3.5 h-3.5 text-[#061B2B]" />
             <span>Dedicated Customer Care &amp; Technical Support</span>
           </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-tight">
@@ -93,12 +93,12 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 mb-12">
           {/* Card 1: Official Email Support (Primary Focus) */}
           <div className="bg-white rounded-3xl border-2 border-blue-600/30 p-6 sm:p-7 shadow-sm hover:shadow-md transition-all relative overflow-hidden flex flex-col justify-between group">
-            <div className="absolute top-0 right-0 bg-[#002D62] text-white text-[10px] font-bold px-3 py-1 rounded-bl-xl uppercase tracking-wider">
+            <div className="absolute top-0 right-0 bg-[#061B2B] text-white text-[10px] font-bold px-3 py-1 rounded-bl-xl uppercase tracking-wider">
               Official Desk
             </div>
             <div>
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200/80 text-[#002D62] flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                <Mail className="w-6 h-6 text-[#002D62]" />
+              <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200/80 text-[#061B2B] flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                <Mail className="w-6 h-6 text-[#061B2B]" />
               </div>
               <span className="text-xs font-bold text-blue-600 uppercase tracking-wider block mb-1">
                 Email Support
@@ -114,7 +114,7 @@ export default function ContactPage() {
             <div className="pt-4 border-t border-slate-100 flex items-center gap-2">
               <a
                 href="mailto:support@vittaldigital.com"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#002D62] hover:bg-blue-900 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#061B2B] hover:bg-blue-900 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>Send Email</span>
@@ -174,7 +174,7 @@ export default function ContactPage() {
           <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
             <div>
               <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                <Phone className="w-6 h-6 text-[#002D62]" />
+                <Phone className="w-6 h-6 text-[#061B2B]" />
               </div>
               <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
                 Direct Helpline
@@ -192,7 +192,7 @@ export default function ContactPage() {
                 href={`tel:${siteConfig.supportPhone}`}
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
               >
-                <Phone className="w-3.5 h-3.5 text-[#FFBE00]" />
+                <Phone className="w-3.5 h-3.5 text-[#5CC9FF]" />
                 <span>Call Helpline</span>
               </a>
             </div>
@@ -259,7 +259,7 @@ export default function ContactPage() {
                       placeholder="e.g. Rahul Sharma"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#002D62] transition-all"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#061B2B] transition-all"
                     />
                   </div>
 
@@ -273,7 +273,7 @@ export default function ContactPage() {
                       placeholder="e.g. rahul@example.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#002D62] transition-all"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#061B2B] transition-all"
                     />
                   </div>
                 </div>
@@ -289,7 +289,7 @@ export default function ContactPage() {
                       placeholder="10-digit mobile number"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#002D62] transition-all"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#061B2B] transition-all"
                     />
                   </div>
 
@@ -302,7 +302,7 @@ export default function ContactPage() {
                       placeholder="e.g. #VD-1001"
                       value={formData.orderId}
                       onChange={(e) => setFormData({ ...formData, orderId: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#002D62] transition-all"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#061B2B] transition-all"
                     />
                   </div>
                 </div>
@@ -314,7 +314,7 @@ export default function ContactPage() {
                   <select
                     value={formData.subject}
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#002D62] transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#061B2B] transition-all"
                   >
                     <option value="Order Status & Tracking">Order Status &amp; Tracking</option>
                     <option value="Product Specifications & Details">Product Specifications &amp; Inquiries</option>
@@ -335,7 +335,7 @@ export default function ContactPage() {
                     placeholder="Please describe your query in detail..."
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#002D62] transition-all resize-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#061B2B] transition-all resize-none"
                   />
                 </div>
 
@@ -343,7 +343,7 @@ export default function ContactPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-[#002D62] hover:bg-blue-900 text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer disabled:opacity-60"
+                    className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-[#061B2B] hover:bg-blue-900 text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer disabled:opacity-60"
                   >
                     <Send className="w-4 h-4" />
                     <span>{isSubmitting ? "Sending..." : "Submit Inquiry"}</span>
@@ -367,7 +367,7 @@ export default function ContactPage() {
             {/* Fulfillment Center Card */}
             <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-sm">
               <div className="flex items-center gap-2 text-slate-900 font-bold mb-4">
-                <MapPin className="w-5 h-5 text-[#002D62]" />
+                <MapPin className="w-5 h-5 text-[#061B2B]" />
                 <h3 className="text-base sm:text-lg font-black">Fulfillment &amp; Dispatch Bay</h3>
               </div>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
@@ -380,7 +380,7 @@ export default function ContactPage() {
               </div>
               <div className="space-y-2 text-xs text-slate-600">
                 <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-[#002D62]" />
+                  <Clock className="w-4 h-4 text-[#061B2B]" />
                   <span>Working Hours: Mon – Sat, 9:00 AM – 7:00 PM IST</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -391,8 +391,8 @@ export default function ContactPage() {
             </div>
 
             {/* Quick Links & Assurances Card */}
-            <div className="bg-gradient-to-br from-[#001D40] via-[#002654] to-[#001833] rounded-3xl p-6 sm:p-7 text-white shadow-md border border-blue-900/40">
-              <div className="flex items-center gap-2 text-[#FFBE00] mb-3">
+            <div className="bg-gradient-to-br from-[#061B2B] via-[#002654] to-[#001833] rounded-3xl p-6 sm:p-7 text-white shadow-md border border-blue-900/40">
+              <div className="flex items-center gap-2 text-[#5CC9FF] mb-3">
                 <Sparkles className="w-5 h-5" />
                 <span className="text-xs font-black uppercase tracking-wider">
                   Self-Service Quick Links
@@ -407,7 +407,7 @@ export default function ContactPage() {
                   className="flex items-center justify-between p-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold transition-colors"
                 >
                   <span className="flex items-center gap-2">
-                    <Truck className="w-4 h-4 text-[#FFBE00]" />
+                    <Truck className="w-4 h-4 text-[#5CC9FF]" />
                     <span>Track Your Shipment</span>
                   </span>
                   <ChevronRight className="w-4 h-4 text-slate-400" />

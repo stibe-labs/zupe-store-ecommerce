@@ -341,7 +341,7 @@ export function ProductReviewsSection({
                   </div>
                   <div className="flex-1 h-3 rounded-full bg-gray-100 overflow-hidden relative">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-amber-400 to-[#FF7A00] transition-all duration-500"
+                      className="h-full rounded-full bg-gradient-to-r from-[#27AAE1] to-[#5CC9FF] transition-all duration-500"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -359,7 +359,7 @@ export function ProductReviewsSection({
           <button
             onClick={handleOpenWriteReview}
             disabled={checkingEligibility}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#111111] text-white text-xs sm:text-sm font-bold hover:bg-[#FF7A00] transition-all shadow-sm cursor-pointer disabled:opacity-60"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#061B2B] text-white text-xs sm:text-sm font-bold hover:bg-[#27AAE1] transition-all shadow-sm cursor-pointer disabled:opacity-60"
           >
             {checkingEligibility ? (
               <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
@@ -504,7 +504,7 @@ export function ProductReviewsSection({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                   <div className="flex items-center gap-3">
                     {/* User Avatar Circle with Initials */}
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-orange-100 to-amber-200 text-amber-800 font-extrabold flex items-center justify-center text-sm shadow-xs shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#CFEAF9] to-[#5CC9FF]/50 text-[#061B2B] font-extrabold flex items-center justify-center text-sm shadow-xs shrink-0">
                       {rev.userName ? rev.userName.charAt(0).toUpperCase() : "U"}
                     </div>
                     <div>

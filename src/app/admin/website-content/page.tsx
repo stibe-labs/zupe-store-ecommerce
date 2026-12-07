@@ -502,7 +502,7 @@ export default function WebsiteContentPage() {
   };
 
   return (
-    <div className="flex h-screen bg-[#F4F6FA] text-slate-800 font-sans overflow-hidden">
+    <div className="flex h-screen bg-[#F4F7FA] text-slate-800 font-sans overflow-hidden">
       {/* Sidebar */}
       <AdminSidebar
         mobileOpen={mobileSidebarOpen}
@@ -524,7 +524,7 @@ export default function WebsiteContentPage() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="p-2 rounded-xl bg-orange-50 text-[#002D62]">
+                <span className="p-2 rounded-xl bg-orange-50 text-[#061B2B]">
                   <Palette className="w-5 h-5" />
                 </span>
                 <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 font-display">
@@ -584,13 +584,13 @@ export default function WebsiteContentPage() {
               onClick={() => setActiveTab("promo_cards")}
               className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
                 activeTab === "promo_cards"
-                  ? "border-[#FF7A00] text-[#002D62]"
+                  ? "border-[#FF7A00] text-[#061B2B]"
                   : "border-transparent text-slate-500 hover:text-slate-800"
               }`}
             >
               <Layers className="w-4 h-4" />
               <span>Promo Banners</span>
-              <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-orange-100 text-[#002D62] font-extrabold">
+              <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-orange-100 text-[#061B2B] font-extrabold">
                 3 Cards
               </span>
             </button>
@@ -599,13 +599,13 @@ export default function WebsiteContentPage() {
               onClick={() => setActiveTab("mid_promo_cards")}
               className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
                 activeTab === "mid_promo_cards"
-                  ? "border-[#FF7A00] text-[#002D62]"
+                  ? "border-[#FF7A00] text-[#061B2B]"
                   : "border-transparent text-slate-500 hover:text-slate-800"
               }`}
             >
               <LayoutGrid className="w-4 h-4" />
               <span>Feature Cards</span>
-              <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-blue-100 text-[#002D62] font-extrabold">
+              <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-blue-100 text-[#061B2B] font-extrabold">
                 3 Cards
               </span>
             </button>
@@ -614,7 +614,7 @@ export default function WebsiteContentPage() {
               onClick={() => setActiveTab("categories")}
               className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
                 activeTab === "categories"
-                  ? "border-[#FF7A00] text-[#002D62]"
+                  ? "border-[#FF7A00] text-[#061B2B]"
                   : "border-transparent text-slate-500 hover:text-slate-800"
               }`}
             >
@@ -629,7 +629,7 @@ export default function WebsiteContentPage() {
               onClick={() => setActiveTab("showcase")}
               className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
                 activeTab === "showcase"
-                  ? "border-[#FF7A00] text-[#002D62]"
+                  ? "border-[#FF7A00] text-[#061B2B]"
                   : "border-transparent text-slate-500 hover:text-slate-800"
               }`}
             >
@@ -690,7 +690,7 @@ export default function WebsiteContentPage() {
                   <button
                     type="button"
                     onClick={handleOpenAddCategory}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FFBE00] text-slate-950 text-white text-xs font-bold hover:bg-[#E66E00] transition-all shadow-sm cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#27AAE1] text-white text-white text-xs font-bold hover:bg-[#E66E00] transition-all shadow-sm cursor-pointer"
                   >
                     <Plus className="w-4 h-4 stroke-[2.5]" />
                     <span>Add New Category</span>
@@ -700,7 +700,7 @@ export default function WebsiteContentPage() {
 
               {loading ? (
                 <div className="p-12 text-center bg-white rounded-2xl border border-slate-200">
-                  <RefreshCw className="w-6 h-6 animate-spin text-[#002D62] mx-auto mb-2" />
+                  <RefreshCw className="w-6 h-6 animate-spin text-[#061B2B] mx-auto mb-2" />
                   <p className="text-xs text-slate-500">Loading categories...</p>
                 </div>
               ) : categories.length === 0 ? (
@@ -709,7 +709,7 @@ export default function WebsiteContentPage() {
                   <p className="text-sm font-bold text-slate-700">No Categories Found</p>
                   <button
                     onClick={handleResetDefaults}
-                    className="mt-3 px-4 py-2 rounded-xl bg-orange-50 text-[#002D62] text-xs font-bold hover:bg-orange-100"
+                    className="mt-3 px-4 py-2 rounded-xl bg-orange-50 text-[#061B2B] text-xs font-bold hover:bg-orange-100"
                   >
                     Load Default Categories
                   </button>
@@ -742,7 +742,7 @@ export default function WebsiteContentPage() {
                                   <div
                                     className={`w-10 h-10 ${shapeClass} flex items-center justify-center font-bold text-xs overflow-hidden shadow-xs shrink-0 ${
                                       cat.bgColor || (isAll ? "bg-[#EEF2FF]" : "bg-orange-50")
-                                    } ${cat.iconColor || (isAll ? "text-[#3B82F6]" : "text-[#002D62]")}`}
+                                    } ${cat.iconColor || (isAll ? "text-[#3B82F6]" : "text-[#061B2B]")}`}
                                   >
                                     {cat.customIcon ? (
                                       // eslint-disable-next-line @next/next/no-img-element
@@ -808,7 +808,7 @@ export default function WebsiteContentPage() {
                                               );
                                             })}
                                             {subs.length > 3 && (
-                                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-orange-50 text-[#002D62] text-[10px] font-bold">
+                                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-orange-50 text-[#061B2B] text-[10px] font-bold">
                                                 +{subs.length - 3} more
                                               </span>
                                             )}
@@ -884,7 +884,7 @@ export default function WebsiteContentPage() {
                                   <button
                                     type="button"
                                     onClick={() => handleOpenEditCategory(cat)}
-                                    className="p-1.5 text-slate-500 hover:text-[#002D62] hover:bg-orange-50 rounded-lg transition-colors cursor-pointer"
+                                    className="p-1.5 text-slate-500 hover:text-[#061B2B] hover:bg-orange-50 rounded-lg transition-colors cursor-pointer"
                                     title="Edit category"
                                   >
                                     <Edit2 className="w-4 h-4" />
@@ -996,7 +996,7 @@ export default function WebsiteContentPage() {
                     });
                   }}
                   placeholder="e.g. Gaming Gear, Pet Essentials, Kitchenware"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-[#002D62]"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-[#061B2B]"
                 />
               </div>
 
@@ -1009,7 +1009,7 @@ export default function WebsiteContentPage() {
                   value={categoryForm.slug}
                   onChange={(e) => setCategoryForm({ ...categoryForm, slug: e.target.value })}
                   placeholder="e.g. Gaming Gear (will be /products?category=Gaming+Gear)"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-700 focus:outline-none focus:border-[#002D62]"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-700 focus:outline-none focus:border-[#061B2B]"
                 />
               </div>
 
@@ -1027,7 +1027,7 @@ export default function WebsiteContentPage() {
                   <button
                     type="button"
                     onClick={handleLoadDefaultSubcategories}
-                    className="text-[11px] font-bold text-[#002D62] hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-[#061B2B] hover:underline cursor-pointer"
                   >
                     Suggest Presets
                   </button>
@@ -1051,12 +1051,12 @@ export default function WebsiteContentPage() {
                       }
                     }}
                     placeholder="Type subcategory name (e.g. Mobile & Charging)..."
-                    className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-[#002D62]"
+                    className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:border-[#061B2B]"
                   />
                   <select
                     value={newSubcategoryIcon}
                     onChange={(e) => setNewSubcategoryIcon(e.target.value)}
-                    className="text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#002D62] cursor-pointer"
+                    className="text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:border-[#061B2B] cursor-pointer"
                     title="Choose icon for new subcategory"
                   >
                     {AVAILABLE_CATEGORY_ICONS.map((iconName) => (
@@ -1068,7 +1068,7 @@ export default function WebsiteContentPage() {
                   <button
                     type="button"
                     onClick={handleAddSubcategory}
-                    className="px-3.5 py-2 rounded-xl bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 font-bold text-xs font-bold transition-all shadow-xs shrink-0 flex items-center gap-1 cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold text-xs font-bold transition-all shadow-xs shrink-0 flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                     <span>Add</span>
@@ -1086,7 +1086,7 @@ export default function WebsiteContentPage() {
                           className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-50/70 border border-slate-200/60 hover:border-[#FF7A00]/40 transition-colors"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <div className="w-6 h-6 rounded-md bg-orange-50 text-[#002D62] flex items-center justify-center shrink-0 border border-orange-200/50">
+                            <div className="w-6 h-6 rounded-md bg-orange-50 text-[#061B2B] flex items-center justify-center shrink-0 border border-orange-200/50">
                               {renderIconOrCustom({
                                 iconName: currentIcon,
                                 fallbackName: sub,
@@ -1100,7 +1100,7 @@ export default function WebsiteContentPage() {
                             <select
                               value={currentIcon}
                               onChange={(e) => handleSubcategoryIconChange(sub, e.target.value)}
-                              className="text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg px-2 py-0.5 focus:outline-none focus:border-[#002D62] cursor-pointer"
+                              className="text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg px-2 py-0.5 focus:outline-none focus:border-[#061B2B] cursor-pointer"
                               title="Change subcategory icon"
                             >
                               {AVAILABLE_CATEGORY_ICONS.map((iconName) => (
@@ -1155,14 +1155,14 @@ export default function WebsiteContentPage() {
                       onClick={() => setCategoryIconTab("custom")}
                       className={`px-2.5 py-1 rounded-md transition-all flex items-center gap-1 ${
                         categoryIconTab === "custom"
-                          ? "bg-white text-[#002D62] shadow-xs"
+                          ? "bg-white text-[#061B2B] shadow-xs"
                           : "text-slate-500 hover:text-slate-800"
                       }`}
                     >
                       <Upload className="w-3 h-3" />
                       <span>Custom Icon</span>
                       {categoryForm.customIcon && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#FFBE00] text-slate-950" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#27AAE1] text-white" />
                       )}
                     </button>
                   </div>
@@ -1246,7 +1246,7 @@ export default function WebsiteContentPage() {
                             }
                             className={`p-2 rounded-xl flex flex-col items-center gap-1 transition-all border ${
                               isSelected
-                                ? "bg-white border-[#FF7A00] shadow-xs text-[#002D62]"
+                                ? "bg-white border-[#FF7A00] shadow-xs text-[#061B2B]"
                                 : "bg-white hover:bg-slate-50 border-slate-200/60 text-slate-700"
                             }`}
                             title={preset.label}
@@ -1279,7 +1279,7 @@ export default function WebsiteContentPage() {
                           setCategoryForm({ ...categoryForm, customIcon: e.target.value })
                         }
                         placeholder="Paste image/SVG URL or upload below"
-                        className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:border-[#002D62]"
+                        className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:border-[#061B2B]"
                       />
                       <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-black text-white text-xs font-bold transition-all shadow-xs shrink-0">
                         <Upload className="w-3.5 h-3.5" />
@@ -1303,7 +1303,7 @@ export default function WebsiteContentPage() {
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-bold text-slate-800 flex items-center gap-1.5">
                             <span>Adjust Icon Size:</span>
-                            <span className="px-1.5 py-0.5 rounded bg-orange-100 text-[#002D62] font-mono font-extrabold text-[11px]">
+                            <span className="px-1.5 py-0.5 rounded bg-orange-100 text-[#061B2B] font-mono font-extrabold text-[11px]">
                               {categoryForm.iconSize || 85}%
                             </span>
                           </span>
@@ -1322,7 +1322,7 @@ export default function WebsiteContentPage() {
                                 }
                                 className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                                   (categoryForm.iconSize || 85) === sizeOpt.value
-                                    ? "bg-[#FFBE00] text-slate-950 text-white shadow-xs"
+                                    ? "bg-[#27AAE1] text-white text-white shadow-xs"
                                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                                 }`}
                               >
@@ -1372,7 +1372,7 @@ export default function WebsiteContentPage() {
                       Choose Round circle or Edge curved square for the storefront pill.
                     </p>
                   </div>
-                  <span className="text-[11px] font-extrabold text-[#002D62] bg-orange-50 px-2 py-0.5 rounded-md border border-orange-200">
+                  <span className="text-[11px] font-extrabold text-[#061B2B] bg-orange-50 px-2 py-0.5 rounded-md border border-orange-200">
                     {categoryForm.iconShape === "square" ? "Curved Square" : "Round"}
                   </span>
                 </div>
@@ -1384,7 +1384,7 @@ export default function WebsiteContentPage() {
                     onClick={() => setCategoryForm({ ...categoryForm, iconShape: "round" })}
                     className={`p-3 rounded-xl border flex items-center justify-center gap-2.5 text-xs font-bold transition-all cursor-pointer ${
                       categoryForm.iconShape !== "square"
-                        ? "border-[#FF7A00] bg-white text-[#002D62] shadow-xs ring-2 ring-[#FF7A00]/20"
+                        ? "border-[#FF7A00] bg-white text-[#061B2B] shadow-xs ring-2 ring-[#FF7A00]/20"
                         : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                     }`}
                   >
@@ -1397,7 +1397,7 @@ export default function WebsiteContentPage() {
                     onClick={() => setCategoryForm({ ...categoryForm, iconShape: "square" })}
                     className={`p-3 rounded-xl border flex items-center justify-center gap-2.5 text-xs font-bold transition-all cursor-pointer ${
                       categoryForm.iconShape === "square"
-                        ? "border-[#FF7A00] bg-white text-[#002D62] shadow-xs ring-2 ring-[#FF7A00]/20"
+                        ? "border-[#FF7A00] bg-white text-[#061B2B] shadow-xs ring-2 ring-[#FF7A00]/20"
                         : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
                     }`}
                   >
@@ -1413,14 +1413,14 @@ export default function WebsiteContentPage() {
                       type="checkbox"
                       checked={applyShapeToAll}
                       onChange={(e) => setApplyShapeToAll(e.target.checked)}
-                      className="w-4 h-4 rounded text-[#002D62] focus:ring-[#002D62]"
+                      className="w-4 h-4 rounded text-[#061B2B] focus:ring-[#061B2B]"
                     />
                     <span>Apply this shape to all category icons</span>
                   </label>
                   <button
                     type="button"
                     onClick={() => handleApplyShapeToAll(categoryForm.iconShape || "round")}
-                    className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-700 bg-white hover:bg-orange-50 hover:text-[#002D62] border border-slate-200 transition-all cursor-pointer shadow-2xs"
+                    className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-700 bg-white hover:bg-orange-50 hover:text-[#061B2B] border border-slate-200 transition-all cursor-pointer shadow-2xs"
                   >
                     <span>Apply shape to all now</span>
                   </button>
@@ -1468,7 +1468,7 @@ export default function WebsiteContentPage() {
                     onChange={(e) =>
                       setCategoryForm({ ...categoryForm, showInNavbar: e.target.checked })
                     }
-                    className="w-4 h-4 rounded text-[#002D62] focus:ring-[#002D62]"
+                    className="w-4 h-4 rounded text-[#061B2B] focus:ring-[#061B2B]"
                   />
                   <label htmlFor="cat-navbar" className="text-xs font-bold text-slate-800">
                     Display in Navbar Sub-Nav Row
@@ -1483,7 +1483,7 @@ export default function WebsiteContentPage() {
                     onChange={(e) =>
                       setCategoryForm({ ...categoryForm, showInPills: e.target.checked })
                     }
-                    className="w-4 h-4 rounded text-[#002D62] focus:ring-[#002D62]"
+                    className="w-4 h-4 rounded text-[#061B2B] focus:ring-[#061B2B]"
                   />
                   <label htmlFor="cat-pills" className="text-xs font-bold text-slate-800">
                     Display in Home Circular Category Pills
@@ -1498,7 +1498,7 @@ export default function WebsiteContentPage() {
                     onChange={(e) =>
                       setCategoryForm({ ...categoryForm, active: e.target.checked })
                     }
-                    className="w-4 h-4 rounded text-[#002D62] focus:ring-[#002D62]"
+                    className="w-4 h-4 rounded text-[#061B2B] focus:ring-[#061B2B]"
                   />
                   <label htmlFor="cat-active" className="text-xs font-bold text-slate-800">
                     Active (Include in product catalog dropdowns & filters)
@@ -1517,7 +1517,7 @@ export default function WebsiteContentPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#FFBE00] hover:bg-[#E5AA00] disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#27AAE1] hover:bg-[#1D96CA] disabled:opacity-50"
                 >
                   {saving ? "Saving..." : editingCategory ? "Save Changes" : "Create Category"}
                 </button>

@@ -1,32 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  /* ─── Vittal Digital Electronics Palette ─── */
-  --zp-orange: #003055;          /* Navy / Primary */
-  --zp-accent: #003055;
-  --zp-accent-light: #0284c7;
-  --zp-accent-dark: #00223d;
-  --zp-amber: #f59e0b;           /* Deal Gold / Accent */
-  --zp-amber-light: #fef3c7;
-  --zp-amber-dark: #d97706;
-  --zp-charcoal: #0F172A;        /* Text / dark section */
-  --zp-charcoal-deep: #020617;
-  --zp-charcoal-muted: #334155;
-  --zp-white: #FFFFFF;           /* Main background */
+  /* ─── Vittal Digital Brand Identity Palette ─── */
+  --vd-blue: #27AAE1;            /* Primary: Vittal Blue */
+  --vd-navy: #061B2B;            /* Primary: Midnight Navy */
+  --vd-white: #FFFFFF;           /* Primary: White */
+  --vd-graphite: #171C24;        /* Secondary: Graphite */
+  --vd-pale-grey: #F4F7FA;       /* Secondary: Pale Grey */
+  --vd-azure: #5CC9FF;           /* Secondary: Azure Blue */
+  --vd-sky: #CFEAF9;             /* Secondary: Sky Blue */
+
+  /* ─── Semantic Aliases ─── */
+  --zp-orange: #061B2B;          /* Midnight Navy */
+  --zp-accent: #27AAE1;          /* Vittal Blue */
+  --zp-accent-light: #5CC9FF;    /* Azure Blue */
+  --zp-accent-dark: #061B2B;     /* Midnight Navy */
+  --zp-amber: #27AAE1;           /* Vittal Blue Highlight */
+  --zp-amber-light: #CFEAF9;     /* Sky Blue */
+  --zp-amber-dark: #1D8EC2;
+  --zp-charcoal: #171C24;        /* Graphite */
+  --zp-charcoal-deep: #061B2B;   /* Midnight Navy */
+  --zp-charcoal-muted: #475569;
+  --zp-white: #FFFFFF;           /* White */
   --zp-snow: #FFFFFF;
-  --zp-soft-gray: #F3F4F6;       /* Secondary background */
-  --zp-cloud: #F3F4F6;
-  --zp-sand: #E5E7EB;
+  --zp-soft-gray: #F4F7FA;       /* Pale Grey */
+  --zp-cloud: #F4F7FA;           /* Pale Grey */
+  --zp-sand: #E2E8F0;
   --zp-slate: #64748B;
   
-  /* ─── Typography ─── */
+  /* ─── Brand Typography (Outfit + Poppins) ─── */
   --font-display: 'Outfit', system-ui, sans-serif;
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Space Grotesk', monospace;
+  --font-sans: 'Poppins', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Outfit', monospace;
   
   /* ─── Motion ─── */
   --zp-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --zp-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
 }
 
 /* ─── Base Styles ─── */
@@ -304,7 +317,7 @@ html.lenis body {
 
 /* ─── Gradient Text ─── */
 .gradient-text {
-  background: linear-gradient(135deg, var(--zp-accent) 0%, var(--zp-coral) 50%, var(--zp-mint) 100%);
+  background: linear-gradient(135deg, var(--vd-navy) 0%, var(--vd-blue) 55%, var(--vd-azure) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -350,7 +363,7 @@ html.lenis body {
 }
 .card-hover:hover {
   transform: translateY(-6px);
-  box-shadow: 0 20px 60px rgba(108, 92, 231, 0.15);
+  box-shadow: 0 20px 60px rgba(39, 170, 225, 0.16);
 }
 
 /* ─── Standard Universal Button Hover Lift & Clicking Effect ─── */
@@ -730,15 +743,15 @@ body[style*="overflow: hidden"] {
   --admin-text-muted: #94A3B8;
 }
 
-/* ─── Dark Theme (Vittal Digital Navy & Gold Aesthetic) ─── */
+/* ─── Dark Theme (Vittal Digital Midnight Navy & Vittal Blue Aesthetic) ─── */
 [data-admin-theme="dark"] {
-  --admin-canvas: #001D34;
-  --admin-header: #00223D;
-  --admin-card: #002747;
-  --admin-card-inner: #001D34;
-  --admin-well: #00182C;
-  --admin-border: rgba(2, 132, 199, 0.18);
-  --admin-border-subtle: rgba(2, 132, 199, 0.10);
+  --admin-canvas: #061B2B;
+  --admin-header: #0A2236;
+  --admin-card: #0E2940;
+  --admin-card-inner: #061B2B;
+  --admin-well: #171C24;
+  --admin-border: rgba(39, 170, 225, 0.22);
+  --admin-border-subtle: rgba(39, 170, 225, 0.12);
   --admin-text-primary: #F8FAFC;
   --admin-text-body: #E2E8F0;
   --admin-text-secondary: #94A3B8;
@@ -750,16 +763,17 @@ body[style*="overflow: hidden"] {
 [data-admin-theme="dark"] div[class*="min-h-screen"]:not(aside):not(aside *),
 [data-admin-theme="dark"] div[class*="h-screen"]:not(aside):not(aside *),
 [data-admin-theme="dark"] .bg-\[\#F4F6FA\],
+[data-admin-theme="dark"] .bg-\[\#F4F7FA\],
 [data-admin-theme="dark"] .bg-\[\#F8FAFC\],
 [data-admin-theme="dark"] main:not(aside *) {
-  background-color: #001D34 !important;
+  background-color: #061B2B !important;
   color: #E2E8F0;
 }
 
 /* Admin Top Header in Dark Mode */
 [data-admin-theme="dark"] header:not(aside *) {
-  background-color: #00223D !important;
-  border-color: rgba(2, 132, 199, 0.18) !important;
+  background-color: #0A2236 !important;
+  border-color: rgba(39, 170, 225, 0.22) !important;
 }
 
 /* All Admin Cards, Widgets, and Sections */
@@ -770,8 +784,8 @@ body[style*="overflow: hidden"] {
 [data-admin-theme="dark"] section[class*="bg-white"]:not(aside):not(aside *),
 [data-admin-theme="dark"] main .bg-white:not(aside):not(aside *),
 [data-admin-theme="dark"] main [class*="bg-white"]:not(aside):not(aside *):not(button):not(a) {
-  background-color: #002747 !important;
-  border-color: rgba(2, 132, 199, 0.18) !important;
+  background-color: #0E2940 !important;
+  border-color: rgba(39, 170, 225, 0.22) !important;
   color: #E2E8F0;
 }
 
@@ -1104,17 +1118,17 @@ body[style*="overflow: hidden"] {
    FURNEXA LUXURY SHOWROOM DESIGN TOKENS
 ───────────────────────────────────────────────────────────── */
 .font-display {
-  font-family: 'Bricolage Grotesque', 'Outfit', sans-serif;
+  font-family: var(--font-display);
   letter-spacing: -0.02em;
 }
 
 .font-body {
-  font-family: 'DM Sans', 'Inter', sans-serif;
+  font-family: var(--font-sans);
 }
 
-/* Furnexa Giant Hero Typography */
+/* Brand Hero Typography */
 .furnexa-hero-title {
-  font-family: 'Bricolage Grotesque', 'Outfit', sans-serif;
+  font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: -0.03em;

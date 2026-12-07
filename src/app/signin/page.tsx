@@ -46,22 +46,22 @@ function SignInContent() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between font-sans">
       {/* Top Header */}
-      <header className="w-full bg-[#0A2540] border-b border-slate-800 py-3 sm:py-3.5">
+      <header className="w-full bg-[#061B2B] border-b border-white/10 py-3 sm:py-3.5">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 w-full flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 group">
             <Image
-              src={siteConfig.logoUrl}
+              src="/vittal-digital-logo-white.png"
               alt={siteConfig.name}
-              width={140}
-              height={42}
-              className="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform drop-shadow-md brightness-105"
+              width={150}
+              height={46}
+              className="h-8 sm:h-9 w-auto object-contain group-hover:scale-105 transition-transform drop-shadow-md"
               priority
             />
           </Link>
 
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-black bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 px-4 py-1.5 rounded-full shadow-sm hover:shadow-md transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-black bg-[#27AAE1] hover:bg-[#5CC9FF] text-white px-4 py-1.5 rounded-full shadow-sm hover:shadow-md transition-all cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Back to Store</span>
@@ -83,7 +83,7 @@ function SignInContent() {
       </main>
 
       {/* Footer */}
-      <footer className="w-full py-4 text-center text-xs text-slate-400 border-t border-slate-800 bg-[#0A2540] font-medium">
+      <footer className="w-full py-4 text-center text-xs text-slate-400 border-t border-white/10 bg-[#061B2B] font-medium">
         © {new Date().getFullYear()} {siteConfig.name} • All Rights Reserved
       </footer>
     </div>
