@@ -1336,16 +1336,14 @@ export default function ProductDetailPage() {
         {/* ================================================================= */}
         {/* 6. REVIEWS AND RATINGS                                            */}
         {/* ================================================================= */}
-        <section id="reviews" className="mt-12 sm:mt-16 mb-12 scroll-mt-28 sm:scroll-mt-32">
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
-            <ProductReviewsSection
-              productId={activeProduct.id}
-              productName={activeProduct.name}
-              fallbackRating={activeProduct.rating || 4.6}
-              fallbackReviewCount={activeProduct.review_count || 2417}
-            />
-          </div>
-        </section>
+        <div className="mt-10 sm:mt-14 mb-12 scroll-mt-28 sm:scroll-mt-32">
+          <ProductReviewsSection
+            productId={activeProduct.id}
+            productName={activeProduct.name}
+            fallbackRating={activeProduct.rating || 4.6}
+            fallbackReviewCount={activeProduct.review_count || 2417}
+          />
+        </div>
       </main>
 
       {/* =================================================================== */}
