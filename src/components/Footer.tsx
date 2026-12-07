@@ -146,7 +146,9 @@ export function Footer() {
             {/* Direct Support Contact Strip */}
             <div className="pt-1 space-y-2 text-xs">
               <a
-                href={`mailto:${siteConfig.supportEmail}`}
+                href={siteConfig.getSupportGmailUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center gap-2 text-white/85 hover:text-[#E8F3EC] transition-colors"
               >
                 <Mail className="w-3.5 h-3.5 text-[#E8F3EC] shrink-0" />

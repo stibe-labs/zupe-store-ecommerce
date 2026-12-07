@@ -36,6 +36,7 @@ export default function ContactPage() {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [composedGmailUrl, setComposedGmailUrl] = useState<string>("");
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(siteConfig.supportEmail);
@@ -46,17 +47,33 @@ export default function ContactPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-    }, 600);
-  };
 
-  const handleWhatsAppSend = () => {
-    const text = encodeURIComponent(
-      `Hi Vittal Lifestyle Support Team,\n\nName: ${formData.name || "Customer"}\nEmail: ${formData.email || "N/A"}\nOrder ID: ${formData.orderId || "N/A"}\nSubject: ${formData.subject}\n\nMessage: ${formData.message || "I have an inquiry regarding my purchase."}`
-    );
-    window.open(`https://wa.me/${siteConfig.whatsappNumber}?text=${text}`, "_blank");
+    const subject = `[${formData.subject}] Inquiry from ${formData.name}${
+      formData.orderId.trim() ? ` (Order: ${formData.orderId.trim()})` : ""
+    }`;
+    const body = [
+      "Hello Vittal Lifestyle Support Team,",
+      "",
+      `Name: ${formData.name}`,
+      `Email: ${formData.email}`,
+      `Phone: ${formData.phone}`,
+      `Order ID: ${formData.orderId.trim() || "N/A"}`,
+      `Topic: ${formData.subject}`,
+      "",
+      "Message:",
+      formData.message,
+    ].join("\n");
+
+    const gmailUrl = siteConfig.getSupportGmailUrl({ subject, body });
+    setComposedGmailUrl(gmailUrl);
+
+    const popup = window.open(gmailUrl, "_blank", "noopener,noreferrer");
+    if (!popup) {
+      window.location.href = gmailUrl;
+    }
+
+    setIsSubmitting(false);
+    setIsSubmitted(true);
   };
 
   return (
@@ -117,7 +134,11 @@ export default function ContactPage() {
 
             <div className="pt-4 border-t border-neutral-200/70 flex items-center gap-2">
               <a
-                href={`mailto:${siteConfig.supportEmail}`}
+                href={siteConfig.getSupportGmailUrl({
+                  subject: `Support Inquiry — ${siteConfig.name}`,
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#111111] hover:bg-black text-white font-bold text-xs shadow-sm transition-colors cursor-pointer font-mograph"
               >
                 <Mail className="w-3.5 h-3.5" />
@@ -217,7 +238,7 @@ export default function ContactPage() {
                 Send Us a Message
               </h2>
               <p className="text-xs sm:text-sm text-neutral-500 mt-1">
-                Fill out the form below and our team will get back to you via email or WhatsApp promptly.
+                Fill out the form below to send your inquiry directly to our support email via Gmail.
               </p>
             </div>
 
@@ -227,28 +248,42 @@ export default function ContactPage() {
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
                 <h3 className="text-base font-bold text-[#0C1412] font-mograph tracking-tight">
-                  Message Sent Successfully!
+                  Inquiry Ready in Gmail!
                 </h3>
                 <p className="text-xs text-[#074230] leading-relaxed max-w-md mx-auto">
-                  Thank you for reaching out. We have logged your request. Our concierge desk will respond to your email or WhatsApp number shortly.
+                  Your message details have been attached to a Gmail compose window for <strong>{siteConfig.supportEmail}</strong>. Just hit Send in Gmail to complete your inquiry.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSubmitted(false);
-                    setFormData({
-                      name: "",
-                      email: "",
-                      phone: "",
-                      orderId: "",
-                      subject: "Order Status & Tracking",
-                      message: "",
-                    });
-                  }}
-                  className="mt-2 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#111111] text-white text-xs font-bold cursor-pointer font-mograph"
-                >
-                  <span>Submit Another Inquiry</span>
-                </button>
+                <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+                  {composedGmailUrl && (
+                    <a
+                      href={composedGmailUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0B5D44] hover:bg-[#074230] text-white text-xs font-bold transition-colors font-mograph"
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>Open in Gmail</span>
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSubmitted(false);
+                      setComposedGmailUrl("");
+                      setFormData({
+                        name: "",
+                        email: "",
+                        phone: "",
+                        orderId: "",
+                        subject: "Order Status & Tracking",
+                        message: "",
+                      });
+                    }}
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#111111] text-white text-xs font-bold cursor-pointer font-mograph"
+                  >
+                    <span>Submit Another Inquiry</span>
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -344,23 +379,14 @@ export default function ContactPage() {
                   />
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
+                <div className="pt-2">
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-[#111111] hover:bg-black text-white font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer disabled:opacity-60 font-mograph"
+                    className="w-full inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-[#111111] hover:bg-black text-white font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer disabled:opacity-60 font-mograph"
                   >
                     <Send className="w-4 h-4" />
-                    <span>{isSubmitting ? "Sending..." : "Submit Inquiry"}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleWhatsAppSend}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer font-mograph"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>Send via WhatsApp</span>
+                    <span>{isSubmitting ? "Opening Gmail..." : "Submit Inquiry"}</span>
                   </button>
                 </div>
               </form>

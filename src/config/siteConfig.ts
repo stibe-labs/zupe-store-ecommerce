@@ -58,6 +58,7 @@ export interface SiteConfig {
   getRecoveryUrl: (recoveryToken: string) => string;
   getWhatsAppConfirmUrl: (token: string, orderId: string) => string;
   getWhatsAppCancelUrl: (token: string, orderId: string) => string;
+  getSupportGmailUrl: (opts?: { subject?: string; body?: string }) => string;
 
   // Email & Identifier Helpers for White-Labeling
   isSyntheticEmail: (email?: string | null) => boolean;
@@ -126,6 +127,17 @@ export const siteConfig: SiteConfig = {
 
   getWhatsAppCancelUrl(token: string, orderId: string) {
     return `${cleanUrl}/api/orders/whatsapp-cancel?token=${encodeURIComponent(token)}&orderId=${encodeURIComponent(orderId)}`;
+  },
+
+  getSupportGmailUrl(opts?: { subject?: string; body?: string }) {
+    const params = new URLSearchParams({
+      view: "cm",
+      fs: "1",
+      to: this.supportEmail,
+    });
+    if (opts?.subject) params.set("su", opts.subject);
+    if (opts?.body) params.set("body", opts.body);
+    return `https://mail.google.com/mail/?${params.toString()}`;
   },
 
   isSyntheticEmail(email?: string | null): boolean {
