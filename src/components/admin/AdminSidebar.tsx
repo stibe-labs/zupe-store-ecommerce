@@ -26,6 +26,7 @@ import {
   Calculator,
   MessageSquare,
   Target,
+  Wallet,
 } from "lucide-react";
 
 interface AdminSidebarProps {
@@ -41,14 +42,18 @@ export default function AdminSidebar({
 
   const [ordersCount, setOrdersCount] = useState<number>(0);
   const [ndrCount, setNdrCount] = useState<number>(0);
+  const [pendingRefundCount, setPendingRefundCount] = useState<number>(0);
   const [totalOrders, setTotalOrders] = useState<number>(0);
   const [profitMargin, setProfitMargin] = useState<number>(0);
 
   useEffect(() => {
     const fetchSidebarBadges = async () => {
       try {
-        const res = await fetch("/api/admin/dashboard/stats?timeframe=all", { cache: "no-store" });
-        const data = await res.json();
+        const [statsRes, refundRes] = await Promise.all([
+          fetch("/api/admin/dashboard/stats?timeframe=all", { cache: "no-store" }),
+          fetch("/api/admin/refund-requests", { cache: "no-store" }),
+        ]);
+        const data = await statsRes.json();
         if (data.success && data.kpis) {
           setOrdersCount(data.kpis.totalOrders || 0);
           setNdrCount(data.kpis.ndrOrders || 0);
@@ -56,6 +61,10 @@ export default function AdminSidebar({
           if (data.kpis.profitMargin !== undefined) {
             setProfitMargin(data.kpis.profitMargin);
           }
+        }
+        const refundData = await refundRes.json();
+        if (refundData.success && refundData.summary) {
+          setPendingRefundCount(refundData.summary.pendingCount || 0);
         }
       } catch (err) {
         console.warn("Failed to fetch sidebar metrics:", err);
@@ -128,6 +137,13 @@ export default function AdminSidebar({
     { name: "Website Content", href: "/admin/website-content", icon: Palette },
     { name: "Expenses", href: "/admin/expenses", icon: DollarSign },
     { name: "Payments", href: "/admin/payments", icon: CreditCard },
+    {
+      name: "Refund Requests",
+      href: "/admin/refund-requests",
+      icon: Wallet,
+      badge: pendingRefundCount > 0 ? String(pendingRefundCount) : undefined,
+      badgeColor: "bg-amber-100 text-amber-800 border border-amber-200",
+    },
     {
       name: "RTO Refund Balance",
       href: "/admin/rto-refund-balance",

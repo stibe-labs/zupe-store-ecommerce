@@ -543,69 +543,28 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      // 2. Check if prepaid & initiate Razorpay refund
+      // 2. Complete manual refund workflow: keep payment_status until customer submits Refund Request & admin processes it
       const paymentMethod = ((ord as any)?.payment_method || "").toLowerCase();
       const isPrepaid =
         paymentMethod.includes("prepaid") ||
         paymentMethod.includes("online") ||
         (ord as any)?.payment_status === "paid" ||
         (ord as any)?.payment_status === "Completed";
-
-      let refundId: string | undefined = undefined;
       const totalAmount = Number((ord as any)?.total_amount || 0);
-
-      if (isPrepaid) {
-        let paymentId = (ord as any)?.razorpay_payment_id;
-        const razorpayOrderId = (ord as any)?.razorpay_order_id;
-        refundId = `rfnd_adm_${targetId.replace(/[^a-zA-Z0-9]/g, "").slice(-8)}`;
-
-        if (!paymentId && razorpayOrderId) {
-          try {
-            const authHeader = `Basic ${Buffer.from(
-              `${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`
-            ).toString("base64")}`;
-            const rRes = await fetch(`https://api.razorpay.com/v1/orders/${razorpayOrderId}/payments`, {
-              headers: { Authorization: authHeader },
-            });
-            if (rRes.ok) {
-              const rData = (await rRes.json()) as any;
-              const captured = rData.items?.find((p: any) => p.status === "captured") || rData.items?.[0];
-              if (captured?.id) paymentId = captured.id;
-            }
-          } catch (e) {
-            console.warn("Razorpay lookup warning on cancel:", e);
-          }
-        }
-
-        if (paymentId) {
-          try {
-            const refundRes = await refundRazorpayPayment({
-              paymentId,
-              amount: totalAmount,
-              notes: {
-                order_id: targetId,
-                reason: cancelReason,
-              },
-            });
-            if (refundRes?.id) refundId = refundRes.id;
-          } catch (rErr) {
-            console.warn("Razorpay refund error on manual cancel:", rErr);
-          }
-        }
-      }
+      const preservedPaymentStatus = ord.payment_status || (isPrepaid ? "Completed" : "Pending");
 
       // 3. Update status in ERP store, Storefront store, and D1
       const updatedERP = await updateERPOrder(targetId, {
         delivery_status: "Cancelled" as any,
         status: "Cancelled",
-        payment_status: isPrepaid ? "Refunded" : (ord.payment_status || "Pending"),
+        payment_status: preservedPaymentStatus,
         whatsapp_confirm_status: "cancelled",
         whatsapp_token_used: true,
       });
 
       updateStorefrontOrder(targetId, {
         order_status: "cancelled",
-        payment_status: isPrepaid ? ("refunded" as any) : ((ord as any).payment_status || "pending"),
+        payment_status: isPrepaid ? "paid" : ((ord as any).payment_status || "pending"),
         whatsapp_confirm_status: "cancelled",
         whatsapp_token_used: true,
       });
@@ -617,15 +576,16 @@ export async function POST(req: NextRequest) {
             delivery_status = 'Cancelled',
             payment_status = ?,
             whatsapp_confirm_status = 'cancelled',
-            whatsapp_token_used = 1
+            whatsapp_token_used = 1,
+            net_profit = 0
            WHERE id = ? OR shopify_order_id = ?`,
-          [isPrepaid ? "Refunded" : (ord.payment_status || "Pending"), targetId, targetId]
+          [preservedPaymentStatus, targetId, targetId]
         );
       } catch (d1Err) {
         console.warn("D1 cancel update error on manual cancel:", d1Err);
       }
 
-      // 4. Send official cancellation WhatsApp message to customer (COD or Prepaid refund template)
+      // 4. Send official cancellation WhatsApp message to customer
       let customerPhone = ord.customer_phone;
       if (!customerPhone && ord.user_id) {
         try {
@@ -646,9 +606,7 @@ export async function POST(req: NextRequest) {
             customerName: ord.customer_name || "Valued Customer",
             customerPhone,
             orderId: orderDisplayId,
-            refundAmount: isPrepaid ? totalAmount : undefined,
-            refundId,
-            isPrepaid,
+            isPrepaid: false,
             reason: reason || "Cancelled by Admin",
           });
         } catch (waErr) {
@@ -668,8 +626,7 @@ export async function POST(req: NextRequest) {
             customerName: ord.customer_name || "Valued Customer",
             customerEmail,
             totalAmount,
-            isPrepaid,
-            refundId,
+            isPrepaid: false,
             reason: cancelReason,
           });
         } catch (eErr) {
@@ -678,7 +635,7 @@ export async function POST(req: NextRequest) {
       }
 
       const successMsg = isPrepaid
-        ? `Order #${orderDisplayId} cancelled & refunded (₹${totalAmount}). Customer notified via WhatsApp.`
+        ? `Order #${orderDisplayId} cancelled. Customer can submit a Refund Request with UPI ID from My Orders.`
         : `Order #${orderDisplayId} cancelled successfully! Customer notified via WhatsApp.`;
 
       return NextResponse.json({

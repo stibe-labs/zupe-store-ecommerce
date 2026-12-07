@@ -26,11 +26,17 @@ import {
   RotateCcw,
   RefreshCw,
   Check,
+  Wallet,
+  MessageCircle,
+  Send,
+  FileText,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
 import { OrderRecord, OrderItem } from "@/lib/orderStore";
+import { siteConfig } from "@/config/siteConfig";
+import type { RefundRequestRecord } from "@/lib/refundRequestStore";
 
 function OrdersPageContent() {
   const { user, isAuthenticated, openAuthModal } = useAuth();
@@ -51,6 +57,19 @@ function OrdersPageContent() {
     orderId?: string;
     type: "dispatched" | "error";
   } | null>(null);
+
+  // Manual Refund Request Modal & Status State
+  const [refundRequestMap, setRefundRequestMap] = useState<Record<string, RefundRequestRecord>>({});
+  const [refundModalOrder, setRefundModalOrder] = useState<{
+    ord: OrderRecord;
+    items: any[];
+    refundableAmount: number;
+    displayOrderId: string;
+  } | null>(null);
+  const [refundUpiId, setRefundUpiId] = useState("");
+  const [refundReason, setRefundReason] = useState("");
+  const [refundError, setRefundError] = useState<string | null>(null);
+  const [submittingRefund, setSubmittingRefund] = useState(false);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [autoConfirmedOrderId, setAutoConfirmedOrderId] = useState<string | null>(null);
@@ -280,6 +299,28 @@ function OrdersPageContent() {
             prevOrdersRef.current = data.orders;
             setOrders(data.orders);
           }
+
+          // Fetch existing manual refund requests for loaded orders
+          try {
+            const ids = data.orders
+              .flatMap((o: any) => [o.id, o.shopify_order_id])
+              .filter(Boolean);
+            if (ids.length > 0) {
+              const refRes = await fetch(
+                `/api/refund-requests?orderIds=${encodeURIComponent(ids.join(","))}`,
+                { cache: "no-store" }
+              );
+              const refData = await refRes.json();
+              if (refData.success && Array.isArray(refData.requests)) {
+                const map: Record<string, RefundRequestRecord> = {};
+                for (const r of refData.requests) {
+                  if (r.order_id && !map[r.order_id]) map[r.order_id] = r;
+                  if (r.display_order_id && !map[r.display_order_id]) map[r.display_order_id] = r;
+                }
+                setRefundRequestMap(map);
+              }
+            }
+          } catch {}
         }
       } catch (err) {
         console.warn("Failed to fetch orders:", err);
@@ -481,6 +522,111 @@ function OrdersPageContent() {
       });
     } finally {
       setCancellingOrderId(null);
+    }
+  };
+
+  const buildRefundWhatsAppUrl = (params: {
+    displayOrderId: string;
+    productNames: string;
+    customerName: string;
+    cancellationReason?: string;
+    upiId: string;
+    amount: number;
+  }) => {
+    const lines = [
+      `Hi ${siteConfig.name} Support Team,`,
+      `I have submitted a Refund Request for my cancelled order:`,
+      "",
+      `• Order ID: ${params.displayOrderId}`,
+      `• Product: ${params.productNames}`,
+      `• Customer Name: ${params.customerName}`,
+      ...(params.cancellationReason?.trim()
+        ? [`• Cancellation Reason: ${params.cancellationReason.trim()}`]
+        : []),
+      `• UPI ID: ${params.upiId}`,
+      `• Refund Amount: Rs ${params.amount.toLocaleString("en-IN")}`,
+    ];
+    return `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
+  };
+
+  const handleOpenRefundModal = (
+    ord: OrderRecord,
+    items: any[],
+    refundableAmount: number,
+    displayOrderId: string
+  ) => {
+    setRefundModalOrder({ ord, items, refundableAmount, displayOrderId });
+    setRefundUpiId("");
+    setRefundReason("");
+    setRefundError(null);
+  };
+
+  const handleSubmitRefundRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!refundModalOrder || submittingRefund) return;
+
+    const cleanUpi = refundUpiId.trim();
+    if (!cleanUpi) {
+      setRefundError("Please enter your UPI ID to receive the refund.");
+      return;
+    }
+    if (!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(cleanUpi)) {
+      setRefundError("Please enter a valid UPI ID (e.g. yourname@okaxis or 9876543210@ybl).");
+      return;
+    }
+
+    setSubmittingRefund(true);
+    setRefundError(null);
+
+    const { ord, items, refundableAmount, displayOrderId } = refundModalOrder;
+    const productNames =
+      items.map((it) => `${it.name || "Product"}${Number(it.quantity) > 1 ? ` (x${it.quantity})` : ""}`).join(", ") ||
+      "Order Item";
+
+    try {
+      const res = await fetch("/api/refund-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: ord.id,
+          upiId: cleanUpi,
+          cancellationReason: refundReason.trim(),
+          customerName: ord.customer_name,
+          customerPhone: ord.customer_phone,
+          customerEmail: ord.customer_email,
+          paidAmount: refundableAmount,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setRefundError(data.error || "Failed to submit refund request.");
+        setSubmittingRefund(false);
+        return;
+      }
+
+      const savedReq: RefundRequestRecord = data.request;
+      setRefundRequestMap((prev) => ({
+        ...prev,
+        [ord.id]: savedReq,
+        ...(displayOrderId ? { [displayOrderId]: savedReq } : {}),
+      }));
+
+      // Parallel WhatsApp redirect with order ID, product name, customer name, optional reason, and UPI ID
+      const waUrl = buildRefundWhatsAppUrl({
+        displayOrderId: savedReq.display_order_id || displayOrderId,
+        productNames,
+        customerName: ord.customer_name || "Customer",
+        cancellationReason: refundReason.trim(),
+        upiId: cleanUpi,
+        amount: Number(savedReq.paid_amount || refundableAmount),
+      });
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+
+      setRefundModalOrder(null);
+    } catch (err: any) {
+      setRefundError(err.message || "Network error while submitting refund request.");
+    } finally {
+      setSubmittingRefund(false);
     }
   };
 
@@ -745,6 +891,17 @@ function OrdersPageContent() {
                 (Boolean(ord.payment_method?.toLowerCase().includes("cash on delivery")) ||
                  Boolean(ord.payment_method?.toUpperCase() === "COD"));
 
+              const isCancelled =
+                ord.order_status === "cancelled" ||
+                ord.whatsapp_confirm_status === "cancelled" ||
+                (ord as any).status === "Cancelled" ||
+                (ord as any).delivery_status === "Cancelled";
+
+              const advancePaid = Number((ord as any).advance_paid || 0);
+              const hasRefundablePayment = isPaid || advancePaid > 0;
+              const displayOrdId = (ord as any).shopify_order_id || ord.id;
+              const existingRefundReq = refundRequestMap[ord.id] || refundRequestMap[displayOrdId];
+
               const productSubtotal = rawItems.reduce(
                 (sum: number, it: any) => sum + (Number(it.price || it.unit_price) || 0) * (Number(it.quantity) || 1),
                 0
@@ -763,6 +920,8 @@ function OrdersPageContent() {
               } else if ((isPaid || isRefunded) && displayedTotal <= 0 && productSubtotal > 0) {
                 displayedTotal = productSubtotal;
               }
+
+              const refundableAmount = isPaid ? displayedTotal : advancePaid;
 
               return (
                 <div
@@ -851,32 +1010,128 @@ function OrdersPageContent() {
                     </div>
                   </div>
 
-                  {/* Automated Refund Alert Banner on Card */}
+                  {/* Completed Manual Refund Banner on Card */}
                   {isRefunded && (
                     <div className="mb-3.5 p-3 sm:p-3.5 rounded-2xl bg-purple-50 border border-purple-200 text-purple-950 flex items-start gap-2.5 shadow-xs">
                       <div className="w-8 h-8 rounded-full bg-purple-100 border border-purple-200 text-purple-700 flex items-center justify-center shrink-0">
                         <RotateCcw className="w-4 h-4" />
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-xs font-extrabold text-purple-900">
-                            Automated Refund Initiated (₹{displayedTotal.toLocaleString()})
+                            Refund Completed (₹{Number(existingRefundReq?.paid_amount || displayedTotal).toLocaleString()})
                           </span>
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-200 text-purple-900">
-                            Razorpay Instant
+                            {existingRefundReq?.upi_id ? `UPI: ${existingRefundReq.upi_id}` : "Transferred"}
                           </span>
                         </div>
-                        <p className="text-[11px] text-purple-800 mt-0.5">
-                          Your order was cancelled before dispatch. The full payment of <strong>₹{displayedTotal.toLocaleString()}</strong> has been initiated back to your original payment method (UPI / Card). Expected credit within 2 to 4 hours for UPI or 2 to 4 business days for Cards.
+                        <p className="text-[11px] text-purple-800 mt-0.5 leading-relaxed">
+                          Your refund has been reviewed and transferred{existingRefundReq?.upi_id ? <> to <strong>{existingRefundReq.upi_id}</strong></> : ""}.
+                          {existingRefundReq?.transaction_ref ? <> Reference: <strong className="font-mono">{existingRefundReq.transaction_ref}</strong>.</> : ""}
                         </p>
                       </div>
                     </div>
                   )}
 
+                  {/* Manual Refund Request Section for Cancelled Paid Orders */}
+                  {isCancelled && !isRefunded && hasRefundablePayment && (() => {
+                    const productNames = rawItems
+                      .map((it: any) => `${it.name || "Product"}${Number(it.quantity) > 1 ? ` (x${it.quantity})` : ""}`)
+                      .join(", ");
+
+                    if (existingRefundReq && existingRefundReq.status !== "rejected") {
+                      const waShareUrl = buildRefundWhatsAppUrl({
+                        displayOrderId: existingRefundReq.display_order_id || displayOrdId,
+                        productNames,
+                        customerName: ord.customer_name || "Customer",
+                        cancellationReason: existingRefundReq.cancellation_reason,
+                        upiId: existingRefundReq.upi_id,
+                        amount: Number(existingRefundReq.paid_amount || refundableAmount),
+                      });
+
+                      return (
+                        <div className="mb-3.5 p-3.5 sm:p-4 rounded-2xl bg-[#F3FAF7] border border-[#0B5D44]/25 text-[#0A2E22] shadow-xs">
+                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div className="flex items-start gap-2.5 min-w-0">
+                              <div className="w-8 h-8 rounded-full bg-[#E6F4EF] border border-[#0B5D44]/20 text-[#0B5D44] flex items-center justify-center shrink-0 mt-0.5">
+                                <Clock className="w-4 h-4" />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="text-xs font-extrabold text-[#0A2E22]">
+                                    {existingRefundReq.status === "approved"
+                                      ? "Refund Approved — Transferring Shortly"
+                                      : "Refund Request Under Review"}
+                                  </span>
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E6F4EF] text-[#0B5D44] border border-[#0B5D44]/20">
+                                    UPI: {existingRefundReq.upi_id}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] sm:text-xs text-neutral-700 mt-1 leading-relaxed">
+                                  We have received your refund request for <strong>₹{Number(existingRefundReq.paid_amount || refundableAmount).toLocaleString()}</strong>. After verification and review, you will receive your refund within <strong>1–2 business days</strong>.
+                                </p>
+                                <div className="flex flex-wrap items-center gap-3 mt-2">
+                                  <Link
+                                    href="/return"
+                                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0B5D44] hover:text-[#0A2E22] hover:underline"
+                                  >
+                                    <FileText className="w-3 h-3" />
+                                    <span>View Refund Policy →</span>
+                                  </Link>
+                                  <a
+                                    href={waShareUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-neutral-600 hover:text-[#0B5D44] hover:underline"
+                                  >
+                                    <MessageCircle className="w-3 h-3" />
+                                    <span>Share on WhatsApp</span>
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div className="mb-3.5 p-3 sm:p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="text-xs text-neutral-700 leading-relaxed">
+                          <span className="font-bold text-neutral-900 block">
+                            Eligible for Refund (₹{refundableAmount.toLocaleString()})
+                          </span>
+                          {existingRefundReq?.status === "rejected" ? (
+                            <span className="text-[11px] text-rose-700 font-medium block mt-0.5">
+                              Previous request declined{existingRefundReq.admin_notes ? `: ${existingRefundReq.admin_notes}` : ""}. Please verify your UPI ID and submit again.
+                            </span>
+                          ) : (
+                            <span className="text-[11px] text-neutral-500 block mt-0.5">
+                              Submit your UPI ID to receive your refund after review within 1–2 business days.{" "}
+                              <Link href="/return" className="text-[#0B5D44] font-semibold hover:underline">
+                                Refund Policy
+                              </Link>
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenRefundModal(ord, rawItems, refundableAmount, displayOrdId)}
+                          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-[#0B5D44] hover:bg-[#0A2E22] text-white text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0"
+                        >
+                          <Wallet className="w-3.5 h-3.5" />
+                          <span>Refund Request</span>
+                        </button>
+                      </div>
+                    );
+                  })()}
+
                   {/* WhatsApp Verification Alert Banner on Card (Slim, Tap to Expand/Collapse) */}
                   {ord.whatsapp_confirm_status === "pending_whatsapp" && (() => {
                     const isExpanded = Boolean(expandedWarningCards[ord.id]);
-                    return (
+                    const refundableAmount = isPaid ? displayedTotal : advancePaid;
+
+              return (
                       <div
                         onClick={() => {
                           setExpandedWarningCards((prev) => ({
@@ -937,7 +1192,7 @@ function OrdersPageContent() {
                                   </span>
                                 ) : (
                                   <span className="text-emerald-800 font-medium">
-                                    Full ₹{displayedTotal} refund to original payment source (UPI 2-4 hrs, Cards 2-4 days).
+                                    After cancelling, submit a Refund Request with your UPI ID (refunded in 1–2 business days after review).
                                   </span>
                                 )}
                               </div>
@@ -998,7 +1253,7 @@ function OrdersPageContent() {
                                 </span>
                               ) : (
                                 <span className="block text-emerald-900 font-medium text-[11px] mt-0.5">
-                                  ✓ Full refund of <strong>₹{displayedTotal}</strong> will be initiated to your original payment method. Expected timeline: UPI within 2–4 hours, Cards/Netbanking within 2–4 days.
+                                  ✓ After cancellation, click Refund Request with your UPI ID to receive your refund within 1–2 business days after review.
                                 </span>
                               )}
                             </div>
@@ -1078,7 +1333,9 @@ function OrdersPageContent() {
                       const itemQty = Number(it.quantity || 1);
                       const itemTotal = itemUnitPrice * itemQty;
 
-                      return (
+                      const refundableAmount = isPaid ? displayedTotal : advancePaid;
+
+              return (
                         <div
                           key={idx}
                           className="flex items-center justify-between gap-3 p-2.5 sm:p-3 rounded-2xl bg-neutral-50/70 border border-neutral-100/90 hover:bg-neutral-100/50 transition-colors"
@@ -1524,6 +1781,150 @@ function OrdersPageContent() {
                 </form>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Manual Refund Request Popup Modal */}
+      {refundModalOrder && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150"
+          onClick={() => !submittingRefund && setRefundModalOrder(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="vittal-refund-modal-title"
+        >
+          <div
+            className="bg-white rounded-3xl max-w-md w-full border border-neutral-200/90 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="bg-gradient-to-r from-[#0A2E22] via-[#0B221A] to-[#0A2E22] px-6 py-5 text-white relative overflow-hidden">
+              <div className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-[#0B5D44]/40 blur-xl pointer-events-none" />
+              <div className="flex items-start justify-between gap-3 relative z-10">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-[#0B5D44]/60 border border-[#34D399]/35 flex items-center justify-center text-[#6EE7B7] shrink-0 shadow-inner">
+                    <Wallet className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/10 text-[#A7F3D0] border border-white/15 mb-1">
+                      Manual UPI Refund
+                    </span>
+                    <h3 id="vittal-refund-modal-title" className="text-base sm:text-lg font-bold tracking-tight text-white">
+                      Request Order Refund
+                    </h3>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => !submittingRefund && setRefundModalOrder(null)}
+                  className="p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                  aria-label="Close modal"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <form onSubmit={handleSubmitRefundRequest} className="p-6 space-y-4">
+              {/* Order Summary Pill */}
+              <div className="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200/80 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-neutral-500 font-semibold">Order ID</span>
+                  <span className="font-mono font-bold text-neutral-900">
+                    {refundModalOrder.displayOrderId}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-neutral-500 font-semibold shrink-0">Product</span>
+                  <span className="font-semibold text-neutral-800 truncate text-right">
+                    {refundModalOrder.items
+                      .map((it) => `${it.name || "Product"}${Number(it.quantity) > 1 ? ` ×${it.quantity}` : ""}`)
+                      .join(", ")}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between pt-1 border-t border-neutral-200/70">
+                  <span className="text-neutral-500 font-semibold">Refund Amount</span>
+                  <span className="font-extrabold text-[#0B5D44] text-sm">
+                    ₹{refundModalOrder.refundableAmount.toLocaleString("en-IN")}
+                  </span>
+                </div>
+              </div>
+
+              {refundError && (
+                <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800 flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
+                  <span>{refundError}</span>
+                </div>
+              )}
+
+              {/* UPI ID (Required) */}
+              <div>
+                <label className="block text-xs font-bold text-neutral-800 mb-1.5">
+                  UPI ID <span className="text-rose-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={refundUpiId}
+                  onChange={(e) => setRefundUpiId(e.target.value)}
+                  placeholder="e.g. yourname@okaxis or 9876543210@ybl"
+                  className="w-full px-3.5 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs sm:text-sm font-semibold text-neutral-900 focus:outline-none focus:border-[#0B5D44] focus:ring-2 focus:ring-[#0B5D44]/20"
+                />
+                <p className="text-[11px] text-neutral-500 mt-1">
+                  Enter the active UPI ID where you want to receive the refund.
+                </p>
+              </div>
+
+              {/* Cancellation Reason (Optional) */}
+              <div>
+                <label className="block text-xs font-bold text-neutral-800 mb-1.5">
+                  Cancellation Reason <span className="text-neutral-400 font-medium">(Optional)</span>
+                </label>
+                <textarea
+                  rows={2}
+                  value={refundReason}
+                  onChange={(e) => setRefundReason(e.target.value)}
+                  placeholder="Optional: Share your reason for cancellation..."
+                  className="w-full px-3.5 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs sm:text-sm text-neutral-800 focus:outline-none focus:border-[#0B5D44] focus:ring-2 focus:ring-[#0B5D44]/20 resize-none"
+                />
+              </div>
+
+              <div className="p-3 rounded-2xl bg-[#F0F8E6] border border-[#78B928]/30 text-[11px] text-[#0C1412] leading-relaxed">
+                After submitting, you&apos;ll also be redirected to WhatsApp with your details attached. Refunds are reviewed and transferred within <strong>1–2 business days</strong>.{" "}
+                <Link href="/return" className="font-bold text-[#0B5D44] underline">
+                  Refund Policy
+                </Link>
+              </div>
+
+              <div className="pt-1 flex flex-col-reverse sm:flex-row items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setRefundModalOrder(null)}
+                  disabled={submittingRefund}
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-full text-xs font-bold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingRefund}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#0B5D44] hover:bg-[#0A2E22] shadow-sm transition-all cursor-pointer disabled:opacity-60"
+                >
+                  {submittingRefund ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Submitting...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-3.5 h-3.5" />
+                      <span>Send Request</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

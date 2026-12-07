@@ -167,6 +167,7 @@ export async function GET(req: NextRequest) {
 
         return {
           id: o.id,
+          shopify_order_id: o.shopify_order_id,
           customer_name: o.customer_name,
           customer_email: o.guest_email || "",
           customer_phone: o.customer_phone,
