@@ -159,11 +159,17 @@ const MID_PROMO_CARDS: StorefrontMidPromoCard[] = [
   {
     id: "speaker",
     badge: "AUDIO DEAL",
-    titleLine1: "Super Cheap",
-    titleLine2: "Price",
+    titleLine1: "Super",
+    titleLine2: "Cheap Price",
     subtitle: "Earn 20% Back in Rewards",
-    theme: "dark",
-    cardBg: "bg-[#061B2B] text-white",
+    theme: "light",
+    bgColor: "#F4F7FA",
+    bgGradient: "linear-gradient(135deg, #F4F7FA 0%, #CFEAF9 60%, #5CC9FF 100%)",
+    textColor: "#061B2B",
+    subtitleColor: "#475569",
+    btnBgColor: "#27AAE1",
+    btnTextColor: "#FFFFFF",
+    cardBg: "bg-gradient-to-br from-[#F4F7FA] via-[#CFEAF9] to-[#5CC9FF] border border-[#CFEAF9] text-[#061B2B]",
     ctaText: "Shop Now",
     ctaLink: "/products?category=Speakers",
     ctaType: "button",
@@ -177,8 +183,13 @@ const MID_PROMO_CARDS: StorefrontMidPromoCard[] = [
     titleLine2: "10000mAh",
     subtitle: "Compact, Fast & Reliable",
     priceText: "₹799",
+    priceColor: "#061B2B",
     theme: "light",
-    cardBg: "bg-gradient-to-r from-slate-100 via-white to-blue-50/60 border border-slate-200 text-slate-900",
+    bgColor: "#F4F7FA",
+    bgGradient: "linear-gradient(135deg, #CFEAF9 0%, #F4F7FA 55%, #5CC9FF 100%)",
+    textColor: "#061B2B",
+    subtitleColor: "#475569",
+    cardBg: "bg-gradient-to-br from-[#CFEAF9] via-[#F4F7FA] to-[#5CC9FF] border border-[#CFEAF9] text-[#061B2B]",
     ctaLink: "/products?category=Accessories",
     ctaType: "price",
     image: "/vittal/promo-powerbank-nobg.png",
@@ -191,8 +202,14 @@ const MID_PROMO_CARDS: StorefrontMidPromoCard[] = [
     titleLine2: "Accessories",
     subtitle: "for PS5 & Xbox",
     badgeText: "Up to 30% Off",
-    theme: "dark",
-    cardBg: "bg-[#061B2B] text-white",
+    badgeBgColor: "#27AAE1",
+    badgeTextColor: "#FFFFFF",
+    theme: "light",
+    bgColor: "#F4F7FA",
+    bgGradient: "linear-gradient(135deg, #F4F7FA 0%, #CFEAF9 60%, #5CC9FF 100%)",
+    textColor: "#061B2B",
+    subtitleColor: "#475569",
+    cardBg: "bg-gradient-to-br from-[#F4F7FA] via-[#CFEAF9] to-[#5CC9FF] border border-[#CFEAF9] text-[#061B2B]",
     ctaLink: "/products?category=Gaming+%26+Accessories",
     ctaType: "badge",
     image: "/vittal/promo-console-nobg.png",
@@ -720,7 +737,7 @@ export function VittalDigitalStorefront({
               titleLine1: c.titleLine1 || MID_PROMO_CARDS[idx].titleLine1,
               titleLine2: c.titleLine2 || MID_PROMO_CARDS[idx].titleLine2,
               subtitle: c.subtitle || MID_PROMO_CARDS[idx].subtitle,
-              theme: c.theme || MID_PROMO_CARDS[idx].theme || "dark",
+              theme: c.theme || MID_PROMO_CARDS[idx].theme || "light",
               bgColor: c.bgColor,
               bgGradient: c.bgGradient || c.bgColor,
               textColor: c.textColor,
@@ -1339,8 +1356,8 @@ export function VittalDigitalStorefront({
                 style={{
                   background: hasCustomBg ? (card.bgGradient || card.bgColor) : undefined,
                 }}
-                className={`relative rounded-2xl overflow-hidden ${!hasCustomBg ? (card.cardBg || "bg-[#061B2B] text-white") : ""} ${
-                  card.theme === 'dark' ? 'text-white' : 'text-slate-900'
+                className={`relative rounded-2xl overflow-hidden border border-[#CFEAF9] ${!hasCustomBg ? (card.cardBg || "bg-gradient-to-br from-[#F4F7FA] via-[#CFEAF9] to-[#5CC9FF] text-[#061B2B]") : ""} ${
+                  card.theme === 'dark' ? 'text-white' : 'text-[#061B2B]'
                 } p-6 sm:p-7 flex items-center justify-between gap-4 min-h-[175px] shadow-sm hover:shadow-md transition-all group`}
               >
                 <div className="z-10 flex-1 max-w-[210px]">
@@ -1434,8 +1451,8 @@ export function VittalDigitalStorefront({
                     style={{
                       background: hasCustomBg ? (currentCard.bgGradient || currentCard.bgColor) : undefined,
                     }}
-                    className={`relative rounded-2xl overflow-hidden ${!hasCustomBg ? (currentCard.cardBg || "bg-[#061B2B] text-white") : ""} ${
-                      currentCard.theme === 'dark' ? 'text-white' : 'text-slate-900'
+                    className={`relative rounded-2xl overflow-hidden border border-[#CFEAF9] ${!hasCustomBg ? (currentCard.cardBg || "bg-gradient-to-br from-[#F4F7FA] via-[#CFEAF9] to-[#5CC9FF] text-[#061B2B]") : ""} ${
+                      currentCard.theme === 'dark' ? 'text-white' : 'text-[#061B2B]'
                     } p-5 sm:p-6 flex items-center justify-between gap-3 min-h-[160px] shadow-sm`}
                   >
                     <div className="z-10 flex-1 max-w-[190px]">
