@@ -97,6 +97,20 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
+      const pm = (ord.payment_method || "").toLowerCase();
+      const ps = (ord.payment_status || "").toLowerCase();
+      const isPrepaidOrder =
+        pm.includes("prepaid") ||
+        pm.includes("online") ||
+        ps === "paid" ||
+        ps === "completed" ||
+        ps === "settled";
+      if (!isPrepaidOrder) {
+        return NextResponse.json(
+          { success: false, error: "Refund requests are only available for Prepaid orders." },
+          { status: 400 }
+        );
+      }
     }
 
     const created = await createRefundRequest({

@@ -898,7 +898,7 @@ function OrdersPageContent() {
                 (ord as any).delivery_status === "Cancelled";
 
               const advancePaid = Number((ord as any).advance_paid || 0);
-              const hasRefundablePayment = isPaid || advancePaid > 0;
+              const hasRefundablePayment = isPaid;
               const displayOrdId = (ord as any).shopify_order_id || ord.id;
               const existingRefundReq = refundRequestMap[ord.id] || refundRequestMap[displayOrdId];
 
@@ -921,7 +921,7 @@ function OrdersPageContent() {
                 displayedTotal = productSubtotal;
               }
 
-              const refundableAmount = isPaid ? displayedTotal : advancePaid;
+              const refundableAmount = isPaid ? displayedTotal : 0;
 
               return (
                 <div
@@ -1129,7 +1129,7 @@ function OrdersPageContent() {
                   {/* WhatsApp Verification Alert Banner on Card (Slim, Tap to Expand/Collapse) */}
                   {ord.whatsapp_confirm_status === "pending_whatsapp" && (() => {
                     const isExpanded = Boolean(expandedWarningCards[ord.id]);
-                    const refundableAmount = isPaid ? displayedTotal : advancePaid;
+                    const refundableAmount = isPaid ? displayedTotal : 0;
 
               return (
                       <div
@@ -1333,7 +1333,7 @@ function OrdersPageContent() {
                       const itemQty = Number(it.quantity || 1);
                       const itemTotal = itemUnitPrice * itemQty;
 
-                      const refundableAmount = isPaid ? displayedTotal : advancePaid;
+                      const refundableAmount = isPaid ? displayedTotal : 0;
 
               return (
                         <div

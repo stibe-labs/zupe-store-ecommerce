@@ -75,8 +75,7 @@ export async function POST(req: NextRequest) {
       paymentMethod.includes("online") ||
       (ord as any)?.payment_status === "paid" ||
       (ord as any)?.payment_status === "Completed";
-    const advancePaid = Number((ord as any)?.advance_paid || 0);
-    const hasPaidOnline = isPrepaid || advancePaid > 0;
+    const hasPaidOnline = isPrepaid;
 
     let custName = (ord as any)?.customer_name || "Valued Customer";
     let custPhone = (ord as any)?.customer_phone || "";
