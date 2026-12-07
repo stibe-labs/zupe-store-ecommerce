@@ -114,6 +114,12 @@ function AdminOrdersContent() {
   const [isClearingOrders, setIsClearingOrders] = useState(false);
   const [clearOrdersError, setClearOrdersError] = useState<string | null>(null);
 
+  // Individual Order Deletion Modal State
+  const [orderToDelete, setOrderToDelete] = useState<ERPOrder | null>(null);
+  const [deleteWarningConfirmed, setDeleteWarningConfirmed] = useState(false);
+  const [isDeletingOrder, setIsDeletingOrder] = useState(false);
+  const [deleteOrderError, setDeleteOrderError] = useState<string | null>(null);
+
   // Manual Create Order Modal State
   const [createOrderModalOpen, setCreateOrderModalOpen] = useState(false);
   const [custName, setCustName] = useState("");
@@ -1006,6 +1012,39 @@ function AdminOrdersContent() {
     }
   };
 
+  const handleDeleteSingleOrder = async () => {
+    if (!orderToDelete || !deleteWarningConfirmed || isDeletingOrder) return;
+    setIsDeletingOrder(true);
+    setDeleteOrderError(null);
+
+    const target = orderToDelete;
+    const displayId = target.shopify_order_id || target.id;
+
+    try {
+      const res = await fetch("/api/admin/orders", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_id: target.id }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || `Failed to delete order ${displayId}`);
+      }
+
+      setOrders((prev) => prev.filter((o) => o.id !== target.id));
+      if (selectedOrder?.id === target.id) {
+        setSelectedOrder(null);
+      }
+      setOrderToDelete(null);
+      setDeleteWarningConfirmed(false);
+      showToast("success", `Order ${displayId} permanently deleted from database.`);
+    } catch (err: any) {
+      setDeleteOrderError(err.message || `Failed to delete order ${displayId}`);
+    } finally {
+      setIsDeletingOrder(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#F4F6FA] text-slate-800 font-sans">
       <AdminSidebar
@@ -1634,6 +1673,26 @@ function AdminOrdersContent() {
                                     <div>
                                       <p className="font-bold text-slate-800">Order 360° Details</p>
                                       <p className="text-[10px] text-slate-400 font-normal">View items & logistics</p>
+                                    </div>
+                                  </button>
+
+                                  <div className="my-1 border-t border-slate-100" />
+
+                                  {/* 5. Permanent Individual Order Deletion */}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenMenuOrderId(null);
+                                      setDeleteWarningConfirmed(false);
+                                      setDeleteOrderError(null);
+                                      setOrderToDelete(ord);
+                                    }}
+                                    className="w-full px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+                                  >
+                                    <Trash2 className="w-4 h-4 text-rose-600 shrink-0" />
+                                    <div>
+                                      <p className="font-bold text-rose-700">Delete Order</p>
+                                      <p className="text-[10px] text-slate-400 font-normal">Permanently remove from DB</p>
                                     </div>
                                   </button>
                                 </div>
@@ -3373,6 +3432,136 @@ function AdminOrdersContent() {
                 </div>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Individual Order Deletion Security Warning Modal */}
+      {orderToDelete && (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-4 bg-slate-900/75 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-150"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isDeletingOrder) {
+              setOrderToDelete(null);
+            }
+          }}
+        >
+          <div className="bg-white rounded-3xl shadow-2xl border border-rose-100 max-w-lg w-full overflow-hidden animate-in zoom-in-95 duration-150">
+            {/* Modal Header */}
+            <div className="p-5 sm:p-6 bg-gradient-to-r from-rose-50 via-red-50/40 to-white border-b border-rose-100/80 flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-rose-100/90 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0 shadow-sm">
+                  <AlertTriangle className="w-6 h-6 stroke-[2.5]" />
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+                    Delete Order {orderToDelete.shopify_order_id || orderToDelete.id}
+                  </h3>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-100/80 px-2 py-0.5 rounded-md uppercase tracking-wider">
+                      <ShieldAlert className="w-3 h-3" />
+                      Irreversible Action
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => !isDeletingOrder && setOrderToDelete(null)}
+                disabled={isDeletingOrder}
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-white/80 border border-transparent hover:border-slate-200 transition-colors cursor-pointer shrink-0 disabled:opacity-40"
+                title="Close modal"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-5 sm:p-6 space-y-4">
+              {/* Detailed Warning Notice */}
+              <div className="bg-rose-50/80 border border-rose-200/90 rounded-2xl p-4 text-xs sm:text-sm text-rose-950 space-y-2">
+                <p className="font-semibold flex items-center gap-1.5 text-rose-900">
+                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                  Warning: You are about to permanently delete this order.
+                </p>
+                <p className="text-slate-700 leading-relaxed text-xs sm:text-sm">
+                  Order <strong>{orderToDelete.shopify_order_id || orderToDelete.id}</strong> ({orderToDelete.customer_name} •{" "}
+                  <strong>₹{formatINR(orderToDelete.total_amount)}</strong> • {orderToDelete.payment_method}) — including its line items,
+                  influencer attribution records, and customer tracking data — will be permanently removed from Cloudflare D1 and dashboard analytics.
+                </p>
+                <p className="text-slate-600 text-xs leading-relaxed">
+                  <strong>Note:</strong> Deleting an order does <strong>not</strong> cancel Shiprocket courier pickups, restock inventory, or refund payments
+                  (use <em>Cancel Order</em> first if needed). Once executed, <strong>this cannot be undone or recovered</strong>.
+                </p>
+              </div>
+
+              {/* Error Message if any */}
+              {deleteOrderError && (
+                <div className="p-3 bg-red-100/80 border border-red-300 rounded-xl text-xs font-semibold text-red-800 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 text-red-600" />
+                  <span>{deleteOrderError}</span>
+                </div>
+              )}
+
+              {/* Mandatory Security Checkbox */}
+              <div className="pt-2">
+                <label className="flex items-start gap-3 p-3.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 hover:border-rose-300 rounded-2xl cursor-pointer transition-all select-none">
+                  <input
+                    type="checkbox"
+                    checked={deleteWarningConfirmed}
+                    onChange={(e) => setDeleteWarningConfirmed(e.target.checked)}
+                    disabled={isDeletingOrder}
+                    className="mt-0.5 w-4 h-4 text-rose-600 rounded border-slate-300 focus:ring-rose-500 cursor-pointer disabled:opacity-50"
+                  />
+                  <div className="text-xs sm:text-sm text-slate-700 leading-snug">
+                    <span className="font-bold text-slate-900 block mb-0.5">
+                      Security Confirmation Check:
+                    </span>
+                    I understand what I am doing and confirm that I want to permanently delete order{" "}
+                    <strong>{orderToDelete.shopify_order_id || orderToDelete.id}</strong> from the database.
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-4 sm:p-5 bg-slate-50 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setOrderToDelete(null)}
+                disabled={isDeletingOrder}
+                className="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl font-semibold text-xs sm:text-sm transition-all shadow-sm cursor-pointer disabled:opacity-50"
+              >
+                Cancel / Keep Order
+              </button>
+
+              {/* Proceed Delete Button Only Visible Once Ticked */}
+              {deleteWarningConfirmed ? (
+                <button
+                  type="button"
+                  onClick={handleDeleteSingleOrder}
+                  disabled={isDeletingOrder}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white rounded-xl text-xs sm:text-sm font-bold shadow-lg shadow-rose-600/30 transition-all cursor-pointer disabled:opacity-50 animate-in fade-in zoom-in-95 duration-150"
+                >
+                  {isDeletingOrder ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 animate-spin text-white" />
+                      <span>Deleting Order...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="w-4 h-4 text-white stroke-[2.5]" />
+                      <span>Permanently Delete Order</span>
+                    </>
+                  )}
+                </button>
+              ) : (
+                <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
+                  <Lock className="w-3.5 h-3.5 text-slate-400" />
+                  <span>Tick the box above to reveal delete button</span>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}

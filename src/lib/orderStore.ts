@@ -245,6 +245,12 @@ export function clearStorefrontOrders(): void {
   inMemoryOrders = [];
 }
 
+export function deleteStorefrontOrder(orderId: string): void {
+  const norm = (orderId || "").trim().toLowerCase();
+  if (!norm) return;
+  inMemoryOrders = inMemoryOrders.filter((o) => o.id.toLowerCase() !== norm);
+}
+
 export function updateStorefrontOrder(orderId: string, updates: Partial<OrderRecord>): void {
   const ord = inMemoryOrders.find((o) => o.id === orderId);
   if (ord) {

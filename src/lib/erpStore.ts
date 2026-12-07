@@ -1635,12 +1635,51 @@ export async function clearAllOrders(): Promise<{ success: boolean; clearedCount
 }
 
 export async function deleteOrder(orderId: string): Promise<boolean> {
-  inMemoryERPOrders = inMemoryERPOrders.filter(
-    (o) => o.id !== orderId && o.shopify_order_id !== orderId
-  );
+  const norm = (orderId || "").trim();
+  if (!norm) return false;
+
+  let resolvedId = norm;
+  let resolvedShopifyId = norm;
   try {
-    await executeD1Query("DELETE FROM order_items WHERE order_id = ?", [orderId]).catch(() => {});
-    await executeD1Query("DELETE FROM orders WHERE id = ? OR shopify_order_id = ?", [orderId, orderId]);
+    const existing = await executeD1Query<{ id: string; shopify_order_id?: string }>(
+      "SELECT id, shopify_order_id FROM orders WHERE id = ? OR shopify_order_id = ? LIMIT 1",
+      [norm, norm]
+    );
+    if (existing && existing.length > 0) {
+      resolvedId = existing[0].id || norm;
+      resolvedShopifyId = existing[0].shopify_order_id || norm;
+    }
+  } catch {}
+
+  inMemoryERPOrders = inMemoryERPOrders.filter(
+    (o) =>
+      o.id !== norm &&
+      o.shopify_order_id !== norm &&
+      o.id !== resolvedId &&
+      o.shopify_order_id !== resolvedShopifyId
+  );
+
+  try {
+    const { deleteStorefrontOrder } = await import("@/lib/orderStore");
+    deleteStorefrontOrder(resolvedId);
+    if (resolvedShopifyId !== resolvedId) {
+      deleteStorefrontOrder(resolvedShopifyId);
+    }
+  } catch {}
+
+  try {
+    await executeD1Query(
+      "DELETE FROM order_items WHERE order_id = ? OR order_id = ?",
+      [resolvedId, resolvedShopifyId]
+    ).catch(() => {});
+    await executeD1Query(
+      "DELETE FROM influencer_orders WHERE order_id = ? OR order_id = ?",
+      [resolvedId, resolvedShopifyId]
+    ).catch(() => {});
+    await executeD1Query(
+      "DELETE FROM orders WHERE id = ? OR shopify_order_id = ? OR id = ?",
+      [resolvedId, resolvedShopifyId, norm]
+    );
     return true;
   } catch (err) {
     console.warn("D1 deleteOrder error:", err);
