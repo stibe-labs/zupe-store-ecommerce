@@ -1788,6 +1788,12 @@ export async function getDashboardKPIs(
   }
 
   const totalOrders = orders.length;
+  const isOrderCancelled = (o: any) =>
+    o.status === "Cancelled" ||
+    o.delivery_status === "Cancelled" ||
+    o.order_status === "cancelled" ||
+    o.whatsapp_confirm_status === "cancelled";
+  const activeNonCancelledOrders = orders.filter((o) => !isOrderCancelled(o));
   const confirmedOrders = orders.filter((o) => o.status !== "Cancelled" && o.status !== "Returned").length;
   const shippedOrders = orders.filter((o) => o.delivery_status === "In Transit" || o.delivery_status === "Out for Delivery").length;
   const deliveredOrdList = orders.filter((o) => o.delivery_status === "Delivered");
@@ -1795,14 +1801,32 @@ export async function getDashboardKPIs(
   const ndrOrders = orders.filter((o) => o.delivery_status === "NDR").length;
   const rtoOrders = orders.filter((o) => o.delivery_status === "RTO Delivered" || o.delivery_status === "RTO Initiated" || o.delivery_status === "RTO In Transit").length;
   const isOrderDispatched = (o: any) =>
-    o.status !== "Cancelled" &&
-    o.delivery_status !== "Cancelled" &&
+    !isOrderCancelled(o) &&
     (Boolean(
       o.shiprocket_awb &&
         !String(o.shiprocket_awb).startsWith("SR-AWB-") &&
         !String(o.shiprocket_awb).includes("PENDING")
     ) ||
       (Boolean(o.delivery_status) && o.delivery_status !== "Processing"));
+
+  // Gross Booked Sales (all non-cancelled orders in timeframe) + Prepaid/COD split
+  const grossSales = activeNonCancelledOrders.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
+  const prepaidSales = activeNonCancelledOrders
+    .filter((o) => !isCodPaymentMethod(o.payment_method))
+    .reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
+  const codSales = activeNonCancelledOrders
+    .filter((o) => isCodPaymentMethod(o.payment_method))
+    .reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
+  const inTransitSales = activeNonCancelledOrders
+    .filter(
+      (o) =>
+        o.delivery_status !== "Delivered" &&
+        o.delivery_status !== "RTO Delivered" &&
+        o.delivery_status !== "RTO Initiated" &&
+        o.delivery_status !== "RTO In Transit" &&
+        o.status !== "Returned"
+    )
+    .reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
 
   // Delivered-Only Realized Profit Formula:
   // Revenue = Delivered orders only (RTO earned ₹0)
@@ -1866,7 +1890,7 @@ export async function getDashboardKPIs(
       { label: "20:00 - 24:00", start: 20, end: 24 },
     ];
     for (const slot of slots) {
-      const slotOrders = orders.filter((o) => {
+      const slotOrders = activeNonCancelledOrders.filter((o) => {
         const info = getRecordISTInfo(o.created_at || (o as any).date);
         if (!info) return false;
         return info.hour >= slot.start && info.hour < slot.end;
@@ -1887,7 +1911,7 @@ export async function getDashboardKPIs(
       const dateStr = getISTDateOffset(-i);
       const d = new Date(`${dateStr}T12:00:00+05:30`);
       const dayLabel = dayNames[d.getDay()];
-      const dayOrders = orders.filter((o) => {
+      const dayOrders = activeNonCancelledOrders.filter((o) => {
         const info = getRecordISTInfo(o.created_at || (o as any).date);
         return info?.dateStr === dateStr;
       });
@@ -1905,7 +1929,7 @@ export async function getDashboardKPIs(
     const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     for (let m = 0; m < 12; m++) {
       const prefix = `${now.year}-${String(m + 1).padStart(2, "0")}`;
-      const mOrders = orders.filter((o) => {
+      const mOrders = activeNonCancelledOrders.filter((o) => {
         const info = getRecordISTInfo(o.created_at || (o as any).date);
         return info?.dateStr.startsWith(prefix);
       });
@@ -1944,7 +1968,7 @@ export async function getDashboardKPIs(
     for (const intv of intervals) {
       const startFull = `${targetYear}-${targetMonthStr}-${intv.start}`;
       const endFull = `${targetYear}-${targetMonthStr}-${intv.end}`;
-      const intvOrders = orders.filter((o) => {
+      const intvOrders = activeNonCancelledOrders.filter((o) => {
         const info = getRecordISTInfo(o.created_at || (o as any).date);
         return info && info.dateStr >= startFull && info.dateStr <= endFull;
       });
@@ -1967,6 +1991,10 @@ export async function getDashboardKPIs(
     deliveredOrders,
     ndrOrders,
     rtoOrders,
+    grossSales: roundCurrency(grossSales),
+    prepaidSales: roundCurrency(prepaidSales),
+    codSales: roundCurrency(codSales),
+    inTransitSales: roundCurrency(inTransitSales),
     totalSales: roundCurrency(totalSales),
     productCosts: roundCurrency(productCosts),
     shippingCosts: roundCurrency(shippingCosts),
