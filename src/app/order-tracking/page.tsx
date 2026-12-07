@@ -574,11 +574,11 @@ function OrderTrackingContent() {
         </section>
 
         {/* ================================================================= */}
-        {/* TRUST BADGES STRIP: SLIM WHITE CURVED CARD (HOMEPAGE MATCH)      */}
+        {/* TRUST BADGES STRIP: FLAT BORDERLESS SECTION (NO OUTER CARD)       */}
         {/* ================================================================= */}
-        <div className="max-w-5xl mx-auto px-4 -mt-6 sm:-mt-8 relative z-10">
-          <div className="bg-white text-slate-900 rounded-xl sm:rounded-2xl md:rounded-3xl border border-slate-200/90 shadow-md py-3 px-2 sm:py-4 sm:px-6">
-            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 items-center text-center">
+        <section className="py-6 sm:py-8 border-b border-slate-200/80 bg-[#F4F7FA]">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 items-center text-center">
               {[
                 {
                   icon: BadgeCheck,
@@ -609,10 +609,10 @@ function OrderTrackingContent() {
                       idx >= 2 ? "pt-3 sm:pt-2" : ""
                     }`}
                   >
-                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center shadow-2xs mb-1.5 shrink-0">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#CFEAF9]/70 border border-[#CFEAF9] flex items-center justify-center shadow-2xs mb-1.5 shrink-0">
                       <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-[#061B2B]" />
                     </div>
-                    <span className="text-xs sm:text-sm font-bold text-slate-900 leading-tight">
+                    <span className="text-xs sm:text-sm font-bold text-[#061B2B] leading-tight">
                       {item.label}
                     </span>
                     <span className="text-[10px] sm:text-[11px] text-slate-500 font-medium leading-tight mt-0.5">
@@ -623,7 +623,7 @@ function OrderTrackingContent() {
               })}
             </div>
           </div>
-        </div>
+        </section>
 
         {/* ================================================================= */}
         {/* MAIN BODY: RESULTS OR DEFAULT GUIDE CONTENT                      */}
@@ -1264,23 +1264,23 @@ function OrderTrackingContent() {
                 </p>
               </div>
 
-              {/* 3 Step Process Cards (Redesigned to match Homepage aesthetic) */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* 3 Step Process Items (Flat editorial layout without card boxes) */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 md:divide-x md:divide-slate-200/80 py-2">
                 {/* Step 1 */}
-                <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-blue-200 transition-all group flex flex-col justify-between">
+                <div className="md:pr-8 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <span className="text-[10px] font-black uppercase tracking-wider bg-blue-50 text-[#061B2B] px-2.5 py-1 rounded-full">
+                      <span className="text-[10px] font-black uppercase tracking-wider bg-[#CFEAF9] text-[#061B2B] px-2.5 py-1 rounded-full">
                         Step 01
                       </span>
                       <span className="text-xs font-bold text-slate-400">Within 24 Hours</span>
                     </div>
 
-                    <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#061B2B] group-hover:bg-[#27AAE1]/20 transition-colors flex items-center justify-center mb-4">
+                    <div className="w-12 h-12 rounded-2xl bg-[#CFEAF9]/70 text-[#061B2B] flex items-center justify-center mb-4">
                       <Package className="w-6 h-6 text-[#061B2B]" />
                     </div>
 
-                    <h3 className="font-bold text-base sm:text-lg text-slate-900 mb-2">
+                    <h3 className="font-bold text-base sm:text-lg text-[#061B2B] mb-2">
                       1. Quality Inspection & Packaging
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
@@ -1288,27 +1288,27 @@ function OrderTrackingContent() {
                     </p>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-blue-900">
-                    <ShieldCheck className="w-4 h-4 text-[#061B2B]" />
+                  <div className="mt-5 pt-4 border-t border-slate-200/70 flex items-center gap-1.5 text-[11px] font-bold text-[#061B2B]">
+                    <ShieldCheck className="w-4 h-4 text-[#27AAE1]" />
                     <span>Tamper-Proof Factory Seal</span>
                   </div>
                 </div>
 
                 {/* Step 2 */}
-                <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-amber-200 transition-all group flex flex-col justify-between">
+                <div className="md:px-8 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <span className="text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full">
+                      <span className="text-[10px] font-black uppercase tracking-wider bg-[#CFEAF9] text-[#27AAE1] px-2.5 py-1 rounded-full">
                         Step 02
                       </span>
                       <span className="text-xs font-bold text-slate-400">5-7 Days Air Cargo</span>
                     </div>
 
-                    <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 group-hover:bg-[#27AAE1]/20 transition-colors flex items-center justify-center mb-4">
-                      <Truck className="w-6 h-6 text-amber-600" />
+                    <div className="w-12 h-12 rounded-2xl bg-[#CFEAF9]/70 text-[#27AAE1] flex items-center justify-center mb-4">
+                      <Truck className="w-6 h-6 text-[#27AAE1]" />
                     </div>
 
-                    <h3 className="font-bold text-base sm:text-lg text-slate-900 mb-2">
+                    <h3 className="font-bold text-base sm:text-lg text-[#061B2B] mb-2">
                       2. Express Air Logistics
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
@@ -1316,14 +1316,14 @@ function OrderTrackingContent() {
                     </p>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-amber-700">
-                    <Plane className="w-4 h-4 text-amber-600" />
+                  <div className="mt-5 pt-4 border-t border-slate-200/70 flex items-center gap-1.5 text-[11px] font-bold text-[#061B2B]">
+                    <Plane className="w-4 h-4 text-[#27AAE1]" />
                     <span>Real-Time Milestone Radar</span>
                   </div>
                 </div>
 
                 {/* Step 3 */}
-                <div className="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-emerald-200 transition-all group flex flex-col justify-between">
+                <div className="md:pl-8 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-4">
                       <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">
@@ -1332,11 +1332,11 @@ function OrderTrackingContent() {
                       <span className="text-xs font-bold text-slate-400">Verified Handover</span>
                     </div>
 
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 group-hover:bg-emerald-100 transition-colors flex items-center justify-center mb-4">
+                    <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
                       <CheckCircle2 className="w-6 h-6 text-emerald-600" />
                     </div>
 
-                    <h3 className="font-bold text-base sm:text-lg text-slate-900 mb-2">
+                    <h3 className="font-bold text-base sm:text-lg text-[#061B2B] mb-2">
                       3. OTP Doorstep Delivery
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
@@ -1344,7 +1344,7 @@ function OrderTrackingContent() {
                     </p>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+                  <div className="mt-5 pt-4 border-t border-slate-200/70 flex items-center gap-1.5 text-[11px] font-bold text-emerald-700">
                     <Award className="w-4 h-4 text-emerald-600" />
                     <span>1-Year Active Brand Warranty</span>
                   </div>
@@ -1375,13 +1375,13 @@ function OrderTrackingContent() {
                 </div>
               </div>
 
-              {/* FAQs Accordion (Matching Homepage FAQs Style) */}
-              <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-10">
+              {/* FAQs Accordion (Flat section without outer card) */}
+              <section className="py-4 sm:py-6">
                 <div className="text-center max-w-xl mx-auto mb-8">
-                  <span className="text-[10px] font-black uppercase tracking-wider bg-blue-50 text-[#061B2B] px-3 py-1 rounded-full border border-blue-100">
+                  <span className="text-[10px] font-black uppercase tracking-wider bg-[#CFEAF9] text-[#061B2B] px-3 py-1 rounded-full border border-[#27AAE1]/20">
                     Got Questions?
                   </span>
-                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 mt-2">
+                  <h3 className="text-xl sm:text-2xl font-black text-[#061B2B] mt-2">
                     Frequently Asked Questions
                   </h3>
                   <p className="text-xs text-slate-500 mt-1">
@@ -1389,17 +1389,17 @@ function OrderTrackingContent() {
                   </p>
                 </div>
 
-                <div className="divide-y divide-slate-100 max-w-3xl mx-auto">
+                <div className="divide-y divide-slate-200/80 max-w-3xl mx-auto">
                   {faqs.map((faq, idx) => {
                     const isOpen = faqOpen === idx;
                     return (
                       <div key={idx} className="py-4.5">
                         <button
                           onClick={() => setFaqOpen(isOpen ? null : idx)}
-                          className="w-full flex items-center justify-between text-left font-bold text-sm sm:text-base text-slate-900 hover:text-[#061B2B] transition-colors py-1 cursor-pointer"
+                          className="w-full flex items-center justify-between text-left font-bold text-sm sm:text-base text-[#061B2B] hover:text-[#27AAE1] transition-colors py-1 cursor-pointer"
                         >
                           <span className="pr-4">{faq.q}</span>
-                          <div className={`p-1 rounded-full transition-colors ${isOpen ? "bg-blue-50 text-[#061B2B]" : "text-slate-400"}`}>
+                          <div className={`p-1 rounded-full transition-colors ${isOpen ? "bg-[#CFEAF9] text-[#061B2B]" : "text-slate-400"}`}>
                             {isOpen ? (
                               <ChevronUp className="w-4 h-4" />
                             ) : (
@@ -1416,7 +1416,7 @@ function OrderTrackingContent() {
                     );
                   })}
                 </div>
-              </div>
+              </section>
 
               {/* Help & Support Bottom Card */}
               <div className="bg-gradient-to-r from-[#061B2B] via-[#002B5E] to-[#061B2B] rounded-3xl p-6 sm:p-8 text-white text-center shadow-lg border border-blue-900/50">
