@@ -578,7 +578,7 @@ function OrderTrackingContent() {
         {/* TRUST BADGES STRIP: FLAT BORDERLESS SECTION (NO OUTER CARD)       */}
         {/* ================================================================= */}
         <section className="py-6 sm:py-8 border-b border-slate-200/80 bg-[#F4F7FA]">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6">
+          <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 items-center text-center">
               {[
                 {
@@ -629,7 +629,7 @@ function OrderTrackingContent() {
         {/* ================================================================= */}
         {/* MAIN BODY: RESULTS OR DEFAULT GUIDE CONTENT                      */}
         {/* ================================================================= */}
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+        <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 mt-10">
           {/* Success Banner if redirected from 1-Click Fastrr Checkout */}
           {orderStatus === "SUCCESS" && (
             <div className="mb-8 p-6 rounded-3xl bg-emerald-50 border border-emerald-200 text-emerald-950 shadow-sm flex flex-col sm:flex-row items-center sm:items-start gap-4">
