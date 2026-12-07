@@ -13,6 +13,27 @@ export async function GET(req: NextRequest) {
       const canonicalUrl = new URL(req.nextUrl.pathname + req.nextUrl.search, siteConfig.url);
       return NextResponse.redirect(canonicalUrl, 301);
     }
+    const userAgent = req.headers.get("user-agent") || "";
+    const purpose = (
+      req.headers.get("purpose") ||
+      req.headers.get("sec-purpose") ||
+      req.headers.get("x-purpose") ||
+      ""
+    ).toLowerCase();
+    const isPrefetchBot =
+      purpose.includes("prefetch") ||
+      purpose.includes("preview") ||
+      /WhatsApp|facebookexternalhit|Facebot|Twitterbot|Slackbot|TelegramBot|bot|crawler|spider|preview/i.test(
+        userAgent
+      );
+
+    if (isPrefetchBot) {
+      return new NextResponse(
+        `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Confirm Order — ${siteConfig.name}</title></head><body>Confirm your ${siteConfig.name} order.</body></html>`,
+        { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } }
+      );
+    }
+
     const { searchParams } = new URL(req.url);
     const rawToken = searchParams.get("token") || "";
     const token = rawToken.startsWith("token=") ? rawToken.replace(/^token=/, "") : rawToken;
@@ -285,7 +306,10 @@ export async function GET(req: NextRequest) {
 <body>
   <div class="card">
     <div class="icon-ring">✓</div>
-    <div class="order-id">ORDER #${resolvedOrderId || "CONFIRMED"}</div>
+    <div class="order-id">ORDER ${(() => {
+      const raw = (ord?.shopify_order_id || resolvedOrderId || "CONFIRMED").toString();
+      return raw.startsWith("#") ? raw : `#${raw}`;
+    })()}</div>
     <h1>Order Confirmed!</h1>
     <div class="badge">
       <span>●</span> Verified & Confirmed via WhatsApp

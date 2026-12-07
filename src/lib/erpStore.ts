@@ -1136,9 +1136,21 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
       ? Math.max(0, total - advancePaid)
       : 0;
 
+  let nextOrderNum = 1059 + count;
+  if (!orderData.shopify_order_id) {
+    try {
+      const countRows = await executeD1Query<{ cnt: number }>(
+        "SELECT COUNT(*) as cnt FROM orders"
+      );
+      if (countRows && countRows[0]?.cnt !== undefined) {
+        nextOrderNum = 1059 + Number(countRows[0].cnt);
+      }
+    } catch {}
+  }
+
   const newOrder: ERPOrder = {
     id: orderData.id || `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-    shopify_order_id: orderData.shopify_order_id || `#${1059 + count}`,
+    shopify_order_id: orderData.shopify_order_id || `#${nextOrderNum}`,
     customer_name: orderData.customer_name,
     customer_phone: orderData.customer_phone || "+91 98000 00000",
     guest_email: orderData.guest_email || "",

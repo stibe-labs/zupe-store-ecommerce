@@ -119,7 +119,7 @@ export async function POST(req: NextRequest) {
           orderId: existingOrder?.shopify_order_id || existingOrderId,
           totalAmount: totalPaidNow,
           paymentMethod: "prepaid",
-          isCodSwitch: true,
+          isCodSwitch: false,
           items: orderItems.map((it: any) => ({
             name: it.product_name || it.name,
             quantity: Number(it.quantity || 1),

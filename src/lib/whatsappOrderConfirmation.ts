@@ -537,49 +537,80 @@ async function sendViaConfirmedUtilityTemplate(
   paymentMethodLabel: string
 ): Promise<boolean> {
   const cleanButtonOrderId = (orderId || "").replace(/^#/, "");
-  const bodyParams = [
-    { type: "text", text: firstName },
-    { type: "text", text: orderId },
-    { type: "text", text: `Rs ${totalAmount.toLocaleString("en-IN")}` },
+  const displayId = orderId.startsWith("#") ? orderId : `#${orderId}`;
+  const formattedAmt = totalAmount.toLocaleString("en-IN");
+
+  const bodyParamCandidates = [
+    // 3 params (clean order ID, numeric amount)
+    [
+      { type: "text", text: firstName },
+      { type: "text", text: cleanButtonOrderId },
+      { type: "text", text: formattedAmt },
+    ],
+    // 3 params (display order ID, Rs amount)
+    [
+      { type: "text", text: firstName },
+      { type: "text", text: displayId },
+      { type: "text", text: `Rs ${formattedAmt}` },
+    ],
+    // 4 params (with payment method)
+    [
+      { type: "text", text: firstName },
+      { type: "text", text: cleanButtonOrderId },
+      { type: "text", text: `Rs ${formattedAmt}` },
+      { type: "text", text: paymentMethodLabel },
+    ],
+    // 2 params (firstName, orderId)
+    [
+      { type: "text", text: firstName },
+      { type: "text", text: cleanButtonOrderId },
+    ],
   ];
 
-  const componentVariations = [
-    [
-      { type: "body", parameters: bodyParams },
-      { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: cleanButtonOrderId }] },
-    ],
-    [
-      { type: "body", parameters: bodyParams },
-    ],
-  ];
+  const langCandidates = Array.from(new Set([TEMPLATE_LANG, "en", "en_US"]));
 
-  for (const components of componentVariations) {
-    try {
-      const res = await fetch(apiUrl, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          recipient_type: "individual",
-          to,
-          type: "template",
-          template: {
-            name: TEMPLATE_UPDATE,
-            language: { code: TEMPLATE_LANG },
-            components,
-          },
-        }),
-      });
-      const data = (await res.json()) as any;
-      if (res.ok && data.messages?.length > 0) {
-        console.log(`✅ [WA Order Confirm] Utility template '${TEMPLATE_UPDATE}' sent to ${to}`);
-        return true;
+  for (const langCode of langCandidates) {
+    for (const bodyParams of bodyParamCandidates) {
+      const componentVariations = [
+        [
+          { type: "body", parameters: bodyParams },
+          { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: cleanButtonOrderId }] },
+        ],
+        [
+          { type: "body", parameters: bodyParams },
+        ],
+      ];
+
+      for (const components of componentVariations) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              messaging_product: "whatsapp",
+              recipient_type: "individual",
+              to,
+              type: "template",
+              template: {
+                name: TEMPLATE_UPDATE,
+                language: { code: langCode },
+                components,
+              },
+            }),
+            signal: AbortSignal.timeout(5000),
+          });
+          const data = (await res.json()) as any;
+          if (res.ok && data.messages?.length > 0) {
+            console.log(`✅ [WA Order Confirm] Utility template '${TEMPLATE_UPDATE}' (${langCode}) sent to ${to}`);
+            return true;
+          }
+        } catch (err) {
+          console.warn("[WA Order Confirm] Utility template variation error:", err);
+        }
       }
-    } catch (err) {
-      console.warn("[WA Order Confirm] Utility template variation error:", err);
     }
   }
   return false;
@@ -603,57 +634,83 @@ async function sendViaTemplate(
     : TEMPLATE_PREPAID;
 
   const cleanButtonOrderId = (orderId || "").replace(/^#/, "");
-  const bodyParams = isCodSwitch
+  const displayId = orderId.startsWith("#") ? orderId : `#${orderId}`;
+  const formattedAmt = totalAmount.toLocaleString("en-IN");
+
+  const bodyParamSets = isCodSwitch
     ? [
-        { type: "text", text: firstName },
-        { type: "text", text: cleanButtonOrderId },
-        { type: "text", text: totalAmount.toLocaleString("en-IN") },
+        [
+          { type: "text", text: firstName },
+          { type: "text", text: cleanButtonOrderId },
+          { type: "text", text: formattedAmt },
+        ],
       ]
     : [
-        { type: "text", text: firstName },
-        { type: "text", text: orderId },
-        { type: "text", text: "Rs " + totalAmount.toLocaleString("en-IN") },
+        [
+          { type: "text", text: firstName },
+          { type: "text", text: cleanButtonOrderId },
+          { type: "text", text: formattedAmt },
+        ],
+        [
+          { type: "text", text: firstName },
+          { type: "text", text: displayId },
+          { type: "text", text: `Rs ${formattedAmt}` },
+        ],
+        [
+          { type: "text", text: firstName },
+          { type: "text", text: cleanButtonOrderId },
+          { type: "text", text: `Rs ${formattedAmt}` },
+          { type: "text", text: "Prepaid Online" },
+        ],
+        [
+          { type: "text", text: firstName },
+          { type: "text", text: cleanButtonOrderId },
+        ],
       ];
+
   const trackButtonParam = { type: "text", text: cleanButtonOrderId };
 
-  // Try both: 1) With dynamic URL button, 2) Body only (if template uses a static URL button or no buttons)
-  const componentVariations = [
-    [
-      { type: "body", parameters: bodyParams },
-      { type: "button", sub_type: "url", index: "0", parameters: [trackButtonParam] },
-    ],
-    [
-      { type: "body", parameters: bodyParams },
-    ],
-  ];
+  for (const bodyParams of bodyParamSets) {
+    const componentVariations = [
+      [
+        { type: "body", parameters: bodyParams },
+        { type: "button", sub_type: "url", index: "0", parameters: [trackButtonParam] },
+      ],
+      [
+        { type: "body", parameters: bodyParams },
+      ],
+    ];
 
-  for (const components of componentVariations) {
-    try {
-      const res = await fetch(apiUrl, {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + token,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          recipient_type: "individual",
-          to,
-          type: "template",
-          template: {
-            name: templateName,
-            language: { code: TEMPLATE_LANG },
-            components,
+    for (const components of componentVariations) {
+      try {
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + token,
+            "Content-Type": "application/json",
           },
-        }),
-      });
+          body: JSON.stringify({
+            messaging_product: "whatsapp",
+            recipient_type: "individual",
+            to,
+            type: "template",
+            template: {
+              name: templateName,
+              language: { code: TEMPLATE_LANG },
+              components,
+            },
+          }),
+          signal: AbortSignal.timeout(5000),
+        });
 
-      const data = (await res.json()) as any;
-      if (res.ok && data.messages?.length > 0) {
-        return true;
+        const data = (await res.json()) as any;
+        if (res.ok && data.messages?.length > 0) {
+          console.log(`✅ [WA Order Confirm] Template '${templateName}' sent to ${to}`);
+          return true;
+        }
+      } catch (err) {
+        console.warn(`[WA Order Confirm] Template '${templateName}' error:`, err);
       }
-    } catch (err) {
-      console.warn(`[WA Order Confirm] Template '${templateName}' error:`, err);
     }
   }
   return false;
@@ -679,6 +736,7 @@ async function sendWhatsAppTextMessage(
         type: "text",
         text: { preview_url: false, body },
       }),
+      signal: AbortSignal.timeout(5000),
     });
     const data = (await res.json()) as any;
     if (res.ok && data.messages?.length > 0) {
@@ -723,9 +781,15 @@ export async function sendOrderCancellationRefundWhatsApp(
 
   const cleanOrderId = (orderId || "").replace(/^#/, "");
   const displayOrderId = orderId.startsWith("#") ? orderId : `#${orderId}`;
-  const cancellationReason = reason?.trim() || (isPrepaid && refundAmount ? `Refund of Rs ${Number(refundAmount).toLocaleString("en-IN")} initiated` : "Cancelled as requested");
+  const formattedRefundAmount =
+    refundAmount && Number(refundAmount) > 0
+      ? Number(refundAmount).toLocaleString("en-IN")
+      : "0";
 
   // 1. Try official Meta utility template first: 'vittallifestyle_order_canceled' (from active templates)
+  // Template text on Meta:
+  //   "Hi {{1}}, your order #{{2}} has been canceled as requested.
+  //    If you made an online payment, your refund of ₹{{3}} has been initiated..."
   const templateCandidates = [
     TEMPLATE_CANCEL, // "vittallifestyle_order_canceled"
     TEMPLATE_CANCEL_FALLBACK, // "vittallifestyle_order_cancelled"
@@ -733,36 +797,25 @@ export async function sendOrderCancellationRefundWhatsApp(
   ];
 
   const bodyParamSets = [
-    // 3 params: firstName, orderId, cancellationReason (matches approved vittallifestyle_order_canceled template)
-    [
-      { type: "text", text: firstName },
-      { type: "text", text: displayOrderId },
-      { type: "text", text: cancellationReason },
-    ],
-    // 3 params with clean orderId
+    // 3 params: firstName, cleanOrderId (template adds #), numeric refund amount (template adds ₹)
     [
       { type: "text", text: firstName },
       { type: "text", text: cleanOrderId },
-      { type: "text", text: cancellationReason },
+      { type: "text", text: formattedRefundAmount },
     ],
     // 2 params: clean orderId (fallback)
     [
       { type: "text", text: firstName },
       { type: "text", text: cleanOrderId },
     ],
-    // 2 params: display orderId
-    [
-      { type: "text", text: firstName },
-      { type: "text", text: displayOrderId },
-    ],
     // 4 params: for prepaid refund template if configured
     ...(isPrepaid && refundAmount
       ? [
           [
             { type: "text", text: firstName },
-            { type: "text", text: displayOrderId },
-            { type: "text", text: `Rs ${Number(refundAmount).toLocaleString("en-IN")}` },
-            { type: "text", text: refundId || "Initiated" },
+            { type: "text", text: cleanOrderId },
+            { type: "text", text: `Rs ${formattedRefundAmount}` },
+            { type: "text", text: refundId || "Pending Review" },
           ],
         ]
       : []),

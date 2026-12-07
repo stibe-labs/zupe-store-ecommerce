@@ -606,6 +606,7 @@ export async function POST(req: NextRequest) {
             customerName: ord.customer_name || "Valued Customer",
             customerPhone,
             orderId: orderDisplayId,
+            refundAmount: isPrepaid ? totalAmount : 0,
             isPrepaid: false,
             reason: reason || "Cancelled by Admin",
           });

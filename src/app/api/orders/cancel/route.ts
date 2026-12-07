@@ -155,6 +155,7 @@ export async function POST(req: NextRequest) {
           customerName: custName,
           customerPhone: custPhone,
           orderId: displayOrderId,
+          refundAmount: hasPaidOnline ? Number((ord as any)?.total_amount || 0) : 0,
           isPrepaid: false,
           reason: reason || "Cancelled by Customer",
         }).catch((e) => console.warn("WhatsApp cancel alert error:", e));

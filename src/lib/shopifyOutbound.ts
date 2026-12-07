@@ -211,7 +211,7 @@ export async function pushOrderToShopify(
 
     if (isMock) {
       const generatedOrderNum = 1060 + Math.floor(Math.random() * 900);
-      const simulatedShopifyId = `#${generatedOrderNum}`;
+      const simulatedShopifyId = (order as any).shopify_order_id || `#${generatedOrderNum}`;
       const simulatedNumericId = 5800000000 + generatedOrderNum;
 
       // Update in D1
