@@ -13,7 +13,7 @@ let rawUrl =
   process.env.STORE_BASE_URL ||
   "https://vittallifestyle.com";
 
-if (rawUrl.includes("workers.dev") || !rawUrl.startsWith("http")) {
+if (rawUrl.includes("workers.dev") || rawUrl.includes("zupestore.in") || !rawUrl.startsWith("http")) {
   rawUrl = "https://vittallifestyle.com";
 }
 

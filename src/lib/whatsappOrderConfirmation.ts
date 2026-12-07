@@ -8,7 +8,7 @@ import { siteConfig } from "@/config/siteConfig";
 const DEFAULT_WA_TOKEN = process.env.WHATSAPP_TOKEN || "";
 const DEFAULT_WA_PHONE_ID = process.env.WHATSAPP_PHONE_NUMBER_ID || "";
 let STORE_BASE_URL = siteConfig.url || "https://vittallifestyle.com";
-if (STORE_BASE_URL.includes("workers.dev") || !STORE_BASE_URL.startsWith("http")) {
+if (STORE_BASE_URL.includes("workers.dev") || STORE_BASE_URL.includes("zupestore.in") || !STORE_BASE_URL.startsWith("http")) {
   STORE_BASE_URL = "https://vittallifestyle.com";
 }
 
@@ -379,6 +379,7 @@ export async function sendOrderConfirmationWhatsApp(
   }
 
   const paymentMethodLabel = paymentMethod === "cod" ? "Cash on Delivery" : "Prepaid Online";
+  let templateDelivered = false;
 
   if (paymentMethod === "cod") {
     // 1. For COD: Send approved Marketing template 'vittallifestyle_cod_to_prepaid'
@@ -399,10 +400,12 @@ export async function sendOrderConfirmationWhatsApp(
       console.warn("[WA Order Confirm] COD to Prepaid template attempt:", err);
     }
 
-    // 2. If cod_to_prepaid template failed, fallback to confirmed utility template
-    if (!codToPrepaidSent) {
+    if (codToPrepaidSent) {
+      templateDelivered = true;
+    } else {
+      // 2. If cod_to_prepaid template failed, fallback to confirmed utility template
       try {
-        await sendViaConfirmedUtilityTemplate(
+        templateDelivered = await sendViaConfirmedUtilityTemplate(
           apiUrl,
           token,
           digits,
@@ -434,9 +437,11 @@ export async function sendOrderConfirmationWhatsApp(
       console.warn("[WA Order Confirm] Prepaid template attempt:", err);
     }
 
-    if (!prepaidSent) {
+    if (prepaidSent) {
+      templateDelivered = true;
+    } else {
       try {
-        await sendViaConfirmedUtilityTemplate(
+        templateDelivered = await sendViaConfirmedUtilityTemplate(
           apiUrl,
           token,
           digits,
@@ -451,13 +456,14 @@ export async function sendOrderConfirmationWhatsApp(
     }
   }
 
-  // 3. ALWAYS send the complete itemized direct WhatsApp confirmation message!
-  // This guarantees immediate delivery with full items list, delivery estimate, tracking link, and switch offer
-  try {
-    await sendWhatsAppTextMessage(apiUrl, token, digits, message);
-    console.log(`✅ [WA Order Confirm] Itemized confirmation delivered to ${digits} for order ${displayOrderId}`);
-  } catch (err) {
-    console.warn("[WA Order Confirm] Direct message dispatch error:", err);
+  // 3. Only send direct text message as a fallback if all official templates failed
+  if (!templateDelivered) {
+    try {
+      await sendWhatsAppTextMessage(apiUrl, token, digits, message);
+      console.log(`✅ [WA Order Confirm] Fallback confirmation text delivered to ${digits} for order ${displayOrderId}`);
+    } catch (err) {
+      console.warn("[WA Order Confirm] Direct message dispatch error:", err);
+    }
   }
 }
 
