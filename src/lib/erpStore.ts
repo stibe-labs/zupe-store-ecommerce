@@ -1573,6 +1573,93 @@ export async function updateERPOrder(
   return targetOrder;
 }
 
+export async function clearAllOrders(): Promise<{ success: boolean; clearedCount: number }> {
+  const previousCount = inMemoryERPOrders.length;
+  inMemoryERPOrders = [];
+
+  try {
+    const { clearStorefrontOrders } = await import("@/lib/orderStore");
+    clearStorefrontOrders();
+  } catch (err) {
+    console.warn("clearStorefrontOrders warning:", err);
+  }
+
+  // 1. Delete order line items and influencer links first (if tables exist)
+  try {
+    await executeD1Query("DELETE FROM order_items");
+  } catch (err) {
+    console.warn("D1 clear order_items warning:", err);
+  }
+  try {
+    await executeD1Query("DELETE FROM influencer_orders");
+  } catch {
+    // Non-fatal if table does not exist
+  }
+
+  // 2. Delete all orders from D1 database
+  try {
+    await executeD1Query("DELETE FROM orders");
+  } catch (err: any) {
+    console.error("D1 clear orders error:", err);
+    throw new Error(err?.message || "Failed to clear orders from database");
+  }
+
+  return { success: true, clearedCount: previousCount };
+}
+
+export async function deleteOrder(orderId: string): Promise<boolean> {
+  const norm = (orderId || "").trim();
+  if (!norm) return false;
+
+  let resolvedId = norm;
+  let resolvedShopifyId = norm;
+  try {
+    const existing = await executeD1Query<{ id: string; shopify_order_id?: string }>(
+      "SELECT id, shopify_order_id FROM orders WHERE id = ? OR shopify_order_id = ? LIMIT 1",
+      [norm, norm]
+    );
+    if (existing && existing.length > 0) {
+      resolvedId = existing[0].id || norm;
+      resolvedShopifyId = existing[0].shopify_order_id || norm;
+    }
+  } catch {}
+
+  inMemoryERPOrders = inMemoryERPOrders.filter(
+    (o) =>
+      o.id !== norm &&
+      o.shopify_order_id !== norm &&
+      o.id !== resolvedId &&
+      o.shopify_order_id !== resolvedShopifyId
+  );
+
+  try {
+    const { deleteStorefrontOrder } = await import("@/lib/orderStore");
+    deleteStorefrontOrder(resolvedId);
+    if (resolvedShopifyId !== resolvedId) {
+      deleteStorefrontOrder(resolvedShopifyId);
+    }
+  } catch {}
+
+  try {
+    await executeD1Query(
+      "DELETE FROM order_items WHERE order_id = ? OR order_id = ?",
+      [resolvedId, resolvedShopifyId]
+    ).catch(() => {});
+    await executeD1Query(
+      "DELETE FROM influencer_orders WHERE order_id = ? OR order_id = ?",
+      [resolvedId, resolvedShopifyId]
+    ).catch(() => {});
+    await executeD1Query(
+      "DELETE FROM orders WHERE id = ? OR shopify_order_id = ? OR id = ?",
+      [resolvedId, resolvedShopifyId, norm]
+    );
+    return true;
+  } catch (err) {
+    console.warn("D1 deleteOrder error:", err);
+    return false;
+  }
+}
+
 // ==========================================
 // 6. EXECUTIVE DASHBOARD KPI ENGINE
 // ==========================================
