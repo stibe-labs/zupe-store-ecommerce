@@ -28,34 +28,32 @@ export default function WishlistPage() {
 
   if (!authLoading && !user) {
     return (
-      <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between font-sans">
+      <div className="min-h-screen bg-[#F4F7FA] text-[#171C24] flex flex-col justify-between font-sans">
         <Navbar />
-        <div className="max-w-md mx-auto pt-28 sm:pt-32 pb-24 px-4 text-center">
-          <div className="bg-white rounded-2xl p-8 border border-slate-200/90 shadow-xl">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-5 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shadow-sm">
-              <Heart className="w-8 h-8 sm:w-10 sm:h-10 fill-rose-100 stroke-rose-500 stroke-[1.75]" />
-            </div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 mb-2">
-              Sign In to View Wishlist
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mb-6 sm:mb-8 leading-relaxed">
-              Sign in to your Vittal Digital account to access your saved favorite gadgets, sync across all your devices, and get price drop notifications.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 justify-center">
-              <Link
-                href="/signin?redirect=/wishlist&notice=Please sign in to access your saved wishlist"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-black text-xs sm:text-sm shadow-sm hover:shadow-md transition-all"
-              >
-                <span>Sign In to Account</span>
-                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-              </Link>
-              <Link
-                href="/products"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white border border-slate-200 text-slate-800 font-bold text-xs sm:text-sm hover:bg-slate-50 transition-all shadow-xs"
-              >
-                <span>Explore Products</span>
-              </Link>
-            </div>
+        <div className="max-w-md mx-auto pt-16 sm:pt-20 pb-24 px-4 text-center">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-5 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shadow-xs">
+            <Heart className="w-8 h-8 sm:w-10 sm:h-10 fill-rose-100 stroke-rose-500 stroke-[1.75]" />
+          </div>
+          <h1 className="text-xl sm:text-2xl font-black text-[#061B2B] mb-2">
+            Sign In to View Wishlist
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mb-6 sm:mb-8 leading-relaxed">
+            Sign in to your Vittal Digital account to access your saved favorite gadgets, sync across all your devices, and get price drop notifications.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 justify-center">
+            <Link
+              href="/signin?redirect=/wishlist&notice=Please sign in to access your saved wishlist"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-black text-xs sm:text-sm shadow-sm hover:shadow-md transition-all"
+            >
+              <span>Sign In to Account</span>
+              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+            </Link>
+            <Link
+              href="/products"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white border border-slate-200 text-slate-800 font-bold text-xs sm:text-sm hover:bg-slate-50 transition-all shadow-xs"
+            >
+              <span>Explore Products</span>
+            </Link>
           </div>
         </div>
         <Footer />
@@ -64,13 +62,13 @@ export default function WishlistPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between font-sans">
+    <div className="min-h-screen bg-[#F4F7FA] text-[#171C24] flex flex-col justify-between font-sans">
       <Navbar />
 
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-16 flex-1 w-full">
+      <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-16 flex-1 w-full">
         <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
+            <h1 className="text-2xl sm:text-3xl font-black text-[#061B2B]">
               My Wishlist
             </h1>
             <p className="text-xs text-slate-500 mt-1 font-medium">
@@ -89,25 +87,23 @@ export default function WishlistPage() {
         </div>
 
         {wishlist.length === 0 ? (
-          <div className="max-w-md mx-auto py-16 text-center">
-            <div className="bg-white rounded-2xl p-8 border border-slate-200/90 shadow-xl">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shadow-sm">
-                <Heart className="w-8 h-8 fill-rose-100 stroke-rose-500 stroke-[1.75]" />
-              </div>
-              <h2 className="text-xl font-black text-slate-900 mb-2">
-                Your Wishlist is Empty
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-500 mb-6 leading-relaxed">
-                Explore our authentic electronics, audio, and gadgets, and tap the heart icon on any device to save it for later.
-              </p>
-              <Link
-                href="/products"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-black text-xs sm:text-sm shadow-sm hover:shadow-md transition-all"
-              >
-                <span>Explore Gadgets</span>
-                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-              </Link>
+          <div className="max-w-md mx-auto py-16 sm:py-20 text-center">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shadow-xs">
+              <Heart className="w-8 h-8 fill-rose-100 stroke-rose-500 stroke-[1.75]" />
             </div>
+            <h2 className="text-xl font-black text-[#061B2B] mb-2">
+              Your Wishlist is Empty
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500 mb-6 leading-relaxed">
+              Explore our authentic electronics, audio, and gadgets, and tap the heart icon on any device to save it for later.
+            </p>
+            <Link
+              href="/products"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-black text-xs sm:text-sm shadow-sm hover:shadow-md transition-all"
+            >
+              <span>Explore Gadgets</span>
+              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+            </Link>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 md:gap-5">
