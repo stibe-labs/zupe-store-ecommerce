@@ -809,7 +809,11 @@ function ProductsContent() {
           {/* ================================================================= */}
           {/* DESKTOP SIDEBAR FILTERS (Category-Aware, Independently Scrollable) */}
           {/* ================================================================= */}
-          <aside className="hidden lg:block bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs sticky top-[128px] max-h-[calc(100vh-144px)] overflow-y-auto overscroll-contain space-y-5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-200 hover:[&::-webkit-scrollbar-thumb]:bg-slate-300">
+          <aside
+            data-lenis-prevent
+            data-lenis-prevent-wheel
+            className="hidden lg:block bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs sticky top-[136px] max-h-[calc(100vh-152px)] overflow-y-auto overscroll-contain space-y-5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-200 hover:[&::-webkit-scrollbar-thumb]:bg-slate-300"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <span className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-blue-600" />
@@ -1152,11 +1156,13 @@ function ProductsContent() {
               onClick={() => setMobileFilterOpen(false)}
             />
             <motion.div
+              data-lenis-prevent
+              data-lenis-prevent-wheel
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 280 }}
-              className="fixed inset-x-0 bottom-0 bg-white rounded-t-3xl p-6 z-50 lg:hidden max-h-[85vh] overflow-y-auto space-y-6 shadow-2xl"
+              className="fixed inset-x-0 bottom-0 bg-white rounded-t-3xl p-6 z-50 lg:hidden max-h-[85vh] overflow-y-auto overscroll-contain space-y-6 shadow-2xl"
             >
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 className="font-black text-lg text-slate-900">Filter Products</h3>
