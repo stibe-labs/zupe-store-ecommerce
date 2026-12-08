@@ -838,27 +838,23 @@ export default function ProductDetailPage() {
             </div>
 
             {/* 4-Item Trust Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 py-4 mt-5 border-t border-slate-200/70 text-center">
-              <div className="flex flex-col items-center">
-                <Truck className="w-5 h-5 text-[#061B2B] mb-1" />
-                <span className="text-[11px] font-bold text-slate-900 leading-tight">Express Delivery</span>
-                <span className="text-[10px] text-slate-500">5–7 Days</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <ShieldCheck className="w-5 h-5 text-[#061B2B] mb-1" />
-                <span className="text-[11px] font-bold text-slate-900 leading-tight">1 Year Warranty</span>
-                <span className="text-[10px] text-slate-500">Official Support</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <RotateCcw className="w-5 h-5 text-[#061B2B] mb-1" />
-                <span className="text-[11px] font-bold text-slate-900 leading-tight">7 Days Return</span>
-                <span className="text-[10px] text-slate-500">Hassle Free</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <CreditCard className="w-5 h-5 text-[#061B2B] mb-1" />
-                <span className="text-[11px] font-bold text-slate-900 leading-tight">Secure Payment</span>
-                <span className="text-[10px] text-slate-500">UPI, Cards & More</span>
-              </div>
+            <div className="grid grid-cols-4 gap-1.5 sm:gap-3 py-3 sm:py-4 mt-4 sm:mt-5 border-t border-slate-200/70 text-center">
+              {[
+                { Icon: Truck, title: "Express Delivery", sub: "5–7 Days" },
+                { Icon: ShieldCheck, title: "1 Year Warranty", sub: "Official Support" },
+                { Icon: RotateCcw, title: "7 Days Return", sub: "Hassle Free" },
+                { Icon: CreditCard, title: "Secure Payment", sub: "UPI, Cards & More" },
+              ].map(({ Icon, title, sub }) => (
+                <div key={title} className="flex flex-col items-center px-0.5">
+                  <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-[#061B2B] mb-0.5 sm:mb-1 shrink-0" />
+                  <span className="text-[9.5px] sm:text-[11px] font-bold text-slate-900 leading-tight">
+                    {title}
+                  </span>
+                  <span className="text-[8.5px] sm:text-[10px] text-slate-500 leading-tight mt-0.5">
+                    {sub}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
 
