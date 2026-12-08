@@ -508,6 +508,84 @@ export default function ProductDetailPage() {
     return [...sameCat, ...otherCat].slice(0, 6);
   }, [activeProduct]);
 
+  const deliveryAndHighlightsCards = (
+    <>
+      {/* Deliver to Card */}
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
+        <div className="flex items-center justify-between text-xs mb-1.5">
+          <div className="flex items-center gap-1.5 text-slate-500 font-medium">
+            <MapPin className="w-4 h-4 text-[#061B2B]" />
+            <span>Deliver to</span>
+          </div>
+          {editingPincode ? (
+            <button
+              onClick={() => setEditingPincode(false)}
+              className="text-slate-500 hover:text-slate-800 text-xs font-semibold cursor-pointer"
+            >
+              Cancel
+            </button>
+          ) : (
+            <button
+              onClick={() => setEditingPincode(true)}
+              className="text-[#061B2B] hover:underline font-bold text-xs cursor-pointer"
+            >
+              Change
+            </button>
+          )}
+        </div>
+
+        {editingPincode ? (
+          <form onSubmit={handlePincodeSubmit} className="flex gap-2 mt-2">
+            <input
+              type="text"
+              value={tempPincode}
+              maxLength={6}
+              onChange={(e) => setTempPincode(e.target.value.replace(/\D/g, ""))}
+              className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-[#061B2B]"
+              placeholder="Enter 6-digit Pincode"
+            />
+            <button
+              type="submit"
+              className="bg-[#061B2B] text-white px-3 py-1.5 text-xs font-bold rounded-lg hover:bg-blue-900 shrink-0 cursor-pointer"
+            >
+              Apply
+            </button>
+          </form>
+        ) : (
+          <div className="text-sm font-black text-slate-900">{deliveryLocation}</div>
+        )}
+
+        <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 text-xs">
+          <div className="flex items-center gap-1.5 text-slate-700">
+            <Truck className="w-4 h-4 text-slate-400" />
+            <span>Delivery by <strong className="text-slate-900">Tue, 28 Oct – Wed, 29 Oct</strong></span>
+          </div>
+          <span className="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
+            Free
+          </span>
+        </div>
+      </div>
+
+      {/* Key Highlights Card (Dynamic based on Category) */}
+      <div className="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
+        <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider mb-3.5">
+          Key Highlights
+        </h3>
+        <ul className="space-y-3 text-xs text-slate-700">
+          {categoryHighlights.map((hl, idx) => {
+            const Icon = hl.icon;
+            return (
+              <li key={idx} className="flex items-center gap-2.5">
+                <Icon className="w-4 h-4 text-[#061B2B] shrink-0" />
+                <span className="font-semibold text-slate-800">{hl.label}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </>
+  );
+
   return (
     <div className="min-h-screen bg-[#F4F7FA] text-slate-900 font-sans antialiased selection:bg-[#061B2B] selection:text-white pb-20 sm:pb-0">
       {/* 1. Global Navbar */}
@@ -837,6 +915,11 @@ export default function ProductDetailPage() {
               </button>
             </div>
 
+            {/* Mobile Deliver to & Key Highlights (shown directly under Buy Now) */}
+            <div className="lg:hidden space-y-3.5 mt-4">
+              {deliveryAndHighlightsCards}
+            </div>
+
             {/* 4-Item Trust Grid */}
             <div className="grid grid-cols-4 gap-1.5 sm:gap-3 py-3 sm:py-4 mt-4 sm:mt-5 border-t border-slate-200/70 text-center">
               {[
@@ -875,79 +958,7 @@ export default function ProductDetailPage() {
               </div>
             </div>
 
-            {/* Deliver to Card */}
-            <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
-              <div className="flex items-center justify-between text-xs mb-1.5">
-                <div className="flex items-center gap-1.5 text-slate-500 font-medium">
-                  <MapPin className="w-4 h-4 text-[#061B2B]" />
-                  <span>Deliver to</span>
-                </div>
-                {editingPincode ? (
-                  <button
-                    onClick={() => setEditingPincode(false)}
-                    className="text-slate-500 hover:text-slate-800 text-xs font-semibold cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => setEditingPincode(true)}
-                    className="text-[#061B2B] hover:underline font-bold text-xs cursor-pointer"
-                  >
-                    Change
-                  </button>
-                )}
-              </div>
-
-              {editingPincode ? (
-                <form onSubmit={handlePincodeSubmit} className="flex gap-2 mt-2">
-                  <input
-                    type="text"
-                    value={tempPincode}
-                    maxLength={6}
-                    onChange={(e) => setTempPincode(e.target.value.replace(/\D/g, ""))}
-                    className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-[#061B2B]"
-                    placeholder="Enter 6-digit Pincode"
-                  />
-                  <button
-                    type="submit"
-                    className="bg-[#061B2B] text-white px-3 py-1.5 text-xs font-bold rounded-lg hover:bg-blue-900 shrink-0 cursor-pointer"
-                  >
-                    Apply
-                  </button>
-                </form>
-              ) : (
-                <div className="text-sm font-black text-slate-900">{deliveryLocation}</div>
-              )}
-
-              <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 text-xs">
-                <div className="flex items-center gap-1.5 text-slate-700">
-                  <Truck className="w-4 h-4 text-slate-400" />
-                  <span>Delivery by <strong className="text-slate-900">Tue, 28 Oct – Wed, 29 Oct</strong></span>
-                </div>
-                <span className="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
-                  Free
-                </span>
-              </div>
-            </div>
-
-            {/* Key Highlights Card (Dynamic based on Category) */}
-            <div className="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-5 shadow-xs">
-              <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider mb-3.5">
-                Key Highlights
-              </h3>
-              <ul className="space-y-3 text-xs text-slate-700">
-                {categoryHighlights.map((hl, idx) => {
-                  const Icon = hl.icon;
-                  return (
-                    <li key={idx} className="flex items-center gap-2.5">
-                      <Icon className="w-4 h-4 text-[#061B2B] shrink-0" />
-                      <span className="font-semibold text-slate-800">{hl.label}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+            {deliveryAndHighlightsCards}
           </div>
         </div>
 
