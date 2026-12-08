@@ -897,25 +897,25 @@ function matchesERPOrderFilters(
   }
 
   if (filters.delivery_status && filters.delivery_status !== "all") {
+    const effectiveStatus = o.delivery_status || o.status || "Processing";
+    const isPendingWa = o.whatsapp_confirm_status === "pending_whatsapp";
+    const isCancelled =
+      o.whatsapp_confirm_status === "cancelled" ||
+      o.delivery_status === "Cancelled" ||
+      o.status === "Cancelled";
+
     if (filters.delivery_status === "Pending WhatsApp") {
-      if (o.whatsapp_confirm_status !== "pending_whatsapp") return false;
-    } else if (filters.delivery_status === "NDR") {
-      const isNdr =
-        o.delivery_status === "NDR" ||
-        o.status === "NDR" ||
-        (Boolean(o.ndr_status) && o.ndr_status !== "None" && o.ndr_status !== "-");
-      if (!isNdr) return false;
+      if (!isPendingWa) return false;
+    } else if (filters.delivery_status === "Cancelled") {
+      if (!isCancelled) return false;
     } else if (filters.delivery_status === "RTO Delivered" || filters.delivery_status === "RTO") {
-      const isRto =
-        o.delivery_status?.toLowerCase().includes("rto") ||
-        o.status?.toLowerCase().includes("rto") ||
-        (Boolean(o.rto_status) && o.rto_status !== "None" && o.rto_status !== "-");
-      if (!isRto) return false;
-    } else if (
-      o.delivery_status !== filters.delivery_status &&
-      o.status !== filters.delivery_status
-    ) {
-      return false;
+      if (isPendingWa || isCancelled || !effectiveStatus.toLowerCase().includes("rto")) {
+        return false;
+      }
+    } else {
+      if (isPendingWa || isCancelled || effectiveStatus !== filters.delivery_status) {
+        return false;
+      }
     }
   }
 
@@ -987,13 +987,13 @@ export async function getERPOrders(filters?: {
     if (filters?.delivery_status && filters.delivery_status !== "all") {
       if (filters.delivery_status === "Pending WhatsApp") {
         sql += " AND whatsapp_confirm_status = 'pending_whatsapp'";
-      } else if (filters.delivery_status === "NDR") {
-        sql += " AND (delivery_status = 'NDR' OR status = 'NDR' OR (ndr_status IS NOT NULL AND ndr_status != 'None' AND ndr_status != '-'))";
+      } else if (filters.delivery_status === "Cancelled") {
+        sql += " AND (whatsapp_confirm_status = 'cancelled' OR delivery_status = 'Cancelled' OR status = 'Cancelled')";
       } else if (filters.delivery_status === "RTO Delivered" || filters.delivery_status === "RTO") {
-        sql += " AND (delivery_status LIKE '%RTO%' OR status LIKE '%RTO%' OR (rto_status IS NOT NULL AND rto_status != 'None' AND rto_status != '-'))";
+        sql += " AND COALESCE(whatsapp_confirm_status, '') NOT IN ('pending_whatsapp', 'cancelled') AND COALESCE(NULLIF(delivery_status, ''), status) LIKE '%RTO%'";
       } else {
-        sql += " AND (delivery_status = ? OR status = ?)";
-        params.push(filters.delivery_status, filters.delivery_status);
+        sql += " AND COALESCE(whatsapp_confirm_status, '') NOT IN ('pending_whatsapp', 'cancelled') AND COALESCE(NULLIF(delivery_status, ''), status) = ?";
+        params.push(filters.delivery_status);
       }
     }
     if (filters?.payment_method && filters.payment_method !== "all") {

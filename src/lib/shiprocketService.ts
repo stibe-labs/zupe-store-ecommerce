@@ -938,8 +938,14 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
     };
   }
 
-  // 6. Out for Pickup / Pre-pickup (status_id 19)
-  if (idNum === 19 || norm.includes("OUT FOR PICKUP")) {
+  // 6. Out for Pickup / Pickup Exception / Pre-pickup (status_id 19, 20)
+  if (
+    idNum === 19 ||
+    idNum === 20 ||
+    norm.includes("OUT FOR PICKUP") ||
+    norm.includes("PICKUP EXCEPTION") ||
+    norm.includes("PICKUP SCHEDULED")
+  ) {
     return {
       deliveryStatus: "Processing",
       orderStatus: "Processing",
