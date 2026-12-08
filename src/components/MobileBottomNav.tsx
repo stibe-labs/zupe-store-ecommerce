@@ -136,7 +136,8 @@ export function MobileBottomNav() {
   }, [pathname, isSearchOpen, centers]);
 
   // ── Route guard ────────────────────────────────────────────────────────────
-  if (pathname?.startsWith("/admin") || pathname?.startsWith("/checkout")) {
+  const isProductDetailPage = pathname?.startsWith("/products/") && pathname !== "/products/";
+  if (pathname?.startsWith("/admin") || pathname?.startsWith("/checkout") || isProductDetailPage) {
     return null;
   }
 

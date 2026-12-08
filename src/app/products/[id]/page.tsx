@@ -11,6 +11,7 @@ import {
   Star,
   Flame,
   ShoppingCart,
+  ShoppingBag,
   Zap,
   Truck,
   ShieldCheck,
@@ -153,7 +154,6 @@ export default function ProductDetailPage() {
   const [editingPincode, setEditingPincode] = useState<boolean>(false);
   const [tempPincode, setTempPincode] = useState<string>("680001");
   const [showToast, setShowToast] = useState<string | null>(null);
-  const [showStickyBar, setShowStickyBar] = useState<boolean>(false);
 
   const scrollToSection = (sectionId: string) => {
     setActiveSection(sectionId);
@@ -229,19 +229,6 @@ export default function ProductDetailPage() {
       isMounted = false;
     };
   }, [idOrSlug]);
-
-  // Handle sticky bar on mobile scroll
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 600) {
-        setShowStickyBar(true);
-      } else {
-        setShowStickyBar(false);
-      }
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   // Toast auto-clear
   useEffect(() => {
@@ -522,7 +509,7 @@ export default function ProductDetailPage() {
   }, [activeProduct]);
 
   return (
-    <div className="min-h-screen bg-[#F4F7FA] text-slate-900 font-sans antialiased selection:bg-[#061B2B] selection:text-white">
+    <div className="min-h-screen bg-[#F4F7FA] text-slate-900 font-sans antialiased selection:bg-[#061B2B] selection:text-white pb-20 sm:pb-0">
       {/* 1. Global Navbar */}
       <Navbar />
 
@@ -833,20 +820,19 @@ export default function ProductDetailPage() {
             </div>
 
             {/* CTA Buttons: Add to Cart & Buy Now */}
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 mt-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-5">
               <button
                 onClick={handleAddToCart}
-                className="bg-[#27AAE1] hover:bg-[#1D96CA] active:scale-[0.98] text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-xs transition-all text-sm sm:text-base cursor-pointer"
+                className="w-full bg-[#061B2B] hover:bg-[#0B2942] active:scale-[0.98] text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all text-sm sm:text-base cursor-pointer"
               >
-                <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-slate-950" />
+                <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                 <span>Add to Cart</span>
               </button>
 
               <button
                 onClick={handleBuyNow}
-                className="bg-[#061B2B] hover:bg-blue-900 active:scale-[0.98] text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md transition-all text-sm sm:text-base cursor-pointer"
+                className="btn-shimmer w-full bg-[#27AAE1] hover:bg-[#1D96CA] active:scale-[0.98] text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center shadow-md transition-all text-sm sm:text-base cursor-pointer"
               >
-                <Zap className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
                 <span>Buy Now</span>
               </button>
             </div>
@@ -1347,51 +1333,44 @@ export default function ProductDetailPage() {
       </main>
 
       {/* =================================================================== */}
-      {/* MOBILE STICKY ACTION BAR (VISIBLE WHEN SCROLLED PAST HERO)          */}
+      {/* MOBILE FIXED PURCHASE BAR (REPLACES MOBILE BOTTOM NAV ON PRODUCT)   */}
       {/* =================================================================== */}
-      <AnimatePresence>
-        {showStickyBar && (
-          <motion.div
-            initial={{ y: 100 }}
-            animate={{ y: 0 }}
-            exit={{ y: 100 }}
-            className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 sm:hidden shadow-2xl flex items-center justify-between gap-3"
-          >
-            <div className="flex items-center gap-2.5 overflow-hidden">
-              <img
-                src={currentDisplayImage}
-                alt={activeProduct.name}
-                className="w-11 h-11 rounded-lg object-cover bg-slate-50 border border-slate-200 shrink-0"
-              />
-              <div className="truncate">
-                <span className="text-xs font-black text-slate-900 block truncate">
-                  {activeProduct.name}
-                </span>
-                <span className="text-sm font-black text-[#061B2B]">
-                  ₹{(activeProduct.offer_price || activeProduct.price).toLocaleString("en-IN")}
-                </span>
-              </div>
-            </div>
+      <div
+        style={{ paddingBottom: "max(10px, env(safe-area-inset-bottom, 10px))" }}
+        className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-4 pt-2.5 sm:hidden shadow-[0_-6px_24px_rgba(6,27,43,0.08)] flex items-center justify-between gap-3"
+      >
+        <div className="min-w-0">
+          <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#27AAE1] leading-tight">
+            QTY {quantity} • 100% GENUINE
+          </span>
+          <div className="flex items-baseline gap-1.5 mt-0.5">
+            <span className="text-lg font-black text-[#061B2B] leading-none">
+              ₹{((activeProduct.offer_price || activeProduct.price) * quantity).toLocaleString("en-IN")}
+            </span>
+            {activeProduct.mrp && activeProduct.mrp > (activeProduct.offer_price || activeProduct.price) && (
+              <span className="text-xs font-medium text-slate-400 line-through leading-none">
+                ₹{(activeProduct.mrp * quantity).toLocaleString("en-IN")}
+              </span>
+            )}
+          </div>
+        </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                onClick={handleAddToCart}
-                className="bg-[#27AAE1] text-white px-3.5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-xs"
-              >
-                <ShoppingCart className="w-3.5 h-3.5" />
-                <span>Cart</span>
-              </button>
-              <button
-                onClick={handleBuyNow}
-                className="bg-[#061B2B] text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1 shadow-md"
-              >
-                <Zap className="w-3.5 h-3.5 fill-current" />
-                <span>Buy</span>
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={handleAddToCart}
+            className="bg-[#061B2B] hover:bg-[#0B2942] active:scale-[0.98] text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+          >
+            <ShoppingBag className="w-3.5 h-3.5 text-white" />
+            <span>Add</span>
+          </button>
+          <button
+            onClick={handleBuyNow}
+            className="btn-shimmer bg-[#27AAE1] hover:bg-[#1D96CA] active:scale-[0.98] text-white px-5 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center shadow-md transition-all cursor-pointer"
+          >
+            <span>Buy Now</span>
+          </button>
+        </div>
+      </div>
 
       {/* =================================================================== */}
       {/* IMAGE LIGHTBOX MODAL                                                */}
