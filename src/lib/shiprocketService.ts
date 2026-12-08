@@ -921,8 +921,8 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
   }
 
   // 5. NDR / Undelivered / Failed Delivery Attempt
+  // Note: Shiprocket status_id 19 is "Out for Pickup" (pre-pickup), NOT NDR.
   if (
-    idNum === 19 ||
     norm.includes("UNDELIVERED") ||
     norm.includes("NDR") ||
     norm.includes("DELIVERY FAILED") ||
@@ -935,6 +935,17 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
       isRTO: false,
       isDelivered: false,
       isNDR: true,
+    };
+  }
+
+  // 6. Out for Pickup / Pre-pickup (status_id 19)
+  if (idNum === 19 || norm.includes("OUT FOR PICKUP")) {
+    return {
+      deliveryStatus: "Processing",
+      orderStatus: "Processing",
+      isRTO: false,
+      isDelivered: false,
+      isNDR: false,
     };
   }
 
@@ -1132,6 +1143,8 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
         console.warn("[Shiprocket] Error loading WhatsApp feedback module:", e);
       }
     }
+  } else if (previousStatus === "NDR" && mapped.deliveryStatus === "Processing") {
+    updates.ndr_status = "None";
   } else if (mapped.deliveryStatus === "Out for Delivery") {
     if (previousStatus !== "Out for Delivery" && targetOrder.customer_phone) {
       try {
