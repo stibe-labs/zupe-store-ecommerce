@@ -34,6 +34,8 @@ import {
   Smile,
   IndianRupee,
   ShoppingBag,
+  Monitor,
+  Camera,
 } from "lucide-react";
 import { StoreCategory, CategoryIconShape } from "@/lib/storeContent";
 
@@ -64,6 +66,8 @@ export const ICON_MAP: Record<string, React.ReactNode> = {
   Heart: <Heart className="w-5 h-5 sm:w-6 sm:h-6" />,
   Gift: <Gift className="w-5 h-5 sm:w-6 sm:h-6" />,
   Laptop: <Laptop className="w-5 h-5 sm:w-6 sm:h-6" />,
+  Monitor: <Monitor className="w-5 h-5 sm:w-6 sm:h-6" />,
+  Camera: <Camera className="w-5 h-5 sm:w-6 sm:h-6" />,
   Compass: <Compass className="w-5 h-5 sm:w-6 sm:h-6" />,
   Dumbbell: <Dumbbell className="w-5 h-5 sm:w-6 sm:h-6" />,
   PartyPopper: <PartyPopper className="w-5 h-5 sm:w-6 sm:h-6" />,
@@ -163,11 +167,15 @@ export function renderIconOrCustom({
   return getIconForCategory(fallbackName || effectiveIcon);
 }
 
-function getIconForCategory(name: string) {
+export function getIconForCategory(name: string) {
   const lower = name.toLowerCase();
   if (lower.includes("all") || lower.includes("grid")) return <LayoutGrid className="w-5 h-5 sm:w-6 sm:h-6" />;
+  if (lower.includes("laptop") || lower.includes("computer") || lower.includes("macbook")) return <Laptop className="w-5 h-5 sm:w-6 sm:h-6" />;
+  if (lower.includes("camera") || lower.includes("video")) return <Camera className="w-5 h-5 sm:w-6 sm:h-6" />;
+  if (lower.includes("watch")) return <Watch className="w-5 h-5 sm:w-6 sm:h-6" />;
+  if (lower.includes("phone") || lower.includes("tablet") || lower.includes("ipad")) return <Smartphone className="w-5 h-5 sm:w-6 sm:h-6" />;
   if (lower.includes("car") || lower.includes("auto")) return <Car className="w-5 h-5 sm:w-6 sm:h-6" />;
-  if (lower.includes("gadget") || lower.includes("audio") || lower.includes("tech")) return <Headphones className="w-5 h-5 sm:w-6 sm:h-6" />;
+  if (lower.includes("gadget") || lower.includes("audio") || lower.includes("headphone") || lower.includes("earbud") || lower.includes("speaker") || lower.includes("tech")) return <Headphones className="w-5 h-5 sm:w-6 sm:h-6" />;
   if (lower.includes("health") || lower.includes("plant") || lower.includes("wellness") || lower.includes("fitness")) return <Leaf className="w-5 h-5 sm:w-6 sm:h-6" />;
   if (lower.includes("home") || lower.includes("living") || lower.includes("essential")) return <Armchair className="w-5 h-5 sm:w-6 sm:h-6" />;
   if (lower.includes("care") || lower.includes("beauty")) return <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />;
