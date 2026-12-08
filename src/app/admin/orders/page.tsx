@@ -1196,19 +1196,19 @@ function AdminOrdersContent() {
           {/* Table */}
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
             <div className="overflow-x-auto min-h-[480px] pb-28">
-              <table className="w-full text-left text-xs sm:text-sm text-slate-700">
-                <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <table className="w-full text-left text-xs text-slate-700">
+                <thead className="bg-slate-50 border-b border-slate-200/80 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                   <tr>
-                    <th className="py-3.5 px-4 sm:px-6">Shopify ID</th>
-                    <th className="py-3.5 px-4">Date</th>
-                    <th className="py-3.5 px-4">Customer</th>
-                    <th className="py-3.5 px-4">Payment</th>
-                    <th className="py-3.5 px-4">Selling Price</th>
-                    <th className="py-3.5 px-4">COGS & Ship</th>
-                    <th className="py-3.5 px-4">Courier & AWB</th>
-                    <th className="py-3.5 px-4">Delivery Status</th>
-                    <th className="py-3.5 px-4">Net Profit</th>
-                    <th className="py-3.5 px-4 text-center">Actions</th>
+                    <th className="py-2.5 px-2.5 sm:px-3">Shopify ID</th>
+                    <th className="py-2.5 px-2.5">Date</th>
+                    <th className="py-2.5 px-2.5">Customer</th>
+                    <th className="py-2.5 px-2.5">Payment</th>
+                    <th className="py-2.5 px-2.5">Selling Price</th>
+                    <th className="py-2.5 px-2.5">COGS & Ship</th>
+                    <th className="py-2.5 px-2.5">Courier & AWB</th>
+                    <th className="py-2.5 px-2.5">Delivery Status</th>
+                    <th className="py-2.5 px-2.5">Net Profit</th>
+                    <th className="py-2.5 px-2.5 text-center">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">
@@ -1249,13 +1249,13 @@ function AdminOrdersContent() {
                   ) : (
                     orders.map((ord, idx) => (
                       <tr key={ord.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="py-3.5 px-4 sm:px-6 font-bold text-[#FF7A00] whitespace-nowrap">
+                        <td className="py-2.5 px-2.5 sm:px-3 font-bold text-[#FF7A00] whitespace-nowrap">
                           {ord.shopify_order_id}
                         </td>
-                        <td className="py-3.5 px-4 text-slate-500 whitespace-nowrap text-xs">
-                          {ord.created_at.split(" ")[0]}
+                        <td className="py-2.5 px-2.5 text-slate-500 whitespace-nowrap text-[11px]">
+                          {ord.created_at.split(/[T ]/)[0]}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-2.5 whitespace-nowrap">
                           <p className="font-semibold text-slate-900">{ord.customer_name}</p>
                           <a
                             href={`tel:${ord.customer_phone}`}
@@ -1284,7 +1284,7 @@ function AdminOrdersContent() {
                                   title="Click to view all purchased products, images & quantities"
                                 >
                                   <Package className="w-3.5 h-3.5 text-[#FF7A00] shrink-0 group-hover:scale-110 transition-transform" />
-                                  <span className="truncate max-w-[185px]">
+                                  <span className="truncate max-w-[140px]">
                                     {totalQty > 1 ? `${totalQty}× ` : ""}{firstName}
                                     {rawItems.length > 1 ? ` +${rawItems.length - 1} more` : ""}
                                   </span>
@@ -1307,9 +1307,9 @@ function AdminOrdersContent() {
                             );
                           })()}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-2.5 whitespace-nowrap">
                           <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold ${
+                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                               ord.payment_method === "COD" || (ord.payment_method && ord.payment_method.toLowerCase().includes("cash on delivery"))
                                 ? "bg-amber-50 text-amber-700 border border-amber-200"
                                 : "bg-emerald-50 text-emerald-700 border border-emerald-200"
@@ -1337,7 +1337,7 @@ function AdminOrdersContent() {
                             )}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-2.5 whitespace-nowrap">
                           <span className="font-bold text-slate-900">₹{formatINR(ord.total_amount)}</span>
                           {(() => {
                             const pm = (ord.payment_method || "").toLowerCase();
@@ -1352,7 +1352,7 @@ function AdminOrdersContent() {
                             );
                           })()}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">
+                        <td className="py-2.5 px-2.5 text-[11px] text-slate-500 whitespace-nowrap">
                           <span>Cost: ₹{formatINR(ord.product_cost)}</span>
                           <span className="block text-[11px] text-slate-400">
                             {Boolean(
@@ -1364,10 +1364,10 @@ function AdminOrdersContent() {
                               : "Ship: Pending"}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-2.5 whitespace-nowrap">
                           {ord.whatsapp_confirm_status === "pending_whatsapp" ? (
                             <div>
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/80">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/80">
                                 <Clock className="w-3 h-3 text-amber-600" /> Awaiting Confirmation
                               </span>
                               <span className="block text-[10px] text-slate-400 mt-0.5">AWB generated on verify</span>
@@ -1383,9 +1383,9 @@ function AdminOrdersContent() {
                             </>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-2.5 whitespace-nowrap">
                           {ord.whatsapp_confirm_status === "pending_whatsapp" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
                               <Clock className="w-3.5 h-3.5 text-amber-600" /> Awaiting WA
                             </span>
                           ) : (ord.whatsapp_confirm_status === "cancelled" || ord.delivery_status === "Cancelled" || ord.status === "Cancelled") ? (
@@ -1444,7 +1444,7 @@ function AdminOrdersContent() {
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-2.5 whitespace-nowrap">
                           {(() => {
                             const isCancelled =
                               ord.delivery_status === "Cancelled" ||
@@ -1462,7 +1462,7 @@ function AdminOrdersContent() {
                             );
                           })()}
                         </td>
-                        <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                        <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
                           <div className="relative inline-block text-left order-action-menu-container">
                             <button
                               type="button"
