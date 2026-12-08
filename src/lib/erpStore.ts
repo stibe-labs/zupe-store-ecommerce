@@ -6,6 +6,7 @@ import {
   isCodPaymentMethod,
 } from "@/lib/payments";
 import { roundCurrency } from "@/lib/currency";
+import { matchesCourierFilter } from "@/lib/couriers";
 
 export interface Supplier {
   id: string;
@@ -947,8 +948,7 @@ function matchesERPOrderFilters(
   }
 
   if (filters.courier_partner && filters.courier_partner !== "all") {
-    const cp = (o.courier_partner || "").toLowerCase();
-    if (!cp.includes(filters.courier_partner.toLowerCase())) return false;
+    if (!matchesCourierFilter(o.courier_partner, filters.courier_partner)) return false;
   }
 
   if (filters.search && filters.search.trim()) {
@@ -1010,8 +1010,13 @@ export async function getERPOrders(filters?: {
       }
     }
     if (filters?.courier_partner && filters.courier_partner !== "all") {
-      sql += " AND LOWER(COALESCE(courier_partner, '')) LIKE ?";
-      params.push(`%${filters.courier_partner.trim().toLowerCase()}%`);
+      if (filters.courier_partner === "Other") {
+        sql +=
+          " AND TRIM(COALESCE(courier_partner, '')) != '' AND (LOWER(courier_partner) = 'other' OR (LOWER(courier_partner) NOT LIKE '%delhivery%' AND LOWER(courier_partner) NOT LIKE '%bluedart%' AND LOWER(courier_partner) NOT LIKE '%xpressbees%' AND LOWER(courier_partner) NOT LIKE '%shadowfax%' AND LOWER(courier_partner) NOT LIKE '%india post%' AND LOWER(courier_partner) NOT LIKE '%indiapost%' AND LOWER(courier_partner) NOT LIKE '%speed post%'))";
+      } else {
+        sql += " AND LOWER(COALESCE(courier_partner, '')) LIKE ?";
+        params.push(`%${filters.courier_partner.trim().toLowerCase()}%`);
+      }
     }
     if (filters?.search && filters.search.trim()) {
       sql += " AND (id LIKE ? OR shopify_order_id LIKE ? OR customer_name LIKE ? OR shiprocket_awb LIKE ? OR customer_phone LIKE ? OR guest_email LIKE ? OR supplier_order_id LIKE ? OR admin_note LIKE ?)";

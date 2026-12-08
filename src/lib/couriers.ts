@@ -4,7 +4,32 @@ export const COURIER_PARTNERS = [
   "Xpressbees",
   "Shadowfax",
   "India Post",
+  "Other",
 ] as const;
+
+const STANDARD_COURIER_KEYWORDS = [
+  "delhivery",
+  "bluedart",
+  "xpressbees",
+  "shadowfax",
+  "india post",
+  "indiapost",
+  "speed post",
+];
+
+/**
+ * Matches an order's courier_partner against a courier filter value.
+ * When filter is "Other", matches "Other" or any non-empty custom courier outside the standard list.
+ */
+export function matchesCourierFilter(courier: string | undefined, filter: string): boolean {
+  if (!filter || filter === "all") return true;
+  const cp = (courier || "").trim().toLowerCase();
+  if (filter === "Other") {
+    if (!cp) return false;
+    return cp === "other" || !STANDARD_COURIER_KEYWORDS.some((kw) => cp.includes(kw));
+  }
+  return cp.includes(filter.toLowerCase());
+}
 
 export const INDIA_POST_TRACKING_URL =
   "https://www.indiapost.gov.in/#trackandtrace";

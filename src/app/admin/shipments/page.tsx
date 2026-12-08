@@ -18,7 +18,7 @@ import {
   Send,
 } from "lucide-react";
 import { ERPOrder } from "@/lib/erpStore";
-import { COURIER_PARTNERS, isIndiaPostShipment } from "@/lib/couriers";
+import { COURIER_PARTNERS, isIndiaPostShipment, matchesCourierFilter } from "@/lib/couriers";
 import { formatINR } from "@/lib/currency";
 
 export default function AdminShipmentsPage() {
@@ -320,18 +320,12 @@ export default function AdminShipmentsPage() {
       o.whatsapp_confirm_status === "cancelled";
     if (isCancelled) return false;
 
-    if (
-      courierFilter !== "all" &&
-      !(o.courier_partner || "").toLowerCase().includes(courierFilter.toLowerCase())
-    ) {
+    if (!matchesCourierFilter(o.courier_partner, courierFilter)) {
       return false;
     }
     if (statusFilter !== "all") {
       if (statusFilter === "NDR") {
-        const isNdr =
-          o.delivery_status === "NDR" ||
-          o.status === "NDR" ||
-          (Boolean(o.ndr_status) && o.ndr_status !== "None" && o.ndr_status !== "-");
+        const isNdr = o.delivery_status === "NDR" || o.status === "NDR";
         if (!isNdr) return false;
       } else if (statusFilter === "RTO Delivered" || statusFilter === "RTO") {
         const isRto =

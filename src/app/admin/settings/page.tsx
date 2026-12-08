@@ -600,6 +600,7 @@ export default function AdminSettingsPage() {
                       <option value="Bluedart Express">Bluedart Express</option>
                       <option value="Shadowfax Local">Shadowfax Local</option>
                       <option value="Xpressbees Standard">Xpressbees Standard</option>
+                      <option value="Other">Other</option>
                     </select>
                   </div>
                 </div>
