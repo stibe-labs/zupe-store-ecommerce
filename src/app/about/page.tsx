@@ -351,9 +351,34 @@ export default function AboutPage() {
         {/* ========================================================
             TRUST STRIP (Genuine, Warranty, Express, etc.)
            ======================================================== */}
-        <section className="py-5 sm:py-6 border-b border-slate-200/80 bg-white shadow-2xs">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
+        <section className="py-3.5 sm:py-6 border-b border-slate-200/80 bg-white shadow-2xs overflow-hidden">
+          {/* Mobile: Compact 1-row continuous right-moving marquee */}
+          <div className="md:hidden overflow-hidden">
+            <div className="animate-marquee-right items-center">
+              {[...TRUST_ITEMS, ...TRUST_ITEMS].map((item, idx) => {
+                const Icon = item.icon;
+                return (
+                  <div key={`${item.title}-${idx}`} className="flex items-center gap-2 pr-5 shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-[#CFEAF9]/60 border border-[#CFEAF9] flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4 text-[#061B2B]" />
+                    </div>
+                    <div className="whitespace-nowrap">
+                      <h4 className="text-[11px] font-semibold text-slate-900 leading-tight">
+                        {item.title}
+                      </h4>
+                      <p className="text-[10px] text-slate-500 leading-tight mt-0.5">
+                        {item.sub}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Desktop / Tablet: Grid */}
+          <div className="hidden md:block max-w-6xl mx-auto px-4 sm:px-6">
+            <div className="grid grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
               {TRUST_ITEMS.map((item) => {
                 const Icon = item.icon;
                 return (
