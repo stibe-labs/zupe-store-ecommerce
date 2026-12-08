@@ -1099,7 +1099,7 @@ export default function ProductDetailPage() {
             </div>
 
             {/* 4-Item Trust Grid */}
-            <div className="grid grid-cols-4 gap-1.5 sm:gap-3 py-3 sm:py-4 mt-4 sm:mt-5 border-t border-slate-200/70 text-center">
+            <div className="grid grid-cols-4 gap-1.5 sm:gap-3 py-2.5 sm:py-3 mt-3 sm:mt-4 border-t border-slate-200/70 text-center">
               {[
                 { Icon: Truck, title: "Express Delivery", sub: "5–7 Days" },
                 { Icon: ShieldCheck, title: "1 Year Warranty", sub: "Official Support" },
@@ -1143,7 +1143,7 @@ export default function ProductDetailPage() {
         {/* ================================================================= */}
         {/* SECTION QUICK-JUMP NAVIGATION (OVERVIEW, SPECS, FAQ, REVIEWS)     */}
         {/* ================================================================= */}
-        <div className="sticky top-[72px] sm:top-[76px] z-20 bg-[#F4F7FA]/95 backdrop-blur-md py-3 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 border-b border-slate-200/80 mt-10 sm:mt-12 transition-all">
+        <div className="hidden md:block sticky top-[72px] sm:top-[76px] z-20 bg-[#F4F7FA]/95 backdrop-blur-md py-2.5 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 border-b border-slate-200/80 mt-6 lg:mt-8 transition-all">
           <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto scrollbar-hide">
             <button
               type="button"
@@ -1209,18 +1209,18 @@ export default function ProductDetailPage() {
         {/* ================================================================= */}
         {/* 1. PRODUCT OVERVIEW                                               */}
         {/* ================================================================= */}
-        <section id="overview" className="mt-8 scroll-mt-28 sm:scroll-mt-32 space-y-8">
+        <section id="overview" className="mt-4 sm:mt-6 scroll-mt-24 sm:scroll-mt-32 space-y-5 sm:space-y-6">
           {/* Feature Spotlight (Dynamic based on product category) */}
-          <div className="flex flex-col md:flex-row items-center justify-between gap-8 py-2">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6 py-0 sm:py-1">
             <div className="flex-1 max-w-xl">
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
                 {spotlightBanner.title} <span className="text-[#27AAE1]">{spotlightBanner.highlight}</span>
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 font-normal leading-relaxed mt-2.5">
+              <p className="text-xs sm:text-sm text-slate-600 font-normal leading-relaxed mt-2">
                 {spotlightBanner.desc}
               </p>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-4 sm:mt-5">
                 {spotlightBanner.pills.map((pill, i) => {
                   const Icon = pill.icon;
                   return (
@@ -1280,8 +1280,8 @@ export default function ProductDetailPage() {
 
           {/* Product Feature Highlights List */}
           {activeProduct.features && activeProduct.features.length > 0 && (
-            <div className="pt-2">
-              <h3 className="text-lg font-black text-slate-900 mb-4">Key Features &amp; Benefits</h3>
+            <div className="pt-0">
+              <h3 className="text-lg font-black text-slate-900 mb-3">Key Features &amp; Benefits</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {activeProduct.features.map((feat, idx) => (
                   <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
@@ -1297,8 +1297,8 @@ export default function ProductDetailPage() {
         {/* ================================================================= */}
         {/* 2. PRODUCT SPECIFICATIONS (UNDER OVERVIEW)                        */}
         {/* ================================================================= */}
-        <section id="specifications" className="mt-10 sm:mt-12 scroll-mt-28 sm:scroll-mt-32">
-          <h3 className="text-lg sm:text-xl font-black text-slate-900 mb-5 flex items-center gap-2">
+        <section id="specifications" className="mt-6 sm:mt-8 scroll-mt-24 sm:scroll-mt-32">
+          <h3 className="text-lg sm:text-xl font-black text-slate-900 mb-3 sm:mb-4 flex items-center gap-2">
             <span>Technical Specifications</span>
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
@@ -1314,7 +1314,7 @@ export default function ProductDetailPage() {
         {/* ================================================================= */}
         {/* 3. FAQ (QUESTIONS & ANSWERS)                                      */}
         {/* ================================================================= */}
-        <section id="faq" className="mt-10 sm:mt-12 scroll-mt-28 sm:scroll-mt-32 space-y-4">
+        <section id="faq" className="mt-6 sm:mt-8 scroll-mt-24 sm:scroll-mt-32 space-y-3">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-lg sm:text-xl font-black text-slate-900">
               Frequently Asked Questions
@@ -1369,8 +1369,8 @@ export default function ProductDetailPage() {
         {/* ================================================================= */}
         {/* 4. YOU MAY ALSO LIKE (DYNAMIC RELATED PRODUCTS GRID)              */}
         {/* ================================================================= */}
-        <section id="related-products" className="mt-12 sm:mt-16 scroll-mt-28 sm:scroll-mt-32">
-          <div className="flex items-center justify-between mb-6">
+        <section id="related-products" className="mt-7 sm:mt-10 scroll-mt-24 sm:scroll-mt-32">
+          <div className="flex items-center justify-between mb-4 sm:mb-5">
             <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
               You May Also Like
             </h2>
@@ -1471,7 +1471,7 @@ export default function ProductDetailPage() {
         {/* ================================================================= */}
         {/* BOTTOM PROMOTIONAL BANNER                                         */}
         {/* ================================================================= */}
-        <section className="mt-12 sm:mt-16 mb-8">
+        <section className="mt-7 sm:mt-10 mb-4 sm:mb-6">
           <div className="relative rounded-3xl bg-gradient-to-r from-[#061B2B] via-[#061B2B] to-[#27AAE1] p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between text-white overflow-hidden shadow-lg">
             <div className="z-10 max-w-md text-center md:text-left mb-6 md:mb-0">
               <span className="text-xs uppercase font-extrabold tracking-widest text-blue-200">
@@ -1507,7 +1507,7 @@ export default function ProductDetailPage() {
         {/* ================================================================= */}
         {/* 6. REVIEWS AND RATINGS                                            */}
         {/* ================================================================= */}
-        <div className="mt-10 sm:mt-14 mb-12 scroll-mt-28 sm:scroll-mt-32">
+        <div className="mt-5 sm:mt-8 mb-4 sm:mb-6 scroll-mt-24 sm:scroll-mt-32">
           <ProductReviewsSection
             productId={activeProduct.id}
             productName={activeProduct.name}
