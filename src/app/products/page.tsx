@@ -807,9 +807,9 @@ function ProductsContent() {
 
         <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] xl:grid-cols-[260px_1fr] gap-6 items-start">
           {/* ================================================================= */}
-          {/* DESKTOP SIDEBAR FILTERS (Category-Aware)                          */}
+          {/* DESKTOP SIDEBAR FILTERS (Category-Aware, Independently Scrollable) */}
           {/* ================================================================= */}
-          <aside className="hidden lg:block bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs sticky top-24 space-y-5">
+          <aside className="hidden lg:block bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs sticky top-[128px] max-h-[calc(100vh-144px)] overflow-y-auto overscroll-contain space-y-5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-200 hover:[&::-webkit-scrollbar-thumb]:bg-slate-300">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <span className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-blue-600" />
