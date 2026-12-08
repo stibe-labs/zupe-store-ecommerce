@@ -59,6 +59,217 @@ const EXPLORE_CATEGORIES = [
   { id: "Accessories", name: "Accessories", icon: Plug, query: "Smart Gadgets" },
 ];
 
+interface CategoryFilterOption {
+  label: string;
+  keywords: string[];
+}
+
+interface CategoryFilterGroup {
+  key: string;
+  label: string;
+  options: CategoryFilterOption[];
+}
+
+interface CategoryFilterConfig {
+  brandsLabel: string;
+  brands: string[];
+  groups: CategoryFilterGroup[];
+}
+
+const CATEGORY_FILTERS: Record<string, CategoryFilterConfig> = {
+  All: {
+    brandsLabel: "Popular Brands",
+    brands: ["Apple", "Samsung", "Sony", "JBL", "HP", "Lenovo", "boAt"],
+    groups: [],
+  },
+  Smartphones: {
+    brandsLabel: "Smartphone Brands",
+    brands: ["Apple", "Samsung", "OnePlus", "Google", "Xiaomi", "Vivo", "Nothing"],
+    groups: [
+      {
+        key: "platform",
+        label: "Operating System",
+        options: [
+          { label: "iOS (iPhone)", keywords: ["ios", "iphone", "apple"] },
+          { label: "Android", keywords: ["android", "samsung", "oneplus", "pixel", "xiaomi", "vivo", "nothing"] },
+        ],
+      },
+      {
+        key: "storage",
+        label: "Storage Capacity",
+        options: [
+          { label: "128 GB", keywords: ["128gb", "128 gb"] },
+          { label: "256 GB", keywords: ["256gb", "256 gb"] },
+          { label: "512 GB & Above", keywords: ["512gb", "512 gb", "1tb", "1 tb"] },
+        ],
+      },
+    ],
+  },
+  Laptops: {
+    brandsLabel: "Laptop Brands",
+    brands: ["Apple", "HP", "Lenovo", "Dell", "Asus", "Acer", "MSI"],
+    groups: [
+      {
+        key: "type",
+        label: "Laptop Series",
+        options: [
+          { label: "Gaming Laptops", keywords: ["gaming", "victus", "rog", "tuf", "legion", "rtx"] },
+          { label: "Ultrabooks & MacBooks", keywords: ["macbook", "ultrabook", "air", "zenbook", "xps"] },
+          { label: "Business & Everyday", keywords: ["thinkpad", "ideapad", "pavilion", "inspiron", "business"] },
+        ],
+      },
+      {
+        key: "processor",
+        label: "Processor",
+        options: [
+          { label: "Intel Core", keywords: ["intel", "core i5", "core i7", "core i9", "ultra"] },
+          { label: "Apple M-Series", keywords: ["m1", "m2", "m3", "m4", "apple silicon"] },
+          { label: "AMD Ryzen", keywords: ["amd", "ryzen"] },
+        ],
+      },
+    ],
+  },
+  Cameras: {
+    brandsLabel: "Camera Brands",
+    brands: ["Sony", "Canon", "Nikon", "Fujifilm", "GoPro", "DJI", "Insta360"],
+    groups: [
+      {
+        key: "type",
+        label: "Camera Type",
+        options: [
+          { label: "Mirrorless & DSLR", keywords: ["mirrorless", "dslr", "alpha", "eos"] },
+          { label: "Action & 360 Cameras", keywords: ["action", "gopro", "insta360", "osmo"] },
+          { label: "Drones & Gimbals", keywords: ["drone", "gimbal", "mavic", "dji"] },
+        ],
+      },
+    ],
+  },
+  Tablets: {
+    brandsLabel: "Tablet Brands",
+    brands: ["Apple", "Samsung", "Lenovo", "Xiaomi", "OnePlus"],
+    groups: [
+      {
+        key: "connectivity",
+        label: "Connectivity",
+        options: [
+          { label: "Wi-Fi Only", keywords: ["wi-fi", "wifi"] },
+          { label: "Wi-Fi + 5G / Cellular", keywords: ["5g", "cellular", "lte"] },
+        ],
+      },
+    ],
+  },
+  Smartwatches: {
+    brandsLabel: "Smartwatch Brands",
+    brands: ["Apple", "Samsung", "Garmin", "Amazfit", "boAt", "Noise"],
+    groups: [
+      {
+        key: "style",
+        label: "Watch Type",
+        options: [
+          { label: "Fitness & Lifestyle", keywords: ["fitness", "lifestyle", "amoled", "health"] },
+          { label: "Rugged & GPS", keywords: ["ultra", "rugged", "gps", "titanium"] },
+        ],
+      },
+    ],
+  },
+  "Gaming & Accessories": {
+    brandsLabel: "Gaming Brands",
+    brands: ["Sony PlayStation", "Xbox", "Nintendo", "Logitech", "Razer", "Asus"],
+    groups: [
+      {
+        key: "type",
+        label: "Gaming Gear",
+        options: [
+          { label: "Controllers", keywords: ["controller", "dualsense", "gamepad"] },
+          { label: "Consoles & Handhelds", keywords: ["console", "ps5", "xbox", "switch"] },
+          { label: "Headsets & Peripherals", keywords: ["headset", "mouse", "keyboard"] },
+        ],
+      },
+    ],
+  },
+  "Headphones & Earbuds": {
+    brandsLabel: "Audio Brands",
+    brands: ["Apple", "Sony", "JBL", "Bose", "boAt", "Sennheiser", "Marshall"],
+    groups: [
+      {
+        key: "type",
+        label: "Audio Category",
+        options: [
+          { label: "Wireless Earbuds (TWS)", keywords: ["earbuds", "tws", "airpods", "buds"] },
+          { label: "Over-Ear Headphones", keywords: ["headphone", "anc", "over-ear"] },
+          { label: "Bluetooth Speakers", keywords: ["speaker", "soundbar", "portable"] },
+        ],
+      },
+    ],
+  },
+  "Smart Gadgets": {
+    brandsLabel: "Accessory Brands",
+    brands: ["Apple", "Samsung", "Anker", "Belkin", "Spigen", "Portronics"],
+    groups: [
+      {
+        key: "type",
+        label: "Accessory Type",
+        options: [
+          { label: "Power Banks", keywords: ["power bank", "mah", "magsafe"] },
+          { label: "Chargers & Cables", keywords: ["charger", "adapter", "cable", "gan", "usb-c"] },
+          { label: "Cases & Hubs", keywords: ["case", "cover", "hub", "dock"] },
+        ],
+      },
+    ],
+  },
+};
+
+function getProductBrand(product: Product): string {
+  const specs = product.specifications || {};
+  const specBrandKey = Object.keys(specs).find((k) => k.toLowerCase() === "brand");
+  if (specBrandKey && specs[specBrandKey]?.trim()) {
+    return specs[specBrandKey].trim();
+  }
+  const name = (product.name || "").toLowerCase();
+  const knownBrands: [string, string[]][] = [
+    ["Apple", ["apple", "iphone", "macbook", "ipad", "airpods"]],
+    ["Samsung", ["samsung", "galaxy"]],
+    ["Sony PlayStation", ["playstation", "ps5", "dualsense"]],
+    ["Sony", ["sony"]],
+    ["JBL", ["jbl"]],
+    ["HP", ["hp ", "victus", "pavilion", "envy"]],
+    ["Lenovo", ["lenovo", "thinkpad", "ideapad", "legion"]],
+    ["Dell", ["dell", "xps", "inspiron"]],
+    ["Asus", ["asus", "rog", "zenbook"]],
+    ["boAt", ["boat"]],
+    ["OnePlus", ["oneplus"]],
+    ["Google", ["google", "pixel"]],
+    ["Xiaomi", ["xiaomi", "redmi"]],
+    ["Nothing", ["nothing"]],
+    ["Bose", ["bose"]],
+    ["Canon", ["canon"]],
+    ["Nikon", ["nikon"]],
+    ["GoPro", ["gopro"]],
+    ["DJI", ["dji"]],
+    ["Anker", ["anker"]],
+    ["Logitech", ["logitech"]],
+  ];
+  for (const [brand, keywords] of knownBrands) {
+    if (keywords.some((kw) => name.includes(kw))) return brand;
+  }
+  return "";
+}
+
+function getProductSearchableText(product: Product): string {
+  const specValues = product.specifications ? Object.values(product.specifications).join(" ") : "";
+  return [
+    product.name,
+    product.subtitle,
+    product.category,
+    product.subcategory,
+    product.description,
+    specValues,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+}
+
 const SORT_OPTIONS: {
   value: "featured" | "price-asc" | "price-desc" | "rating";
   label: string;
@@ -99,6 +310,8 @@ function ProductsContent() {
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">("featured");
   const [maxPrice, setMaxPrice] = useState<number>(100000);
   const [onlyInStock, setOnlyInStock] = useState(false);
+  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
+  const [selectedOptionFilters, setSelectedOptionFilters] = useState<Record<string, string[]>>({});
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
 
@@ -124,10 +337,12 @@ function ProductsContent() {
 
   // Sync state if URL query params change
   useEffect(() => {
-    const cat = searchParams.get("category");
-    if (cat) setSelectedCategory(cat);
+    const cat = searchParams.get("category") || "All";
+    setSelectedCategory(cat);
+    setSelectedBrands([]);
+    setSelectedOptionFilters({});
     const q = searchParams.get("search") || searchParams.get("q");
-    if (q) setSearchQuery(q);
+    if (q !== null) setSearchQuery(q);
   }, [searchParams]);
 
   // Close sort dropdown when clicking outside
@@ -153,6 +368,8 @@ function ProductsContent() {
 
   const handleCategorySelect = (catQuery: string) => {
     setSelectedCategory(catQuery);
+    setSelectedBrands([]);
+    setSelectedOptionFilters({});
     const params = new URLSearchParams(searchParams.toString());
     if (catQuery === "All") {
       params.delete("category");
@@ -162,21 +379,99 @@ function ProductsContent() {
     router.push(`/products?${params.toString()}`, { scroll: false });
   };
 
+  const toggleBrandFilter = (brand: string) => {
+    setSelectedBrands((prev) =>
+      prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand]
+    );
+  };
+
+  const toggleOptionFilter = (groupKey: string, optionLabel: string) => {
+    setSelectedOptionFilters((prev) => {
+      const current = prev[groupKey] || [];
+      const updated = current.includes(optionLabel)
+        ? current.filter((item) => item !== optionLabel)
+        : [...current, optionLabel];
+      return { ...prev, [groupKey]: updated };
+    });
+  };
+
+  const activeCategoryConfig = useMemo(() => {
+    return CATEGORY_FILTERS[selectedCategory] || CATEGORY_FILTERS.All;
+  }, [selectedCategory]);
+
+  // Products in the active category (used to compute available brand counts)
+  const categoryProducts = useMemo(() => {
+    if (!selectedCategory || selectedCategory === "All") return products;
+    return products.filter((product) => {
+      const match = doesCategoryMatch(product.category || "", selectedCategory);
+      const subMatch = product.subcategory
+        ? doesCategoryMatch(product.subcategory, selectedCategory)
+        : false;
+      return match || subMatch;
+    });
+  }, [products, selectedCategory]);
+
+  // Merge curated category brands with any brands found on products in that category
+  const availableBrands = useMemo(() => {
+    const counts = new Map<string, number>();
+    const orderedBrands: string[] = [];
+    const seenLower = new Set<string>();
+
+    const registerBrand = (b: string) => {
+      const clean = b.trim();
+      if (!clean) return;
+      const lower = clean.toLowerCase();
+      if (!seenLower.has(lower)) {
+        seenLower.add(lower);
+        orderedBrands.push(clean);
+      }
+    };
+
+    activeCategoryConfig.brands.forEach(registerBrand);
+
+    categoryProducts.forEach((product) => {
+      const brand = getProductBrand(product);
+      if (brand) {
+        // Match against curated brand names if substring matches (e.g. "JBL by HARMAN" -> "JBL")
+        const matchedCurated = activeCategoryConfig.brands.find(
+          (cb) => brand.toLowerCase().includes(cb.toLowerCase()) || cb.toLowerCase().includes(brand.toLowerCase())
+        );
+        const key = matchedCurated || brand;
+        registerBrand(key);
+        counts.set(key, (counts.get(key) || 0) + 1);
+      }
+    });
+
+    return orderedBrands.map((brand) => ({
+      name: brand,
+      count: counts.get(brand) || 0,
+    }));
+  }, [activeCategoryConfig, categoryProducts]);
+
+  const hasActiveFilters =
+    selectedCategory !== "All" ||
+    Boolean(searchQuery) ||
+    maxPrice < 100000 ||
+    onlyInStock ||
+    selectedBrands.length > 0 ||
+    Object.values(selectedOptionFilters).some((arr) => arr.length > 0);
+
+  const resetAllFilters = () => {
+    setSelectedCategory("All");
+    setSearchQuery("");
+    setMaxPrice(100000);
+    setOnlyInStock(false);
+    setSelectedBrands([]);
+    setSelectedOptionFilters({});
+    router.push("/products");
+  };
+
   // Filter and sort products
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    return products
+    return categoryProducts
       .filter((product) => {
-        // Category filter
-        if (selectedCategory && selectedCategory !== "All") {
-          const match = doesCategoryMatch(product.category || "", selectedCategory);
-          const subMatch = product.subcategory
-            ? doesCategoryMatch(product.subcategory, selectedCategory)
-            : false;
-          if (!match && !subMatch) return false;
-        }
-
         // Search filter
         if (query) {
           const name = (product.name || "").toLowerCase();
@@ -203,6 +498,36 @@ function ProductsContent() {
           }
         }
 
+        // Brand filter
+        if (selectedBrands.length > 0) {
+          const productBrand = getProductBrand(product).toLowerCase();
+          const productName = (product.name || "").toLowerCase();
+          const brandMatched = selectedBrands.some((sb) => {
+            const sbLower = sb.toLowerCase();
+            return (
+              productBrand === sbLower ||
+              productBrand.includes(sbLower) ||
+              sbLower.includes(productBrand) ||
+              productName.includes(sbLower)
+            );
+          });
+          if (!brandMatched) return false;
+        }
+
+        // Category-specific attribute filters
+        for (const group of activeCategoryConfig.groups) {
+          const selectedLabels = selectedOptionFilters[group.key] || [];
+          if (selectedLabels.length > 0) {
+            const searchable = getProductSearchableText(product);
+            const matchedGroup = selectedLabels.some((label) => {
+              const optionDef = group.options.find((o) => o.label === label);
+              if (!optionDef) return false;
+              return optionDef.keywords.some((kw) => searchable.includes(kw.toLowerCase()));
+            });
+            if (!matchedGroup) return false;
+          }
+        }
+
         return true;
       })
       .sort((a, b) => {
@@ -211,7 +536,7 @@ function ProductsContent() {
         if (sortBy === "rating") return (b.rating || 4.5) - (a.rating || 4.5);
         return 0; // featured default
       });
-  }, [products, selectedCategory, searchQuery, maxPrice, onlyInStock, sortBy]);
+  }, [categoryProducts, searchQuery, maxPrice, onlyInStock, selectedBrands, selectedOptionFilters, activeCategoryConfig, sortBy]);
 
   const handleAddToCart = (product: Product) => {
     addItem(product, 1);
@@ -271,7 +596,7 @@ function ProductsContent() {
                 Explore All Products
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl font-medium leading-relaxed">
-                Discover genuine Apple, Samsung, Lenovo, HP, boAt, Sony & JBL electronics with express delivery across India.
+                Discover genuine electronics products with express delivery across India.
               </p>
             </div>
 
@@ -299,58 +624,56 @@ function ProductsContent() {
       </div>
 
       {/* ===================================================================== */}
-      {/* HORIZONTAL CATEGORY ICONS BAR (Left-aligned, Compact Spacing)         */}
+      {/* HORIZONTAL CATEGORY ICONS BAR (No Outer Card, Compact Spacing)        */}
       {/* ===================================================================== */}
-      <div className="bg-white border-b border-slate-200/90 sticky top-16 sm:top-20 z-20 shadow-xs">
-        <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3">
-          <div
-            ref={categoryScrollRef}
-            className="flex items-start justify-start gap-2.5 sm:gap-3.5 lg:gap-4 overflow-x-auto no-scrollbar scroll-smooth py-0.5"
-          >
-            {EXPLORE_CATEGORIES.map((cat) => {
-              const Icon = cat.icon;
-              const isSelected =
-                selectedCategory === cat.query ||
-                (cat.query === "All" && (!selectedCategory || selectedCategory === "All"));
+      <div className="max-w-[1680px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-1">
+        <div
+          ref={categoryScrollRef}
+          className="flex items-start justify-start gap-2.5 sm:gap-3.5 lg:gap-4 overflow-x-auto no-scrollbar scroll-smooth py-0.5"
+        >
+          {EXPLORE_CATEGORIES.map((cat) => {
+            const Icon = cat.icon;
+            const isSelected =
+              selectedCategory === cat.query ||
+              (cat.query === "All" && (!selectedCategory || selectedCategory === "All"));
 
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => handleCategorySelect(cat.query)}
-                  className="flex flex-col items-center gap-1.5 group min-w-[62px] sm:min-w-[72px] max-w-[78px] sm:max-w-[86px] shrink-0 text-center cursor-pointer transition-all focus:outline-none"
-                  title={cat.name}
+            return (
+              <button
+                key={cat.id}
+                onClick={() => handleCategorySelect(cat.query)}
+                className="flex flex-col items-center gap-1.5 group min-w-[62px] sm:min-w-[72px] max-w-[78px] sm:max-w-[86px] shrink-0 text-center cursor-pointer transition-all focus:outline-none"
+                title={cat.name}
+              >
+                <div
+                  className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all shadow-xs ${
+                    isSelected
+                      ? "bg-[#061B2B] border-2 border-[#061B2B] text-[#5CC9FF] ring-2 ring-[#061B2B]/20 scale-105 shadow-sm"
+                      : "bg-white border border-slate-200/90 text-[#061B2B] group-hover:border-[#061B2B] group-hover:bg-blue-50/60 group-hover:scale-105"
+                  }`}
                 >
-                  <div
-                    className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all shadow-xs ${
-                      isSelected
-                        ? "bg-[#061B2B] border-2 border-[#061B2B] text-[#5CC9FF] ring-2 ring-[#061B2B]/20 scale-105 shadow-sm"
-                        : "bg-slate-50 border border-slate-200/90 text-[#061B2B] group-hover:border-[#061B2B] group-hover:bg-blue-50/60 group-hover:scale-105"
-                    }`}
-                  >
-                    <Icon
-                      className={`w-4 h-4 sm:w-4.5 sm:h-4.5 transition-colors ${
-                        isSelected ? "text-[#5CC9FF]" : "text-[#061B2B]"
-                      }`}
-                    />
-                  </div>
-                  <span
-                    className={`text-[10px] sm:text-[11px] leading-tight text-center line-clamp-2 transition-colors ${
-                      isSelected
-                        ? "font-bold text-[#061B2B]"
-                        : "font-semibold text-slate-600 group-hover:text-[#061B2B]"
-                    }`}
-                  >
-                    {cat.name}
-                  </span>
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full transition-all mt-0.5 ${
-                      isSelected ? "bg-[#061B2B] opacity-100 scale-100" : "bg-transparent opacity-0 scale-0"
+                  <Icon
+                    className={`w-4 h-4 sm:w-4.5 sm:h-4.5 transition-colors ${
+                      isSelected ? "text-[#5CC9FF]" : "text-[#061B2B]"
                     }`}
                   />
-                </button>
-              );
-            })}
-          </div>
+                </div>
+                <span
+                  className={`text-[10px] sm:text-[11px] leading-tight text-center line-clamp-2 transition-colors ${
+                    isSelected
+                      ? "font-bold text-[#061B2B]"
+                      : "font-semibold text-slate-600 group-hover:text-[#061B2B]"
+                  }`}
+                >
+                  {cat.name}
+                </span>
+                <span
+                  className={`w-1.5 h-1.5 rounded-full transition-all mt-0.5 ${
+                    isSelected ? "bg-[#061B2B] opacity-100 scale-100" : "bg-transparent opacity-0 scale-0"
+                  }`}
+                />
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -427,23 +750,17 @@ function ProductsContent() {
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
           {/* ================================================================= */}
-          {/* DESKTOP SIDEBAR FILTERS                                           */}
+          {/* DESKTOP SIDEBAR FILTERS (Category-Aware)                          */}
           {/* ================================================================= */}
-          <aside className="hidden lg:block lg:col-span-1 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs sticky top-36 space-y-6">
+          <aside className="hidden lg:block lg:col-span-1 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs sticky top-24 space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <span className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-blue-600" />
                 Filters
               </span>
-              {(selectedCategory !== "All" || searchQuery || maxPrice < 100000 || onlyInStock) && (
+              {hasActiveFilters && (
                 <button
-                  onClick={() => {
-                    setSelectedCategory("All");
-                    setSearchQuery("");
-                    setMaxPrice(100000);
-                    setOnlyInStock(false);
-                    router.push("/products");
-                  }}
+                  onClick={resetAllFilters}
                   className="text-[11px] font-bold text-red-600 hover:underline flex items-center gap-0.5 cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -452,7 +769,7 @@ function ProductsContent() {
               )}
             </div>
 
-            {/* Price Filter Slider */}
+            {/* Price Filter Slider (Always Visible) */}
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label className="text-xs font-bold text-slate-800">Max Budget</label>
@@ -475,8 +792,8 @@ function ProductsContent() {
               </div>
             </div>
 
-            {/* In-Stock Toggle */}
-            <div className="pt-2 border-t border-slate-100">
+            {/* In-Stock Toggle (Always Visible) */}
+            <div className="pt-3 border-t border-slate-100">
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
                   type="checkbox"
@@ -490,33 +807,112 @@ function ProductsContent() {
               </label>
             </div>
 
-            {/* Categories List in Sidebar */}
+            {/* Category-Specific Brands */}
             <div className="pt-4 border-t border-slate-100">
-              <label className="block text-xs font-bold text-slate-800 mb-2 uppercase tracking-wider">
-                Departments
+              <label className="block text-xs font-bold text-slate-800 mb-2.5 uppercase tracking-wider">
+                {activeCategoryConfig.brandsLabel}
               </label>
-              <div className="space-y-1">
-                {EXPLORE_CATEGORIES.map((cat) => {
-                  const isSelected =
-                    selectedCategory === cat.query ||
-                    (cat.query === "All" && (!selectedCategory || selectedCategory === "All"));
+              <div className="space-y-1.5">
+                {availableBrands.map((b) => {
+                  const checked = selectedBrands.includes(b.name);
                   return (
-                    <button
-                      key={cat.id}
-                      onClick={() => handleCategorySelect(cat.query)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer text-left ${
-                        isSelected
-                          ? "bg-blue-50 text-blue-900 font-black border border-blue-200/60"
-                          : "text-slate-600 hover:bg-slate-50 font-medium"
-                      }`}
+                    <label
+                      key={b.name}
+                      className="flex items-center justify-between py-1 cursor-pointer select-none group"
                     >
-                      <span>{cat.name}</span>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-blue-600" />}
-                    </button>
+                      <span className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleBrandFilter(b.name)}
+                          className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 accent-[#061B2B] cursor-pointer"
+                        />
+                        <span
+                          className={`text-xs transition-colors ${
+                            checked
+                              ? "font-bold text-[#061B2B]"
+                              : "font-medium text-slate-600 group-hover:text-slate-900"
+                          }`}
+                        >
+                          {b.name}
+                        </span>
+                      </span>
+                      {b.count > 0 && (
+                        <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded-full">
+                          {b.count}
+                        </span>
+                      )}
+                    </label>
                   );
                 })}
               </div>
             </div>
+
+            {/* Category-Specific Attribute Groups (OS, Storage, Type, etc.) */}
+            {activeCategoryConfig.groups.map((group) => (
+              <div key={group.key} className="pt-4 border-t border-slate-100">
+                <label className="block text-xs font-bold text-slate-800 mb-2.5 uppercase tracking-wider">
+                  {group.label}
+                </label>
+                <div className="space-y-1.5">
+                  {group.options.map((opt) => {
+                    const checked = (selectedOptionFilters[group.key] || []).includes(opt.label);
+                    return (
+                      <label
+                        key={opt.label}
+                        className="flex items-center gap-2 py-1 cursor-pointer select-none group"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleOptionFilter(group.key, opt.label)}
+                          className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 accent-[#061B2B] cursor-pointer"
+                        />
+                        <span
+                          className={`text-xs transition-colors ${
+                            checked
+                              ? "font-bold text-[#061B2B]"
+                              : "font-medium text-slate-600 group-hover:text-slate-900"
+                          }`}
+                        >
+                          {opt.label}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+
+            {/* Departments List (shown when browsing All Products) */}
+            {selectedCategory === "All" && (
+              <div className="pt-4 border-t border-slate-100">
+                <label className="block text-xs font-bold text-slate-800 mb-2 uppercase tracking-wider">
+                  Departments
+                </label>
+                <div className="space-y-1">
+                  {EXPLORE_CATEGORIES.map((cat) => {
+                    const isSelected =
+                      selectedCategory === cat.query ||
+                      (cat.query === "All" && (!selectedCategory || selectedCategory === "All"));
+                    return (
+                      <button
+                        key={cat.id}
+                        onClick={() => handleCategorySelect(cat.query)}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer text-left ${
+                          isSelected
+                            ? "bg-blue-50 text-blue-900 font-black border border-blue-200/60"
+                            : "text-slate-600 hover:bg-slate-50 font-medium"
+                        }`}
+                      >
+                        <span>{cat.name}</span>
+                        {isSelected && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Trust Warranty Card */}
             <div className="p-4 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 text-center space-y-1">
@@ -544,13 +940,7 @@ function ProductsContent() {
                   Try adjusting your budget slider, clear search keywords, or select a different department.
                 </p>
                 <button
-                  onClick={() => {
-                    setSelectedCategory("All");
-                    setSearchQuery("");
-                    setMaxPrice(100000);
-                    setOnlyInStock(false);
-                    router.push("/products");
-                  }}
+                  onClick={resetAllFilters}
                   className="px-6 py-2.5 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-xs font-black transition-all shadow-sm cursor-pointer"
                 >
                   Reset All Filters
@@ -734,33 +1124,89 @@ function ProductsContent() {
                 </label>
               </div>
 
-              {/* Categories */}
+              {/* Category-Specific Brands (Mobile) */}
               <div>
                 <label className="block text-xs font-bold text-slate-800 mb-2 uppercase tracking-wider">
-                  Departments
+                  {activeCategoryConfig.brandsLabel}
                 </label>
-                <div className="grid grid-cols-2 gap-2">
-                  {EXPLORE_CATEGORIES.map((cat) => {
-                    const isSelected = selectedCategory === cat.query;
+                <div className="flex flex-wrap gap-2">
+                  {availableBrands.map((b) => {
+                    const checked = selectedBrands.includes(b.name);
                     return (
                       <button
-                        key={cat.id}
-                        onClick={() => {
-                          handleCategorySelect(cat.query);
-                          setMobileFilterOpen(false);
-                        }}
-                        className={`p-2.5 rounded-xl text-xs font-bold text-left transition-colors ${
-                          isSelected
+                        key={b.name}
+                        type="button"
+                        onClick={() => toggleBrandFilter(b.name)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+                          checked
                             ? "bg-[#061B2B] text-white"
                             : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                         }`}
                       >
-                        {cat.name}
+                        {b.name}{b.count > 0 ? ` (${b.count})` : ""}
                       </button>
                     );
                   })}
                 </div>
               </div>
+
+              {/* Category-Specific Groups (Mobile) */}
+              {activeCategoryConfig.groups.map((group) => (
+                <div key={group.key}>
+                  <label className="block text-xs font-bold text-slate-800 mb-2 uppercase tracking-wider">
+                    {group.label}
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {group.options.map((opt) => {
+                      const checked = (selectedOptionFilters[group.key] || []).includes(opt.label);
+                      return (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          onClick={() => toggleOptionFilter(group.key, opt.label)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+                            checked
+                              ? "bg-[#061B2B] text-white"
+                              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+
+              {/* Categories (Mobile when browsing All Products) */}
+              {selectedCategory === "All" && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-800 mb-2 uppercase tracking-wider">
+                    Departments
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {EXPLORE_CATEGORIES.map((cat) => {
+                      const isSelected = selectedCategory === cat.query;
+                      return (
+                        <button
+                          key={cat.id}
+                          onClick={() => {
+                            handleCategorySelect(cat.query);
+                            setMobileFilterOpen(false);
+                          }}
+                          className={`p-2.5 rounded-xl text-xs font-bold text-left transition-colors ${
+                            isSelected
+                              ? "bg-[#061B2B] text-white"
+                              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                          }`}
+                        >
+                          {cat.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               <button
                 onClick={() => setMobileFilterOpen(false)}
