@@ -33,14 +33,17 @@ import { siteConfig } from "@/config/siteConfig";
 // Count Up Number component with smooth requestAnimationFrame easing
 function CountUpNumber({
   target,
+  rangeStart,
   suffix = "",
   duration = 1600,
 }: {
   target: number;
+  rangeStart?: number;
   suffix?: string;
   duration?: number;
 }) {
   const [count, setCount] = useState(0);
+  const [startCount, setStartCount] = useState(0);
   const [hasStarted, setHasStarted] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -71,22 +74,28 @@ function CountUpNumber({
       if (!startTime) startTime = timestamp;
       const progress = Math.min((timestamp - startTime) / duration, 1);
       const easedProgress = 1 - Math.pow(1 - progress, 3);
-      setCount(Math.floor(easedProgress * target));
+      setCount(Math.round(easedProgress * target));
+      if (rangeStart !== undefined) {
+        setStartCount(Math.round(easedProgress * rangeStart));
+      }
 
       if (progress < 1) {
         animationFrameId = requestAnimationFrame(animate);
       } else {
         setCount(target);
+        if (rangeStart !== undefined) {
+          setStartCount(rangeStart);
+        }
       }
     };
 
     animationFrameId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animationFrameId);
-  }, [hasStarted, target, duration]);
+  }, [hasStarted, target, rangeStart, duration]);
 
   return (
-    <div ref={ref} className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#061B2B] tracking-tight">
-      {count.toLocaleString()}
+    <div ref={ref} className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#061B2B] tracking-tight whitespace-nowrap">
+      {rangeStart !== undefined ? `${startCount}–${count.toLocaleString()}` : count.toLocaleString()}
       {suffix}
     </div>
   );
@@ -374,7 +383,7 @@ export default function AboutPage() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
               {/* Stat 1 */}
-              <div className="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-5 sm:p-6 text-center transition-all hover:bg-white hover:shadow-md">
+              <div className="py-2 sm:py-3 px-2 text-center">
                 <CountUpNumber target={100} suffix="%" duration={1600} />
                 <span className="block mt-2 text-xs sm:text-sm font-semibold text-slate-900">
                   Factory Sealed Stock
@@ -385,7 +394,7 @@ export default function AboutPage() {
               </div>
 
               {/* Stat 2 */}
-              <div className="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-5 sm:p-6 text-center transition-all hover:bg-white hover:shadow-md">
+              <div className="py-2 sm:py-3 px-2 text-center">
                 <CountUpNumber target={1} suffix=" Yr" duration={1400} />
                 <span className="block mt-2 text-xs sm:text-sm font-semibold text-slate-900">
                   Pan-India Warranty
@@ -396,7 +405,7 @@ export default function AboutPage() {
               </div>
 
               {/* Stat 3 */}
-              <div className="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-5 sm:p-6 text-center transition-all hover:bg-white hover:shadow-md">
+              <div className="py-2 sm:py-3 px-2 text-center">
                 <CountUpNumber target={15000} suffix="+" duration={1800} />
                 <span className="block mt-2 text-xs sm:text-sm font-semibold text-slate-900">
                   Happy Tech Buyers
@@ -407,8 +416,8 @@ export default function AboutPage() {
               </div>
 
               {/* Stat 4 */}
-              <div className="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-5 sm:p-6 text-center transition-all hover:bg-white hover:shadow-md">
-                <div className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#061B2B] tracking-tight">5–7 Days</div>
+              <div className="py-2 sm:py-3 px-2 text-center">
+                <CountUpNumber rangeStart={5} target={7} suffix=" Days" duration={1500} />
                 <span className="block mt-2 text-xs sm:text-sm font-semibold text-slate-900">
                   Avg. Insured Air Delivery
                 </span>
