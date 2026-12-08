@@ -36,8 +36,10 @@ import {
   ShoppingBag,
   Monitor,
   Camera,
+  Tablet,
+  Plug,
 } from "lucide-react";
-import { StoreCategory, CategoryIconShape } from "@/lib/storeContent";
+import { StoreCategory, CategoryIconShape, DEFAULT_STORE_CATEGORIES } from "@/lib/storeContent";
 
 export interface CategoryItem {
   id: string;
@@ -68,6 +70,8 @@ export const ICON_MAP: Record<string, React.ReactNode> = {
   Laptop: <Laptop className="w-5 h-5 sm:w-6 sm:h-6" />,
   Monitor: <Monitor className="w-5 h-5 sm:w-6 sm:h-6" />,
   Camera: <Camera className="w-5 h-5 sm:w-6 sm:h-6" />,
+  Tablet: <Tablet className="w-5 h-5 sm:w-6 sm:h-6" />,
+  Plug: <Plug className="w-5 h-5 sm:w-6 sm:h-6" />,
   Compass: <Compass className="w-5 h-5 sm:w-6 sm:h-6" />,
   Dumbbell: <Dumbbell className="w-5 h-5 sm:w-6 sm:h-6" />,
   PartyPopper: <PartyPopper className="w-5 h-5 sm:w-6 sm:h-6" />,
@@ -95,7 +99,11 @@ export const AVAILABLE_CATEGORY_ICONS: string[] = [
   "Gamepad2",
   "Tag",
   "Smartphone",
+  "Tablet",
   "Laptop",
+  "Monitor",
+  "Camera",
+  "Plug",
   "UtensilsCrossed",
   "Scissors",
   "HeartPulse",
@@ -172,14 +180,16 @@ export function getIconForCategory(name: string) {
   if (lower.includes("all") || lower.includes("grid")) return <LayoutGrid className="w-5 h-5 sm:w-6 sm:h-6" />;
   if (lower.includes("laptop") || lower.includes("computer") || lower.includes("macbook")) return <Laptop className="w-5 h-5 sm:w-6 sm:h-6" />;
   if (lower.includes("camera") || lower.includes("video")) return <Camera className="w-5 h-5 sm:w-6 sm:h-6" />;
+  if (lower.includes("tablet") || lower.includes("ipad")) return <Tablet className="w-5 h-5 sm:w-6 sm:h-6" />;
   if (lower.includes("watch")) return <Watch className="w-5 h-5 sm:w-6 sm:h-6" />;
-  if (lower.includes("phone") || lower.includes("tablet") || lower.includes("ipad")) return <Smartphone className="w-5 h-5 sm:w-6 sm:h-6" />;
+  if (lower.includes("phone") && !lower.includes("headphone") && !lower.includes("earphone")) return <Smartphone className="w-5 h-5 sm:w-6 sm:h-6" />;
+  if (lower.includes("game") || lower.includes("gaming")) return <Gamepad2 className="w-5 h-5 sm:w-6 sm:h-6" />;
+  if (lower.includes("audio") || lower.includes("headphone") || lower.includes("earbud") || lower.includes("speaker")) return <Headphones className="w-5 h-5 sm:w-6 sm:h-6" />;
+  if (lower.includes("accessor") || lower.includes("plug") || lower.includes("gadget") || lower.includes("charg")) return <Plug className="w-5 h-5 sm:w-6 sm:h-6" />;
   if (lower.includes("car") || lower.includes("auto")) return <Car className="w-5 h-5 sm:w-6 sm:h-6" />;
-  if (lower.includes("gadget") || lower.includes("audio") || lower.includes("headphone") || lower.includes("earbud") || lower.includes("speaker") || lower.includes("tech")) return <Headphones className="w-5 h-5 sm:w-6 sm:h-6" />;
   if (lower.includes("health") || lower.includes("plant") || lower.includes("wellness") || lower.includes("fitness")) return <Leaf className="w-5 h-5 sm:w-6 sm:h-6" />;
   if (lower.includes("home") || lower.includes("living") || lower.includes("essential")) return <Armchair className="w-5 h-5 sm:w-6 sm:h-6" />;
   if (lower.includes("care") || lower.includes("beauty")) return <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />;
-  if (lower.includes("kid") || lower.includes("fun") || lower.includes("toy") || lower.includes("game")) return <Gamepad2 className="w-5 h-5 sm:w-6 sm:h-6" />;
   if (lower.includes("deal") || lower.includes("offer") || lower.includes("sale")) return <Tag className="w-5 h-5 sm:w-6 sm:h-6" />;
   return <LayoutGrid className="w-5 h-5 sm:w-6 sm:h-6" />;
 }
@@ -220,8 +230,84 @@ export function formatCategoryItems(rawCategories: StoreCategory[]): CategoryIte
     });
 }
 
-const LOCAL_STORAGE_KEY = "zupe_store_categories_cache_v2";
+export const CATEGORIES_CACHE_KEY = "zupe_store_categories_cache_v3";
+const LOCAL_STORAGE_KEY = CATEGORIES_CACHE_KEY;
 let moduleCategoryCache: CategoryItem[] | null = null;
+let rawCategoriesMemoryCache: StoreCategory[] | null = null;
+
+export function isAllCategoryItem(c: Partial<StoreCategory>): boolean {
+  const lowerName = (c.name || "").toLowerCase().trim();
+  const lowerSlug = (c.slug || "").toLowerCase().trim();
+  return c.id === "all" || lowerSlug === "all" || lowerName === "all categories" || lowerName === "all products";
+}
+
+export function resolveCategoryQueryValue(c: StoreCategory): string {
+  return isAllCategoryItem(c) ? "All" : c.slug || c.name;
+}
+
+export function resolveCategoryHref(c: StoreCategory): string {
+  return isAllCategoryItem(c) ? "/products" : `/products?category=${encodeURIComponent(c.slug || c.name)}`;
+}
+
+/**
+ * Shared client hook that keeps StoreCategories synchronized across Homepage, Navbar, and /products
+ * with D1 (/api/content/categories), localStorage cache, and real-time Admin Website Content events.
+ */
+export function useSyncedStoreCategories(): StoreCategory[] {
+  const [categories, setCategories] = React.useState<StoreCategory[]>(() => {
+    if (rawCategoriesMemoryCache && rawCategoriesMemoryCache.length > 0) {
+      return rawCategoriesMemoryCache;
+    }
+    if (typeof window !== "undefined") {
+      try {
+        const stored = localStorage.getItem(CATEGORIES_CACHE_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            rawCategoriesMemoryCache = parsed;
+            return parsed;
+          }
+        }
+      } catch (_) {}
+    }
+    return DEFAULT_STORE_CATEGORIES;
+  });
+
+  React.useEffect(() => {
+    const updateCats = (next: StoreCategory[]) => {
+      const sorted = [...next].sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+      rawCategoriesMemoryCache = sorted;
+      setCategories(sorted);
+      try {
+        localStorage.setItem(CATEGORIES_CACHE_KEY, JSON.stringify(sorted));
+      } catch (_) {}
+    };
+
+    fetch("/api/content/categories")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.categories) && data.categories.length > 0) {
+          updateCats(data.categories);
+        }
+      })
+      .catch(() => {});
+
+    const handleEvent = (e: any) => {
+      if (Array.isArray(e?.detail?.categories) && e.detail.categories.length > 0) {
+        updateCats(e.detail.categories);
+      }
+    };
+
+    window.addEventListener("tj_categories_updated", handleEvent);
+    window.addEventListener("zupe_categories_updated", handleEvent);
+    return () => {
+      window.removeEventListener("tj_categories_updated", handleEvent);
+      window.removeEventListener("zupe_categories_updated", handleEvent);
+    };
+  }, []);
+
+  return categories;
+}
 
 interface CategoryPillsProps {
   initialCategories?: StoreCategory[];

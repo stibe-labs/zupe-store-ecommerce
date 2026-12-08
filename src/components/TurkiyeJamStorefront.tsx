@@ -37,23 +37,16 @@ import {
   VittalDigitalProduct,
 } from "@/data/zupeProducts";
 
+import {
+  useSyncedStoreCategories,
+  renderIconOrCustom,
+  resolveCategoryHref,
+  isAllCategoryItem,
+} from "@/components/CategoryPills";
+
 interface StorefrontProps {
   initialProducts?: Product[];
 }
-
-// ---------------------------------------------------------------------------
-// Floating Category capsule items (8 items)
-// ---------------------------------------------------------------------------
-const CATEGORIES = [
-  { name: "Computers & Laptops", icon: Laptop, link: "/products?category=Laptops" },
-  { name: "Cameras & Video", icon: Camera, link: "/products?category=Cameras" },
-  { name: "Tablets", icon: Tablet, link: "/products?category=Tablets" },
-  { name: "Smartphones", icon: Smartphone, link: "/products?category=Smartphones" },
-  { name: "Smartwatches", icon: Watch, link: "/products?category=Smartwatches" },
-  { name: "Gaming", icon: Gamepad2, link: "/products?category=Gaming+%26+Accessories" },
-  { name: "Audio & Headphones", icon: Headphones, link: "/products?category=Headphones+%26+Earbuds" },
-  { name: "Accessories", icon: Plug, link: "/products?category=Smart+Gadgets" },
-];
 
 
 // ---------------------------------------------------------------------------
@@ -678,6 +671,12 @@ export function VittalDigitalStorefront({
       ? initialProducts
       : DEFAULT_PRODUCTS;
 
+  const syncedCategories = useSyncedStoreCategories();
+  const visiblePillCategories = useMemo(
+    () => syncedCategories.filter((c) => c.active !== false && c.showInPills !== false && !isAllCategoryItem(c)),
+    [syncedCategories]
+  );
+
   // Mobile 3-Card Promo Carousel auto-slides every 3 seconds (came from right side)
   const [promoSlide, setPromoSlide] = useState(0);
   // Promo 3-Cards Dynamic State (customizable via Admin Website Content)
@@ -920,16 +919,23 @@ export function VittalDigitalStorefront({
             className="flex items-center justify-between gap-3 sm:gap-5 overflow-x-auto scrollbar-hide py-0.5 w-full"
             style={{ scrollbarWidth: "none" }}
           >
-            {CATEGORIES.map((cat) => {
-              const Icon = cat.icon;
+            {visiblePillCategories.map((cat) => {
+              const shapeClass = cat.iconShape === "square" ? "rounded-xl" : "rounded-full";
               return (
                 <Link
-                  key={cat.name}
-                  href={cat.link}
+                  key={cat.id || cat.name}
+                  href={resolveCategoryHref(cat)}
                   className="flex flex-col items-center gap-1 group min-w-[70px] sm:min-w-[90px] shrink-0 text-center flex-1"
                 >
-                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#F4F7FA] border border-slate-100 group-hover:border-[#27AAE1] group-hover:bg-[#CFEAF9]/50 flex items-center justify-center transition-all group-hover:scale-105 shadow-xs">
-                    <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#061B2B] group-hover:text-[#27AAE1] transition-colors" />
+                  <div className={`w-8 h-8 sm:w-10 sm:h-10 ${shapeClass} overflow-hidden bg-[#F4F7FA] border border-slate-100 group-hover:border-[#27AAE1] group-hover:bg-[#CFEAF9]/50 flex items-center justify-center transition-all group-hover:scale-105 shadow-xs`}>
+                    <span className="flex items-center justify-center [&>svg]:w-4 [&>svg]:h-4 sm:[&>svg]:w-4.5 sm:[&>svg]:h-4.5 text-[#061B2B] group-hover:text-[#27AAE1] transition-colors">
+                      {renderIconOrCustom({
+                        iconName: cat.icon,
+                        customIcon: cat.customIcon,
+                        iconSize: cat.iconSize || 85,
+                        fallbackName: cat.name,
+                      })}
+                    </span>
                   </div>
                   <span className="text-[10px] sm:text-[11px] font-semibold text-slate-700 group-hover:text-[#27AAE1] leading-tight max-w-[85px]">
                     {cat.name}

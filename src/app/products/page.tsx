@@ -46,19 +46,12 @@ import { useCart } from "@/context/CartContext";
 import { getClientProducts } from "@/lib/productsClientCache";
 import { useWishlist } from "@/context/WishlistContext";
 import { launchFastrrCheckout } from "@/lib/fastrrClient";
-import { DEFAULT_STORE_CATEGORIES, StoreCategory } from "@/lib/storeContent";
-import { ICON_MAP, getIconForCategory } from "@/components/CategoryPills";
-
-const CATEGORY_STORAGE_KEY = "zupe_store_categories_cache_v2";
-
-function resolveCategoryQuery(cat: StoreCategory): string {
-  const isAll =
-    cat.id === "all" ||
-    cat.slug?.toLowerCase() === "all" ||
-    cat.name?.toLowerCase() === "all categories" ||
-    cat.name?.toLowerCase() === "all products";
-  return isAll ? "All" : cat.slug || cat.name;
-}
+import {
+  useSyncedStoreCategories,
+  renderIconOrCustom,
+  resolveCategoryQueryValue,
+  isAllCategoryItem,
+} from "@/components/CategoryPills";
 
 interface CategoryFilterOption {
   label: string;
@@ -306,18 +299,7 @@ function ProductsContent() {
   const initialSearch = searchParams.get("search") || searchParams.get("q") || "";
 
   const [products, setProducts] = useState<Product[]>(DEFAULT_PRODUCTS);
-  const [storeCategories, setStoreCategories] = useState<StoreCategory[]>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const cached = localStorage.getItem(CATEGORY_STORAGE_KEY);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch (_) {}
-    }
-    return DEFAULT_STORE_CATEGORIES;
-  });
+  const storeCategories = useSyncedStoreCategories();
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCat);
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">("featured");
@@ -333,7 +315,7 @@ function ProductsContent() {
   const { addItem, openCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
 
-  // Fetch updated catalog and synced admin categories on mount
+  // Fetch updated catalog on mount
   useEffect(() => {
     async function loadCatalog() {
       try {
@@ -346,30 +328,6 @@ function ProductsContent() {
       }
     }
     loadCatalog();
-
-    fetch("/api/content/categories")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && Array.isArray(data.categories) && data.categories.length > 0) {
-          setStoreCategories(data.categories);
-          try {
-            localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(data.categories));
-          } catch (_) {}
-        }
-      })
-      .catch((err) => console.warn("Could not fetch dynamic categories:", err));
-
-    const handleCategoriesUpdated = (e: any) => {
-      if (Array.isArray(e?.detail?.categories) && e.detail.categories.length > 0) {
-        setStoreCategories(e.detail.categories);
-      }
-    };
-    window.addEventListener("tj_categories_updated", handleCategoriesUpdated);
-    window.addEventListener("zupe_categories_updated", handleCategoriesUpdated);
-    return () => {
-      window.removeEventListener("tj_categories_updated", handleCategoriesUpdated);
-      window.removeEventListener("zupe_categories_updated", handleCategoriesUpdated);
-    };
   }, []);
 
   const exploreCategories = useMemo(() => {
@@ -378,9 +336,22 @@ function ProductsContent() {
       .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
       .map((c) => ({
         ...c,
-        query: resolveCategoryQuery(c),
+        query: resolveCategoryQueryValue(c),
+        isAll: isAllCategoryItem(c),
       }));
   }, [storeCategories]);
+
+  const isCategorySelected = (cat: { query: string; name: string; slug?: string; isAll?: boolean }) => {
+    if (cat.isAll && (!selectedCategory || selectedCategory === "All" || selectedCategory === "All Categories")) {
+      return true;
+    }
+    const sel = selectedCategory.toLowerCase().trim();
+    return (
+      sel === cat.query.toLowerCase().trim() ||
+      sel === cat.name.toLowerCase().trim() ||
+      (cat.slug ? sel === cat.slug.toLowerCase().trim() : false)
+    );
+  };
 
   // Sync state if URL query params change
   useEffect(() => {
@@ -448,15 +419,15 @@ function ProductsContent() {
     const lower = selectedCategory.toLowerCase();
     const matchedKey = Object.keys(CATEGORY_FILTERS).find((k) => k.toLowerCase() === lower);
     if (matchedKey) return CATEGORY_FILTERS[matchedKey];
-    if (lower.includes("laptop") || lower.includes("computer")) return CATEGORY_FILTERS.Laptops;
-    if (lower.includes("phone")) return CATEGORY_FILTERS.Smartphones;
-    if (lower.includes("tablet") || lower.includes("ipad")) return CATEGORY_FILTERS.Tablets;
-    if (lower.includes("watch")) return CATEGORY_FILTERS.Smartwatches;
     if (lower.includes("headphone") || lower.includes("earbud") || lower.includes("audio") || lower.includes("speaker")) {
       return CATEGORY_FILTERS["Headphones & Earbuds"];
     }
     if (lower.includes("gaming")) return CATEGORY_FILTERS["Gaming & Accessories"];
-    if (lower.includes("camera")) return CATEGORY_FILTERS.Cameras;
+    if (lower.includes("laptop") || lower.includes("computer")) return CATEGORY_FILTERS.Laptops;
+    if (lower.includes("phone")) return CATEGORY_FILTERS.Smartphones;
+    if (lower.includes("tablet") || lower.includes("ipad")) return CATEGORY_FILTERS.Tablets;
+    if (lower.includes("watch")) return CATEGORY_FILTERS.Smartwatches;
+    if (lower.includes("camera") || lower.includes("video")) return CATEGORY_FILTERS.Cameras;
     if (lower.includes("gadget") || lower.includes("accessor")) return CATEGORY_FILTERS["Smart Gadgets"];
     return CATEGORY_FILTERS.All;
   }, [selectedCategory]);
@@ -465,13 +436,13 @@ function ProductsContent() {
   const categoryProducts = useMemo(() => {
     if (!selectedCategory || selectedCategory === "All") return products;
     return products.filter((product) => {
-      const match = doesCategoryMatch(product.category || "", selectedCategory);
+      const match = doesCategoryMatch(product.category || "", selectedCategory, storeCategories);
       const subMatch = product.subcategory
-        ? doesCategoryMatch(product.subcategory, selectedCategory)
+        ? doesCategoryMatch(product.subcategory, selectedCategory, storeCategories)
         : false;
       return match || subMatch;
     });
-  }, [products, selectedCategory]);
+  }, [products, selectedCategory, storeCategories]);
 
   // Merge curated category brands with any brands found on products in that category
   const availableBrands = useMemo(() => {
@@ -694,48 +665,41 @@ function ProductsContent() {
           className="flex items-start justify-start gap-2.5 sm:gap-3.5 lg:gap-4 overflow-x-auto no-scrollbar scroll-smooth py-0.5"
         >
           {exploreCategories.map((cat) => {
-            const isSelected =
-              selectedCategory === cat.query ||
-              (cat.query === "All" && (!selectedCategory || selectedCategory === "All"));
+            const isSelected = isCategorySelected(cat);
             const shapeClass = cat.iconShape === "square" ? "rounded-xl" : "rounded-full";
-            const iconNode = cat.customIcon ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={cat.customIcon}
-                alt={cat.name}
-                style={{
-                  width: `${cat.iconSize || 85}%`,
-                  height: `${cat.iconSize || 85}%`,
-                }}
-                className="object-contain"
-              />
-            ) : (
-              (cat.icon && ICON_MAP[cat.icon]) || getIconForCategory(cat.name)
-            );
 
             return (
               <button
                 key={cat.id}
                 onClick={() => handleCategorySelect(cat.query)}
-                className="flex flex-col items-center gap-1.5 group min-w-[62px] sm:min-w-[72px] max-w-[78px] sm:max-w-[86px] shrink-0 text-center cursor-pointer transition-all focus:outline-none"
+                className="flex flex-col items-center gap-1 group min-w-[70px] sm:min-w-[84px] shrink-0 text-center cursor-pointer transition-all focus:outline-none"
                 title={cat.name}
               >
                 <div
-                  className={`w-9 h-9 sm:w-10 sm:h-10 ${shapeClass} flex items-center justify-center overflow-hidden transition-all shadow-xs ${
+                  className={`w-8 h-8 sm:w-10 sm:h-10 ${shapeClass} flex items-center justify-center overflow-hidden transition-all shadow-xs ${
                     isSelected
                       ? "bg-[#061B2B] border-2 border-[#061B2B] text-[#5CC9FF] ring-2 ring-[#061B2B]/20 scale-105 shadow-sm"
-                      : "bg-white border border-slate-200/90 text-[#061B2B] group-hover:border-[#061B2B] group-hover:bg-blue-50/60 group-hover:scale-105"
+                      : "bg-white border border-slate-200/80 text-[#061B2B] group-hover:border-[#27AAE1] group-hover:bg-[#CFEAF9]/50 group-hover:scale-105"
                   }`}
                 >
-                  <span className={`flex items-center justify-center [&>svg]:w-4 [&>svg]:h-4 sm:[&>svg]:w-4.5 sm:[&>svg]:h-4.5 transition-colors ${isSelected ? "text-[#5CC9FF]" : "text-[#061B2B]"}`}>
-                    {iconNode}
+                  <span
+                    className={`flex items-center justify-center [&>svg]:w-4 [&>svg]:h-4 sm:[&>svg]:w-4.5 sm:[&>svg]:h-4.5 transition-colors ${
+                      isSelected ? "text-[#5CC9FF]" : "text-[#061B2B] group-hover:text-[#27AAE1]"
+                    }`}
+                  >
+                    {renderIconOrCustom({
+                      iconName: cat.icon,
+                      customIcon: cat.customIcon,
+                      iconSize: cat.iconSize || 85,
+                      fallbackName: cat.name,
+                    })}
                   </span>
                 </div>
                 <span
-                  className={`text-[10px] sm:text-[11px] leading-tight text-center line-clamp-2 transition-colors ${
+                  className={`text-[10px] sm:text-[11px] leading-tight text-center max-w-[85px] line-clamp-2 transition-colors ${
                     isSelected
                       ? "font-bold text-[#061B2B]"
-                      : "font-semibold text-slate-600 group-hover:text-[#061B2B]"
+                      : "font-semibold text-slate-700 group-hover:text-[#27AAE1]"
                   }`}
                 >
                   {cat.name}
@@ -760,7 +724,9 @@ function ProductsContent() {
           <div className="text-xs sm:text-sm font-bold text-slate-600">
             Showing <span className="text-slate-900 font-black">{filteredProducts.length}</span> {filteredProducts.length === 1 ? "device" : "devices"}
             {selectedCategory !== "All" && (
-              <span className="ml-1 text-slate-500 font-medium">in &ldquo;{selectedCategory}&rdquo;</span>
+              <span className="ml-1 text-slate-500 font-medium">
+                in &ldquo;{exploreCategories.find((c) => isCategorySelected(c))?.name || selectedCategory}&rdquo;
+              </span>
             )}
           </div>
 
@@ -966,9 +932,7 @@ function ProductsContent() {
                 </label>
                 <div className="space-y-1">
                   {exploreCategories.map((cat) => {
-                    const isSelected =
-                      selectedCategory === cat.query ||
-                      (cat.query === "All" && (!selectedCategory || selectedCategory === "All"));
+                    const isSelected = isCategorySelected(cat);
                     return (
                       <button
                         key={cat.id}
@@ -1259,7 +1223,7 @@ function ProductsContent() {
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     {exploreCategories.map((cat) => {
-                      const isSelected = selectedCategory === cat.query;
+                      const isSelected = isCategorySelected(cat);
                       return (
                         <button
                           key={cat.id}

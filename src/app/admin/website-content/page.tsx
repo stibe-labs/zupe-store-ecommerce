@@ -372,6 +372,19 @@ export default function WebsiteContentPage() {
     showToast("success", `Loaded preset subcategories for ${categoryForm.name || "category"}`);
   };
 
+  const broadcastCategoriesUpdate = (nextCategories: StoreCategory[]) => {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem("zupe_store_categories_cache_v3", JSON.stringify(nextCategories));
+    } catch (_) {}
+    window.dispatchEvent(
+      new CustomEvent("tj_categories_updated", { detail: { categories: nextCategories } })
+    );
+    window.dispatchEvent(
+      new CustomEvent("zupe_categories_updated", { detail: { categories: nextCategories } })
+    );
+  };
+
   const handleSaveCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!categoryForm.name.trim()) return;
@@ -395,14 +408,7 @@ export default function WebsiteContentPage() {
         if (data.success && data.categories) {
           setCategories(data.categories);
           setCategoryModalOpen(false);
-          if (typeof window !== "undefined") {
-            window.dispatchEvent(
-              new CustomEvent("tj_categories_updated", { detail: { categories: data.categories } })
-            );
-            window.dispatchEvent(
-              new CustomEvent("zupe_categories_updated", { detail: { categories: data.categories } })
-            );
-          }
+          broadcastCategoriesUpdate(data.categories);
           showToast(
             "success",
             applyShapeToAll
@@ -425,14 +431,7 @@ export default function WebsiteContentPage() {
         if (data.success && data.categories) {
           setCategories(data.categories);
           setCategoryModalOpen(false);
-          if (typeof window !== "undefined") {
-            window.dispatchEvent(
-              new CustomEvent("tj_categories_updated", { detail: { categories: data.categories } })
-            );
-            window.dispatchEvent(
-              new CustomEvent("zupe_categories_updated", { detail: { categories: data.categories } })
-            );
-          }
+          broadcastCategoriesUpdate(data.categories);
           showToast("success", `Category "${categoryForm.name}" created!`);
         } else {
           showToast("error", data.error || "Failed to create category");
@@ -458,6 +457,7 @@ export default function WebsiteContentPage() {
       const data = await res.json();
       if (data.success && data.categories) {
         setCategories(data.categories);
+        broadcastCategoriesUpdate(data.categories);
         showToast("success", "Visibility preference saved");
       }
     } catch (err: any) {
@@ -473,6 +473,7 @@ export default function WebsiteContentPage() {
       const data = await res.json();
       if (data.success && data.categories) {
         setCategories(data.categories);
+        broadcastCategoriesUpdate(data.categories);
         setDeleteConfirm(null);
         showToast("success", "Category deleted successfully");
       } else {
@@ -487,12 +488,16 @@ export default function WebsiteContentPage() {
     if (!confirm("Reset store categories to official default templates?")) return;
     setSaving(true);
     try {
-      await fetch("/api/content/categories", {
+      const res = await fetch("/api/content/categories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "reset_defaults" }),
       });
+      const data = await res.json();
       await fetchData();
+      if (data.success && Array.isArray(data.categories)) {
+        broadcastCategoriesUpdate(data.categories);
+      }
       showToast("success", "Categories reset to defaults");
     } catch (err: any) {
       showToast("error", "Reset failed");

@@ -58,65 +58,14 @@ import {
   HowToUseCardBorder,
   HowToUseCardShadow,
 } from "@/types/product";
-import { DEFAULT_PRODUCTS, getSubcategoriesForCategory } from "@/data/zupeProducts";
+import { DEFAULT_PRODUCTS, CATEGORY_SUBCATEGORIES_CONFIG, getSubcategoriesForCategory } from "@/data/zupeProducts";
 import { HowToUseSection } from "@/components/HowToUseSection";
 import { ProductVideo } from "@/lib/videoStore";
 
-// Exact Category & Subcategory taxonomy from official catalog structure
-const PRODUCT_CATEGORIES_DATA = [
-  {
-    main: "Tech & Gadgets",
-    subcategories: [
-      "Mobile & Charging",
-      "Smart Tech & Audio",
-      "Gaming",
-      "Computer & Accessories",
-    ],
-  },
-  {
-    main: "Home Essentials",
-    subcategories: [
-      "Kitchen & Dining",
-      "Cleaning & Organization",
-      "Home Comfort & Utility",
-    ],
-  },
-  {
-    main: "Personal Care",
-    subcategories: [
-      "Grooming & Care",
-      "Massage & Wellness",
-      "Women's Care",
-    ],
-  },
-  {
-    main: "Auto Essentials",
-    subcategories: [
-      "Car Care",
-      "Car Accessories",
-    ],
-  },
-  {
-    main: "Fitness & Wellness",
-    subcategories: [
-      "Fitness Accessories",
-      "Recovery & Wellness",
-    ],
-  },
-  {
-    main: "Kids & Fun",
-    subcategories: [
-      "Toys & Games",
-      "Fun & Entertainment",
-    ],
-  },
-  {
-    main: "Deals & Offers",
-    subcategories: [
-      "Curated sale products only",
-    ],
-  },
-] as const;
+const PRODUCT_CATEGORIES_DATA = CATEGORY_SUBCATEGORIES_CONFIG.map((g) => ({
+  main: g.mainCategory,
+  subcategories: g.subcategories,
+}));
 
 const FORM_TABS_LIST = [
   "basic",
@@ -191,7 +140,7 @@ export default function AdminProductsPage() {
   const [formName, setFormName] = useState("");
   const [formSubtitle, setFormSubtitle] = useState("");
   const [formSlug, setFormSlug] = useState("");
-  const [formCategory, setFormCategory] = useState("Home Essentials");
+  const [formCategory, setFormCategory] = useState("Smartphones");
   const [formSubcategory, setFormSubcategory] = useState("");
   const [formBadge, setFormBadge] = useState("");
   const [formTagline, setFormTagline] = useState("");
@@ -384,7 +333,11 @@ export default function AdminProductsPage() {
       .then((res) => res.json())
       .then((data) => {
         if (data.success && Array.isArray(data.categories)) {
-          setDynamicCategories(data.categories.filter((c: any) => c.active !== false));
+          setDynamicCategories(
+            data.categories.filter(
+              (c: any) => c.active !== false && c.id !== "all" && c.slug?.toLowerCase() !== "all"
+            )
+          );
         }
       })
       .catch((err) => console.warn("Failed to fetch dynamic categories in admin products:", err));
@@ -396,8 +349,8 @@ export default function AdminProductsPage() {
     setFormName("");
     setFormSubtitle("");
     setFormSlug("");
-    setFormCategory("Home & Living");
-    setFormSubcategory("Home Comfort & Utility");
+    setFormCategory("Smartphones");
+    setFormSubcategory("Flagships");
     setFormBadge("");
     setFormTagline("");
     setFormDescription("");
@@ -1993,20 +1946,17 @@ export default function AdminProductsPage() {
                         <option value="" disabled>
                           Select Category...
                         </option>
-                        {dynamicCategories.length > 0 && (
-                          <optgroup label="── Store Customizer Categories ──">
-                            {dynamicCategories.map((cat) => (
+                        {dynamicCategories.length > 0
+                          ? dynamicCategories.map((cat) => (
                               <option key={cat.id} value={cat.name}>
                                 {cat.name}
                               </option>
+                            ))
+                          : PRODUCT_CATEGORIES_DATA.map((group) => (
+                              <option key={group.main} value={group.main}>
+                                {group.main}
+                              </option>
                             ))}
-                          </optgroup>
-                        )}
-                        {PRODUCT_CATEGORIES_DATA.map((group) => (
-                          <option key={group.main} value={group.main}>
-                            {group.main}
-                          </option>
-                        ))}
                       </select>
                     </div>
 

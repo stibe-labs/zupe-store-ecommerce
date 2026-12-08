@@ -1251,14 +1251,14 @@ export const DEFAULT_PRODUCTS: Product[] = [
 
 export const PRODUCT_CATEGORIES = [
   "All Categories",
-  "Laptops",
+  "Computers & Laptops",
+  "Cameras & Video",
   "Tablets",
-  "Headphones & Earbuds",
   "Smartphones",
   "Smartwatches",
-  "Gaming & Accessories",
-  "Speakers",
-  "Smart Gadgets",
+  "Gaming",
+  "Audio & Headphones",
+  "Accessories",
 ];
 
 export interface SubcategoryGroup {
@@ -1268,16 +1268,16 @@ export interface SubcategoryGroup {
 
 export const CATEGORY_SUBCATEGORIES_CONFIG: SubcategoryGroup[] = [
   {
-    mainCategory: "Laptops",
+    mainCategory: "Computers & Laptops",
     subcategories: ["Ultraportables", "Gaming Laptops", "MacBooks", "2-in-1 Convertibles"],
+  },
+  {
+    mainCategory: "Cameras & Video",
+    subcategories: ["Mirrorless Cameras", "DSLR Cameras", "Action Cameras", "Drones & Gimbals"],
   },
   {
     mainCategory: "Tablets",
     subcategories: ["Pro Tablets", "iPads", "Android Tablets", "Stylus Accessories"],
-  },
-  {
-    mainCategory: "Headphones & Earbuds",
-    subcategories: ["True Wireless", "Over-Ear ANC", "Sports Earphones", "Gaming Headsets"],
   },
   {
     mainCategory: "Smartphones",
@@ -1288,31 +1288,47 @@ export const CATEGORY_SUBCATEGORIES_CONFIG: SubcategoryGroup[] = [
     subcategories: ["Fitness & Lifestyle", "Luxury Smartwatches", "GPS Running Watches", "Kids Watches"],
   },
   {
-    mainCategory: "Gaming & Accessories",
+    mainCategory: "Gaming",
     subcategories: ["Consoles", "Controllers", "Mechanical Keyboards", "Gaming Mice"],
   },
   {
-    mainCategory: "Speakers",
-    subcategories: ["Bluetooth Audio", "Soundbars", "Smart Home Speakers", "Party Speakers"],
+    mainCategory: "Audio & Headphones",
+    subcategories: ["True Wireless", "Over-Ear ANC", "Bluetooth Speakers", "Gaming Headsets"],
   },
   {
-    mainCategory: "Smart Gadgets",
+    mainCategory: "Accessories",
     subcategories: ["Power & Charging", "Smart Drones", "Smart Plugs", "Car Tech"],
   },
 ];
 
 export const CATEGORY_SUBCATEGORIES_MAP: Record<string, string[]> = {
+  "Computers & Laptops": ["Ultraportables", "Gaming Laptops", "MacBooks", "2-in-1 Convertibles"],
   "Laptops": ["Ultraportables", "Gaming Laptops", "MacBooks", "2-in-1 Convertibles"],
+  "Cameras & Video": ["Mirrorless Cameras", "DSLR Cameras", "Action Cameras", "Drones & Gimbals"],
+  "Cameras": ["Mirrorless Cameras", "DSLR Cameras", "Action Cameras", "Drones & Gimbals"],
   "Tablets": ["Pro Tablets", "iPads", "Android Tablets", "Stylus Accessories"],
-  "Headphones & Earbuds": ["True Wireless", "Over-Ear ANC", "Sports Earphones", "Gaming Headsets"],
+  "Headphones & Earbuds": ["True Wireless", "Over-Ear ANC", "Bluetooth Speakers", "Gaming Headsets"],
+  "Audio & Headphones": ["True Wireless", "Over-Ear ANC", "Bluetooth Speakers", "Gaming Headsets"],
   "Smartphones": ["Flagships", "Special Editions", "Foldables", "Budget Kings"],
   "Smartwatches": ["Fitness & Lifestyle", "Luxury Smartwatches", "GPS Running Watches", "Kids Watches"],
+  "Gaming": ["Consoles", "Controllers", "Mechanical Keyboards", "Gaming Mice"],
   "Gaming & Accessories": ["Consoles", "Controllers", "Mechanical Keyboards", "Gaming Mice"],
   "Speakers": ["Bluetooth Audio", "Soundbars", "Smart Home Speakers", "Party Speakers"],
+  "Accessories": ["Power & Charging", "Smart Drones", "Smart Plugs", "Car Tech"],
   "Smart Gadgets": ["Power & Charging", "Smart Drones", "Smart Plugs", "Car Tech"],
 };
 
 export function getSubcategoriesForCategory(categoryName: string, dynamicCategories?: any[]): string[] {
+  if (Array.isArray(dynamicCategories)) {
+    const match = dynamicCategories.find(
+      (c) =>
+        c?.name?.toLowerCase() === categoryName.toLowerCase() ||
+        c?.slug?.toLowerCase() === categoryName.toLowerCase()
+    );
+    if (Array.isArray(match?.subcategories) && match.subcategories.length > 0) {
+      return match.subcategories;
+    }
+  }
   if (CATEGORY_SUBCATEGORIES_MAP[categoryName]) {
     return CATEGORY_SUBCATEGORIES_MAP[categoryName];
   }
@@ -1324,23 +1340,56 @@ export function doesCategoryMatch(productCategory: string, selectedCategory: str
   const p = productCategory.toLowerCase().trim();
   const s = selectedCategory.toLowerCase().trim();
   if (p === s) return true;
-  // Audio & Sound aliases
-  if ((p.includes("audio") || p.includes("headphone") || p.includes("earbud") || p.includes("speaker")) &&
-      (s.includes("audio") || s.includes("headphone") || s.includes("earbud") || s.includes("speaker"))) {
+
+  // Match against dynamic store categories (name <-> slug aliases)
+  const candidates = [s];
+  if (Array.isArray(dynamicCategories)) {
+    const matchedCat = dynamicCategories.find(
+      (c) => c?.name?.toLowerCase().trim() === s || c?.slug?.toLowerCase().trim() === s
+    );
+    if (matchedCat) {
+      if (matchedCat.name) candidates.push(matchedCat.name.toLowerCase().trim());
+      if (matchedCat.slug) candidates.push(matchedCat.slug.toLowerCase().trim());
+    }
+  }
+  if (candidates.some((c) => p === c)) return true;
+
+  // Computers / Laptops aliases
+  if ((p.includes("laptop") || p.includes("computer") || p.includes("pc") || p.includes("macbook")) &&
+      candidates.some((c) => c.includes("laptop") || c.includes("computer") || c.includes("pc"))) {
     return true;
   }
-  // Computers / Laptops aliases
-  if ((p.includes("laptop") || p.includes("computer") || p.includes("pc")) &&
-      (s.includes("laptop") || s.includes("computer") || s.includes("pc"))) {
+  // Cameras & Video aliases
+  if ((p.includes("camera") || p.includes("video")) &&
+      candidates.some((c) => c.includes("camera") || c.includes("video"))) {
+    return true;
+  }
+  // Tablets aliases
+  if (p.includes("tablet") && candidates.some((c) => c.includes("tablet"))) {
+    return true;
+  }
+  // Smartphones aliases (excluding headphones/earphones)
+  if ((p.includes("smartphone") || (p.includes("phone") && !p.includes("headphone") && !p.includes("earphone"))) &&
+      candidates.some((c) => c.includes("smartphone") || (c.includes("phone") && !c.includes("headphone") && !c.includes("earphone")))) {
+    return true;
+  }
+  // Smartwatches aliases
+  if (p.includes("watch") && candidates.some((c) => c.includes("watch"))) {
     return true;
   }
   // Gaming gear aliases
-  if (p.includes("gaming") && s.includes("gaming")) {
+  if (p.includes("gaming") && candidates.some((c) => c.includes("gaming"))) {
     return true;
   }
-  // Accessories / Smart gadgets aliases
-  if ((p.includes("gadget") || p.includes("accessori")) &&
-      (s.includes("gadget") || s.includes("accessori"))) {
+  // Audio & Sound aliases
+  if ((p.includes("audio") || p.includes("headphone") || p.includes("earbud") || p.includes("speaker")) &&
+      candidates.some((c) => c.includes("audio") || c.includes("headphone") || c.includes("earbud") || c.includes("speaker"))) {
+    return true;
+  }
+  // Accessories / Smart gadgets aliases (do NOT confuse "Gaming & Accessories" with general "Accessories")
+  const pIsAccessory = !p.includes("gaming") && (p.includes("gadget") || p.includes("accessori"));
+  const sIsAccessory = candidates.some((c) => !c.includes("gaming") && (c.includes("gadget") || c.includes("accessori")));
+  if (pIsAccessory && sIsAccessory) {
     return true;
   }
   return false;

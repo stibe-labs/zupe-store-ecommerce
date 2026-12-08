@@ -35,6 +35,13 @@ import { useWishlist } from "@/context/WishlistContext";
 import { siteConfig } from "@/config/siteConfig";
 import { useRecentlyViewed, addRecentlyViewed } from "@/lib/recentlyViewed";
 import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
+import {
+  useSyncedStoreCategories,
+  renderIconOrCustom,
+  resolveCategoryHref,
+  resolveCategoryQueryValue,
+  isAllCategoryItem,
+} from "@/components/CategoryPills";
 
 export function Navbar() {
   const router = useRouter();
@@ -83,12 +90,23 @@ export function Navbar() {
     }
   };
 
+  const syncedCategories = useSyncedStoreCategories();
+  const navbarDepartments = React.useMemo(
+    () =>
+      syncedCategories.filter(
+        (c) => c.active !== false && c.showInNavbar !== false && !isAllCategoryItem(c)
+      ),
+    [syncedCategories]
+  );
+
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchInput.trim()) {
+      const matched = navbarDepartments.find((d) => d.name === searchCategory);
+      const queryVal = matched ? resolveCategoryQueryValue(matched) : searchCategory;
       const catParam =
         searchCategory !== "All Categories"
-          ? `&category=${encodeURIComponent(searchCategory)}`
+          ? `&category=${encodeURIComponent(queryVal)}`
           : "";
       router.push(`/products?search=${encodeURIComponent(searchInput.trim())}${catParam}`);
     } else {
@@ -96,27 +114,10 @@ export function Navbar() {
     }
   };
 
-  const departments = [
-    { name: "Computers & Laptops", href: "/products?category=Laptops", icon: Laptop },
-    { name: "Cameras & Video", href: "/products?category=Cameras", icon: Camera },
-    { name: "Tablets", href: "/products?category=Tablets", icon: Tablet },
-    { name: "Smartphones", href: "/products?category=Smartphones", icon: Smartphone },
-    { name: "Smartwatches", href: "/products?category=Smartwatches", icon: Watch },
-    { name: "Gaming", href: "/products?category=Gaming+%26+Accessories", icon: Gamepad2 },
-    { name: "Audio & Headphones", href: "/products?category=Headphones+%26+Earbuds", icon: Headphones },
-    { name: "Accessories", href: "/products?category=Smart+Gadgets", icon: Plug },
-  ];
-
-  const categoriesList = [
-    "All Categories",
-    "Smartphones",
-    "Laptops",
-    "Headphones & Earbuds",
-    "Smartwatches",
-    "Tablets",
-    "Gaming & Accessories",
-    "Speakers",
-  ];
+  const categoriesList = React.useMemo(
+    () => ["All Categories", ...navbarDepartments.map((d) => d.name)],
+    [navbarDepartments]
+  );
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white font-sans">
@@ -322,23 +323,27 @@ export function Navbar() {
                 <div className="px-4 py-2 border-b border-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   All Departments
                 </div>
-                {departments.map((dep) => {
-                  const Icon = dep.icon;
-                  return (
-                    <Link
-                      key={dep.name}
-                      href={dep.href}
-                      onClick={() => setDepartmentOpen(false)}
-                      className="flex items-center justify-between px-4 py-2 text-slate-700 hover:bg-[#CFEAF9]/50 hover:text-[#061B2B] text-xs font-semibold transition-colors"
-                    >
-                      <span className="flex items-center gap-3">
-                        <Icon className="w-4 h-4 text-[#27AAE1]" />
-                        <span>{dep.name}</span>
+                {navbarDepartments.map((dep) => (
+                  <Link
+                    key={dep.id || dep.name}
+                    href={resolveCategoryHref(dep)}
+                    onClick={() => setDepartmentOpen(false)}
+                    className="flex items-center justify-between px-4 py-2 text-slate-700 hover:bg-[#CFEAF9]/50 hover:text-[#061B2B] text-xs font-semibold transition-colors"
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className="w-4 h-4 flex items-center justify-center [&>svg]:w-4 [&>svg]:h-4 text-[#27AAE1]">
+                        {renderIconOrCustom({
+                          iconName: dep.icon,
+                          customIcon: dep.customIcon,
+                          iconSize: dep.iconSize || 85,
+                          fallbackName: dep.name,
+                        })}
                       </span>
-                      <ArrowRight className="w-3 h-3 text-slate-400" />
-                    </Link>
-                  );
-                })}
+                      <span>{dep.name}</span>
+                    </span>
+                    <ArrowRight className="w-3 h-3 text-slate-400" />
+                  </Link>
+                ))}
                 <div className="border-t border-slate-100 mt-2 pt-2 px-4 pb-1">
                   <Link
                     href="/products"
@@ -672,20 +677,24 @@ export function Navbar() {
                   Shop By Department
                 </p>
                 <div className="space-y-1">
-                  {departments.map((dep) => {
-                    const Icon = dep.icon;
-                    return (
-                      <Link
-                        key={dep.name}
-                        href={dep.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-[#CFEAF9]/40 hover:text-[#061B2B]"
-                      >
-                        <Icon className="w-4 h-4 text-[#27AAE1]" />
-                        <span>{dep.name}</span>
-                      </Link>
-                    );
-                  })}
+                  {navbarDepartments.map((dep) => (
+                    <Link
+                      key={dep.id || dep.name}
+                      href={resolveCategoryHref(dep)}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-[#CFEAF9]/40 hover:text-[#061B2B]"
+                    >
+                      <span className="w-4 h-4 flex items-center justify-center [&>svg]:w-4 [&>svg]:h-4 text-[#27AAE1]">
+                        {renderIconOrCustom({
+                          iconName: dep.icon,
+                          customIcon: dep.customIcon,
+                          iconSize: dep.iconSize || 85,
+                          fallbackName: dep.name,
+                        })}
+                      </span>
+                      <span>{dep.name}</span>
+                    </Link>
+                  ))}
                 </div>
               </div>
 
