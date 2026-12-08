@@ -284,7 +284,7 @@ export default function AboutPage() {
         {/* ========================================================
             1. HERO SECTION: BRAND INTRODUCTION
            ======================================================== */}
-        <section className="relative pt-6 sm:pt-10 pb-12 sm:pb-16 bg-gradient-to-b from-white via-[#F4F7FA] to-[#F4F7FA] border-b border-slate-200/80 overflow-hidden">
+        <section className="relative pt-5 sm:pt-8 pb-7 sm:pb-10 bg-gradient-to-b from-white via-[#F4F7FA] to-[#F4F7FA] border-b border-slate-200/80 overflow-hidden">
           {/* Subtle Ambient Background Gradients */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full pointer-events-none overflow-hidden opacity-70">
             <div className="absolute -top-32 left-1/4 w-96 h-96 rounded-full bg-[#CFEAF9]/70 blur-3xl" />
@@ -351,7 +351,7 @@ export default function AboutPage() {
         {/* ========================================================
             TRUST STRIP (Genuine, Warranty, Express, etc.)
            ======================================================== */}
-        <section className="py-3.5 sm:py-6 border-b border-slate-200/80 bg-white shadow-2xs overflow-hidden">
+        <section className="py-3 sm:py-4 border-b border-slate-200/80 bg-white shadow-2xs overflow-hidden">
           {/* Mobile: Compact 1-row continuous right-moving marquee */}
           <div className="md:hidden overflow-hidden">
             <div className="animate-marquee-right items-center">
@@ -404,7 +404,7 @@ export default function AboutPage() {
         {/* ========================================================
             2. COUNTED METRICS BANNER
            ======================================================== */}
-        <section className="py-8 sm:py-12 border-b border-slate-200/80 bg-white">
+        <section className="py-5 sm:py-8 border-b border-slate-200/80 bg-white">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
               {/* Stat 1 */}
@@ -457,8 +457,8 @@ export default function AboutPage() {
         {/* ========================================================
             3. CORE VALUE PILLARS
            ======================================================== */}
-        <section className="py-8 sm:py-10 lg:py-12 max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+        <section className="py-6 sm:py-8 max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#061B2B] bg-[#CFEAF9]/60 px-3 py-1 rounded-full border border-[#27AAE1]/30 inline-block mb-3">
               The Vittal Digital Guarantee
             </span>
@@ -561,9 +561,9 @@ export default function AboutPage() {
         {/* ========================================================
             4. HOW OUR DIRECT-TO-DOORSTEP PROCESS WORKS
            ======================================================== */}
-        <section className="py-8 sm:py-10 bg-white border-y border-slate-200/80">
+        <section className="py-6 sm:py-8 bg-white border-y border-slate-200/80">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
+            <div className="text-center max-w-2xl mx-auto mb-6 sm:mb-9">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#061B2B] bg-[#CFEAF9]/60 px-3 py-1 rounded-full border border-[#27AAE1]/30 inline-block mb-3">
                 Seamless Logistics Process
               </span>
@@ -620,9 +620,9 @@ export default function AboutPage() {
         {/* ========================================================
             5. VOICES OF TRUST: CAROUSEL TESTIMONIALS
            ======================================================== */}
-        <section className="py-14 sm:py-20 bg-gradient-to-b from-[#F4F7FA] to-white overflow-hidden border-b border-slate-200/80">
+        <section className="py-7 sm:py-10 bg-gradient-to-b from-[#F4F7FA] to-white overflow-hidden border-b border-slate-200/80">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <div className="text-center mb-10 max-w-xl mx-auto">
+            <div className="text-center mb-6 sm:mb-7 max-w-xl mx-auto">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CFEAF9]/60 border border-[#27AAE1]/30 text-[#061B2B] text-xs font-semibold uppercase tracking-wider mb-3">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#27AAE1]" />
                 <span>Verified Buyer Reviews</span>
@@ -758,7 +758,7 @@ export default function AboutPage() {
         {/* ========================================================
             6. FINAL CALL TO ACTION (CTA)
            ======================================================== */}
-        <section className="py-8 sm:py-10 max-w-5xl mx-auto px-4 sm:px-6">
+        <section className="py-6 sm:py-8 max-w-5xl mx-auto px-4 sm:px-6">
           <div className="rounded-3xl bg-[#061B2B] text-white p-8 sm:p-12 md:p-14 text-center relative overflow-hidden shadow-2xl">
             {/* Ambient Lighting Gradients */}
             <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-[#27AAE1]/25 blur-3xl pointer-events-none" />
