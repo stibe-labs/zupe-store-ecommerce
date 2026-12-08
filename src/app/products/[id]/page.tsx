@@ -141,8 +141,12 @@ export default function ProductDetailPage() {
   const { addToCart, openCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
 
-  // Initialize synchronously with exact matching product (zero delay / zero default to AirPods)
-  const [product, setProduct] = useState<Product>(() => resolveProduct(idOrSlug));
+  // Initialize synchronously with exact matching product (zero fake review flash before live API sync)
+  const [product, setProduct] = useState<Product>(() => ({
+    ...resolveProduct(idOrSlug),
+    rating: 0,
+    review_count: 0,
+  }));
   const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
   const [selectedColor, setSelectedColor] = useState<string>(() => {
     const p = resolveProduct(idOrSlug);
@@ -150,6 +154,8 @@ export default function ProductDetailPage() {
   });
   const [quantity, setQuantity] = useState<number>(1);
   const [activeSection, setActiveSection] = useState<string>("overview");
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [liveReviewStats, setLiveReviewStats] = useState<{ averageRating: number; totalReviews: number } | null>(null);
   const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false);
   const [pincode, setPincode] = useState<string>("680001");
   const [deliveryLocation, setDeliveryLocation] = useState<string>("Thrissur, Kerala - 680001");
@@ -288,6 +294,10 @@ export default function ProductDetailPage() {
   }, []);
 
   const activeProduct = product || DEFAULT_PRODUCTS[0];
+  const syncedReviewCount = liveReviewStats ? liveReviewStats.totalReviews : (activeProduct.review_count ?? 0);
+  const syncedRating = liveReviewStats
+    ? (liveReviewStats.totalReviews > 0 ? liveReviewStats.averageRating : 0)
+    : (syncedReviewCount > 0 ? (activeProduct.rating ?? 0) : 0);
 
   // -------------------------------------------------------------------------
   // Product Gallery (Dynamic per product)
@@ -968,9 +978,9 @@ export default function ProductDetailPage() {
                 aria-label="Scroll to reviews"
               >
                 <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-                <span>{activeProduct.rating || "4.6"}</span>
+                <span>{syncedReviewCount > 0 ? syncedRating.toFixed(1) : "0.0"}</span>
                 <span className="text-slate-500 font-normal">
-                  ({activeProduct.review_count?.toLocaleString() || "2,417"} Reviews)
+                  ({syncedReviewCount.toLocaleString()} {syncedReviewCount === 1 ? "Review" : "Reviews"})
                 </span>
               </button>
               <span className="text-slate-300">|</span>
@@ -1176,7 +1186,7 @@ export default function ProductDetailPage() {
                   : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/80"
               }`}
             >
-              Questions &amp; Answers (36)
+              Questions &amp; Answers
             </button>
             <button
               type="button"
@@ -1198,7 +1208,7 @@ export default function ProductDetailPage() {
                   : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/80"
               }`}
             >
-              Reviews ({activeProduct.review_count?.toLocaleString() || "2,417"})
+              Reviews ({syncedReviewCount.toLocaleString()})
             </button>
           </div>
         </div>
@@ -1319,50 +1329,53 @@ export default function ProductDetailPage() {
             <h3 className="text-lg sm:text-xl font-black text-slate-900">
               Frequently Asked Questions
             </h3>
-            <span className="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
-              36 Questions &amp; Answers
-            </span>
           </div>
           <div className="space-y-3">
-            <details className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 text-xs sm:text-sm group cursor-pointer" open>
-              <summary className="font-bold text-slate-900 list-none flex items-center justify-between">
-                <span>Is this 100% genuine sealed retail stock?</span>
-                <ChevronDown className="w-4 h-4 text-slate-500 group-open:rotate-180 transition-transform" />
-              </summary>
-              <p className="mt-2 text-slate-600 leading-relaxed font-normal">
-                Yes, absolutely. All our items come directly from authorized brand distribution channels and arrive 100% brand new, sealed in original manufacturer packaging with valid serial numbers.
-              </p>
-            </details>
-
-            <details className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 text-xs sm:text-sm group cursor-pointer">
-              <summary className="font-bold text-slate-900 list-none flex items-center justify-between">
-                <span>How does warranty service work across India?</span>
-                <ChevronDown className="w-4 h-4 text-slate-500 group-open:rotate-180 transition-transform" />
-              </summary>
-              <p className="mt-2 text-slate-600 leading-relaxed font-normal">
-                You receive 1-year comprehensive international coverage honored across India. Additionally, Vittal Digital provides direct customer concierge support via WhatsApp for any technical or service assistance.
-              </p>
-            </details>
-
-            <details className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 text-xs sm:text-sm group cursor-pointer">
-              <summary className="font-bold text-slate-900 list-none flex items-center justify-between">
-                <span>What is the delivery timeline to my address?</span>
-                <ChevronDown className="w-4 h-4 text-slate-500 group-open:rotate-180 transition-transform" />
-              </summary>
-              <p className="mt-2 text-slate-600 leading-relaxed font-normal">
-                Orders are dispatched within 24 hours via express insured air courier. Most major cities across India receive doorstep delivery within 5 to 7 business days with real-time tracking updates.
-              </p>
-            </details>
-
-            <details className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 text-xs sm:text-sm group cursor-pointer">
-              <summary className="font-bold text-slate-900 list-none flex items-center justify-between">
-                <span>What payment methods are supported?</span>
-                <ChevronDown className="w-4 h-4 text-slate-500 group-open:rotate-180 transition-transform" />
-              </summary>
-              <p className="mt-2 text-slate-600 leading-relaxed font-normal">
-                We support all major payment options: UPI (Instant 5% discount via Google Pay, PhonePe, Paytm), Credit &amp; Debit cards, Net Banking, and Fastrr 1-click secure checkout.
-              </p>
-            </details>
+            {[
+              {
+                q: "Is this 100% genuine sealed retail stock?",
+                a: "Yes, absolutely. All our items come directly from authorized brand distribution channels and arrive 100% brand new, sealed in original manufacturer packaging with valid serial numbers.",
+              },
+              {
+                q: "How does warranty service work across India?",
+                a: "You receive 1-year comprehensive international coverage honored across India. Additionally, Vittal Digital provides direct customer concierge support via WhatsApp for any technical or service assistance.",
+              },
+              {
+                q: "What is the delivery timeline to my address?",
+                a: "Orders are dispatched within 24 hours via express insured air courier. Most major cities across India receive doorstep delivery within 5 to 7 business days with real-time tracking updates.",
+              },
+              {
+                q: "What payment methods are supported?",
+                a: "We support all major payment options: UPI (Instant 5% discount via Google Pay, PhonePe, Paytm), Credit & Debit cards, Net Banking, and Fastrr 1-click secure checkout.",
+              },
+            ].map((item, idx) => {
+              const isOpen = openFaqIndex === idx;
+              return (
+                <div
+                  key={item.q}
+                  className="bg-slate-50 rounded-xl border border-slate-200/80 text-xs sm:text-sm overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    className="w-full p-4 font-bold text-slate-900 flex items-center justify-between gap-3 text-left cursor-pointer"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ${
+                        isOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-4 pb-4 -mt-1">
+                      <p className="text-slate-600 leading-relaxed font-normal">{item.a}</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
 
@@ -1425,8 +1438,10 @@ export default function ProductDetailPage() {
 
                     <div className="flex items-center gap-1 text-[11px] text-slate-500 mt-1">
                       <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-                      <span className="font-bold text-slate-800">{prod.rating || 4.6}</span>
-                      <span>({prod.review_count || 1200})</span>
+                      <span className="font-bold text-slate-800">
+                        {(prod.review_count ?? 0) > 0 ? Number(prod.rating || 0).toFixed(1) : "0.0"}
+                      </span>
+                      <span>({(prod.review_count ?? 0).toLocaleString()})</span>
                     </div>
 
                     <div className="flex items-baseline gap-1.5 mt-2">
@@ -1511,8 +1526,11 @@ export default function ProductDetailPage() {
           <ProductReviewsSection
             productId={activeProduct.id}
             productName={activeProduct.name}
-            fallbackRating={activeProduct.rating || 4.6}
-            fallbackReviewCount={activeProduct.review_count || 2417}
+            fallbackRating={activeProduct.rating ?? 0}
+            fallbackReviewCount={activeProduct.review_count ?? 0}
+            onStatsChange={(s) =>
+              setLiveReviewStats({ averageRating: s.averageRating, totalReviews: s.totalReviews })
+            }
           />
         </div>
       </main>

@@ -331,6 +331,8 @@ export async function addReview(newRev: {
         review.source,
       ]
     );
+    invalidateReviewStatsCache();
+    await syncProductReviewStatsInD1(review.productId);
   } catch (err) {
     console.warn("Failed to insert review into D1 product_reviews:", err);
   }
@@ -389,9 +391,24 @@ export async function bulkAddReviews(
  * Delete a review by ID
  */
 export async function deleteReview(reviewId: string): Promise<boolean> {
+  const existingMem = inMemoryReviews.find((r) => r.id === reviewId);
   inMemoryReviews = inMemoryReviews.filter((r) => r.id !== reviewId);
   try {
+    let targetPid = existingMem?.productId;
+    if (!targetPid) {
+      const rows = await executeD1Query<any>(
+        `SELECT product_id FROM product_reviews WHERE id = ? LIMIT 1`,
+        [reviewId]
+      );
+      if (rows && rows.length > 0) {
+        targetPid = String(rows[0].product_id || "");
+      }
+    }
     await executeD1Query(`DELETE FROM product_reviews WHERE id = ?`, [reviewId]);
+    invalidateReviewStatsCache();
+    if (targetPid) {
+      await syncProductReviewStatsInD1(targetPid);
+    }
     return true;
   } catch (err) {
     console.warn("Failed to delete review from D1:", err);
@@ -426,39 +443,55 @@ let reviewStatsCachedAt = 0;
 const REVIEW_STATS_TTL_MS = 60_000; // 60 seconds
 let cachedStatsMap: Map<string, { count: number; rating: number }> | null = null;
 
+export function invalidateReviewStatsCache(): void {
+  cachedStatsMap = null;
+  reviewStatsCachedAt = 0;
+}
+
+async function syncProductReviewStatsInD1(productId: string): Promise<void> {
+  const norm = (productId || "").toLowerCase().trim();
+  if (!norm) return;
+  try {
+    const rows = await executeD1Query<any>(
+      `SELECT COUNT(*) as c, AVG(rating) as avg_rating FROM product_reviews WHERE lower(trim(product_id)) = ?`,
+      [norm]
+    );
+    const count = rows && rows.length > 0 ? Number(rows[0].c) || 0 : 0;
+    const avg = count > 0 ? Number(Number(rows[0].avg_rating || 0).toFixed(1)) : 0;
+    await executeD1Query(
+      `UPDATE products SET rating = ?, review_count = ? WHERE lower(id) = ? OR lower(slug) = ?`,
+      [avg, count, norm, norm]
+    );
+  } catch (err) {
+    console.warn("Could not sync product review stats in D1:", err);
+  }
+}
+
 export async function getProductReviewStatsMap(): Promise<Map<string, { count: number; rating: number }>> {
   const now = Date.now();
   if (cachedStatsMap && now - reviewStatsCachedAt < REVIEW_STATS_TTL_MS) {
     return cachedStatsMap;
   }
 
-  const statsMap = new Map<string, { count: number; sum: number; rating: number }>();
+  const finalMap = new Map<string, { count: number; rating: number }>();
 
-  // 1. Accumulate from memory fallback
-  for (const r of inMemoryReviews) {
-    const key = r.productId.toLowerCase().trim();
-    const existing = statsMap.get(key) || { count: 0, sum: 0, rating: 5.0 };
-    existing.count += 1;
-    existing.sum += Number(r.rating) || 5;
-    existing.rating = Number((existing.sum / existing.count).toFixed(1));
-    statsMap.set(key, existing);
-  }
-
-  // 2. Query D1 for actual database stats
+  // 1. Query D1 for actual database stats (authoritative when D1 has reviews)
+  let usedD1 = false;
   try {
     const rows = await executeD1Query<any>(
-      `SELECT lower(product_id) as pid, COUNT(*) as c, AVG(rating) as avg_rating 
+      `SELECT lower(trim(product_id)) as pid, COUNT(*) as c, AVG(rating) as avg_rating 
        FROM product_reviews 
-       GROUP BY lower(product_id)`
+       GROUP BY lower(trim(product_id))`
     );
 
     if (rows && Array.isArray(rows) && rows.length > 0) {
+      usedD1 = true;
       for (const row of rows) {
         const key = String(row.pid || "").trim();
         const count = Number(row.c) || 0;
-        const avg = Number(Number(row.avg_rating || 5).toFixed(1));
+        const avg = Number(Number(row.avg_rating || 0).toFixed(1));
         if (key && count > 0) {
-          statsMap.set(key, { count, sum: count * avg, rating: avg });
+          finalMap.set(key, { count, rating: avg });
         }
       }
     }
@@ -466,10 +499,21 @@ export async function getProductReviewStatsMap(): Promise<Map<string, { count: n
     console.warn("Could not query review stats map from D1:", err);
   }
 
-  const finalMap = new Map<string, { count: number; rating: number }>();
-  statsMap.forEach((val, key) => {
-    finalMap.set(key, { count: val.count, rating: val.rating });
-  });
+  // 2. Fallback to in-memory store only if D1 had no reviews or failed
+  if (!usedD1) {
+    const statsMap = new Map<string, { count: number; sum: number; rating: number }>();
+    for (const r of inMemoryReviews) {
+      const key = r.productId.toLowerCase().trim();
+      const existing = statsMap.get(key) || { count: 0, sum: 0, rating: 0 };
+      existing.count += 1;
+      existing.sum += Number(r.rating) || 5;
+      existing.rating = Number((existing.sum / existing.count).toFixed(1));
+      statsMap.set(key, existing);
+    }
+    statsMap.forEach((val, key) => {
+      finalMap.set(key, { count: val.count, rating: val.rating });
+    });
+  }
 
   // Cache the result
   cachedStatsMap = finalMap;

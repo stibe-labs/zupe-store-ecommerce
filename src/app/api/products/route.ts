@@ -49,22 +49,19 @@ function formatDbProduct(p: any, reviewStatsMap?: Map<string, { count: number; r
   const mrpNum = Number(p.mrp ?? p.price);
   const costNum = Number(p.cost_price ?? defaultFound?.cost_price ?? Math.round(priceNum * 0.42));
 
-  // Determine real synced review stats
+  // Determine real synced review stats from product_reviews (source of truth)
   const pid = String(p.id || "").toLowerCase().trim();
   const pslug = String(p.slug || "").toLowerCase().trim();
-  const stats = reviewStatsMap?.get(pslug) || reviewStatsMap?.get(pid);
+  const normSlug = pslug.replace(/[\s_]+/g, "-");
+  const normId = pid.replace(/[\s_]+/g, "-");
+  const stats =
+    reviewStatsMap?.get(pslug) ||
+    reviewStatsMap?.get(pid) ||
+    reviewStatsMap?.get(normSlug) ||
+    reviewStatsMap?.get(normId);
 
-  let realRating = 5.0;
-  let realReviewCount = 0;
-
-  if (stats && stats.count > 0) {
-    realRating = stats.rating;
-    realReviewCount = stats.count;
-  } else if (p.rating !== undefined && Number(p.rating) > 0 && p.review_count !== undefined && Number(p.review_count) > 0) {
-    // If statsMap had nothing but product row explicitly has existing data
-    realRating = Number(p.rating);
-    realReviewCount = Number(p.review_count);
-  }
+  const realRating = stats && stats.count > 0 ? stats.rating : 0;
+  const realReviewCount = stats && stats.count > 0 ? stats.count : 0;
 
   const stockOverride = getMemoryStockOverride(p.id || "") || getMemoryStockOverride(p.slug || "");
   const d1Stock = p.stock_count !== undefined && p.stock_count !== null ? Number(p.stock_count) : null;

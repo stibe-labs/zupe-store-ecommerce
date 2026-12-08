@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
     const avgRating =
       totalReviews > 0
         ? (reviews.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / totalReviews).toFixed(1)
-        : "5.0";
+        : "0.0";
 
     const bySource = {
       storefront: reviews.filter((r) => !r.source || r.source === "storefront").length,

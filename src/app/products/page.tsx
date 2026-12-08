@@ -1086,10 +1086,10 @@ function ProductsContent() {
                           <div className="flex items-center gap-1 mb-1.5">
                             <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                             <span className="text-xs font-bold text-slate-800">
-                              {product.rating || 4.8}
+                              {(product.review_count ?? 0) > 0 ? Number(product.rating || 0).toFixed(1) : "0.0"}
                             </span>
                             <span className="text-[11px] text-slate-400">
-                              ({product.review_count || 120})
+                              ({(product.review_count ?? 0).toLocaleString()})
                             </span>
                           </div>
 

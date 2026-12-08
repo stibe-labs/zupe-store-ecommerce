@@ -1850,10 +1850,10 @@ export function VittalDigitalStorefront({
                     <div className="flex items-center gap-1 mb-1.5">
                       <Star className="w-3.5 h-3.5 fill-[#FFBE00] text-[#FFBE00]" />
                       <span className="text-xs font-bold text-slate-800">
-                        {prod.rating || 4.8}
+                        {(prod.review_count ?? 0) > 0 ? Number(prod.rating || 0).toFixed(1) : "0.0"}
                       </span>
                       <span className="text-[11px] text-slate-400">
-                        ({prod.review_count || 120})
+                        ({(prod.review_count ?? 0).toLocaleString()})
                       </span>
                     </div>
                     <Link href={`/products/${prod.id}`}>
