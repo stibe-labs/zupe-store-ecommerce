@@ -45,6 +45,8 @@ import {
   Watch,
   Smartphone,
   Laptop,
+  LocateFixed,
+  Loader2,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -153,6 +155,8 @@ export default function ProductDetailPage() {
   const [deliveryLocation, setDeliveryLocation] = useState<string>("Thrissur, Kerala - 680001");
   const [editingPincode, setEditingPincode] = useState<boolean>(false);
   const [tempPincode, setTempPincode] = useState<string>("680001");
+  const [pincodeLoading, setPincodeLoading] = useState<boolean>(false);
+  const [pincodeError, setPincodeError] = useState<string | null>(null);
   const [showToast, setShowToast] = useState<string | null>(null);
 
   const scrollToSection = (sectionId: string) => {
@@ -237,6 +241,51 @@ export default function ProductDetailPage() {
       return () => clearTimeout(timer);
     }
   }, [showToast]);
+
+  // Automatic delivery location detection on mount (saved localStorage -> Cloudflare geo)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const saved = localStorage.getItem("vittal_delivery_location");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.location) {
+          setDeliveryLocation(parsed.location);
+          if (parsed.pincode) {
+            setPincode(parsed.pincode);
+            setTempPincode(parsed.pincode);
+          }
+          return;
+        }
+      }
+    } catch (_) {}
+
+    fetch("/api/location/pincode?auto=1")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && data.location) {
+          setDeliveryLocation(data.location);
+          if (data.pincode) {
+            setPincode(data.pincode);
+            setTempPincode(data.pincode);
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // Dynamic express delivery date window (today + 5 days to today + 7 days)
+  const deliveryDateRange = useMemo(() => {
+    const now = new Date();
+    const addDays = (base: Date, days: number) => {
+      const d = new Date(base);
+      d.setDate(d.getDate() + days);
+      return d;
+    };
+    const fmt = (d: Date) =>
+      d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+    return `${fmt(addDays(now, 5))} – ${fmt(addDays(now, 7))}`;
+  }, []);
 
   const activeProduct = product || DEFAULT_PRODUCTS[0];
 
@@ -346,14 +395,113 @@ export default function ProductDetailPage() {
     }
   };
 
+  const lookupAndApplyPincode = async (cleanPin: string, closeEditor = true) => {
+    if (!/^\d{6}$/.test(cleanPin)) {
+      setPincodeError("Enter a valid 6-digit Indian pincode");
+      return;
+    }
+
+    setPincodeError(null);
+    setPincodeLoading(true);
+    try {
+      let locationStr = "";
+      const res = await fetch(`/api/location/pincode?pincode=${cleanPin}`);
+      const data = await res.json();
+      if (data?.success && data.location) {
+        locationStr = data.location;
+      } else {
+        // Fallback direct lookup in case worker request fails
+        const poRes = await fetch(`https://api.postalpincode.in/pincode/${cleanPin}`);
+        const poData = await poRes.json();
+        if (Array.isArray(poData) && poData[0]?.Status === "Success" && poData[0]?.PostOffice?.length > 0) {
+          const po = poData[0].PostOffice[0];
+          const city = (po.District || po.Block || po.Division || "").trim();
+          const st = (po.State || "").trim();
+          if (city && st) locationStr = `${city}, ${st} - ${cleanPin}`;
+          else if (city || st) locationStr = `${city || st} - ${cleanPin}`;
+        }
+      }
+
+      if (!locationStr) {
+        setPincodeError("Invalid or unserviceable pincode");
+        return;
+      }
+
+      setPincode(cleanPin);
+      setTempPincode(cleanPin);
+      setDeliveryLocation(locationStr);
+      try {
+        localStorage.setItem(
+          "vittal_delivery_location",
+          JSON.stringify({ pincode: cleanPin, location: locationStr })
+        );
+      } catch (_) {}
+      if (closeEditor) {
+        setEditingPincode(false);
+        setShowToast(`Delivery updated to ${locationStr}`);
+      }
+    } catch {
+      setPincodeError("Could not verify pincode. Please try again.");
+    } finally {
+      setPincodeLoading(false);
+    }
+  };
+
   const handlePincodeSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (tempPincode.trim().length === 6) {
-      setPincode(tempPincode);
-      setDeliveryLocation(`Pincode: ${tempPincode} (Verified)`);
-      setEditingPincode(false);
-      setShowToast("Delivery location updated!");
+    lookupAndApplyPincode(tempPincode.trim(), true);
+  };
+
+  const handleDetectLocation = () => {
+    if (typeof window === "undefined" || !navigator.geolocation) {
+      setPincodeError("Geolocation not supported. Enter 6-digit pincode.");
+      return;
     }
+    setPincodeError(null);
+    setPincodeLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const { latitude, longitude, accuracy } = pos.coords;
+          const res = await fetch(
+            `/api/location/reverse-geocode?lat=${latitude}&lng=${longitude}&accuracy=${accuracy}`
+          );
+          const data = await res.json();
+          if (data?.success && (data.city || data.state || data.pincode)) {
+            const loc =
+              data.city && data.state
+                ? `${data.city}, ${data.state}${data.pincode ? ` - ${data.pincode}` : ""}`
+                : data.pincode
+                ? `Pincode ${data.pincode}`
+                : data.formatted_address;
+            if (data.pincode) {
+              setPincode(data.pincode);
+              setTempPincode(data.pincode);
+            }
+            setDeliveryLocation(loc);
+            try {
+              localStorage.setItem(
+                "vittal_delivery_location",
+                JSON.stringify({ pincode: data.pincode || "", location: loc })
+              );
+            } catch (_) {}
+            setEditingPincode(false);
+            setShowToast(`Location detected: ${loc}`);
+          } else {
+            setPincodeError("Unable to detect location. Enter pincode manually.");
+          }
+        } catch {
+          setPincodeError("Location detection failed. Enter pincode manually.");
+        } finally {
+          setPincodeLoading(false);
+        }
+      },
+      () => {
+        setPincodeLoading(false);
+        setPincodeError("Location permission denied. Enter 6-digit pincode.");
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
   };
 
   const isFavorited = activeProduct ? isInWishlist(activeProduct.id) : false;
@@ -519,14 +667,21 @@ export default function ProductDetailPage() {
           </div>
           {editingPincode ? (
             <button
-              onClick={() => setEditingPincode(false)}
+              onClick={() => {
+                setEditingPincode(false);
+                setPincodeError(null);
+              }}
               className="text-slate-500 hover:text-slate-800 text-xs font-semibold cursor-pointer"
             >
               Cancel
             </button>
           ) : (
             <button
-              onClick={() => setEditingPincode(true)}
+              onClick={() => {
+                setTempPincode(pincode);
+                setPincodeError(null);
+                setEditingPincode(true);
+              }}
               className="text-[#061B2B] hover:underline font-bold text-xs cursor-pointer"
             >
               Change
@@ -535,22 +690,45 @@ export default function ProductDetailPage() {
         </div>
 
         {editingPincode ? (
-          <form onSubmit={handlePincodeSubmit} className="flex gap-2 mt-2">
-            <input
-              type="text"
-              value={tempPincode}
-              maxLength={6}
-              onChange={(e) => setTempPincode(e.target.value.replace(/\D/g, ""))}
-              className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-[#061B2B]"
-              placeholder="Enter 6-digit Pincode"
-            />
-            <button
-              type="submit"
-              className="bg-[#061B2B] text-white px-3 py-1.5 text-xs font-bold rounded-lg hover:bg-blue-900 shrink-0 cursor-pointer"
-            >
-              Apply
-            </button>
-          </form>
+          <div className="mt-2 space-y-1.5">
+            <form onSubmit={handlePincodeSubmit} className="flex gap-1.5">
+              <input
+                type="text"
+                inputMode="numeric"
+                value={tempPincode}
+                maxLength={6}
+                onChange={(e) => {
+                  const clean = e.target.value.replace(/\D/g, "").slice(0, 6);
+                  setTempPincode(clean);
+                  setPincodeError(null);
+                  if (clean.length === 6) {
+                    lookupAndApplyPincode(clean, true);
+                  }
+                }}
+                className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-[#061B2B]"
+                placeholder="Enter 6-digit Pincode"
+              />
+              <button
+                type="button"
+                onClick={handleDetectLocation}
+                disabled={pincodeLoading}
+                title="Detect current location"
+                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[#061B2B] text-xs font-bold shrink-0 cursor-pointer flex items-center gap-1 disabled:opacity-50"
+              >
+                <LocateFixed className="w-3.5 h-3.5 text-[#27AAE1]" />
+              </button>
+              <button
+                type="submit"
+                disabled={pincodeLoading || tempPincode.length !== 6}
+                className="bg-[#061B2B] text-white px-3 py-1.5 text-xs font-bold rounded-lg hover:bg-blue-900 shrink-0 cursor-pointer disabled:opacity-50 flex items-center gap-1"
+              >
+                {pincodeLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Apply"}
+              </button>
+            </form>
+            {pincodeError && (
+              <p className="text-[11px] font-medium text-rose-600">{pincodeError}</p>
+            )}
+          </div>
         ) : (
           <div className="text-sm font-black text-slate-900">{deliveryLocation}</div>
         )}
@@ -558,7 +736,7 @@ export default function ProductDetailPage() {
         <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 text-xs">
           <div className="flex items-center gap-1.5 text-slate-700">
             <Truck className="w-4 h-4 text-slate-400" />
-            <span>Delivery by <strong className="text-slate-900">Tue, 28 Oct – Wed, 29 Oct</strong></span>
+            <span>Delivery by <strong className="text-slate-900">{deliveryDateRange}</strong></span>
           </div>
           <span className="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
             Free
