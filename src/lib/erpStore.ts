@@ -95,6 +95,8 @@ export interface ERPOrder {
   rto_status: string;
   remittance_status: "Pending" | "Remitted" | "Settled" | "N/A";
   supplier_id?: string;
+  supplier_order_id?: string;
+  admin_note?: string;
   whatsapp_confirm_status?: string;
   whatsapp_confirm_token?: string;
   whatsapp_token_used?: boolean;
@@ -957,7 +959,9 @@ function matchesERPOrderFilters(
       o.customer_name.toLowerCase().includes(s) ||
       (o.customer_phone && o.customer_phone.toLowerCase().includes(s)) ||
       (o.guest_email && o.guest_email.toLowerCase().includes(s)) ||
-      (o.shiprocket_awb && o.shiprocket_awb.toLowerCase().includes(s));
+      (o.shiprocket_awb && o.shiprocket_awb.toLowerCase().includes(s)) ||
+      (o.supplier_order_id && o.supplier_order_id.toLowerCase().includes(s)) ||
+      (o.admin_note && o.admin_note.toLowerCase().includes(s));
     if (!matched) return false;
   }
 
@@ -1010,9 +1014,9 @@ export async function getERPOrders(filters?: {
       params.push(`%${filters.courier_partner.trim().toLowerCase()}%`);
     }
     if (filters?.search && filters.search.trim()) {
-      sql += " AND (id LIKE ? OR shopify_order_id LIKE ? OR customer_name LIKE ? OR shiprocket_awb LIKE ? OR customer_phone LIKE ? OR guest_email LIKE ?)";
+      sql += " AND (id LIKE ? OR shopify_order_id LIKE ? OR customer_name LIKE ? OR shiprocket_awb LIKE ? OR customer_phone LIKE ? OR guest_email LIKE ? OR supplier_order_id LIKE ? OR admin_note LIKE ?)";
       const term = `%${filters.search.trim()}%`;
-      params.push(term, term, term, term, term, term);
+      params.push(term, term, term, term, term, term, term, term);
     }
     sql += " ORDER BY created_at DESC";
 
@@ -1526,6 +1530,16 @@ export async function updateERPOrder(
       await executeD1Query(`ALTER TABLE orders ADD COLUMN sent_to_customer INTEGER DEFAULT 0`).catch(() => {});
       fieldsToUpdate.push("sent_to_customer = ?");
       values.push(updates.sent_to_customer ? 1 : 0);
+    }
+    if (updates.supplier_order_id !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN supplier_order_id TEXT`).catch(() => {});
+      fieldsToUpdate.push("supplier_order_id = ?");
+      values.push(updates.supplier_order_id);
+    }
+    if (updates.admin_note !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN admin_note TEXT`).catch(() => {});
+      fieldsToUpdate.push("admin_note = ?");
+      values.push(updates.admin_note);
     }
 
     if (fieldsToUpdate.length > 0) {

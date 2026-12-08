@@ -36,6 +36,8 @@ import {
   Lock,
   ShieldAlert,
   Copy,
+  Hash,
+  StickyNote,
 } from "lucide-react";
 import { ERPOrder } from "@/lib/erpStore";
 import { COURIER_PARTNERS } from "@/lib/couriers";
@@ -92,6 +94,8 @@ function AdminOrdersContent() {
   const [editAWB, setEditAWB] = useState<string>("");
   const [editPaymentStatus, setEditPaymentStatus] = useState<string>("Completed");
   const [editRemittance, setEditRemittance] = useState<string>("Pending");
+  const [editSupplierOrderId, setEditSupplierOrderId] = useState<string>("");
+  const [editAdminNote, setEditAdminNote] = useState<string>("");
   const [isSavingOrder, setIsSavingOrder] = useState<boolean>(false);
   const [isCreditingSupplier, setIsCreditingSupplier] = useState<boolean>(false);
   const [isPushingToShopify, setIsPushingToShopify] = useState<boolean>(false);
@@ -119,6 +123,15 @@ function AdminOrdersContent() {
   const [deleteWarningConfirmed, setDeleteWarningConfirmed] = useState(false);
   const [isDeletingOrder, setIsDeletingOrder] = useState(false);
   const [deleteOrderError, setDeleteOrderError] = useState<string | null>(null);
+
+  // Supplier Order ID & Admin Note Modal State
+  const [supplierOrderIdTarget, setSupplierOrderIdTarget] = useState<ERPOrder | null>(null);
+  const [supplierOrderIdInput, setSupplierOrderIdInput] = useState("");
+  const [isSavingSupplierOrderId, setIsSavingSupplierOrderId] = useState(false);
+
+  const [noteModalTarget, setNoteModalTarget] = useState<ERPOrder | null>(null);
+  const [noteModalInput, setNoteModalInput] = useState("");
+  const [isSavingNote, setIsSavingNote] = useState(false);
 
   // Manual Create Order Modal State
   const [createOrderModalOpen, setCreateOrderModalOpen] = useState(false);
@@ -449,6 +462,8 @@ function AdminOrdersContent() {
       setEditAWB(selectedOrder.shiprocket_awb || "");
       setEditPaymentStatus(selectedOrder.payment_status || "Pending");
       setEditRemittance(selectedOrder.remittance_status || "Pending");
+      setEditSupplierOrderId(selectedOrder.supplier_order_id || "");
+      setEditAdminNote(selectedOrder.admin_note || "");
       setOrderModalMsg(null);
 
       document.body.classList.add("modal-open");
@@ -479,6 +494,8 @@ function AdminOrdersContent() {
           shiprocket_awb: editAWB,
           payment_status: editPaymentStatus,
           remittance_status: editRemittance,
+          supplier_order_id: editSupplierOrderId.trim(),
+          admin_note: editAdminNote.trim(),
         }),
       });
       const data = await res.json();
@@ -837,6 +854,84 @@ function AdminOrdersContent() {
     }
   };
 
+  const handleSaveSupplierOrderId = async () => {
+    if (!supplierOrderIdTarget) return;
+    setIsSavingSupplierOrderId(true);
+    const cleaned = supplierOrderIdInput.trim();
+    try {
+      const res = await fetch("/api/admin/orders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          order_id: supplierOrderIdTarget.id,
+          supplier_order_id: cleaned,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to save Supplier Order ID");
+      }
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.id === supplierOrderIdTarget.id ? { ...o, supplier_order_id: cleaned } : o
+        )
+      );
+      if (selectedOrder && selectedOrder.id === supplierOrderIdTarget.id) {
+        setSelectedOrder((prev) => (prev ? { ...prev, supplier_order_id: cleaned } : null));
+        setEditSupplierOrderId(cleaned);
+      }
+      showToast(
+        "success",
+        cleaned
+          ? `Supplier Order ID "${cleaned}" saved for ${supplierOrderIdTarget.shopify_order_id || supplierOrderIdTarget.id}`
+          : `Supplier Order ID cleared for ${supplierOrderIdTarget.shopify_order_id || supplierOrderIdTarget.id}`
+      );
+      setSupplierOrderIdTarget(null);
+    } catch (err: any) {
+      showToast("error", err.message || "Failed to save Supplier Order ID");
+    } finally {
+      setIsSavingSupplierOrderId(false);
+    }
+  };
+
+  const handleSaveAdminNote = async () => {
+    if (!noteModalTarget) return;
+    setIsSavingNote(true);
+    const cleaned = noteModalInput.trim();
+    try {
+      const res = await fetch("/api/admin/orders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          order_id: noteModalTarget.id,
+          admin_note: cleaned,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to save order note");
+      }
+      setOrders((prev) =>
+        prev.map((o) => (o.id === noteModalTarget.id ? { ...o, admin_note: cleaned } : o))
+      );
+      if (selectedOrder && selectedOrder.id === noteModalTarget.id) {
+        setSelectedOrder((prev) => (prev ? { ...prev, admin_note: cleaned } : null));
+        setEditAdminNote(cleaned);
+      }
+      showToast(
+        "success",
+        cleaned
+          ? `Note saved for ${noteModalTarget.shopify_order_id || noteModalTarget.id}`
+          : `Note cleared for ${noteModalTarget.shopify_order_id || noteModalTarget.id}`
+      );
+      setNoteModalTarget(null);
+    } catch (err: any) {
+      showToast("error", err.message || "Failed to save order note");
+    } finally {
+      setIsSavingNote(false);
+    }
+  };
+
   const handleCreditToSupplier = async () => {
     if (!selectedOrder) return;
     setIsCreditingSupplier(true);
@@ -934,6 +1029,7 @@ function AdminOrdersContent() {
   const handleExportCSV = () => {
     const headers = [
       "Order ID",
+      "Supplier Order ID",
       "Date",
       "Customer",
       "Phone",
@@ -948,10 +1044,12 @@ function AdminOrdersContent() {
       "NDR Status",
       "RTO Status",
       "Remittance Status",
+      "Admin Note",
     ];
 
     const rows = orders.map((o) => [
       `"${o.shopify_order_id}"`,
+      `"${o.supplier_order_id || ""}"`,
       `"${o.created_at}"`,
       `"${o.customer_name}"`,
       `"${o.customer_phone || ""}"`,
@@ -966,6 +1064,7 @@ function AdminOrdersContent() {
       `"${o.ndr_status}"`,
       `"${o.rto_status}"`,
       `"${o.remittance_status}"`,
+      `"${(o.admin_note || "").replace(/"/g, '""')}"`,
     ]);
 
     const csvContent =
@@ -1118,7 +1217,7 @@ function AdminOrdersContent() {
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
-                placeholder="Search Order ID, Customer, AWB..."
+                placeholder="Search Order ID, Supplier ID, Customer, AWB..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-9 pr-8 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
@@ -1199,22 +1298,23 @@ function AdminOrdersContent() {
               <table className="w-full text-left text-xs text-slate-700">
                 <thead className="bg-slate-50 border-b border-slate-200/80 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                   <tr>
-                    <th className="py-2.5 px-2.5 sm:px-3">Shopify ID</th>
-                    <th className="py-2.5 px-2.5">Date</th>
-                    <th className="py-2.5 px-2.5">Customer</th>
-                    <th className="py-2.5 px-2.5">Payment</th>
-                    <th className="py-2.5 px-2.5">Selling Price</th>
-                    <th className="py-2.5 px-2.5">COGS & Ship</th>
-                    <th className="py-2.5 px-2.5">Courier & AWB</th>
-                    <th className="py-2.5 px-2.5">Delivery Status</th>
-                    <th className="py-2.5 px-2.5">Net Profit</th>
-                    <th className="py-2.5 px-2.5 text-center">Actions</th>
+                    <th className="py-2.5 px-2 sm:px-2.5">Shopify ID</th>
+                    <th className="py-2.5 px-2">Supplier ID</th>
+                    <th className="py-2.5 px-2">Date</th>
+                    <th className="py-2.5 px-2">Customer</th>
+                    <th className="py-2.5 px-2">Payment</th>
+                    <th className="py-2.5 px-2">Selling Price</th>
+                    <th className="py-2.5 px-2">COGS & Ship</th>
+                    <th className="py-2.5 px-2">Courier & AWB</th>
+                    <th className="py-2.5 px-2">Delivery Status</th>
+                    <th className="py-2.5 px-2">Net Profit</th>
+                    <th className="py-2.5 px-2 text-center">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">
                   {orders.length === 0 ? (
                     <tr>
-                      <td colSpan={10} className="py-12 text-center text-slate-500">
+                      <td colSpan={11} className="py-12 text-center text-slate-500">
                         <div className="flex flex-col items-center justify-center gap-2">
                           <AlertTriangle className="w-7 h-7 text-slate-300" />
                           <p className="font-semibold text-slate-800 text-sm">
@@ -1249,13 +1349,38 @@ function AdminOrdersContent() {
                   ) : (
                     orders.map((ord, idx) => (
                       <tr key={ord.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="py-2.5 px-2.5 sm:px-3 font-bold text-[#FF7A00] whitespace-nowrap">
+                        <td className="py-2.5 px-2 sm:px-2.5 font-bold text-[#FF7A00] whitespace-nowrap">
                           {ord.shopify_order_id}
                         </td>
-                        <td className="py-2.5 px-2.5 text-slate-500 whitespace-nowrap text-[11px]">
+                        <td className="py-2.5 px-2 whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSupplierOrderIdTarget(ord);
+                              setSupplierOrderIdInput(ord.supplier_order_id || "");
+                            }}
+                            className="text-left cursor-pointer group"
+                            title={
+                              ord.supplier_order_id
+                                ? `Supplier Order ID: ${ord.supplier_order_id} (Click to edit)`
+                                : "Click to set Supplier Order ID"
+                            }
+                          >
+                            {ord.supplier_order_id ? (
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-mono text-[10px] font-bold transition-colors">
+                                {ord.supplier_order_id}
+                              </span>
+                            ) : (
+                              <span className="text-[11px] text-slate-400 group-hover:text-indigo-600 transition-colors">
+                                —
+                              </span>
+                            )}
+                          </button>
+                        </td>
+                        <td className="py-2.5 px-2 text-slate-500 whitespace-nowrap text-[11px]">
                           {ord.created_at.split(/[T ]/)[0]}
                         </td>
-                        <td className="py-2.5 px-2.5 whitespace-nowrap">
+                        <td className="py-2.5 px-2 whitespace-nowrap">
                           <p className="font-semibold text-slate-900">{ord.customer_name}</p>
                           <a
                             href={`tel:${ord.customer_phone}`}
@@ -1284,7 +1409,7 @@ function AdminOrdersContent() {
                                   title="Click to view all purchased products, images & quantities"
                                 >
                                   <Package className="w-3.5 h-3.5 text-[#FF7A00] shrink-0 group-hover:scale-110 transition-transform" />
-                                  <span className="truncate max-w-[140px]">
+                                  <span className="truncate max-w-[130px]">
                                     {totalQty > 1 ? `${totalQty}× ` : ""}{firstName}
                                     {rawItems.length > 1 ? ` +${rawItems.length - 1} more` : ""}
                                   </span>
@@ -1307,7 +1432,7 @@ function AdminOrdersContent() {
                             );
                           })()}
                         </td>
-                        <td className="py-2.5 px-2.5 whitespace-nowrap">
+                        <td className="py-2.5 px-2 whitespace-nowrap">
                           <span
                             className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                               ord.payment_method === "COD" || (ord.payment_method && ord.payment_method.toLowerCase().includes("cash on delivery"))
@@ -1337,7 +1462,7 @@ function AdminOrdersContent() {
                             )}
                           </span>
                         </td>
-                        <td className="py-2.5 px-2.5 whitespace-nowrap">
+                        <td className="py-2.5 px-2 whitespace-nowrap">
                           <span className="font-bold text-slate-900">₹{formatINR(ord.total_amount)}</span>
                           {(() => {
                             const pm = (ord.payment_method || "").toLowerCase();
@@ -1352,7 +1477,7 @@ function AdminOrdersContent() {
                             );
                           })()}
                         </td>
-                        <td className="py-2.5 px-2.5 text-[11px] text-slate-500 whitespace-nowrap">
+                        <td className="py-2.5 px-2 text-[11px] text-slate-500 whitespace-nowrap">
                           <span>Cost: ₹{formatINR(ord.product_cost)}</span>
                           <span className="block text-[11px] text-slate-400">
                             {Boolean(
@@ -1364,7 +1489,7 @@ function AdminOrdersContent() {
                               : "Ship: Pending"}
                           </span>
                         </td>
-                        <td className="py-2.5 px-2.5 whitespace-nowrap">
+                        <td className="py-2.5 px-2 whitespace-nowrap">
                           {ord.whatsapp_confirm_status === "pending_whatsapp" ? (
                             <div>
                               <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/80">
@@ -1383,7 +1508,7 @@ function AdminOrdersContent() {
                             </>
                           )}
                         </td>
-                        <td className="py-2.5 px-2.5 whitespace-nowrap">
+                        <td className="py-2.5 px-2 whitespace-nowrap">
                           {ord.whatsapp_confirm_status === "pending_whatsapp" ? (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
                               <Clock className="w-3.5 h-3.5 text-amber-600" /> Awaiting WA
@@ -1443,8 +1568,22 @@ function AdminOrdersContent() {
                               ✓ Sent to Customer
                             </span>
                           )}
+                          {ord.admin_note && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setNoteModalTarget(ord);
+                                setNoteModalInput(ord.admin_note || "");
+                              }}
+                              title={ord.admin_note}
+                              className="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/90 text-[9.5px] font-semibold max-w-[130px] cursor-pointer transition-colors"
+                            >
+                              <StickyNote className="w-2.5 h-2.5 text-amber-600 shrink-0" />
+                              <span className="truncate">{ord.admin_note}</span>
+                            </button>
+                          )}
                         </td>
-                        <td className="py-2.5 px-2.5 whitespace-nowrap">
+                        <td className="py-2.5 px-2 whitespace-nowrap">
                           {(() => {
                             const isCancelled =
                               ord.delivery_status === "Cancelled" ||
@@ -1462,7 +1601,7 @@ function AdminOrdersContent() {
                             );
                           })()}
                         </td>
-                        <td className="py-2.5 px-2.5 text-center whitespace-nowrap">
+                        <td className="py-2.5 px-2 text-center whitespace-nowrap">
                           <div className="relative inline-block text-left order-action-menu-container">
                             <button
                               type="button"
@@ -1657,6 +1796,44 @@ function AdminOrdersContent() {
                                       <p className="text-[10px] text-slate-400 font-normal">Internal admin marker</p>
                                     </div>
                                   </label>
+
+                                  {/* Supplier Order ID */}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenMenuOrderId(null);
+                                      setSupplierOrderIdTarget(ord);
+                                      setSupplierOrderIdInput(ord.supplier_order_id || "");
+                                    }}
+                                    className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+                                  >
+                                    <Hash className="w-4 h-4 text-indigo-600 shrink-0" />
+                                    <div className="min-w-0">
+                                      <p className="font-bold text-slate-800">Supplier Order ID</p>
+                                      <p className="text-[10px] text-slate-400 font-normal truncate max-w-[155px]">
+                                        {ord.supplier_order_id ? `ID: ${ord.supplier_order_id}` : "Set supplier order ID"}
+                                      </p>
+                                    </div>
+                                  </button>
+
+                                  {/* Admin Note */}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenMenuOrderId(null);
+                                      setNoteModalTarget(ord);
+                                      setNoteModalInput(ord.admin_note || "");
+                                    }}
+                                    className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-700 flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+                                  >
+                                    <StickyNote className="w-4 h-4 text-amber-600 shrink-0" />
+                                    <div className="min-w-0">
+                                      <p className="font-bold text-slate-800">Note</p>
+                                      <p className="text-[10px] text-slate-400 font-normal truncate max-w-[155px]">
+                                        {ord.admin_note ? ord.admin_note : "Add note about this order"}
+                                      </p>
+                                    </div>
+                                  </button>
 
                                   <div className="my-1 border-t border-slate-100" />
 
@@ -2457,6 +2634,32 @@ function AdminOrdersContent() {
                       <option value="Refunded">Refunded (Razorpay / Instant)</option>
                       <option value="Failed">Failed</option>
                     </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      Supplier Order ID
+                    </label>
+                    <input
+                      type="text"
+                      value={editSupplierOrderId}
+                      onChange={(e) => setEditSupplierOrderId(e.target.value)}
+                      placeholder="e.g. SUP-98421"
+                      className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      Admin Note
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={editAdminNote}
+                      onChange={(e) => setEditAdminNote(e.target.value)}
+                      placeholder="Add any internal note about this order..."
+                      className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] resize-none"
+                    />
                   </div>
                 </div>
 
@@ -3687,6 +3890,212 @@ function AdminOrdersContent() {
                   <span>Tick the box above to reveal delete button</span>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Supplier Order ID Modal */}
+      {supplierOrderIdTarget && (
+        <div
+          className="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isSavingSupplierOrderId) {
+              setSupplierOrderIdTarget(null);
+            }
+          }}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-4 bg-indigo-50/70 border-b border-indigo-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                  <Hash className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-sm">Supplier Order ID</h3>
+                  <p className="text-[11px] text-slate-500">
+                    Order {supplierOrderIdTarget.shopify_order_id || supplierOrderIdTarget.id} · {supplierOrderIdTarget.customer_name}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSupplierOrderIdTarget(null)}
+                disabled={isSavingSupplierOrderId}
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-white transition-colors"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Supplier Order ID
+                </label>
+                <input
+                  type="text"
+                  autoFocus
+                  value={supplierOrderIdInput}
+                  onChange={(e) => setSupplierOrderIdInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !isSavingSupplierOrderId) {
+                      handleSaveSupplierOrderId();
+                    }
+                  }}
+                  placeholder="Enter supplier order ID (e.g. SUP-10428)"
+                  className="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+                />
+                <p className="text-[11px] text-slate-400 mt-1.5">
+                  Shown in the Supplier ID column so admins can quickly track this order with the supplier.
+                </p>
+              </div>
+            </div>
+
+            <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+              {supplierOrderIdTarget.supplier_order_id ? (
+                <button
+                  type="button"
+                  onClick={() => setSupplierOrderIdInput("")}
+                  disabled={isSavingSupplierOrderId}
+                  className="text-xs font-semibold text-rose-600 hover:text-rose-700 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                >
+                  Clear ID
+                </button>
+              ) : (
+                <div />
+              )}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSupplierOrderIdTarget(null)}
+                  disabled={isSavingSupplierOrderId}
+                  className="px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl font-semibold text-xs transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveSupplierOrderId}
+                  disabled={isSavingSupplierOrderId}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs shadow-sm transition-all cursor-pointer disabled:opacity-50"
+                >
+                  {isSavingSupplierOrderId ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Save Supplier ID</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Order Admin Note Modal */}
+      {noteModalTarget && (
+        <div
+          className="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isSavingNote) {
+              setNoteModalTarget(null);
+            }
+          }}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-150"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-4 bg-amber-50/80 border-b border-amber-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <StickyNote className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-sm">Order Note</h3>
+                  <p className="text-[11px] text-slate-500">
+                    Order {noteModalTarget.shopify_order_id || noteModalTarget.id} · {noteModalTarget.customer_name}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setNoteModalTarget(null)}
+                disabled={isSavingNote}
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-white transition-colors"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Admin Note
+                </label>
+                <textarea
+                  rows={4}
+                  autoFocus
+                  value={noteModalInput}
+                  onChange={(e) => setNoteModalInput(e.target.value)}
+                  placeholder="Write any internal note about this order (customer request, supplier follow-up, courier issue, etc.)..."
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 resize-y"
+                />
+              </div>
+            </div>
+
+            <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+              {noteModalTarget.admin_note ? (
+                <button
+                  type="button"
+                  onClick={() => setNoteModalInput("")}
+                  disabled={isSavingNote}
+                  className="text-xs font-semibold text-rose-600 hover:text-rose-700 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                >
+                  Clear Note
+                </button>
+              ) : (
+                <div />
+              )}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNoteModalTarget(null)}
+                  disabled={isSavingNote}
+                  className="px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl font-semibold text-xs transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveAdminNote}
+                  disabled={isSavingNote}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white rounded-xl font-bold text-xs shadow-sm transition-all cursor-pointer disabled:opacity-50"
+                >
+                  {isSavingNote ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Save Note</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>
