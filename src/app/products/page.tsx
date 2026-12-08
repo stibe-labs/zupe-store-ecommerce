@@ -250,14 +250,14 @@ function ProductsContent() {
       {/* ===================================================================== */}
       {/* HERO BANNER: Royal Navy with Radiant Studio Glow                       */}
       {/* ===================================================================== */}
-      <div className="pt-28 sm:pt-32 pb-8 sm:pb-12 bg-gradient-to-r from-[#061B2B] via-[#0F172A] to-[#061B2B] text-white border-b border-slate-800 relative overflow-hidden">
+      <div className="pt-5 sm:pt-7 pb-6 sm:pb-8 bg-gradient-to-r from-[#061B2B] via-[#0F172A] to-[#061B2B] text-white border-b border-slate-800 relative overflow-hidden">
         {/* Subtle Ambient Radial Glow */}
         <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-96 h-96 bg-[#27AAE1]/15 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Breadcrumb */}
-          <div className="flex items-center gap-2 text-xs text-slate-400 mb-3">
+          <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
             <Link href="/" className="hover:text-white transition-colors font-medium">
               Home
             </Link>
@@ -267,10 +267,6 @@ function ProductsContent() {
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-200 text-xs font-bold uppercase tracking-wider mb-2">
-                <Sparkles className="w-3.5 h-3.5 text-[#5CC9FF]" />
-                <span>100% Genuine • 1-Year Pan-India Warranty</span>
-              </div>
               <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
                 Explore All Products
               </h1>
