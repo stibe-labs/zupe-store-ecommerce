@@ -43,7 +43,7 @@ import { DEFAULT_PRODUCTS, doesCategoryMatch } from "@/data/zupeProducts";
 import { addRecentlyViewed } from "@/lib/recentlyViewed";
 import { Product } from "@/types/product";
 import { useCart } from "@/context/CartContext";
-import { getClientProducts } from "@/lib/productsClientCache";
+import { getClientProducts, getCachedClientProductsSync } from "@/lib/productsClientCache";
 import { useWishlist } from "@/context/WishlistContext";
 import { launchFastrrCheckout } from "@/lib/fastrrClient";
 import {
@@ -298,7 +298,8 @@ function ProductsContent() {
   const initialCat = searchParams.get("category") || "All";
   const initialSearch = searchParams.get("search") || searchParams.get("q") || "";
 
-  const [products, setProducts] = useState<Product[]>(DEFAULT_PRODUCTS);
+  const [products, setProducts] = useState<Product[]>(() => getCachedClientProductsSync() || []);
+  const [catalogLoading, setCatalogLoading] = useState<boolean>(() => !getCachedClientProductsSync());
   const storeCategories = useSyncedStoreCategories();
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCat);
   const [searchQuery, setSearchQuery] = useState(initialSearch);
@@ -317,17 +318,27 @@ function ProductsContent() {
 
   // Fetch updated catalog on mount
   useEffect(() => {
+    let active = true;
     async function loadCatalog() {
       try {
         const productsList = await getClientProducts();
+        if (!active) return;
         if (Array.isArray(productsList) && productsList.length > 0) {
           setProducts(productsList);
+        } else {
+          setProducts(DEFAULT_PRODUCTS);
         }
       } catch (err) {
         console.warn("Could not fetch fresh catalog:", err);
+        if (active) setProducts(DEFAULT_PRODUCTS);
+      } finally {
+        if (active) setCatalogLoading(false);
       }
     }
     loadCatalog();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const exploreCategories = useMemo(() => {
@@ -722,11 +733,17 @@ function ProductsContent() {
         {/* Controls Bar: Result Count & Sort Options */}
         <div className="flex items-center justify-between gap-3 mb-4">
           <div className="text-xs sm:text-sm font-bold text-slate-600">
-            Showing <span className="text-slate-900 font-black">{filteredProducts.length}</span> {filteredProducts.length === 1 ? "device" : "devices"}
-            {selectedCategory !== "All" && (
-              <span className="ml-1 text-slate-500 font-medium">
-                in &ldquo;{exploreCategories.find((c) => isCategorySelected(c))?.name || selectedCategory}&rdquo;
-              </span>
+            {catalogLoading ? (
+              <span className="text-slate-500">Loading devices...</span>
+            ) : (
+              <>
+                Showing <span className="text-slate-900 font-black">{filteredProducts.length}</span> {filteredProducts.length === 1 ? "device" : "devices"}
+                {selectedCategory !== "All" && (
+                  <span className="ml-1 text-slate-500 font-medium">
+                    in &ldquo;{exploreCategories.find((c) => isCategorySelected(c))?.name || selectedCategory}&rdquo;
+                  </span>
+                )}
+              </>
             )}
           </div>
 
@@ -788,11 +805,11 @@ function ProductsContent() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] xl:grid-cols-[260px_1fr] gap-6 items-start">
           {/* ================================================================= */}
           {/* DESKTOP SIDEBAR FILTERS (Category-Aware)                          */}
           {/* ================================================================= */}
-          <aside className="hidden lg:block lg:col-span-1 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs sticky top-24 space-y-5">
+          <aside className="hidden lg:block bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs sticky top-24 space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <span className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-blue-600" />
@@ -963,11 +980,34 @@ function ProductsContent() {
           </aside>
 
           {/* ================================================================= */}
-          {/* PRODUCT CARDS GRID                                                */}
+          {/* PRODUCT CARDS GRID (4 per row on desktop, consistent card sizing) */}
           {/* ================================================================= */}
-          <main className="lg:col-span-3">
-            {filteredProducts.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs">
+          <main className="min-w-0">
+            {catalogLoading ? (
+              <div
+                key="loading-grid"
+                className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 items-start"
+              >
+                {[1, 2, 3, 4].map((idx) => (
+                  <div
+                    key={idx}
+                    className="w-full bg-white rounded-2xl border border-slate-200/90 overflow-hidden animate-pulse"
+                  >
+                    <div className="aspect-square bg-slate-100" />
+                    <div className="p-4 space-y-2.5">
+                      <div className="h-3 w-16 bg-slate-100 rounded" />
+                      <div className="h-4 w-full bg-slate-100 rounded" />
+                      <div className="h-5 w-20 bg-slate-100 rounded" />
+                      <div className="h-8 w-full bg-slate-100 rounded-xl" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : filteredProducts.length === 0 ? (
+              <div
+                key="empty-state"
+                className="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs"
+              >
                 <div className="w-16 h-16 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center mb-4 text-slate-400">
                   <Search className="w-8 h-8" />
                 </div>
@@ -985,7 +1025,10 @@ function ProductsContent() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-3 gap-4 sm:gap-5 items-start">
+              <div
+                key="products-grid"
+                className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 items-start"
+              >
                 {filteredProducts.map((product) => {
                   const wishlisted = isInWishlist(product.id);
                   const discount =
@@ -994,11 +1037,9 @@ function ProductsContent() {
                       : 0;
 
                   return (
-                    <motion.div
+                    <div
                       key={product.id}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="w-full max-w-[380px] bg-white rounded-2xl border border-slate-200/90 overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col justify-between group relative"
+                      className="w-full bg-white rounded-2xl border border-slate-200/90 overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col justify-between group relative"
                     >
                       {/* Product Image Frame */}
                       <div className="relative aspect-square bg-slate-50/80 p-3 flex items-center justify-center">
@@ -1088,7 +1129,7 @@ function ProductsContent() {
                           </div>
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   );
                 })}
               </div>

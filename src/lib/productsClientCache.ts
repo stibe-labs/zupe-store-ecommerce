@@ -4,6 +4,10 @@ import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
 let cachedProducts: Product[] | null = null;
 let pendingProductsPromise: Promise<Product[]> | null = null;
 
+export function getCachedClientProductsSync(): Product[] | null {
+  return cachedProducts && cachedProducts.length > 0 ? cachedProducts : null;
+}
+
 let cachedShowcase: any = null;
 let pendingShowcasePromise: Promise<any> | null = null;
 
