@@ -37,7 +37,7 @@ interface AdminHeaderProps {
 
 interface AdminAlert {
   id: string;
-  type: "order" | "whatsapp" | "ndr" | "rto" | "stock" | "cart";
+  type: "order" | "whatsapp" | "ndr" | "pickup" | "rto" | "stock" | "cart" | "wallet" | "wa_billing";
   title: string;
   description: string;
   time: string;
@@ -282,6 +282,19 @@ export default function AdminHeader({
           }
           const active = data.alerts.filter((a: AdminAlert) => !dismissedIds.includes(a.id));
           setAlerts(active);
+
+          // Trigger immediate desktop notification when Meta WhatsApp Billing or Shiprocket Wallet alert activates
+          active.forEach((a: AdminAlert) => {
+            if (a.type === "wa_billing" || a.type === "wallet") {
+              try {
+                const key = `vittal_notified_sys_alert_${a.id}`;
+                if (!sessionStorage.getItem(key)) {
+                  sessionStorage.setItem(key, "1");
+                  triggerBrowserNotification(a.title, a.description, a.href);
+                }
+              } catch {}
+            }
+          });
         }
       }
     } catch (err) {
@@ -304,7 +317,9 @@ export default function AdminHeader({
   }, [isRefreshing]);
 
   const handleClearAllAlerts = () => {
-    const ids = alerts.map((a) => a.id);
+    const clearable = alerts.filter((a) => a.type !== "wallet" && a.type !== "wa_billing");
+    const persistent = alerts.filter((a) => a.type === "wallet" || a.type === "wa_billing");
+    const ids = clearable.map((a) => a.id);
     let dismissedIds: string[] = [];
     try {
       dismissedIds = JSON.parse(localStorage.getItem("admin_dismissed_alerts") || "[]");
@@ -313,7 +328,7 @@ export default function AdminHeader({
     }
     const merged = Array.from(new Set([...dismissedIds, ...ids]));
     localStorage.setItem("admin_dismissed_alerts", JSON.stringify(merged));
-    setAlerts([]);
+    setAlerts(persistent);
   };
 
   const renderAlertIcon = (iconType: string) => {

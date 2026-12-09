@@ -4,6 +4,7 @@
 
 import { normalizePhoneNumber, getEffectiveWhatsAppCredentials } from "@/lib/whatsappOtp";
 import { siteConfig } from "@/config/siteConfig";
+import { reportWhatsAppApiResult } from "@/lib/whatsappBillingMonitor";
 
 const DEFAULT_WA_TOKEN = process.env.WHATSAPP_TOKEN || "";
 const DEFAULT_WA_PHONE_ID = process.env.WHATSAPP_PHONE_NUMBER_ID || "";
@@ -279,6 +280,7 @@ async function sendPreConfirmViaTemplate(
         });
 
         const data = (await res.json()) as any;
+        await reportWhatsAppApiResult({ resOk: res.ok, data, context: tplName });
         if (res.ok && data.messages?.length > 0) {
           console.log(`✅ [WA Pre-Confirm] Official template '${tplName}' delivered to Meta queue for ${to}, messageId: ${data.messages[0].id}`);
           return true;
@@ -534,6 +536,7 @@ async function sendViaCodV2Template(
       body: JSON.stringify(payload),
     });
     const data = (await res.json()) as any;
+    await reportWhatsAppApiResult({ resOk: res.ok, data, context: "zupe_order_cod_v2" });
     if (res.ok && data.messages?.length > 0) {
       console.log(`✅ [WA Order Confirm] Utility template 'zupe_order_cod_v2' with Pay Online and Track buttons dispatched to ${to}`);
       return true;
@@ -621,6 +624,7 @@ async function sendViaConfirmedUtilityTemplate(
             signal: AbortSignal.timeout(5000),
           });
           const data = (await res.json()) as any;
+          await reportWhatsAppApiResult({ resOk: res.ok, data, context: TEMPLATE_UPDATE });
           if (res.ok && data.messages?.length > 0) {
             console.log(`✅ [WA Order Confirm] Utility template '${TEMPLATE_UPDATE}' (${langCode}) sent to ${to}`);
             return true;
@@ -722,6 +726,7 @@ async function sendViaTemplate(
         });
 
         const data = (await res.json()) as any;
+        await reportWhatsAppApiResult({ resOk: res.ok, data, context: templateName });
         if (res.ok && data.messages?.length > 0) {
           console.log(`✅ [WA Order Confirm] Template '${templateName}' sent to ${to}`);
           return true;
@@ -757,6 +762,7 @@ async function sendWhatsAppTextMessage(
       signal: AbortSignal.timeout(5000),
     });
     const data = (await res.json()) as any;
+    await reportWhatsAppApiResult({ resOk: res.ok, data, context: "direct_text" });
     if (res.ok && data.messages?.length > 0) {
       console.log("[WA Order Confirm] Text fallback sent to", to);
       return true;
@@ -870,6 +876,7 @@ export async function sendOrderCancellationRefundWhatsApp(
         });
 
         const data = (await res.json()) as any;
+        await reportWhatsAppApiResult({ resOk: res.ok, data, context: tplName });
         if (res.ok && data.messages?.length > 0) {
           console.log(`✅ [WA Cancel] Official template '${tplName}' dispatched for order ${orderId} to ${digits}`);
           return true;
@@ -1052,6 +1059,7 @@ export async function sendAbandonedCartWhatsApp(
         });
 
         const data = (await res.json()) as any;
+        await reportWhatsAppApiResult({ resOk: res.ok, data, context: tName });
         if (res.ok && data.messages?.length > 0) {
           console.log(`✅ [WA Abandoned Cart] Official template '${tName}' dispatched to ${digits}`);
           return true;

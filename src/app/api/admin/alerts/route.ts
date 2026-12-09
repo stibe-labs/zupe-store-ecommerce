@@ -8,13 +8,14 @@ import {
   parseOrderTimestampMs,
 } from "@/lib/erpStore";
 import { getShiprocketWalletBalance } from "@/lib/shiprocketService";
+import { checkWhatsAppHealthLive, type WhatsAppHealthStatus } from "@/lib/whatsappBillingMonitor";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export interface ERPAlertItem {
   id: string;
-  type: "order" | "whatsapp" | "ndr" | "pickup" | "rto" | "stock" | "cart" | "wallet";
+  type: "order" | "whatsapp" | "ndr" | "pickup" | "rto" | "stock" | "cart" | "wallet" | "wa_billing";
   title: string;
   description: string;
   time: string;
@@ -48,15 +49,50 @@ export async function GET(req: NextRequest) {
     const alerts: ERPAlertItem[] = [];
 
     // 1. Fetch live orders from ERP Store / D1 (capped to last 30 days)
-    const [orders, settings, walletRes] = await Promise.all([
+    const [orders, settings, walletRes, waHealth] = await Promise.all([
       getERPOrders(),
       getSettings(),
       getShiprocketWalletBalance().catch(() => ({ success: false, balance: null as number | null })),
+      checkWhatsAppHealthLive().catch(
+        (): WhatsAppHealthStatus => ({
+          hasIssue: false,
+          issueType: null,
+          title: null,
+          description: null,
+        })
+      ),
     ]);
 
     const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
 
-    // 1A. Shiprocket Wallet Low Balance Alert
+    // 1A. Meta WhatsApp Template / Payment / Billing Issue Alert
+    if (waHealth?.hasIssue) {
+      const badgeLabel =
+        waHealth.issueType === "payment"
+          ? "WA Payment"
+          : waHealth.issueType === "template_paused"
+          ? "Template Paused"
+          : waHealth.issueType === "token_expired"
+          ? "Token Expired"
+          : "WA Blocked";
+      alerts.push({
+        id: `wa-billing-${waHealth.issueType || "issue"}`,
+        type: "wa_billing",
+        title: waHealth.title || "Meta WhatsApp Payment / Template Issue",
+        description:
+          waHealth.description ||
+          "Meta WhatsApp template sending is blocked or paused due to billing/payment status. Check Meta Business Billing immediately.",
+        time: "Live WA Check",
+        timestamp: waHealth.detectedAt ? new Date(waHealth.detectedAt).getTime() : Date.now(),
+        href: "/admin/crm",
+        badge: badgeLabel,
+        iconType: "AlertTriangle",
+        iconColor: "bg-rose-100 text-rose-700",
+        priority: "high",
+      });
+    }
+
+    // 1B. Shiprocket Wallet Low Balance Alert
     const walletThreshold = Number(settings?.charges?.shiprocketWalletLowThreshold ?? 500);
     let shiprocketWallet: { balance: number | null; threshold: number; isLow: boolean } = {
       balance: walletRes?.balance ?? null,
@@ -292,6 +328,7 @@ export async function GET(req: NextRequest) {
       success: true,
       alerts,
       shiprocketWallet,
+      whatsappHealth: waHealth,
       count: alerts.length,
       highPriorityCount: alerts.filter((a) => a.priority === "high").length,
     });

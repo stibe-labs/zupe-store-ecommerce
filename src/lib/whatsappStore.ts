@@ -800,6 +800,10 @@ export async function sendMetaCloudApiMessage(
     });
 
     const data = await res.json();
+    try {
+      const { reportWhatsAppApiResult } = await import("@/lib/whatsappBillingMonitor");
+      await reportWhatsAppApiResult({ resOk: res.ok, data, context: "whatsapp_desk_reply" });
+    } catch {}
     if (res.ok) {
       return { success: true, data };
     }

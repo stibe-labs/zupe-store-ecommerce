@@ -1,6 +1,7 @@
 // WhatsApp Cloud API OTP Service for Zupe Store
 // Edge & Node.js compatible (Cloudflare Workers, Next.js)
 import { siteConfig } from "@/config/siteConfig";
+import { reportWhatsAppApiResult } from "@/lib/whatsappBillingMonitor";
 
 export interface WhatsAppOTPResult {
   success: boolean;
@@ -286,6 +287,11 @@ export async function sendWhatsAppOTP(rawPhone: string): Promise<WhatsAppOTPResu
           });
 
           const templateData = (await templateRes.json()) as any;
+          await reportWhatsAppApiResult({
+            resOk: templateRes.ok,
+            data: templateData,
+            context: templateName,
+          });
 
           if (templateRes.ok && templateData.messages && templateData.messages.length > 0) {
             console.log(`✅ [WhatsApp OTP] Template '${templateName}' (${lang}) accepted by Meta.`);
@@ -339,6 +345,7 @@ export async function sendWhatsAppOTP(rawPhone: string): Promise<WhatsAppOTPResu
     });
 
     const data = (await response.json()) as any;
+    await reportWhatsAppApiResult({ resOk: response.ok, data, context: "otp_text" });
 
     if (response.ok && data.messages && data.messages.length > 0) {
       const messageId = data.messages[0].id;

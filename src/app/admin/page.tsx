@@ -222,6 +222,12 @@ export default function AdminDashboardPage() {
     threshold: number;
     isLow: boolean;
   } | null>(null);
+  const [whatsappHealth, setWhatsappHealth] = useState<{
+    hasIssue: boolean;
+    issueType: string | null;
+    title: string | null;
+    description: string | null;
+  } | null>(null);
 
   const loadDashboardData = async () => {
     setIsRefreshing(true);
@@ -240,6 +246,9 @@ export default function AdminDashboardPage() {
       const alertsData = alertsRes ? await alertsRes.json().catch(() => null) : null;
       if (alertsData?.shiprocketWallet) {
         setShiprocketWallet(alertsData.shiprocketWallet);
+      }
+      if (alertsData?.whatsappHealth) {
+        setWhatsappHealth(alertsData.whatsappHealth);
       }
 
       if (statsData.success && statsData.kpis) {
@@ -351,6 +360,25 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
+              {whatsappHealth?.hasIssue && (
+                <Link
+                  href="/admin/crm"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold rounded-xl transition-all shadow-sm"
+                  title={whatsappHealth.description || "Meta WhatsApp billing or template alert"}
+                >
+                  <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
+                  <span>
+                    {whatsappHealth.issueType === "payment"
+                      ? "WA Payment Issue"
+                      : whatsappHealth.issueType === "template_paused"
+                      ? "WA Template Paused"
+                      : whatsappHealth.issueType === "token_expired"
+                      ? "WA Token Expired"
+                      : "WA Billing Blocked"}
+                  </span>
+                </Link>
+              )}
+
               {shiprocketWallet?.isLow && typeof shiprocketWallet.balance === "number" && (
                 <Link
                   href="/admin/shipments"
