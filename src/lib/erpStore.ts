@@ -55,6 +55,8 @@ export interface ExpenseRecord {
   vendor?: string;
   reference_no?: string;
   notes?: string;
+  product_id?: string;
+  product_name?: string;
   created_by?: string;
   created_at?: string;
 }
@@ -190,9 +192,13 @@ async function ensureERPTables(): Promise<void> {
       vendor TEXT,
       reference_no TEXT,
       notes TEXT,
+      product_id TEXT,
+      product_name TEXT,
       created_by TEXT,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )`).catch(() => {});
+    await executeD1Query(`ALTER TABLE expenses ADD COLUMN product_id TEXT`).catch(() => {});
+    await executeD1Query(`ALTER TABLE expenses ADD COLUMN product_name TEXT`).catch(() => {});
     await executeD1Query(`CREATE TABLE IF NOT EXISTS remittances (
       id TEXT PRIMARY KEY,
       crn_id TEXT UNIQUE NOT NULL,
@@ -799,7 +805,10 @@ export async function addExpense(payload: {
   vendor?: string;
   reference_no?: string;
   notes?: string;
+  product_id?: string;
+  product_name?: string;
 }): Promise<ExpenseRecord> {
+  await ensureERPTables();
   const newExp: ExpenseRecord = {
     id: `exp-${Date.now()}`,
     category: payload.category,
@@ -808,6 +817,8 @@ export async function addExpense(payload: {
     vendor: payload.vendor || "",
     reference_no: payload.reference_no || "",
     notes: payload.notes || "",
+    product_id: payload.product_id || undefined,
+    product_name: payload.product_name || undefined,
     created_by: "Admin",
     created_at: new Date().toISOString(),
   };
@@ -816,8 +827,8 @@ export async function addExpense(payload: {
 
   try {
     await executeD1Query(
-      `INSERT INTO expenses (id, category, amount, date, vendor, reference_no, notes, created_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO expenses (id, category, amount, date, vendor, reference_no, notes, product_id, product_name, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         newExp.id,
         newExp.category,
@@ -826,6 +837,8 @@ export async function addExpense(payload: {
         newExp.vendor,
         newExp.reference_no,
         newExp.notes,
+        newExp.product_id || null,
+        newExp.product_name || null,
         newExp.created_by,
       ]
     );
@@ -2282,6 +2295,71 @@ export async function getDashboardKPIs(
     }
   }
 
+  // Per-Product breakdown (top 6 by revenue) for Dashboard "By Product" toggle
+  const productChartMap = new Map<
+    string,
+    { label: string; sales: number; netProfit: number; orders: number }
+  >();
+  const productAdSpendMap = new Map<string, number>();
+  for (const exp of expenses) {
+    if (exp.category === "Meta Ads" && (exp.product_name || exp.product_id)) {
+      const k = (exp.product_name || exp.product_id || "").toLowerCase().trim();
+      if (k) productAdSpendMap.set(k, (productAdSpendMap.get(k) || 0) + (Number(exp.amount) || 0));
+    }
+  }
+
+  for (const ord of orders) {
+    if (isOrderCancelled(ord)) continue;
+    const delivered = isOrderDelivered(ord);
+    const rto = isOrderRTO(ord);
+    const items =
+      ord.items && ord.items.length > 0
+        ? ord.items
+        : [{ product_name: "Store Product", quantity: 1, unit_price: ord.total_amount }];
+    const orderTotal = items.reduce(
+      (s: number, it: any) => s + (Number(it.unit_price) || 0) * (it.quantity || 1),
+      0
+    );
+    const orderCogs = Number(ord.product_cost) || 0;
+    const orderShip = Number(ord.shipping_cost) || 0;
+    const orderRto = Number(ord.rto_shipping_charge) || 0;
+    const orderFees =
+      (Number(ord.extra_cost) || 0) + (Number(ord.gateway_fee) || 0) + (Number(ord.gateway_tax) || 0);
+
+    for (const it of items) {
+      const pName = it.product_name || (it as any).name || "Product";
+      const k = pName.toLowerCase().trim();
+      const qty = Number(it.quantity) || 1;
+      const itemRev = (Number(it.unit_price) || 0) * qty;
+      const share = orderTotal > 0 ? itemRev / orderTotal : 1 / items.length;
+      if (!productChartMap.has(k)) {
+        const directAds = productAdSpendMap.get(k) || 0;
+        productChartMap.set(k, {
+          label: pName.length > 16 ? pName.slice(0, 15) + "…" : pName,
+          sales: 0,
+          netProfit: -Math.round(directAds),
+          orders: 0,
+        });
+      }
+      const entry = productChartMap.get(k)!;
+      entry.orders += qty;
+      if (delivered) {
+        entry.sales += Math.round(itemRev);
+        entry.netProfit += Math.round(itemRev - (orderCogs + orderShip + orderFees) * share);
+      } else if (rto) {
+        entry.netProfit -= Math.round((orderShip + orderRto + orderFees) * share);
+      }
+    }
+  }
+
+  const productChartData = Array.from(productChartMap.values())
+    .sort((a, b) => b.sales - a.sales)
+    .slice(0, 6)
+    .map((p) => ({
+      ...p,
+      margin: p.sales > 0 ? Number(((p.netProfit / p.sales) * 100).toFixed(1)) : 0,
+    }));
+
   return {
     totalOrders,
     confirmedOrders,
@@ -2309,6 +2387,7 @@ export async function getDashboardKPIs(
     prepaidSettled,
     codRemitted,
     chartData: chartPoints,
+    productChartData,
   };
 }
 

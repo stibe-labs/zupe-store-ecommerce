@@ -28,18 +28,91 @@ export async function GET(req: NextRequest) {
 
     const rows = (await executeD1Query<any>(query, params)) || [];
 
-    const parsed = rows.map((r: any) => {
+    const normalizeUtcIso = (val?: string): string => {
+      if (!val) return new Date().toISOString();
+      let s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/.test(s)) s = s.replace(" ", "T") + "Z";
+      else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(s)) s = s + "Z";
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? String(val) : d.toISOString();
+    };
+
+    const DUMMY_PHONES = new Set(["9800000000", "0000000000", "1234567890", "9999999999", "9876543210"]);
+    const isTestCart = (r: any) => {
+      const name = String(r.customer_name || "").toLowerCase();
+      const email = String(r.customer_email || "").toLowerCase();
+      const digits = String(r.customer_phone || "").replace(/\D/g, "").slice(-10);
+      if (DUMMY_PHONES.has(digits)) return true;
+      if (/\b(test|dummy|demo|sample)\b/.test(name)) return true;
+      if (email.includes("example.com") || email.startsWith("test@")) return true;
+      return false;
+    };
+
+    // Fetch active non-cancelled orders to reconcile abandoned carts accurately
+    const activeOrdersByPhone = new Map<string, { id: string; createdMs: number }>();
+    try {
+      const ordRows = await executeD1Query<{ id: string; customer_phone?: string; created_at?: string }>(
+        `SELECT id, customer_phone, created_at FROM orders WHERE status != 'Cancelled' AND delivery_status != 'Cancelled'`
+      );
+      if (ordRows) {
+        for (const o of ordRows) {
+          const p10 = String(o.customer_phone || "").replace(/\D/g, "").slice(-10);
+          if (!p10 || DUMMY_PHONES.has(p10)) continue;
+          const ms = new Date(normalizeUtcIso(o.created_at)).getTime();
+          const prev = activeOrdersByPhone.get(p10);
+          if (!prev || ms > prev.createdMs) {
+            activeOrdersByPhone.set(p10, { id: o.id, createdMs: ms });
+          }
+        }
+      }
+    } catch {}
+
+    const seenAbandonedPhones = new Set<string>();
+    const parsed: any[] = [];
+
+    for (const r of rows) {
+      if (isTestCart(r)) continue;
       let items = r.items;
       if (typeof items === "string") {
         try { items = JSON.parse(items); } catch { items = []; }
       }
-      return {
+      const p10 = String(r.customer_phone || "").replace(/\D/g, "").slice(-10);
+      const createdAtIso = normalizeUtcIso(r.created_at);
+      const updatedAtIso = normalizeUtcIso(r.updated_at || r.created_at);
+      const cartMs = new Date(createdAtIso).getTime();
+
+      let currentStatus = r.status;
+      let recoveredOrderId = r.recovered_order_id;
+      const matchingOrd = p10 ? activeOrdersByPhone.get(p10) : undefined;
+      if (currentStatus === "abandoned" && matchingOrd && matchingOrd.createdMs >= cartMs - 5 * 60 * 1000) {
+        currentStatus = "recovered";
+        recoveredOrderId = matchingOrd.id;
+        executeD1Query(
+          `UPDATE abandoned_checkouts SET status = 'recovered', recovered_order_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+          [matchingOrd.id, r.id]
+        ).catch(() => {});
+      }
+
+      if (status !== "all" && currentStatus !== status) continue;
+
+      // Deduplicate active abandoned rows per normalized phone (keep newest, since sorted DESC)
+      if (currentStatus === "abandoned" && p10) {
+        if (seenAbandonedPhones.has(p10)) continue;
+        seenAbandonedPhones.add(p10);
+      }
+
+      parsed.push({
         ...r,
+        status: currentStatus,
+        recovered_order_id: recoveredOrderId,
+        created_at: createdAtIso,
+        updated_at: updatedAtIso,
+        last_whatsapp_sent_at: r.last_whatsapp_sent_at ? normalizeUtcIso(r.last_whatsapp_sent_at) : undefined,
         items: Array.isArray(items) ? items : [],
         total_amount: Number(r.total_amount) || 0,
         recovery_url: siteConfig.getRecoveryUrl(r.recovery_token),
-      };
-    });
+      });
+    }
 
     // Summary stats
     const totalCount = parsed.length;
@@ -87,22 +160,26 @@ export async function POST(req: NextRequest) {
       for (const row of rows) {
         // Skip if message was sent in the last 1 hour
         if (row.last_whatsapp_sent_at) {
-          const diffMs = Date.now() - new Date(row.last_whatsapp_sent_at).getTime();
+          let s = String(row.last_whatsapp_sent_at).trim();
+          if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/.test(s)) s = s.replace(" ", "T") + "Z";
+          const diffMs = Date.now() - new Date(s).getTime();
           if (diffMs < 60 * 60 * 1000) continue;
         }
 
-        // Strict Order Protection: Check if customer already placed an order
+        // Strict Order Protection: Check if customer already placed an order (normalized 10-digit match)
         const rawPhone = (row.customer_phone || "").replace(/\D/g, "");
         const phone10 = rawPhone.length > 10 ? rawPhone.slice(-10) : rawPhone;
-        const phone91 = `91${phone10}`;
         try {
-          const existingOrders = await executeD1Query<any>(
-            `SELECT id FROM orders 
-             WHERE (customer_phone = ? OR customer_phone = ? OR customer_phone = ?) 
-               AND status != 'Cancelled' 
-             LIMIT 1`,
-            [phone10, phone91, row.customer_phone]
-          );
+          const existingOrders = phone10
+            ? await executeD1Query<any>(
+                `SELECT id FROM orders 
+                 WHERE REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '+', ''), '-', ''), '(', '') LIKE ? 
+                   AND status != 'Cancelled' 
+                   AND delivery_status != 'Cancelled'
+                 LIMIT 1`,
+                [`%${phone10}`]
+              )
+            : [];
 
           if (existingOrders && existingOrders.length > 0) {
             await executeD1Query(
@@ -171,16 +248,18 @@ export async function POST(req: NextRequest) {
     // Check if this customer already completed an order
     const rawPhone = (row.customer_phone || "").replace(/\D/g, "");
     const phone10 = rawPhone.length > 10 ? rawPhone.slice(-10) : rawPhone;
-    const phone91 = `91${phone10}`;
     try {
-      const existingOrders = await executeD1Query<any>(
-        `SELECT id FROM orders 
-         WHERE (customer_phone = ? OR customer_phone = ? OR customer_phone = ?) 
-           AND status != 'Cancelled' 
-         ORDER BY created_at DESC 
-         LIMIT 1`,
-        [phone10, phone91, row.customer_phone]
-      );
+      const existingOrders = phone10
+        ? await executeD1Query<any>(
+            `SELECT id FROM orders 
+             WHERE REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '+', ''), '-', ''), '(', '') LIKE ? 
+               AND status != 'Cancelled' 
+               AND delivery_status != 'Cancelled'
+             ORDER BY created_at DESC 
+             LIMIT 1`,
+            [`%${phone10}`]
+          )
+        : [];
 
       if (existingOrders && existingOrders.length > 0) {
         await executeD1Query(

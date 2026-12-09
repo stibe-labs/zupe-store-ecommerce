@@ -40,6 +40,8 @@ export default function AdminExpensesPage() {
   const [vendor, setVendor] = useState("");
   const [referenceNo, setReferenceNo] = useState("");
   const [notes, setNotes] = useState("");
+  const [selectedProductId, setSelectedProductId] = useState("");
+  const [catalogProducts, setCatalogProducts] = useState<Array<{ id: string; name: string }>>([]);
   const [submitting, setSubmitting] = useState(false);
 
   // Delete Expense Confirmation Modal
@@ -73,6 +75,17 @@ export default function AdminExpensesPage() {
     fetchExpenses();
   }, [categoryFilter]);
 
+  useEffect(() => {
+    fetch("/api/products")
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d?.products)) {
+          setCatalogProducts(d.products.map((p: any) => ({ id: p.id, name: p.name })));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   // Lock background scroll when modals are open
   useEffect(() => {
     if (showAddModal || Boolean(expenseToDelete)) {
@@ -104,6 +117,9 @@ export default function AdminExpensesPage() {
           vendor: vendor.trim(),
           reference_no: referenceNo.trim(),
           notes: notes.trim(),
+          product_id: selectedProductId || undefined,
+          product_name:
+            catalogProducts.find((p) => p.id === selectedProductId)?.name || undefined,
         }),
       });
       const data = await res.json();
@@ -113,6 +129,7 @@ export default function AdminExpensesPage() {
         setVendor("");
         setReferenceNo("");
         setNotes("");
+        setSelectedProductId("");
         fetchExpenses();
       }
     } catch (err) {
@@ -371,7 +388,12 @@ export default function AdminExpensesPage() {
                           {exp.reference_no || "-"}
                         </td>
                         <td className="py-3.5 px-4 text-slate-600 max-w-xs truncate">
-                          {exp.notes || "-"}
+                          <div>{exp.notes || "-"}</div>
+                          {exp.product_name && (
+                            <span className="inline-block mt-0.5 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">
+                              Product: {exp.product_name}
+                            </span>
+                          )}
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap text-slate-400">
                           {exp.created_by || "Admin"}
@@ -431,6 +453,26 @@ export default function AdminExpensesPage() {
                   <option value="RTO charges">RTO charges (Cash Flow Only)</option>
                 </select>
               </div>
+
+              {category === "Meta Ads" && (
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Linked Product (Optional — for Per-Product Ad Spend)
+                  </label>
+                  <select
+                    value={selectedProductId}
+                    onChange={(e) => setSelectedProductId(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                  >
+                    <option value="">All Products / Brand-Wide Campaign</option>
+                    {catalogProducts.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-3">
                 <div>

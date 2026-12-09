@@ -730,7 +730,7 @@ export default function WebsiteContentPage() {
               <Tag className="w-4 h-4" />
               <span>Store Categories</span>
               <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-600 font-extrabold">
-                {categories.length}
+                {loading ? "…" : categories.length}
               </span>
             </button>
 
@@ -758,7 +758,7 @@ export default function WebsiteContentPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">
-                    Store Categories ({categories.filter((c) => c.active !== false).length} Active)
+                    Store Categories ({loading ? "Loading…" : `${categories.filter((c) => c.active !== false).length} Active`})
                   </h2>
                   <p className="text-xs text-slate-500">
                     Updates here sync across Navbar, Home Category Pills, Search modal, and Product add/edit dropdowns.

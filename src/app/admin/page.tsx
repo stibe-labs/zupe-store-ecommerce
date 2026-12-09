@@ -165,7 +165,7 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
-  const [chartViewMode, setChartViewMode] = useState<"dual" | "margin">("dual");
+  const [chartViewMode, setChartViewMode] = useState<"dual" | "margin" | "product">("dual");
   const [hoveredPoint, setHoveredPoint] = useState<ChartPoint | null>(null);
 
   const [kpis, setKpis] = useState<{
@@ -190,6 +190,7 @@ export default function AdminDashboardPage() {
     pendingCODRemittance: number;
     totalRTOBalance: number;
     chartData?: ChartPoint[];
+    productChartData?: ChartPoint[];
   }>({
     totalOrders: 0,
     confirmedOrders: 0,
@@ -295,7 +296,11 @@ export default function AdminDashboardPage() {
 
   // Derive points for chart from live stats API
   const chartPoints: ChartPoint[] =
-    kpis.chartData && kpis.chartData.length > 0
+    chartViewMode === "product"
+      ? kpis.productChartData && kpis.productChartData.length > 0
+        ? kpis.productChartData
+        : [{ label: "No Product Sales", sales: 0, netProfit: 0, orders: 0, margin: 0 }]
+      : kpis.chartData && kpis.chartData.length > 0
       ? kpis.chartData
       : [{ label: "No Data", sales: 0, netProfit: 0, orders: 0, margin: 0 }];
 
@@ -724,6 +729,16 @@ export default function AdminDashboardPage() {
                     >
                       Margin %
                     </button>
+                    <button
+                      onClick={() => setChartViewMode("product")}
+                      className={`px-2.5 py-0.5 rounded-md transition-all ${
+                        chartViewMode === "product"
+                          ? "bg-white text-slate-900 shadow-sm"
+                          : "text-slate-500 hover:text-slate-900"
+                      }`}
+                    >
+                      By Product
+                    </button>
                   </div>
                 </div>
               </div>
@@ -788,7 +803,7 @@ export default function AdminDashboardPage() {
                         )}
 
                         {/* Bar Visuals */}
-                        {chartViewMode === "dual" ? (
+                        {chartViewMode === "dual" || chartViewMode === "product" ? (
                           <div className="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-[85%]">
                             {/* Sales Bar */}
                             <div

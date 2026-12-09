@@ -77,6 +77,7 @@ export default function AdminPromoCodesPage() {
   const [formApplicableType, setFormApplicableType] = useState<"ALL" | "SPECIFIC">("ALL");
   const [formApplicableProducts, setFormApplicableProducts] = useState<string[]>([]);
   const [productSearch, setProductSearch] = useState("");
+  const [catalogProducts, setCatalogProducts] = useState<any[]>(DEFAULT_PRODUCTS);
 
   const showToast = (text: string, type: "success" | "error" = "success") => {
     setToastMessage({ text, type });
@@ -109,6 +110,14 @@ export default function AdminPromoCodesPage() {
 
   useEffect(() => {
     fetchCoupons();
+    fetch("/api/products")
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d?.products) && d.products.length > 0) {
+          setCatalogProducts(d.products);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   // Lock background scroll when modal is open
@@ -735,7 +744,7 @@ export default function AdminPromoCodesPage() {
                                 </span>
                                 <div className="text-[11px] text-slate-500 mt-1 line-clamp-1 max-w-[200px]" title={coupon.applicable_products.join(", ")}>
                                   {coupon.applicable_products.map((pid) => {
-                                    const p = DEFAULT_PRODUCTS.find((dp) => dp.id === pid || dp.slug === pid);
+                                    const p = catalogProducts.find((dp) => dp.id === pid || dp.slug === pid);
                                     return p?.name || pid;
                                   }).join(", ")}
                                 </div>
@@ -1189,8 +1198,8 @@ export default function AdminPromoCodesPage() {
                     </div>
 
                     <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1 divide-y divide-slate-100">
-                      {DEFAULT_PRODUCTS.filter((p) =>
-                        p.name.toLowerCase().includes(productSearch.toLowerCase())
+                      {catalogProducts.filter((p) =>
+                        String(p.name || "").toLowerCase().includes(productSearch.toLowerCase())
                       ).map((product) => {
                         const isSelected = formApplicableProducts.includes(product.id) || formApplicableProducts.includes(product.slug);
 
@@ -1207,7 +1216,7 @@ export default function AdminPromoCodesPage() {
                             <div className="flex items-center gap-2.5">
                               <div className="w-8 h-8 rounded-md bg-slate-100 overflow-hidden relative flex-shrink-0 border border-slate-200">
                                 <Image
-                                  src={product.poster_image || "/products/ripple-lamp.jpg"}
+                                  src={product.poster_image || product.images?.[0] || "/vl-logo-nobg.png"}
                                   alt={product.name}
                                   width={32}
                                   height={32}

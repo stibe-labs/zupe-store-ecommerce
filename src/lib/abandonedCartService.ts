@@ -39,15 +39,18 @@ export async function processOverdueAbandonedCarts(): Promise<number> {
         const phone10 = rawPhone.length > 10 ? rawPhone.slice(-10) : rawPhone;
         const phone91 = `91${phone10}`;
 
-        // 1. Strict Order Verification: Check if an order has already been placed
+        // 1. Strict Order Verification: Check if an order has already been placed (normalized 10-digit match)
         try {
-          const existingOrders = await executeD1Query<any>(
-            `SELECT id FROM orders 
-             WHERE (customer_phone = ? OR customer_phone = ? OR customer_phone = ?) 
-               AND status != 'Cancelled' 
-             LIMIT 1`,
-            [phone10, phone91, row.customer_phone]
-          );
+          const existingOrders = phone10
+            ? await executeD1Query<any>(
+                `SELECT id FROM orders 
+                 WHERE REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '+', ''), '-', ''), '(', '') LIKE ?
+                   AND status != 'Cancelled' 
+                   AND delivery_status != 'Cancelled'
+                 LIMIT 1`,
+                [`%${phone10}`]
+              )
+            : [];
 
           if (existingOrders && existingOrders.length > 0) {
             // Customer already placed order! Mark as recovered and DO NOT send recovery message

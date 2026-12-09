@@ -63,21 +63,19 @@ interface AbandonedCheckout {
 }
 
 function getProductThumbnail(item?: AbandonedItem): string {
-  if (!item) return "/products/ripple-lamp.jpg";
+  if (!item) return "/vl-logo-nobg.png";
   if (item.poster_image && item.poster_image.trim()) return item.poster_image;
   if (item.image && item.image.trim()) return item.image;
-  const idOrName = `${item.id || ""} ${item.product_id || ""} ${item.name || ""} ${item.product_name || ""}`.toLowerCase();
-  if (idOrName.includes("ripple")) return "/products/ripple-lamp.jpg";
-  if (idOrName.includes("heating") || idOrName.includes("pad") || idOrName.includes("menstrual")) return "/products/heating-pad.jpg";
-  if (idOrName.includes("iron") || idOrName.includes("steam")) return "/products/steam-iron.jpg";
-  if (idOrName.includes("printer")) return "/products/thermal-printer.jpg";
-  if (idOrName.includes("faucet") || idOrName.includes("heater")) return "/products/faucet-heater.jpg";
-  if (idOrName.includes("washer")) return "/products/foldable-washer.jpg";
-  if (idOrName.includes("popcorn")) return "/products/popcorn-maker.jpg";
-  if (idOrName.includes("nebulizer")) return "/products/mesh-nebulizer.jpg";
-  if (idOrName.includes("powerbank") || idOrName.includes("earbuds")) return "/products/powerbank-earbuds.jpg";
-  if (idOrName.includes("helicopter") || idOrName.includes("perfume")) return "/products/helicopter-perfume.jpg";
-  return "/products/ripple-lamp.jpg";
+  return "/vl-logo-nobg.png";
+}
+
+function parseUtcDate(val?: string): Date {
+  if (!val) return new Date();
+  let s = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/.test(s)) s = s.replace(" ", "T") + "Z";
+  else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(s)) s = s + "Z";
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? new Date() : d;
 }
 
 interface Stats {
@@ -291,7 +289,7 @@ export default function AbandonedCartsAdminPage() {
   const formatRelativeTime = (isoString?: string) => {
     if (!isoString) return "Recently";
     try {
-      const diffMs = Date.now() - new Date(isoString).getTime();
+      const diffMs = Date.now() - parseUtcDate(isoString).getTime();
       const mins = Math.floor(diffMs / (1000 * 60));
       if (mins < 1) return "Just now";
       if (mins < 60) return `${mins}m ago`;
@@ -703,7 +701,7 @@ export default function AbandonedCartsAdminPage() {
                                           alt={it.name || "Product"}
                                           className="w-full h-full object-cover"
                                           onError={(e) => {
-                                            (e.currentTarget as HTMLImageElement).src = "/products/ripple-lamp.jpg";
+                                            (e.currentTarget as HTMLImageElement).src = "/vl-logo-nobg.png";
                                           }}
                                         />
                                       </div>
@@ -746,7 +744,8 @@ export default function AbandonedCartsAdminPage() {
                               {formatRelativeTime(c.created_at)}
                             </span>
                             <span className="text-[11px] text-slate-400">
-                              {new Date(c.created_at).toLocaleDateString("en-IN", {
+                              {parseUtcDate(c.created_at).toLocaleDateString("en-IN", {
+                                timeZone: "Asia/Kolkata",
                                 month: "short",
                                 day: "numeric",
                               })}
@@ -962,7 +961,7 @@ export default function AbandonedCartsAdminPage() {
                                 alt={it.name || "Item"}
                                 className="w-full h-full object-cover"
                                 onError={(e) => {
-                                  (e.currentTarget as HTMLImageElement).src = "/products/ripple-lamp.jpg";
+                                  (e.currentTarget as HTMLImageElement).src = "/vl-logo-nobg.png";
                                 }}
                               />
                             </div>

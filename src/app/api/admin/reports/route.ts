@@ -15,6 +15,7 @@ import {
   extractISTDateStr,
   parseOrderTimestampMs,
 } from "@/lib/erpStore";
+import { executeD1Query } from "@/lib/d1";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -174,8 +175,51 @@ export async function GET(req: NextRequest) {
     });
 
     // =========================================================
-    // 2. PRODUCT-WISE PROFITABILITY (Using Actual COGS)
+    // 2. PRODUCT-WISE PROFITABILITY (Using Actual COGS + Shipping + Extra/Fees + Product Ad Spend)
     // =========================================================
+    const catalogSkuByKey = new Map<string, string>();
+    const productAdSpendMap = new Map<string, number>();
+
+    try {
+      const prodRows = await executeD1Query<{ id: string; name: string; sku?: string }>(
+        "SELECT id, name, sku FROM products"
+      );
+      if (prodRows) {
+        for (const p of prodRows) {
+          const sku = (p.sku || "").trim();
+          if (sku) {
+            if (p.id) catalogSkuByKey.set(p.id.toLowerCase(), sku);
+            if (p.name) catalogSkuByKey.set(p.name.toLowerCase().trim(), sku);
+          }
+        }
+      }
+    } catch {}
+
+    // Direct Meta Ads expenses linked to a product
+    for (const exp of expenses) {
+      if (exp.category === "Meta Ads" && (exp.product_name || exp.product_id)) {
+        const key = (exp.product_name || exp.product_id || "").toLowerCase().trim();
+        if (key) {
+          productAdSpendMap.set(key, (productAdSpendMap.get(key) || 0) + (Number(exp.amount) || 0));
+        }
+      }
+    }
+
+    // Synced Meta campaigns auto-attributed to products
+    try {
+      const adRows = await executeD1Query<{ product_id?: string; product_name?: string; spend: number }>(
+        "SELECT product_id, product_name, spend FROM meta_ad_spend WHERE product_name IS NOT NULL OR product_id IS NOT NULL"
+      );
+      if (adRows) {
+        for (const ad of adRows) {
+          const key = (ad.product_name || ad.product_id || "").toLowerCase().trim();
+          if (key) {
+            productAdSpendMap.set(key, (productAdSpendMap.get(key) || 0) + (Number(ad.spend) || 0));
+          }
+        }
+      }
+    } catch {}
+
     const productStats = new Map<
       string,
       {
@@ -186,6 +230,8 @@ export async function GET(req: NextRequest) {
         revenue: number;
         cogs: number;
         shipping: number;
+        extraAndFees: number;
+        adSpend: number;
         netProfit: number;
         rtoCount: number;
         rtoRate: string;
@@ -194,6 +240,7 @@ export async function GET(req: NextRequest) {
     >();
 
     for (const ord of orders) {
+      if (isOrderCancelled(ord)) continue;
       const delivered = isOrderDelivered(ord);
       const rto = isOrderRTO(ord);
       const dispatched = isOrderDispatched(ord);
@@ -203,7 +250,7 @@ export async function GET(req: NextRequest) {
           ? ord.items
           : [{ product_name: "Store Product", quantity: 1, unit_price: ord.total_amount }];
 
-      // Calculate order total for proportional shipping allocation
+      // Calculate order total for proportional shipping/fee allocation
       const orderTotal = items.reduce(
         (sum: number, it: any) => sum + (Number(it.unit_price) || 0) * (it.quantity || 1),
         0
@@ -211,24 +258,38 @@ export async function GET(req: NextRequest) {
       const orderShipping = Number(ord.shipping_cost) || 0;
       const orderRTOCharge = Number(ord.rto_shipping_charge) || 0;
       const orderProductCost = Number(ord.product_cost) || 0;
+      const orderExtraAndFees =
+        (Number(ord.extra_cost) || 0) +
+        (Number(ord.gateway_fee) || 0) +
+        (Number(ord.gateway_tax) || 0);
 
       for (const it of items) {
-        const pName = it.product_name || "General Product";
+        const pName = it.product_name || (it as any).name || "General Product";
         const key = pName.toLowerCase().trim();
-        const qty = it.quantity || 1;
+        const pidKey = (it.product_id || "").toLowerCase().trim();
+        const qty = Number(it.quantity) || 1;
         const itemRev = (Number(it.unit_price) || 0) * qty;
 
         if (!productStats.has(key)) {
-          const skuCode = `VL-${key.substring(0, 4).toUpperCase()}-01`;
+          const matchedSku =
+            catalogSkuByKey.get(key) ||
+            (pidKey ? catalogSkuByKey.get(pidKey) : undefined) ||
+            (it as any).sku ||
+            `VL-${key.substring(0, 4).toUpperCase()}-01`;
+          const directAds = Math.round(
+            (productAdSpendMap.get(key) || 0) + (pidKey && pidKey !== key ? productAdSpendMap.get(pidKey) || 0 : 0)
+          );
           productStats.set(key, {
             name: pName,
-            sku: skuCode,
+            sku: matchedSku,
             orders: 0,
             deliveredOrders: 0,
             revenue: 0,
             cogs: 0,
             shipping: 0,
-            netProfit: 0,
+            extraAndFees: 0,
+            adSpend: directAds,
+            netProfit: -directAds,
             rtoCount: 0,
             rtoRate: "0.0%",
             supplierCreditEarned: 0,
@@ -243,16 +304,19 @@ export async function GET(req: NextRequest) {
         const itemCostShare = Math.round(orderProductCost * revenueShare);
         const itemShippingShare = Math.round(orderShipping * revenueShare);
         const itemRTOChargeShare = Math.round(orderRTOCharge * revenueShare);
+        const itemFeeShare = Math.round(orderExtraAndFees * revenueShare);
 
         // Revenue & COGS: Only for delivered orders
         if (delivered) {
           stat.deliveredOrders += qty;
           stat.revenue += itemRev;
           stat.cogs += itemCostShare;
-          stat.netProfit += itemRev - itemCostShare - itemShippingShare;
+          stat.extraAndFees += itemFeeShare;
+          stat.netProfit += itemRev - itemCostShare - itemShippingShare - itemFeeShare;
         } else if (rto) {
-          // RTO: Loss = forward shipping + reverse freight (product cost recovered via credit)
-          stat.netProfit -= (itemShippingShare + itemRTOChargeShare);
+          // RTO: Loss = forward shipping + reverse freight + gateway fee (inventory restocked)
+          stat.extraAndFees += itemFeeShare;
+          stat.netProfit -= (itemShippingShare + itemRTOChargeShare + itemFeeShare);
           stat.supplierCreditEarned += itemCostShare;
         }
 

@@ -484,7 +484,7 @@ export async function POST(req: NextRequest) {
 
         return NextResponse.json({
           success: true,
-          message: `Connected successfully to WhatsApp Business: "${waData.verified_name || "Vittal Digital"}" (${waData.display_phone_number || cleanPhoneId}). Quality: ${waData.quality_rating || "GREEN"}.`,
+          message: `Connected successfully to WhatsApp Business: "${waData.verified_name || "Vittal Lifestyle"}" (${waData.display_phone_number || cleanPhoneId}). Quality: ${waData.quality_rating || "GREEN"}.`,
           phoneDetails: waData,
         });
       } catch (handshakeErr: any) {
@@ -577,7 +577,19 @@ export async function POST(req: NextRequest) {
       }
 
       try {
-        const url = `https://graph.facebook.com/v21.0/act_${accountId}/insights?level=campaign&fields=campaign_name,spend,impressions,clicks,cpc,ctr,actions,action_values,date_start,date_stop&date_preset=maximum&access_token=${encodeURIComponent(token)}`;
+        await executeD1Query(`ALTER TABLE meta_ad_spend ADD COLUMN product_id TEXT`).catch(() => {});
+        await executeD1Query(`ALTER TABLE meta_ad_spend ADD COLUMN product_name TEXT`).catch(() => {});
+
+        // Load catalog products for SKU/name campaign auto-attribution
+        let catalogProducts: Array<{ id: string; name: string; sku?: string }> = [];
+        try {
+          const prodRows = await executeD1Query<{ id: string; name: string; sku?: string }>(
+            "SELECT id, name, sku FROM products"
+          );
+          if (prodRows && prodRows.length > 0) catalogProducts = prodRows;
+        } catch {}
+
+        const url = `https://graph.facebook.com/v21.0/act_${accountId}/insights?level=campaign&time_increment=1&fields=campaign_name,spend,impressions,clicks,cpc,ctr,actions,action_values,date_start,date_stop&date_preset=maximum&access_token=${encodeURIComponent(token)}`;
         const res = await fetch(url);
         const data = await res.json();
 
@@ -601,9 +613,20 @@ export async function POST(req: NextRequest) {
           });
         }
 
+        const matchProductForCampaign = (camp: string) => {
+          const lc = camp.toLowerCase();
+          for (const p of catalogProducts) {
+            if (p.sku && p.sku.length >= 2 && lc.includes(p.sku.toLowerCase())) return p;
+            if (p.id && p.id.length >= 3 && lc.includes(p.id.toLowerCase())) return p;
+            const tokens = p.name.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length >= 4);
+            if (tokens.length > 0 && tokens.some((t) => lc.includes(t))) return p;
+          }
+          return null;
+        };
+
         for (const item of insights) {
           const campName = item.campaign_name || "Meta Ad Campaign";
-          const date = item.date_stop || item.date_start || new Date().toISOString().split("T")[0];
+          const date = item.date_start || item.date_stop || new Date().toISOString().split("T")[0];
           const spend = Number(item.spend || 0);
           const impr = Number(item.impressions || 0);
           const clicks = Number(item.clicks || 0);
@@ -617,6 +640,7 @@ export async function POST(req: NextRequest) {
           const purchaseVal = Number(purchaseValAction?.value || 0);
           const roas = spend > 0 && purchaseVal > 0 ? Number((purchaseVal / spend).toFixed(2)) : 0;
 
+          const matchedProduct = matchProductForCampaign(campName);
           const cleanCampKey = campName.replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
           const spendId = `meta_sync_${cleanCampKey}_${date}`;
 
@@ -627,8 +651,8 @@ export async function POST(req: NextRequest) {
           );
 
           await executeD1Query(
-            `INSERT INTO meta_ad_spend (id, date, campaign_name, adset_name, spend, impressions, clicks, cpc, ctr, purchases, purchase_value, roas, synced_from, created_at)
-             VALUES (?, ?, ?, 'Advantage+ Pan-India', ?, ?, ?, ?, ?, ?, ?, ?, 'meta_api', CURRENT_TIMESTAMP)
+            `INSERT INTO meta_ad_spend (id, date, campaign_name, adset_name, spend, impressions, clicks, cpc, ctr, purchases, purchase_value, roas, synced_from, product_id, product_name, created_at)
+             VALUES (?, ?, ?, 'Advantage+ Pan-India', ?, ?, ?, ?, ?, ?, ?, ?, 'meta_api', ?, ?, CURRENT_TIMESTAMP)
              ON CONFLICT(id) DO UPDATE SET
                spend = excluded.spend,
                impressions = excluded.impressions,
@@ -638,14 +662,16 @@ export async function POST(req: NextRequest) {
                purchases = excluded.purchases,
                purchase_value = excluded.purchase_value,
                roas = excluded.roas,
+               product_id = COALESCE(excluded.product_id, meta_ad_spend.product_id),
+               product_name = COALESCE(excluded.product_name, meta_ad_spend.product_name),
                created_at = CURRENT_TIMESTAMP`,
-            [spendId, date, campName, spend, impr, clicks, Number(cpc.toFixed(2)), Number(ctr.toFixed(2)), purchases, purchaseVal, roas]
+            [spendId, date, campName, spend, impr, clicks, Number(cpc.toFixed(2)), Number(ctr.toFixed(2)), purchases, purchaseVal, roas, matchedProduct?.id || null, matchedProduct?.name || null]
           );
         }
 
         return NextResponse.json({
           success: true,
-          message: `Successfully synced ${insights.length} campaign(s) directly from Meta Ads!`,
+          message: `Successfully synced ${insights.length} daily campaign row(s) directly from Meta Ads!`,
           syncedCount: insights.length,
         });
       } catch (err: any) {

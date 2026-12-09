@@ -17,6 +17,7 @@ export interface CustomerProfile {
   rtoCount: number;
   rtoRate: number;
   lastOrderDate: string;
+  isTest?: boolean;
   recentOrders: {
     id: string;
     shopify_order_id: string;
@@ -24,6 +25,17 @@ export interface CustomerProfile {
     delivery_status: string;
     created_at: string;
   }[];
+}
+
+const DUMMY_PHONES = new Set(["9800000000", "0000000000", "1234567890", "9999999999"]);
+
+function isTestCustomerProfile(name?: string, email?: string, phoneDigits?: string): boolean {
+  const n = (name || "").toLowerCase();
+  const e = (email || "").toLowerCase();
+  if (phoneDigits && DUMMY_PHONES.has(phoneDigits)) return true;
+  if (/\b(test|dummy|demo|sample)\b/.test(n)) return true;
+  if (e.includes("example.com") || e.startsWith("test@")) return true;
+  return false;
 }
 
 export async function GET(req: NextRequest) {
@@ -41,13 +53,18 @@ export async function GET(req: NextRequest) {
       console.warn("D1 users query warning:", err);
     }
 
-    // Map customers by normalized 10-digit phone (primary), email, or name
-    const customerMap = new Map<string, CustomerProfile>();
+    // Map customers by normalized 10-digit phone (excluding dummy numbers), email, or name
+    const customerMap = new Map<string, CustomerProfile & { _seenGroups: Set<string> }>();
 
     for (const ord of orders) {
-      const phoneDigits = (ord.customer_phone || "").replace(/\D/g, "").slice(-10);
+      const rawPhoneDigits = (ord.customer_phone || "").replace(/\D/g, "").slice(-10);
+      const isDummyPhone = Boolean(rawPhoneDigits && DUMMY_PHONES.has(rawPhoneDigits));
+      const phoneDigits = isDummyPhone ? "" : rawPhoneDigits;
       const normEmail = (ord.guest_email || "").toLowerCase().trim();
-      const key = phoneDigits || normEmail || (ord.customer_name || "").toLowerCase().trim();
+      const key =
+        phoneDigits ||
+        normEmail ||
+        (isDummyPhone ? `dummy_${(ord.customer_name || ord.id).toLowerCase().trim()}` : (ord.customer_name || "").toLowerCase().trim());
       if (!key) continue;
 
       let profile = customerMap.get(key);
@@ -78,13 +95,23 @@ export async function GET(req: NextRequest) {
           rtoCount: 0,
           rtoRate: 0,
           lastOrderDate: ord.created_at,
+          isTest: isTestCustomerProfile(ord.customer_name, ord.guest_email, rawPhoneDigits),
           recentOrders: [],
+          _seenGroups: new Set<string>(),
         };
         customerMap.set(key, profile);
       }
 
       if (!isCancelled) {
-        profile.ordersCount += 1;
+        const groupId = ord.order_group_id?.trim();
+        if (groupId) {
+          if (!profile._seenGroups.has(groupId)) {
+            profile._seenGroups.add(groupId);
+            profile.ordersCount += 1;
+          }
+        } else {
+          profile.ordersCount += 1;
+        }
         profile.totalSpend += Number(ord.total_amount) || 0;
       }
       if (isRTO) {
@@ -106,9 +133,11 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // Include registered users who haven't ordered yet
+    // Include registered users who haven't ordered yet (flagged cleanly; excluded from buyer LTV)
     for (const u of registeredUsers) {
-      const phoneDigits = (u.phone || "").replace(/\D/g, "").slice(-10);
+      const rawPhoneDigits = (u.phone || "").replace(/\D/g, "").slice(-10);
+      const isDummyPhone = Boolean(rawPhoneDigits && DUMMY_PHONES.has(rawPhoneDigits));
+      const phoneDigits = isDummyPhone ? "" : rawPhoneDigits;
       const normEmail = (u.email || "").toLowerCase().trim();
       const key = phoneDigits || normEmail || (u.name || "").toLowerCase().trim();
       if (key && !customerMap.has(key)) {
@@ -124,28 +153,35 @@ export async function GET(req: NextRequest) {
           rtoCount: 0,
           rtoRate: 0,
           lastOrderDate: u.created_at || "New",
+          isTest: isTestCustomerProfile(u.name, u.email, rawPhoneDigits),
           recentOrders: [],
+          _seenGroups: new Set<string>(),
         });
       }
     }
 
-    const customers = Array.from(customerMap.values()).map((c) => ({
-      ...c,
-      rtoRate: c.ordersCount > 0 ? Math.round((c.rtoCount / c.ordersCount) * 100) : 0,
-    }));
+    // Strip internal helper field and exclude test profiles from main customer view
+    const customers: CustomerProfile[] = Array.from(customerMap.values())
+      .filter((c) => !c.isTest)
+      .map(({ _seenGroups, ...c }) => ({
+        ...c,
+        rtoRate: c.ordersCount > 0 ? Math.round((c.rtoCount / c.ordersCount) * 100) : 0,
+      }));
 
     // Sort by total spend descending
     customers.sort((a, b) => b.totalSpend - a.totalSpend);
 
-    // Compute top metrics
+    // Compute top metrics on real paying buyers (exclude 0-order users & test accounts from LTV/repeat rate)
+    const activeBuyers = customers.filter((c) => c.ordersCount > 0);
     const totalCustomers = customers.length;
-    const repeatCustomers = customers.filter((c) => c.ordersCount > 1).length;
+    const buyersCount = activeBuyers.length;
+    const repeatCustomers = activeBuyers.filter((c) => c.ordersCount > 1).length;
     const repeatRate =
-      totalCustomers > 0 ? ((repeatCustomers / totalCustomers) * 100).toFixed(1) : "0.0";
-    const totalSpendAll = customers.reduce((sum, c) => sum + c.totalSpend, 0);
-    const avgLtv = totalCustomers > 0 ? Math.round(totalSpendAll / totalCustomers) : 0;
-    const cleanCustomers = customers.filter((c) => c.rtoCount === 0).length;
-    const rtoRiskCustomers = customers.filter((c) => c.rtoRate > 25).length;
+      buyersCount > 0 ? ((repeatCustomers / buyersCount) * 100).toFixed(1) : "0.0";
+    const totalSpendAll = activeBuyers.reduce((sum, c) => sum + c.totalSpend, 0);
+    const avgLtv = buyersCount > 0 ? Math.round(totalSpendAll / buyersCount) : 0;
+    const cleanCustomers = activeBuyers.filter((c) => c.rtoCount === 0).length;
+    const rtoRiskCustomers = activeBuyers.filter((c) => c.rtoRate > 25).length;
 
     return NextResponse.json({
       success: true,

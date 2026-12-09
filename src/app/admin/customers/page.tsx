@@ -150,9 +150,12 @@ export default function AdminCustomersPage() {
 
     if (search.trim()) {
       const s = search.toLowerCase();
+      const compactSearch = s.replace(/\s+/g, "");
+      const compactPhone = (c.phone || "").replace(/\s+/g, "");
       return (
         c.name.toLowerCase().includes(s) ||
         c.phone.includes(s) ||
+        compactPhone.includes(compactSearch) ||
         c.email.toLowerCase().includes(s) ||
         c.city.toLowerCase().includes(s)
       );

@@ -57,6 +57,9 @@ interface ProductProfitRow {
   orders: number;
   revenue: number;
   cogs: number;
+  shipping?: number;
+  extraAndFees?: number;
+  adSpend?: number;
   netProfit: number;
   rtoCount: number;
   rtoRate: string;
@@ -609,12 +612,18 @@ export default function AdminReportsPage() {
       .filter((r) => r.spend > 0 || r.ordersCount > 0);
   }, [filteredOrders, filteredExpenses]);
 
-  // Section 4: Product Margins (Using Actual COGS and Proportional Freight Allocation)
-  // Revenue & COGS = Delivered orders only, Shipping allocated proportionally
+  // Section 4: Product Margins (Using Actual COGS + Proportional Freight/Fees + Product Ad Spend)
+  // Revenue & COGS = Delivered orders only, Shipping/Fees/Ads allocated cleanly
   const displayProductData = useMemo<ProductProfitRow[]>(() => {
+    const apiLookup = new Map<string, ProductProfitRow>();
+    for (const ap of productData) {
+      apiLookup.set(ap.name.toLowerCase().trim(), ap);
+    }
+
     const statsMap = new Map<string, ProductProfitRow>();
 
     for (const ord of filteredOrders) {
+      if (isCancelled(ord)) continue;
       const delivered = isDelivered(ord);
       const rto = isRTO(ord);
       const dispatched = isDispatched(ord);
@@ -628,6 +637,10 @@ export default function AdminReportsPage() {
       const orderProductCost = Number(ord.product_cost || ord.cogs) || 0;
       const orderShipping = Number(ord.shipping_cost || ord.shipping) || 0;
       const orderRTOCharge = Number(ord.rto_shipping_charge || ord.rtoShipping) || 0;
+      const orderExtraAndFees =
+        (Number(ord.extra_cost) || 0) +
+        (Number(ord.gateway_fee) || 0) +
+        (Number(ord.gateway_tax) || 0);
       const orderTotal = items.reduce(
         (sum: number, it: any) => sum + (Number(it.unit_price) || 0) * (it.quantity || 1),
         0
@@ -636,18 +649,23 @@ export default function AdminReportsPage() {
       for (const it of items) {
         const pName = it.product_name || "General Product";
         const key = pName.toLowerCase().trim();
+        const apiMatch = apiLookup.get(key);
         const qty = it.quantity || 1;
         const itemRev = (Number(it.unit_price) || 0) * qty;
 
         if (!statsMap.has(key)) {
-          const skuCode = `VL-${key.substring(0, 4).toUpperCase()}-01`;
+          const skuCode = apiMatch?.sku || `VL-${key.substring(0, 4).toUpperCase()}-01`;
+          const directAdSpend = Number(apiMatch?.adSpend || 0);
           statsMap.set(key, {
             name: pName,
             sku: skuCode,
             orders: 0,
             revenue: 0,
             cogs: 0,
-            netProfit: 0,
+            shipping: 0,
+            extraAndFees: 0,
+            adSpend: directAdSpend,
+            netProfit: -directAdSpend,
             rtoCount: 0,
             rtoRate: "0.0%",
           });
@@ -661,15 +679,22 @@ export default function AdminReportsPage() {
         const itemCostShare = Math.round(orderProductCost * revenueShare);
         const itemShippingShare = Math.round(orderShipping * revenueShare);
         const itemRTOChargeShare = Math.round(orderRTOCharge * revenueShare);
+        const itemFeeShare = Math.round(orderExtraAndFees * revenueShare);
 
         // Revenue & COGS: Only for delivered orders
         if (delivered) {
           stat.revenue += itemRev;
           stat.cogs += itemCostShare;
-          stat.netProfit += itemRev - itemCostShare - itemShippingShare;
+          stat.extraAndFees = (stat.extraAndFees || 0) + itemFeeShare;
+          stat.netProfit += itemRev - itemCostShare - itemShippingShare - itemFeeShare;
         } else if (rto) {
-          // RTO loss: forward shipping + reverse freight (product cost recovered via credit)
-          stat.netProfit -= (itemShippingShare + itemRTOChargeShare);
+          // RTO loss: forward shipping + reverse freight + gateway fee
+          stat.extraAndFees = (stat.extraAndFees || 0) + itemFeeShare;
+          stat.netProfit -= (itemShippingShare + itemRTOChargeShare + itemFeeShare);
+        }
+
+        if (dispatched) {
+          stat.shipping = (stat.shipping || 0) + itemShippingShare;
         }
 
         if (rto) {
@@ -2087,23 +2112,25 @@ export default function AdminReportsPage() {
                         <tr>
                           <th className="py-3.5 px-5">Product Name</th>
                           <th className="py-3.5 px-4">SKU</th>
-                          <th className="py-3.5 px-4 text-center">Orders Sold</th>
-                          <th className="py-3.5 px-4 text-right">Gross Revenue</th>
-                          <th className="py-3.5 px-4 text-right">Supplier Cost (COGS)</th>
-                          <th className="py-3.5 px-4 text-right">Est. Net Profit</th>
+                          <th className="py-3.5 px-4 text-center">Units Sold</th>
+                          <th className="py-3.5 px-4 text-right">Delivered Rev</th>
+                          <th className="py-3.5 px-4 text-right">Product Cost (COGS)</th>
+                          <th className="py-3.5 px-4 text-right">Ship + Fees</th>
+                          <th className="py-3.5 px-4 text-right">Ad Spend</th>
+                          <th className="py-3.5 px-4 text-right">Real Net Profit</th>
                           <th className="py-3.5 px-5 text-right">RTO Rate</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 font-medium">
                         {displayProductData.length === 0 ? (
                           <tr>
-                            <td colSpan={7} className="py-8 text-center text-slate-400">
+                            <td colSpan={9} className="py-8 text-center text-slate-400">
                               No product sales recorded in the selected period ({activePeriodLabel}).
                             </td>
                           </tr>
                         ) : (
                           displayProductData.map((p) => (
-                            <tr key={p.sku} className="hover:bg-slate-50/70 transition-colors">
+                            <tr key={p.sku + p.name} className="hover:bg-slate-50/70 transition-colors">
                               <td className="py-3.5 px-5 font-bold text-slate-900 whitespace-nowrap">
                                 {p.name}
                               </td>
@@ -2119,7 +2146,13 @@ export default function AdminReportsPage() {
                               <td className="py-3.5 px-4 text-slate-600 text-right whitespace-nowrap">
                                 ₹{p.cogs.toLocaleString("en-IN")}
                               </td>
-                              <td className="py-3.5 px-4 font-bold text-emerald-600 text-right whitespace-nowrap">
+                              <td className="py-3.5 px-4 text-slate-600 text-right whitespace-nowrap">
+                                ₹{((p.shipping || 0) + (p.extraAndFees || 0)).toLocaleString("en-IN")}
+                              </td>
+                              <td className="py-3.5 px-4 text-amber-700 text-right whitespace-nowrap">
+                                ₹{(p.adSpend || 0).toLocaleString("en-IN")}
+                              </td>
+                              <td className={`py-3.5 px-4 font-bold text-right whitespace-nowrap ${p.netProfit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                                 ₹{p.netProfit.toLocaleString("en-IN")}
                               </td>
                               <td className="py-3.5 px-5 text-right whitespace-nowrap">

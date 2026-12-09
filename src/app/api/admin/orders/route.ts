@@ -845,6 +845,20 @@ export async function POST(req: NextRequest) {
         console.warn("Auto-sync address error on manual order:", e);
       }
 
+      // Mark any matching active abandoned cart for this phone as recovered
+      try {
+        const phone10 = cleanPhone.slice(-10);
+        if (phone10.length >= 10) {
+          await executeD1Query(
+            `UPDATE abandoned_checkouts
+             SET status = 'recovered', recovered_order_id = ?, updated_at = CURRENT_TIMESTAMP
+             WHERE status = 'abandoned'
+               AND REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '+', ''), '-', ''), '(', '') LIKE ?`,
+            [orderId, `%${phone10}`]
+          );
+        }
+      } catch {}
+
       // WhatsApp Notification if requested
       let waSent: boolean | null = null;
       if (isPreConfirmMode) {

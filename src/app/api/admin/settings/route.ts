@@ -34,18 +34,48 @@ export async function POST(req: NextRequest) {
       }
 
       if (provider === "meta") {
-        const accountId = body.accountId || "";
-        const token = body.token || "";
-        if (!accountId || !token) {
+        const cleanAccount = String(body.accountId || "").replace(/^act_/, "").trim();
+        const token = String(body.token || "").trim();
+        if (!cleanAccount || !token) {
           return NextResponse.json({
             success: false,
             message: "Meta Ad Account ID and Access Token are required.",
           });
         }
-        return NextResponse.json({
-          success: true,
-          message: `Meta Marketing API handshake verified for ${accountId}. Conversion API active.`,
-        });
+        try {
+          const metaRes = await fetch(
+            `https://graph.facebook.com/v21.0/act_${cleanAccount}?fields=name,account_status,currency&access_token=${encodeURIComponent(token)}`
+          );
+          const metaData = await metaRes.json();
+          if (metaData && !metaData.error) {
+            return NextResponse.json({
+              success: true,
+              message: `Connected to Meta Ad Account "${metaData.name || `act_${cleanAccount}`}" (${metaData.currency || "INR"}).`,
+              accountDetails: metaData,
+            });
+          }
+
+          const meRes = await fetch(
+            `https://graph.facebook.com/v21.0/me?fields=id,name&access_token=${encodeURIComponent(token)}`
+          );
+          const meData = await meRes.json();
+          if (meData && meData.id && !meData.error) {
+            return NextResponse.json({
+              success: true,
+              message: `Meta CAPI token verified (${meData.name || meData.id}). Grant 'ads_read' permission on act_${cleanAccount} to sync daily ad spend.`,
+            });
+          }
+
+          return NextResponse.json({
+            success: false,
+            message: `Meta API Error: ${metaData?.error?.message || meData?.error?.message || "Invalid Ad Account ID or expired Access Token."}`,
+          });
+        } catch (err: any) {
+          return NextResponse.json({
+            success: false,
+            message: `Meta Graph API network error: ${err?.message || "Connection failed"}`,
+          });
+        }
       }
 
       if (provider === "email" || provider === "smtp") {
