@@ -156,6 +156,121 @@ export async function refundRazorpayPayment({
   return data as RazorpayRefundResponse;
 }
 
+function getRazorpayAuthHeader(): string {
+  return `Basic ${Buffer.from(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`).toString("base64")}`;
+}
+
+export interface RazorpayPaymentDetail {
+  id: string;
+  amount: number; // in paise
+  currency: string;
+  status: string;
+  order_id?: string;
+  method?: string;
+  email?: string;
+  contact?: string;
+  fee?: number; // in paise
+  tax?: number; // in paise
+  error_description?: string | null;
+  notes?: Record<string, any>;
+  created_at: number;
+}
+
+export interface RazorpaySettlementItem {
+  id: string;
+  amount: number; // in paise
+  status: string;
+  fees?: number;
+  tax?: number;
+  utr?: string;
+  created_at: number;
+}
+
+export interface RazorpayReconItem {
+  entity_id: string; // pay_...
+  type: string;
+  amount: number;
+  fee: number;
+  tax: number;
+  settlement_id: string;
+  settlement_utr?: string;
+  settled_at?: number;
+  created_at?: number;
+}
+
+export async function testRazorpayConnection(): Promise<{ success: boolean; message: string }> {
+  try {
+    const res = await fetch("https://api.razorpay.com/v1/payments?count=1", {
+      headers: { Authorization: getRazorpayAuthHeader() },
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      return {
+        success: false,
+        message: data?.error?.description || `Razorpay returned HTTP ${res.status}`,
+      };
+    }
+    return {
+      success: true,
+      message: `Razorpay Live API connected (${RAZORPAY_KEY_ID.slice(0, 12)}...).`,
+    };
+  } catch (err: any) {
+    return { success: false, message: err?.message || "Razorpay connection failed" };
+  }
+}
+
+export async function fetchRazorpayPayment(paymentId: string): Promise<RazorpayPaymentDetail | null> {
+  try {
+    const res = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`, {
+      headers: { Authorization: getRazorpayAuthHeader() },
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as RazorpayPaymentDetail;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchRazorpayPayments(count = 100): Promise<RazorpayPaymentDetail[]> {
+  try {
+    const res = await fetch(`https://api.razorpay.com/v1/payments?count=${Math.min(100, count)}`, {
+      headers: { Authorization: getRazorpayAuthHeader() },
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data?.items) ? data.items : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchRazorpaySettlements(count = 50): Promise<RazorpaySettlementItem[]> {
+  try {
+    const res = await fetch(`https://api.razorpay.com/v1/settlements?count=${Math.min(100, count)}`, {
+      headers: { Authorization: getRazorpayAuthHeader() },
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data?.items) ? data.items : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchRazorpayRecon(year: number, month: number): Promise<RazorpayReconItem[]> {
+  try {
+    const res = await fetch(
+      `https://api.razorpay.com/v1/settlements/recon/combined?year=${year}&month=${month}`,
+      { headers: { Authorization: getRazorpayAuthHeader() } }
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data?.items) ? data.items : [];
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Dynamically loads the Razorpay checkout.js script on client side.
  */

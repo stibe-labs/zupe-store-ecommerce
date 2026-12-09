@@ -108,6 +108,19 @@ export interface ERPOrder {
   confirmation_email_sent?: boolean;
   razorpay_payment_id?: string;
   razorpay_order_id?: string;
+  payout_owner?: string;
+  extra_cost?: number;
+  expected_payout?: number;
+  gateway_fee?: number;
+  gateway_tax?: number;
+  net_settled?: number;
+  settlement_date?: string;
+  settlement_utr?: string;
+  is_fee_estimated?: boolean | number;
+  received_amount?: number;
+  received_date?: string;
+  received_utr?: string;
+  settlement_batch_id?: string;
   created_at: string;
   items?: {
     product_name: string;
@@ -191,6 +204,28 @@ async function ensureERPTables(): Promise<void> {
     )`).catch(() => {});
     await executeD1Query(`ALTER TABLE orders ADD COLUMN advance_paid REAL DEFAULT 0`).catch(() => {});
     await executeD1Query(`ALTER TABLE orders ADD COLUMN balance_due REAL DEFAULT 0`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN payout_owner TEXT`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN extra_cost REAL DEFAULT 0`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN expected_payout REAL DEFAULT 0`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN gateway_fee REAL DEFAULT 0`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN gateway_tax REAL DEFAULT 0`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN net_settled REAL DEFAULT 0`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN settlement_date TEXT`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN settlement_utr TEXT`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN is_fee_estimated INTEGER DEFAULT 1`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN received_amount REAL DEFAULT 0`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN received_date TEXT`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN received_utr TEXT`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN settlement_batch_id TEXT`).catch(() => {});
+    await executeD1Query(`CREATE TABLE IF NOT EXISTS month_closes (
+      id TEXT PRIMARY KEY,
+      month TEXT NOT NULL,
+      closing_balance REAL NOT NULL,
+      expected_balance REAL NOT NULL,
+      difference REAL NOT NULL,
+      notes TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )`).catch(() => {});
   } catch {
     // Non-fatal if D1 is offline
   }
@@ -832,7 +867,10 @@ export async function addRemittance(payload: {
   bank_utr?: string;
   status: "Pending" | "Remitted";
   orders_count: number;
+  order_ids?: string[];
+  payout_owner?: string;
 }): Promise<RemittanceRecord> {
+  await ensureERPTables();
   const net = Number(payload.total_cod_collected) - Number(payload.courier_charges_deducted);
   const newRem: RemittanceRecord = {
     id: `rem-${Date.now()}`,
@@ -844,7 +882,7 @@ export async function addRemittance(payload: {
     remittance_date: payload.remittance_date,
     bank_utr: payload.bank_utr || "Pending UTR",
     status: payload.status,
-    orders_count: Number(payload.orders_count),
+    orders_count: Number(payload.order_ids?.length || payload.orders_count || 1),
     created_at: new Date().toISOString(),
   };
 
@@ -871,7 +909,90 @@ export async function addRemittance(payload: {
     console.warn("D1 addRemittance error:", err);
   }
 
+  // Link ticked orders in batch to this settlement & mark Received/Remitted
+  if (Array.isArray(payload.order_ids) && payload.order_ids.length > 0) {
+    const batchDeductionRatio =
+      newRem.total_cod_collected > 0
+        ? newRem.courier_charges_deducted / newRem.total_cod_collected
+        : 0;
+    for (const oid of payload.order_ids) {
+      try {
+        const ord = await getOrderById(oid);
+        const expected = ord
+          ? Number(ord.expected_payout) > 0
+            ? Number(ord.expected_payout)
+            : Number(ord.balance_due) > 0
+            ? Number(ord.balance_due)
+            : Math.max(0, (Number(ord.total_amount) || 0) - (Number(ord.advance_paid) || 0))
+          : 0;
+        const estReceived = Math.max(0, Number((expected * (1 - batchDeductionRatio)).toFixed(2)));
+        await updateERPOrder(oid, {
+          remittance_status: "Remitted",
+          received_amount: estReceived,
+          received_date: newRem.remittance_date,
+          received_utr: newRem.bank_utr || newRem.crn_id,
+          settlement_batch_id: newRem.id,
+          ...(payload.payout_owner ? { payout_owner: payload.payout_owner } : {}),
+        });
+      } catch (linkErr) {
+        console.warn(`Batch remittance order link warning for ${oid}:`, linkErr);
+      }
+    }
+  }
+
   return newRem;
+}
+
+export interface MonthCloseRecord {
+  id: string;
+  month: string;
+  closing_balance: number;
+  expected_balance: number;
+  difference: number;
+  notes?: string;
+  created_at?: string;
+}
+
+export async function getMonthCloses(): Promise<MonthCloseRecord[]> {
+  await ensureERPTables();
+  try {
+    const rows = await executeD1Query<MonthCloseRecord>(
+      "SELECT * FROM month_closes ORDER BY month DESC, created_at DESC"
+    );
+    if (rows !== null) return rows;
+  } catch (err) {
+    console.warn("D1 getMonthCloses fallback:", err);
+  }
+  return [];
+}
+
+export async function saveMonthClose(payload: {
+  month: string;
+  closing_balance: number;
+  expected_balance: number;
+  difference: number;
+  notes?: string;
+}): Promise<MonthCloseRecord> {
+  await ensureERPTables();
+  const record: MonthCloseRecord = {
+    id: `mc-${Date.now()}`,
+    month: payload.month,
+    closing_balance: Number(payload.closing_balance),
+    expected_balance: Number(payload.expected_balance),
+    difference: Number(payload.difference),
+    notes: payload.notes || "",
+    created_at: new Date().toISOString(),
+  };
+  try {
+    await executeD1Query(
+      `INSERT INTO month_closes (id, month, closing_balance, expected_balance, difference, notes)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [record.id, record.month, record.closing_balance, record.expected_balance, record.difference, record.notes]
+    );
+  } catch (err) {
+    console.warn("D1 saveMonthClose error:", err);
+  }
+  return record;
 }
 
 // ==========================================
@@ -1320,6 +1441,38 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     }
   }
 
+  const chargesCfg = inMemorySettings.charges;
+  const effectiveRzPct =
+    ((Number(chargesCfg?.razorpayFeePct ?? 2) || 2) *
+      (1 + (Number(chargesCfg?.razorpayGstPct ?? 18) || 18) / 100)) /
+    100;
+  const onlineCollected = isCodOrder ? advancePaid : total;
+  const estGatewayFee =
+    orderData.gateway_fee !== undefined
+      ? Number(orderData.gateway_fee)
+      : onlineCollected > 0
+      ? Number(((onlineCollected * (Number(chargesCfg?.razorpayFeePct ?? 2) || 2)) / 100).toFixed(2))
+      : 0;
+  const estGatewayTax =
+    orderData.gateway_tax !== undefined
+      ? Number(orderData.gateway_tax)
+      : onlineCollected > 0
+      ? Number(((estGatewayFee * (Number(chargesCfg?.razorpayGstPct ?? 18) || 18)) / 100).toFixed(2))
+      : 0;
+  const estNetSettled =
+    orderData.net_settled !== undefined
+      ? Number(orderData.net_settled)
+      : onlineCollected > 0
+      ? Number(Math.max(0, onlineCollected - onlineCollected * effectiveRzPct).toFixed(2))
+      : 0;
+  const payoutOwner = orderData.payout_owner || (isCodOrder ? "Shiprocket" : "Razorpay");
+  const expectedPayout =
+    orderData.expected_payout !== undefined
+      ? Number(orderData.expected_payout)
+      : isCodOrder
+      ? balanceDue
+      : 0;
+
   const newOrder: ERPOrder = {
     id: orderData.id || `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
     shopify_order_id: displayOrderId,
@@ -1350,6 +1503,19 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     whatsapp_token_used: orderData.whatsapp_token_used || false,
     razorpay_payment_id: orderData.razorpay_payment_id || undefined,
     razorpay_order_id: orderData.razorpay_order_id || undefined,
+    payout_owner: payoutOwner,
+    extra_cost: Number(orderData.extra_cost || 0),
+    expected_payout: expectedPayout,
+    gateway_fee: estGatewayFee,
+    gateway_tax: estGatewayTax,
+    net_settled: estNetSettled,
+    settlement_date: orderData.settlement_date || undefined,
+    settlement_utr: orderData.settlement_utr || undefined,
+    is_fee_estimated: orderData.is_fee_estimated !== undefined ? Boolean(orderData.is_fee_estimated) : true,
+    received_amount: Number(orderData.received_amount || 0),
+    received_date: orderData.received_date || undefined,
+    received_utr: orderData.received_utr || undefined,
+    settlement_batch_id: orderData.settlement_batch_id || undefined,
     created_at: orderData.created_at || new Date().toISOString(),
     items: orderData.items || [],
   };
@@ -1365,8 +1531,9 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
         courier_partner, delivery_status, ndr_status, rto_status, remittance_status,
         supplier_id, product_cost, rto_shipping_charge, ad_spend_attributed, net_profit, created_at, items,
         whatsapp_confirm_status, whatsapp_confirm_token, whatsapp_token_used,
-        razorpay_payment_id, razorpay_order_id
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        razorpay_payment_id, razorpay_order_id,
+        payout_owner, extra_cost, expected_payout, gateway_fee, gateway_tax, net_settled, is_fee_estimated
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         newOrder.id,
         newOrder.shopify_order_id,
@@ -1401,6 +1568,13 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
         newOrder.whatsapp_token_used ? 1 : 0,
         newOrder.razorpay_payment_id || null,
         newOrder.razorpay_order_id || null,
+        newOrder.payout_owner || null,
+        newOrder.extra_cost ?? 0,
+        newOrder.expected_payout ?? 0,
+        newOrder.gateway_fee ?? 0,
+        newOrder.gateway_tax ?? 0,
+        newOrder.net_settled ?? 0,
+        newOrder.is_fee_estimated ? 1 : 0,
       ]
     );
   } catch (err) {
@@ -1670,6 +1844,58 @@ export async function updateERPOrder(
     if (updates.whatsapp_token_used !== undefined) {
       fieldsToUpdate.push("whatsapp_token_used = ?");
       values.push(updates.whatsapp_token_used ? 1 : 0);
+    }
+    if (updates.payout_owner !== undefined) {
+      fieldsToUpdate.push("payout_owner = ?");
+      values.push(updates.payout_owner);
+    }
+    if (updates.extra_cost !== undefined) {
+      fieldsToUpdate.push("extra_cost = ?");
+      values.push(updates.extra_cost);
+    }
+    if (updates.expected_payout !== undefined) {
+      fieldsToUpdate.push("expected_payout = ?");
+      values.push(updates.expected_payout);
+    }
+    if (updates.gateway_fee !== undefined) {
+      fieldsToUpdate.push("gateway_fee = ?");
+      values.push(updates.gateway_fee);
+    }
+    if (updates.gateway_tax !== undefined) {
+      fieldsToUpdate.push("gateway_tax = ?");
+      values.push(updates.gateway_tax);
+    }
+    if (updates.net_settled !== undefined) {
+      fieldsToUpdate.push("net_settled = ?");
+      values.push(updates.net_settled);
+    }
+    if (updates.settlement_date !== undefined) {
+      fieldsToUpdate.push("settlement_date = ?");
+      values.push(updates.settlement_date);
+    }
+    if (updates.settlement_utr !== undefined) {
+      fieldsToUpdate.push("settlement_utr = ?");
+      values.push(updates.settlement_utr);
+    }
+    if (updates.is_fee_estimated !== undefined) {
+      fieldsToUpdate.push("is_fee_estimated = ?");
+      values.push(updates.is_fee_estimated ? 1 : 0);
+    }
+    if (updates.received_amount !== undefined) {
+      fieldsToUpdate.push("received_amount = ?");
+      values.push(updates.received_amount);
+    }
+    if (updates.received_date !== undefined) {
+      fieldsToUpdate.push("received_date = ?");
+      values.push(updates.received_date);
+    }
+    if (updates.received_utr !== undefined) {
+      fieldsToUpdate.push("received_utr = ?");
+      values.push(updates.received_utr);
+    }
+    if (updates.settlement_batch_id !== undefined) {
+      fieldsToUpdate.push("settlement_batch_id = ?");
+      values.push(updates.settlement_batch_id);
     }
 
     if (fieldsToUpdate.length > 0) {
@@ -2082,6 +2308,15 @@ export interface ERPIntegrationsSettings {
     isActive: boolean;
     lastSyncedAt?: string;
   };
+  charges: {
+    razorpayFeePct: number;
+    razorpayGstPct: number;
+    shiprocketRemittanceFeePct: number;
+    shiprocketCodChargeMin: number;
+    shiprocketCodChargePct: number;
+    shiprocketRtoChargeEstimate: number;
+    shiprocketWalletLowThreshold: number;
+  };
 }
 
 let inMemorySettings: ERPIntegrationsSettings = {
@@ -2110,6 +2345,15 @@ let inMemorySettings: ERPIntegrationsSettings = {
     isActive: true,
     lastSyncedAt: new Date().toISOString(),
   },
+  charges: {
+    razorpayFeePct: 2,
+    razorpayGstPct: 18,
+    shiprocketRemittanceFeePct: 0.99,
+    shiprocketCodChargeMin: 47,
+    shiprocketCodChargePct: 1.9,
+    shiprocketRtoChargeEstimate: 52,
+    shiprocketWalletLowThreshold: 300,
+  },
 };
 
 export async function getSettings(): Promise<ERPIntegrationsSettings> {
@@ -2127,6 +2371,8 @@ export async function getSettings(): Promise<ERPIntegrationsSettings> {
             inMemorySettings.meta = { ...inMemorySettings.meta, ...parsed, isActive: Boolean(row.is_active) };
           } else if (row.provider === "storeProfile") {
             inMemorySettings.storeProfile = { ...inMemorySettings.storeProfile, ...parsed };
+          } else if (row.provider === "charges") {
+            inMemorySettings.charges = { ...inMemorySettings.charges, ...parsed };
           }
         } catch (e) {
           // ignore parsing error
@@ -2149,10 +2395,13 @@ export async function saveSettings(updates: Partial<ERPIntegrationsSettings>): P
   if (updates.meta) {
     inMemorySettings.meta = { ...inMemorySettings.meta, ...updates.meta };
   }
+  if (updates.charges) {
+    inMemorySettings.charges = { ...inMemorySettings.charges, ...updates.charges };
+  }
 
   // Persist to D1
   try {
-    const providers: (keyof ERPIntegrationsSettings)[] = ["storeProfile", "shiprocket", "meta"];
+    const providers: (keyof ERPIntegrationsSettings)[] = ["storeProfile", "shiprocket", "meta", "charges"];
     for (const p of providers) {
       if (updates[p]) {
         const configData = JSON.stringify(inMemorySettings[p]);

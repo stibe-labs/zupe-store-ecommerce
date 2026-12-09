@@ -17,6 +17,12 @@ export async function POST(req: NextRequest) {
     // Check if this is a connection test request
     if (body.action === "test_connection") {
       const { provider } = body;
+      if (provider === "razorpay") {
+        const { testRazorpayConnection } = await import("@/lib/razorpay");
+        const testRes = await testRazorpayConnection();
+        return NextResponse.json(testRes);
+      }
+
       if (provider === "shiprocket") {
         const { testShiprocketConnection } = await import("@/lib/shiprocketService");
         const testRes = await testShiprocketConnection({

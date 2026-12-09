@@ -20,6 +20,8 @@ import {
   Activity,
   Layers,
   Mail,
+  CreditCard,
+  Percent,
 } from "lucide-react";
 import { ERPIntegrationsSettings } from "@/lib/erpStore";
 
@@ -55,6 +57,15 @@ export default function AdminSettingsPage() {
   const [metaPixelId, setMetaPixelId] = useState("982736451029384");
   const [metaActive, setMetaActive] = useState(true);
 
+  // Payment & Courier Charges Rate Card
+  const [razorpayFeePct, setRazorpayFeePct] = useState("2");
+  const [razorpayGstPct, setRazorpayGstPct] = useState("18");
+  const [shiprocketRemittanceFeePct, setShiprocketRemittanceFeePct] = useState("0.99");
+  const [shiprocketCodChargeMin, setShiprocketCodChargeMin] = useState("47");
+  const [shiprocketCodChargePct, setShiprocketCodChargePct] = useState("1.9");
+  const [shiprocketRtoChargeEstimate, setShiprocketRtoChargeEstimate] = useState("52");
+  const [shiprocketWalletLowThreshold, setShiprocketWalletLowThreshold] = useState("300");
+
   const fetchSettings = async () => {
     try {
       const res = await fetch("/api/admin/settings");
@@ -83,6 +94,15 @@ export default function AdminSettingsPage() {
           setMetaToken(s.meta.token || "");
           setMetaPixelId(s.meta.pixelId || "");
           setMetaActive(s.meta.isActive !== false);
+        }
+        if (s.charges) {
+          setRazorpayFeePct(String(s.charges.razorpayFeePct ?? 2));
+          setRazorpayGstPct(String(s.charges.razorpayGstPct ?? 18));
+          setShiprocketRemittanceFeePct(String(s.charges.shiprocketRemittanceFeePct ?? 0.99));
+          setShiprocketCodChargeMin(String(s.charges.shiprocketCodChargeMin ?? 47));
+          setShiprocketCodChargePct(String(s.charges.shiprocketCodChargePct ?? 1.9));
+          setShiprocketRtoChargeEstimate(String(s.charges.shiprocketRtoChargeEstimate ?? 52));
+          setShiprocketWalletLowThreshold(String(s.charges.shiprocketWalletLowThreshold ?? 300));
         }
       }
     } catch (err) {
@@ -125,6 +145,15 @@ export default function AdminSettingsPage() {
         pixelId: metaPixelId.trim(),
         isActive: metaActive,
       },
+      charges: {
+        razorpayFeePct: Number(razorpayFeePct) || 2,
+        razorpayGstPct: Number(razorpayGstPct) || 18,
+        shiprocketRemittanceFeePct: Number(shiprocketRemittanceFeePct) || 0.99,
+        shiprocketCodChargeMin: Number(shiprocketCodChargeMin) || 47,
+        shiprocketCodChargePct: Number(shiprocketCodChargePct) || 1.9,
+        shiprocketRtoChargeEstimate: Number(shiprocketRtoChargeEstimate) || 52,
+        shiprocketWalletLowThreshold: Number(shiprocketWalletLowThreshold) || 300,
+      },
     };
 
     try {
@@ -145,7 +174,7 @@ export default function AdminSettingsPage() {
     }
   };
 
-  const handleTestConnection = async (provider: "shiprocket" | "meta" | "email") => {
+  const handleTestConnection = async (provider: "razorpay" | "shiprocket" | "meta" | "email") => {
     setTestingProvider(provider);
     setTestResult(null);
 
@@ -557,6 +586,132 @@ export default function AdminSettingsPage() {
                       value={metaToken}
                       onChange={(e) => setMetaToken(e.target.value)}
                       className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 4b. Razorpay & Payment/Courier Charges Rate Card */}
+              <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
+                      <CreditCard className="w-4 h-4 stroke-[2.2]" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-900 text-base">Razorpay &amp; Payment / Courier Charges</h3>
+                      <p className="text-xs text-slate-500">
+                        Live Razorpay API connection and default fee estimates for new orders (overwritten automatically when real settlement arrives)
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleTestConnection("razorpay")}
+                      disabled={testingProvider === "razorpay"}
+                      className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50"
+                    >
+                      {testingProvider === "razorpay" ? "Testing..." : "Test Razorpay API"}
+                    </button>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Live Keys Active
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      Razorpay Fee (%)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={razorpayFeePct}
+                      onChange={(e) => setRazorpayFeePct(e.target.value)}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"
+                    />
+                    <span className="text-[10px] text-slate-400 mt-1 block">
+                      Effective w/ GST: {((Number(razorpayFeePct || 0) * (1 + Number(razorpayGstPct || 0) / 100))).toFixed(2)}%
+                    </span>
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      GST on Razorpay Fee (%)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={razorpayGstPct}
+                      onChange={(e) => setRazorpayGstPct(e.target.value)}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      Shiprocket COD Remittance Fee (%)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={shiprocketRemittanceFeePct}
+                      onChange={(e) => setShiprocketRemittanceFeePct(e.target.value)}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      Shiprocket Wallet Low Alert (₹)
+                    </label>
+                    <input
+                      type="number"
+                      value={shiprocketWalletLowThreshold}
+                      onChange={(e) => setShiprocketWalletLowThreshold(e.target.value)}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      COD Charge Min Estimate (₹)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={shiprocketCodChargeMin}
+                      onChange={(e) => setShiprocketCodChargeMin(e.target.value)}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      COD Charge Estimate (%)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={shiprocketCodChargePct}
+                      onChange={(e) => setShiprocketCodChargePct(e.target.value)}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      RTO Charge Estimate (₹)
+                    </label>
+                    <input
+                      type="number"
+                      step="1"
+                      value={shiprocketRtoChargeEstimate}
+                      onChange={(e) => setShiprocketRtoChargeEstimate(e.target.value)}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono"
                     />
                   </div>
                 </div>
