@@ -215,14 +215,8 @@ export async function sendWhatsAppOTP(rawPhone: string): Promise<WhatsAppOTPResu
   const otp = await generatePhoneOTPAsync(digits);
   console.log(`\n📱 [WhatsApp OTP] Generated for ${display} (${digits}): ${otp}\n`);
 
-  // Record this outbound OTP message in the Vittal Digital Internal WhatsApp Desk
-  const otpMessageContent = `⚡ *${siteConfig.name} Verification Code*\n\nYour one-time login code is: *${otp}*\n\nUse this code to access your ${siteConfig.name} account. Valid for 3 minutes.\n\n_For your safety, never share this code with anyone._`;
-  try {
-    const { recordOutboundSystemMessage } = await import("@/lib/whatsappStore");
-    await recordOutboundSystemMessage(rawPhone, otpMessageContent, "text");
-  } catch (logErr) {
-    console.warn("Could not record OTP in whatsappStore:", logErr);
-  }
+  // Login OTP messages are transactional auth events — intentionally NOT logged to the support WhatsApp Desk inbox
+  // so agent threads stay focused on customer order/product support rather than plaintext OTP codes.
 
   const { token, phoneId, templateName, lang: configuredLang } = await getEffectiveWhatsAppCredentials();
 

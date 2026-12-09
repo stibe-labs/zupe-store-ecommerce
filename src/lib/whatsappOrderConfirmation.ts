@@ -181,9 +181,13 @@ export async function sendOrderPreConfirmationWhatsApp(
     `👉 *Confirm Order:*\n${confirmUrl}\n\n` +
     `👉 *Cancel Order:*\n${cancelUrl}`;
 
-  await sendWhatsAppTextMessage(apiUrl, apiToken, digits, message);
-  console.log(`✅ [WA Pre-Confirm] Fallback verification message delivered to ${digits} for order ${displayOrderId}`);
-  return true;
+  const sent = await sendWhatsAppTextMessage(apiUrl, apiToken, digits, message);
+  if (sent) {
+    console.log(`✅ [WA Pre-Confirm] Fallback verification message delivered to ${digits} for order ${displayOrderId}`);
+  } else {
+    console.warn(`⚠️ [WA Pre-Confirm] Fallback text delivery failed for ${digits} (${displayOrderId})`);
+  }
+  return sent;
 }
 
 async function sendPreConfirmViaTemplate(
@@ -292,19 +296,19 @@ export const sendWhatsAppOrderConfirmation = sendOrderConfirmationWhatsApp;
 
 export async function sendOrderConfirmationWhatsApp(
   params: OrderConfirmationParams
-): Promise<void> {
+): Promise<boolean> {
   const { customerName, customerPhone, orderId, totalAmount, paymentMethod, items, isCodSwitch } = params;
 
   const { digits, isValid } = normalizePhoneNumber(customerPhone);
   if (!isValid) {
     console.warn("[WA Order Confirm] Invalid phone, skipping:", customerPhone);
-    return;
+    return false;
   }
 
   const { token, phoneId } = await getEffectiveWhatsAppCredentials();
   if (!token || !phoneId) {
     console.warn("⚠️ [WA Order Confirm] Missing WhatsApp credentials, skipping.");
-    return;
+    return false;
   }
   const apiUrl = "https://graph.facebook.com/v21.0/" + phoneId + "/messages";
 
@@ -456,14 +460,22 @@ export async function sendOrderConfirmationWhatsApp(
     }
   }
 
+  if (templateDelivered) {
+    return true;
+  }
+
   // 3. Only send direct text message as a fallback if all official templates failed
-  if (!templateDelivered) {
-    try {
-      await sendWhatsAppTextMessage(apiUrl, token, digits, message);
+  try {
+    const sent = await sendWhatsAppTextMessage(apiUrl, token, digits, message);
+    if (sent) {
       console.log(`✅ [WA Order Confirm] Fallback confirmation text delivered to ${digits} for order ${displayOrderId}`);
-    } catch (err) {
-      console.warn("[WA Order Confirm] Direct message dispatch error:", err);
+    } else {
+      console.warn(`⚠️ [WA Order Confirm] Direct message delivery failed for ${digits} (${displayOrderId})`);
     }
+    return sent;
+  } catch (err) {
+    console.warn("[WA Order Confirm] Direct message dispatch error:", err);
+    return false;
   }
 }
 

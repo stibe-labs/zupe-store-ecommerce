@@ -280,12 +280,20 @@ export async function POST(req: NextRequest) {
         token,
       });
 
+      if (!sent) {
+        await updateERPOrder(ord.id || order_id, {
+          whatsapp_confirm_status: "wa_failed",
+        });
+      }
+
       return NextResponse.json({
-        success: true,
+        success: sent,
         sent,
-        order: ord,
-        message: `WhatsApp verification message with Confirm & Cancel buttons dispatched to ${customerPhone}`,
-      });
+        order: { ...ord, whatsapp_confirm_status: sent ? "pending_whatsapp" : "wa_failed" },
+        ...(sent
+          ? { message: `WhatsApp verification message with Confirm & Cancel buttons dispatched to ${customerPhone}` }
+          : { error: `WhatsApp dispatch failed for ${customerPhone}. Please verify WhatsApp API token or template status.` }),
+      }, { status: sent ? 200 : 502 });
     }
 
     // ========================================================
@@ -649,6 +657,57 @@ export async function POST(req: NextRequest) {
     }
 
     // ========================================================
+    // ACTION: LINK RELATED ORDERS (SAME CUSTOMER / SPLIT)
+    // ========================================================
+    if (body.action === "link_order") {
+      const { order_id, target_order_id } = body;
+      if (!order_id || !target_order_id) {
+        return NextResponse.json(
+          { success: false, error: "Both order_id and target_order_id are required" },
+          { status: 400 }
+        );
+      }
+
+      const orders = await getERPOrders();
+      const norm = (val: string) => val.trim().toLowerCase().replace(/^#/, "");
+      const source = orders.find(
+        (o) => o.id === order_id || norm(o.shopify_order_id || "") === norm(order_id)
+      );
+      const target = orders.find(
+        (o) => o.id === target_order_id || norm(o.shopify_order_id || "") === norm(target_order_id)
+      );
+
+      if (!source || !target) {
+        return NextResponse.json(
+          { success: false, error: "Could not find both orders to link" },
+          { status: 404 }
+        );
+      }
+      if (source.id === target.id) {
+        return NextResponse.json(
+          { success: false, error: "Cannot link an order to itself" },
+          { status: 400 }
+        );
+      }
+
+      const groupId =
+        source.order_group_id ||
+        target.order_group_id ||
+        `GRP-${(source.shopify_order_id || source.id).replace(/^#/, "")}`;
+
+      const updatedSource = await updateERPOrder(source.id, { order_group_id: groupId });
+      const updatedTarget = await updateERPOrder(target.id, { order_group_id: groupId });
+
+      return NextResponse.json({
+        success: true,
+        order_group_id: groupId,
+        order: updatedSource || { ...source, order_group_id: groupId },
+        linked_order: updatedTarget || { ...target, order_group_id: groupId },
+        message: `Linked ${source.shopify_order_id || source.id} and ${target.shopify_order_id || target.id} under ${groupId}`,
+      });
+    }
+
+    // ========================================================
     // ACTION: CREATE MANUAL ORDER (ADMIN)
     // ========================================================
     if (body.action === "create_manual_order") {
@@ -671,6 +730,10 @@ export async function POST(req: NextRequest) {
         advance_paid,
         balance_due,
         custom_order_id,
+        order_source,
+        advance_via,
+        advance_utr,
+        order_group_id,
       } = body;
 
       if (!customer_name || !customer_phone || !shipping_address) {
@@ -744,9 +807,13 @@ export async function POST(req: NextRequest) {
         balance_due: balance_due !== undefined ? Number(balance_due) : (isCod ? finalTotal : 0),
         delivery_status: (delivery_status as any) || "Processing",
         status: (delivery_status as any) || "Processing",
-        whatsapp_confirm_status: isConfirmedMode ? "confirmed" : isPreConfirmMode ? "pending_whatsapp" : "confirmed",
+        whatsapp_confirm_status: isConfirmedMode ? "confirmed" : isPreConfirmMode ? "pending_whatsapp" : "not_sent",
         whatsapp_confirm_token: confirmToken,
         whatsapp_token_used: isConfirmedMode,
+        ...(order_source ? { order_source } : { order_source: "Manual" }),
+        ...(advance_via ? { advance_via } : {}),
+        ...(advance_utr ? { advance_utr } : {}),
+        ...(order_group_id ? { order_group_id } : {}),
         items: orderItems.map((it: any) => ({
           product_name: it.name || it.product_name,
           name: it.name || it.product_name,
@@ -779,9 +846,10 @@ export async function POST(req: NextRequest) {
       }
 
       // WhatsApp Notification if requested
+      let waSent: boolean | null = null;
       if (isPreConfirmMode) {
         try {
-          await sendOrderPreConfirmationWhatsApp({
+          waSent = await sendOrderPreConfirmationWhatsApp({
             customerName: customer_name,
             customerPhone: finalPhone,
             orderId: targetOrderNum,
@@ -795,12 +863,18 @@ export async function POST(req: NextRequest) {
               price: Number(it.price || it.unit_price || 0),
             })),
           });
+          if (!waSent) {
+            await updateERPOrder(orderId, { whatsapp_confirm_status: "wa_failed" });
+            (newOrder as any).whatsapp_confirm_status = "wa_failed";
+          }
         } catch (waErr) {
           console.warn("Manual order WA pre-confirm error:", waErr);
+          await updateERPOrder(orderId, { whatsapp_confirm_status: "wa_failed" });
+          (newOrder as any).whatsapp_confirm_status = "wa_failed";
         }
       } else if (isConfirmedMode) {
         try {
-          await sendOrderConfirmationWhatsApp({
+          waSent = await sendOrderConfirmationWhatsApp({
             customerName: customer_name,
             customerPhone: finalPhone,
             orderId: targetOrderNum,
@@ -814,15 +888,25 @@ export async function POST(req: NextRequest) {
               price: Number(it.price || it.unit_price || 0),
             })),
           });
+          if (!waSent) {
+            await updateERPOrder(orderId, { whatsapp_confirm_status: "wa_failed" });
+            (newOrder as any).whatsapp_confirm_status = "wa_failed";
+          }
         } catch (waErr) {
           console.warn("Manual order WA confirm error:", waErr);
+          await updateERPOrder(orderId, { whatsapp_confirm_status: "wa_failed" });
+          (newOrder as any).whatsapp_confirm_status = "wa_failed";
         }
       }
 
       return NextResponse.json({
         success: true,
         order: newOrder,
-        message: `Order ${targetOrderNum} created successfully!`,
+        wa_sent: waSent,
+        message:
+          waSent === false
+            ? `Order ${targetOrderNum} created, but WhatsApp message failed to dispatch (marked WA Failed).`
+            : `Order ${targetOrderNum} created successfully!`,
       });
     }
 

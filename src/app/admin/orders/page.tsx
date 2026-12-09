@@ -33,6 +33,9 @@ import {
   CreditCard,
   Lock,
   ShieldAlert,
+  Link2,
+  Send,
+  Copy,
 } from "lucide-react";
 import { ERPOrder } from "@/lib/erpStore";
 import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
@@ -141,6 +144,12 @@ function AdminOrdersContent() {
   const [editAWB, setEditAWB] = useState<string>("");
   const [editPaymentStatus, setEditPaymentStatus] = useState<string>("Completed");
   const [editRemittance, setEditRemittance] = useState<string>("Pending");
+  const [editAdvancePaid, setEditAdvancePaid] = useState<number>(0);
+  const [editBalanceDue, setEditBalanceDue] = useState<number>(0);
+  const [editPayoutOwner, setEditPayoutOwner] = useState<string>("Shiprocket");
+  const [editExtraCost, setEditExtraCost] = useState<number>(0);
+  const [linkTargetOrderId, setLinkTargetOrderId] = useState<string>("");
+  const [isLinkingOrder, setIsLinkingOrder] = useState<boolean>(false);
   const [isSavingOrder, setIsSavingOrder] = useState<boolean>(false);
   const [isCreditingSupplier, setIsCreditingSupplier] = useState<boolean>(false);
   const [isGeneratingAWB, setIsGeneratingAWB] = useState<boolean>(false);
@@ -186,6 +195,11 @@ function AdminOrdersContent() {
   const [newDiscount, setNewDiscount] = useState<number>(0);
   const [newAdvancePaid, setNewAdvancePaid] = useState<number>(0);
   const [newWhatsappMode, setNewWhatsappMode] = useState<"pre_confirmation" | "confirmed" | "none">("pre_confirmation");
+  const [newOrderSource, setNewOrderSource] = useState<string>("WhatsApp");
+  const [newAdvanceVia, setNewAdvanceVia] = useState<string>("UPI to bank");
+  const [newAdvanceUtr, setNewAdvanceUtr] = useState<string>("");
+  const [isSendingPaymentLink, setIsSendingPaymentLink] = useState<boolean>(false);
+  const [generatedPaymentLink, setGeneratedPaymentLink] = useState<string | null>(null);
   const [selectedCatalogId, setSelectedCatalogId] = useState<string>(DEFAULT_PRODUCTS[0]?.id || "");
 
   type ManualOrderItem = {
@@ -297,6 +311,10 @@ function AdminOrdersContent() {
     setNewDiscount(0);
     setNewAdvancePaid(0);
     setNewWhatsappMode("pre_confirmation");
+    setNewOrderSource("WhatsApp");
+    setNewAdvanceVia("UPI to bank");
+    setNewAdvanceUtr("");
+    setGeneratedPaymentLink(null);
     setSelectedCatalogId(DEFAULT_PRODUCTS[0]?.id || "");
     setManualItems([
       {
@@ -354,6 +372,9 @@ function AdminOrdersContent() {
           advance_paid: newPaymentMethod === "Prepaid" ? calculatedTotal : Number(newAdvancePaid || 0),
           balance_due: newPaymentMethod === "Prepaid" ? 0 : Math.max(0, calculatedTotal - Number(newAdvancePaid || 0)),
           custom_order_id: newCustomOrderId.trim(),
+          order_source: newOrderSource,
+          advance_via: newAdvanceVia,
+          advance_utr: newAdvanceUtr.trim() || undefined,
         }),
       });
 
@@ -370,6 +391,50 @@ function AdminOrdersContent() {
       showToast("error", err?.message || "Network error while creating order.");
     } finally {
       setIsSubmittingOrder(false);
+    }
+  };
+
+  const handleSendRazorpayPaymentLink = async () => {
+    const linkAmount =
+      newPaymentMethod === "Prepaid"
+        ? calculatedTotal
+        : Number(newAdvancePaid || 0) > 0
+        ? Number(newAdvancePaid)
+        : 1;
+    if (!Number.isFinite(linkAmount) || linkAmount < 1) {
+      showToast("error", "Enter a valid amount (>= ₹1) to generate a Razorpay link.");
+      return;
+    }
+    setIsSendingPaymentLink(true);
+    try {
+      const res = await fetch("/api/admin/razorpay/payment-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: linkAmount,
+          customerName: newCustomerName.trim() || "Customer",
+          customerPhone: newCustomerPhone.trim(),
+          customerEmail: newCustomerEmail.trim() || undefined,
+          description: `VittalLifestyle ${newPaymentMethod === "Prepaid" ? "Order Payment" : "COD Advance"} ${newCustomOrderId || ""}`.trim(),
+          referenceId: newCustomOrderId.trim().replace(/^#/, "VL") || `VL-${Date.now()}`,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success && data.payment_link?.short_url) {
+        setGeneratedPaymentLink(data.payment_link.short_url);
+        setNewAdvanceVia("Razorpay link");
+        setNewAdvanceUtr(data.payment_link.id || "");
+        try {
+          await navigator.clipboard?.writeText(data.payment_link.short_url);
+        } catch {}
+        showToast("success", `Razorpay link for ₹${linkAmount} created & copied!`);
+      } else {
+        showToast("error", data.error || "Failed to create Razorpay payment link");
+      }
+    } catch (err: any) {
+      showToast("error", err?.message || "Failed to create Razorpay payment link");
+    } finally {
+      setIsSendingPaymentLink(false);
     }
   };
 
@@ -417,6 +482,22 @@ function AdminOrdersContent() {
       setEditAWB(selectedOrder.shiprocket_awb || "");
       setEditPaymentStatus(selectedOrder.payment_status || "Pending");
       setEditRemittance(selectedOrder.remittance_status || "Pending");
+      setEditAdvancePaid(Number(selectedOrder.advance_paid || 0));
+      setEditBalanceDue(
+        Number(
+          selectedOrder.balance_due ??
+            Math.max(0, Number(selectedOrder.total_amount || 0) - Number(selectedOrder.advance_paid || 0))
+        )
+      );
+      setEditPayoutOwner(
+        selectedOrder.payout_owner ||
+          (String(selectedOrder.payment_method || "").toLowerCase().includes("cod") ||
+          String(selectedOrder.payment_method || "").toUpperCase() === "COD"
+            ? "Shiprocket"
+            : "Razorpay")
+      );
+      setEditExtraCost(Number(selectedOrder.extra_cost || 0));
+      setLinkTargetOrderId("");
       setOrderModalMsg(null);
 
       document.body.classList.add("modal-open");
@@ -447,6 +528,10 @@ function AdminOrdersContent() {
           shiprocket_awb: editAWB,
           payment_status: editPaymentStatus,
           remittance_status: editRemittance,
+          advance_paid: Number(editAdvancePaid || 0),
+          balance_due: Number(editBalanceDue || 0),
+          payout_owner: editPayoutOwner,
+          extra_cost: Number(editExtraCost || 0),
         }),
       });
       const data = await res.json();
@@ -467,6 +552,45 @@ function AdminOrdersContent() {
       showToast("error", errMsg);
     } finally {
       setIsSavingOrder(false);
+    }
+  };
+
+  const handleLinkOrder = async () => {
+    if (!selectedOrder || !linkTargetOrderId.trim()) return;
+    setIsLinkingOrder(true);
+    setOrderModalMsg(null);
+    try {
+      const res = await fetch("/api/admin/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "link_order",
+          order_id: selectedOrder.id,
+          target_order_id: linkTargetOrderId.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        if (data.order) setSelectedOrder(data.order);
+        setOrders((prev) =>
+          prev.map((o) => {
+            if (data.order && o.id === data.order.id) return data.order;
+            if (data.linked_order && o.id === data.linked_order.id) return data.linked_order;
+            return o;
+          })
+        );
+        setLinkTargetOrderId("");
+        setOrderModalMsg({ text: data.message || "Orders linked!", type: "success" });
+        showToast("success", data.message || "Orders linked!");
+      } else {
+        const errMsg = data.error || "Failed to link order";
+        setOrderModalMsg({ text: errMsg, type: "error" });
+        showToast("error", errMsg);
+      }
+    } catch (err: any) {
+      showToast("error", err?.message || "Failed to link order");
+    } finally {
+      setIsLinkingOrder(false);
     }
   };
 
@@ -921,10 +1045,14 @@ function AdminOrdersContent() {
                 <option value="all">All Delivery Statuses</option>
                 <option value="Pending WhatsApp">⏳ Awaiting WhatsApp Confirmation</option>
                 <option value="Processing">Processing</option>
+                <option value="Awaiting Dispatch">Awaiting Dispatch</option>
+                <option value="Pickup Exception">Pickup Exception</option>
                 <option value="In Transit">In Transit</option>
                 <option value="Out for Delivery">Out for Delivery</option>
                 <option value="Delivered">Delivered</option>
                 <option value="NDR">⚠️ NDR (Non-Delivery)</option>
+                <option value="RTO Initiated">RTO Initiated</option>
+                <option value="RTO In Transit">RTO In Transit</option>
                 <option value="RTO Delivered">RTO Delivered</option>
                 <option value="Cancelled">❌ Cancelled</option>
               </select>
@@ -1186,6 +1314,14 @@ function AdminOrdersContent() {
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
                               <CheckCircle2 className="w-3.5 h-3.5" /> Delivered
                             </span>
+                          ) : ord.delivery_status === "Pickup Exception" ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                              <AlertTriangle className="w-3.5 h-3.5" /> Pickup Exception
+                            </span>
+                          ) : ord.delivery_status === "Awaiting Dispatch" ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">
+                              <Clock className="w-3.5 h-3.5" /> Awaiting Dispatch
+                            </span>
                           ) : ord.delivery_status === "In Transit" ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700">
                               <Truck className="w-3.5 h-3.5" /> In Transit
@@ -1194,9 +1330,13 @@ function AdminOrdersContent() {
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">
                               <AlertTriangle className="w-3.5 h-3.5" /> NDR
                             </span>
+                          ) : ord.delivery_status === "RTO Initiated" || ord.delivery_status === "RTO In Transit" ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-800">
+                              <RotateCcw className="w-3.5 h-3.5" /> {ord.delivery_status}
+                            </span>
                           ) : ord.delivery_status === "RTO Delivered" ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
-                              <RotateCcw className="w-3.5 h-3.5" /> RTO
+                              <RotateCcw className="w-3.5 h-3.5" /> RTO Delivered
                             </span>
                           ) : ord.delivery_status === "Out for Delivery" ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-700">
@@ -1204,13 +1344,26 @@ function AdminOrdersContent() {
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
-                              <Clock className="w-3.5 h-3.5 text-slate-500" /> Processing
+                              <Clock className="w-3.5 h-3.5 text-slate-500" /> {ord.delivery_status || "Processing"}
                             </span>
                           )}
 
-                          {ord.whatsapp_confirm_status === "confirmed" && (
+                          {ord.whatsapp_confirm_status === "confirmed" ? (
                             <span className="block text-[10px] text-emerald-600 font-bold mt-0.5">
                               ✓ WA Confirmed
+                            </span>
+                          ) : ord.whatsapp_confirm_status === "wa_failed" ? (
+                            <span className="block text-[10px] text-rose-600 font-bold mt-0.5">
+                              ✗ WA Failed
+                            </span>
+                          ) : ord.whatsapp_confirm_status === "not_sent" || ord.whatsapp_confirm_status === "none" ? (
+                            <span className="block text-[10px] text-slate-500 font-semibold mt-0.5">
+                              ○ WA Not Sent
+                            </span>
+                          ) : null}
+                          {ord.order_group_id && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 mt-0.5 rounded bg-slate-100 text-[10px] font-mono text-slate-600">
+                              <Link2 className="w-2.5 h-2.5" /> {ord.order_group_id}
                             </span>
                           )}
                         </td>
@@ -1620,9 +1773,13 @@ function AdminOrdersContent() {
                 className={`p-4 rounded-xl border flex flex-col gap-3.5 ${
                   (selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled" || selectedOrder.status === "Cancelled")
                     ? "bg-rose-50/80 border-rose-300"
+                    : selectedOrder.whatsapp_confirm_status === "wa_failed"
+                    ? "bg-rose-50/70 border-rose-200"
                     : selectedOrder.whatsapp_confirm_status === "pending_whatsapp"
                     ? "bg-amber-50/80 border-amber-300"
-                    : "bg-emerald-50/80 border-emerald-300"
+                    : selectedOrder.whatsapp_confirm_status === "confirmed"
+                    ? "bg-emerald-50/80 border-emerald-300"
+                    : "bg-slate-50 border-slate-200"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -1631,17 +1788,23 @@ function AdminOrdersContent() {
                       className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
                         (selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled" || selectedOrder.status === "Cancelled")
                           ? "bg-rose-100 text-rose-700"
+                          : selectedOrder.whatsapp_confirm_status === "wa_failed"
+                          ? "bg-rose-100 text-rose-700"
                           : selectedOrder.whatsapp_confirm_status === "pending_whatsapp"
                           ? "bg-amber-100 text-amber-700"
-                          : "bg-emerald-100 text-emerald-700"
+                          : selectedOrder.whatsapp_confirm_status === "confirmed"
+                          ? "bg-emerald-100 text-emerald-700"
+                          : "bg-slate-200 text-slate-700"
                       }`}
                     >
-                      {(selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled" || selectedOrder.status === "Cancelled") ? (
+                      {(selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled" || selectedOrder.status === "Cancelled" || selectedOrder.whatsapp_confirm_status === "wa_failed") ? (
                         <X className="w-5 h-5 stroke-[2.2]" />
                       ) : selectedOrder.whatsapp_confirm_status === "pending_whatsapp" ? (
                         <Clock className="w-5 h-5 stroke-[2.2]" />
-                      ) : (
+                      ) : selectedOrder.whatsapp_confirm_status === "confirmed" ? (
                         <CheckCircle2 className="w-5 h-5 stroke-[2.2]" />
+                      ) : (
+                        <MessageCircle className="w-5 h-5 stroke-[2.2]" />
                       )}
                     </div>
                     <div>
@@ -1653,22 +1816,34 @@ function AdminOrdersContent() {
                           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-200 text-rose-900">
                             Order Cancelled
                           </span>
+                        ) : selectedOrder.whatsapp_confirm_status === "wa_failed" ? (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-200 text-rose-900">
+                            WA Dispatch Failed
+                          </span>
                         ) : selectedOrder.whatsapp_confirm_status === "pending_whatsapp" ? (
                           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-200 text-amber-900 animate-pulse">
                             Awaiting Customer Confirmation
                           </span>
-                        ) : (
+                        ) : selectedOrder.whatsapp_confirm_status === "confirmed" ? (
                           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-200 text-emerald-900">
                             Verified & Confirmed
+                          </span>
+                        ) : (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-800">
+                            Not Sent
                           </span>
                         )}
                       </div>
                       <p className="text-[12px] text-slate-600 mt-1">
                         {(selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled" || selectedOrder.status === "Cancelled")
                           ? "Order is cancelled before dispatch. Inventory was restocked and customer received cancellation notice."
+                          : selectedOrder.whatsapp_confirm_status === "wa_failed"
+                          ? `WhatsApp template & text dispatch failed for ${selectedOrder.customer_phone || "customer"}. Check Meta WhatsApp credentials or use Resend below.`
                           : selectedOrder.whatsapp_confirm_status === "pending_whatsapp"
                           ? `Interactive message with Confirm & Cancel buttons was sent to ${selectedOrder.customer_phone || "customer"}. Awaiting customer button tap.`
-                          : "Order verified and confirmed. Standard confirmation template dispatched to customer WhatsApp."}
+                          : selectedOrder.whatsapp_confirm_status === "confirmed"
+                          ? "Order verified and confirmed via WhatsApp."
+                          : "No automated WhatsApp confirmation was sent for this order."}
                       </p>
                     </div>
                   </div>
@@ -1787,10 +1962,14 @@ function AdminOrdersContent() {
                       className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
                     >
                       <option value="Processing">Processing (Packed & Ready)</option>
+                      <option value="Awaiting Dispatch">Awaiting Dispatch (Manifest / Pickup Scheduled)</option>
+                      <option value="Pickup Exception">Pickup Exception (Courier Delayed / Failed)</option>
                       <option value="In Transit">Dispatched / In Transit (Handed to Courier)</option>
                       <option value="Out for Delivery">Out for Delivery (Doorstep Handover)</option>
                       <option value="Delivered">Delivered (Completed)</option>
                       <option value="NDR">NDR (Non-Delivery)</option>
+                      <option value="RTO Initiated">RTO Initiated</option>
+                      <option value="RTO In Transit">RTO In Transit</option>
                       <option value="RTO Delivered">RTO Delivered</option>
                       <option value="Cancelled">Cancelled</option>
                     </select>
@@ -1882,6 +2061,96 @@ function AdminOrdersContent() {
                       <option value="Refunded">Refunded (Razorpay / Instant)</option>
                       <option value="Failed">Failed</option>
                     </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      Payout / COD Owner
+                    </label>
+                    <select
+                      value={editPayoutOwner}
+                      onChange={(e) => setEditPayoutOwner(e.target.value)}
+                      className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                    >
+                      <option value="Shiprocket">Shiprocket (COD Remittance)</option>
+                      <option value="Direct to me">Direct to me (UPI / Bank / Cash)</option>
+                      <option value="Razorpay">Razorpay (Gateway Payout)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      Advance Paid (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={editAdvancePaid}
+                      onChange={(e) => {
+                        const val = Number(e.target.value) || 0;
+                        setEditAdvancePaid(val);
+                        setEditBalanceDue(Math.max(0, Number(selectedOrder.total_amount || 0) - val));
+                      }}
+                      className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      Balance Due (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={editBalanceDue}
+                      onChange={(e) => setEditBalanceDue(Number(e.target.value) || 0)}
+                      className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      Extra Cost / Packaging Adj. (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={editExtraCost}
+                      onChange={(e) => setEditExtraCost(Number(e.target.value) || 0)}
+                      className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
+                    />
+                  </div>
+                </div>
+
+                {/* Link to Related Order */}
+                <div className="pt-2.5 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="text-[11px] text-slate-600 flex items-center gap-1.5 flex-wrap">
+                    <Link2 className="w-3.5 h-3.5 text-[#002D62]" />
+                    <span className="font-bold">Order Group:</span>
+                    {selectedOrder.order_group_id ? (
+                      <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-mono font-bold border border-indigo-200">
+                        {selectedOrder.order_group_id}
+                      </span>
+                    ) : (
+                      <span className="text-slate-400">Not linked to another order</span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={linkTargetOrderId}
+                      onChange={(e) => setLinkTargetOrderId(e.target.value)}
+                      placeholder="Link to #OrderID (e.g. #1062)"
+                      className="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs font-mono text-slate-800 w-44 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleLinkOrder}
+                      disabled={isLinkingOrder || !linkTargetOrderId.trim()}
+                      className="px-2.5 py-1 bg-[#002D62] hover:bg-[#001f44] text-white rounded-lg text-xs font-bold disabled:opacity-50 cursor-pointer"
+                    >
+                      {isLinkingOrder ? "Linking..." : "Link Order"}
+                    </button>
                   </div>
                 </div>
 
@@ -2406,24 +2675,136 @@ function AdminOrdersContent() {
                         </div>
                       </div>
 
-                      {newPaymentMethod === "Cash on Delivery" && (
+                      <div className="grid grid-cols-2 gap-3 min-w-0 w-full">
                         <div className="min-w-0">
                           <label className="block text-xs font-bold text-slate-700 mb-1">
-                            Advance Partial Payment (₹)
+                            Order Source
                           </label>
-                          <input
-                            type="number"
-                            min={0}
-                            value={newAdvancePaid || ""}
-                            onChange={(e) => setNewAdvancePaid(Number(e.target.value) || 0)}
-                            placeholder="e.g. 0 or 100"
-                            className="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-800"
-                          />
-                          <p className="text-[10px] text-slate-400 mt-0.5">
-                            Balance due at door: ₹{Math.max(0, calculatedTotal - Number(newAdvancePaid || 0)).toLocaleString()}
-                          </p>
+                          <select
+                            value={newOrderSource}
+                            onChange={(e) => setNewOrderSource(e.target.value)}
+                            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
+                          >
+                            <option value="WhatsApp">WhatsApp</option>
+                            <option value="Website">Website</option>
+                            <option value="Instagram">Instagram</option>
+                            <option value="Phone / Walk-in">Phone / Walk-in</option>
+                            <option value="Other">Other</option>
+                          </select>
+                        </div>
+
+                        <div className="min-w-0">
+                          <label className="block text-xs font-bold text-slate-700 mb-1">
+                            Payment / Advance Via
+                          </label>
+                          <select
+                            value={newAdvanceVia}
+                            onChange={(e) => setNewAdvanceVia(e.target.value)}
+                            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 focus:border-[#0B5D44]"
+                          >
+                            <option value="UPI to bank">UPI to bank</option>
+                            <option value="Razorpay link">Razorpay link</option>
+                            <option value="Razorpay Checkout">Razorpay Checkout</option>
+                            <option value="Cash">Cash</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      {newPaymentMethod === "Cash on Delivery" && (
+                        <div className="grid grid-cols-2 gap-3 min-w-0 w-full">
+                          <div className="min-w-0">
+                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                              Advance Partial Payment (₹)
+                            </label>
+                            <input
+                              type="number"
+                              min={0}
+                              value={newAdvancePaid || ""}
+                              onChange={(e) => setNewAdvancePaid(Number(e.target.value) || 0)}
+                              placeholder="e.g. 1 or 100"
+                              className="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-800"
+                            />
+                            <p className="text-[10px] text-slate-400 mt-0.5">
+                              Balance due at door: ₹{Math.max(0, calculatedTotal - Number(newAdvancePaid || 0)).toLocaleString()}
+                            </p>
+                          </div>
+
+                          <div className="min-w-0">
+                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                              Advance UTR / Reference
+                            </label>
+                            <input
+                              type="text"
+                              value={newAdvanceUtr}
+                              onChange={(e) => setNewAdvanceUtr(e.target.value)}
+                              placeholder="Optional UTR / Link ID"
+                              className="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-semibold text-slate-800"
+                            />
+                          </div>
                         </div>
                       )}
+
+                      {newPaymentMethod === "Prepaid" && (
+                        <div className="min-w-0">
+                          <label className="block text-xs font-bold text-slate-700 mb-1">
+                            UTR / Razorpay Payment ID
+                          </label>
+                          <input
+                            type="text"
+                            value={newAdvanceUtr}
+                            onChange={(e) => setNewAdvanceUtr(e.target.value)}
+                            placeholder="Optional UTR or pay_... reference"
+                            className="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-semibold text-slate-800"
+                          />
+                        </div>
+                      )}
+
+                      {/* Razorpay Payment Link Generator */}
+                      <div className="p-2.5 bg-sky-50/70 border border-sky-200 rounded-xl flex flex-col gap-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold text-sky-900">
+                            Collect via Razorpay Link (
+                            {newPaymentMethod === "Prepaid"
+                              ? `₹${calculatedTotal.toLocaleString()}`
+                              : `₹${Math.max(1, Number(newAdvancePaid || 1)).toLocaleString()} advance`}
+                            )
+                          </span>
+                          <button
+                            type="button"
+                            onClick={handleSendRazorpayPaymentLink}
+                            disabled={isSendingPaymentLink}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#002D62] hover:bg-[#001f44] text-white rounded-lg text-[11px] font-bold disabled:opacity-50 cursor-pointer shrink-0"
+                          >
+                            <Send className="w-3 h-3" />
+                            <span>
+                              {isSendingPaymentLink ? "Creating Link..." : "Send Razorpay Payment Link"}
+                            </span>
+                          </button>
+                        </div>
+                        {generatedPaymentLink && (
+                          <div className="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-sky-200 text-[11px]">
+                            <a
+                              href={generatedPaymentLink}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-sky-700 font-mono truncate hover:underline"
+                            >
+                              {generatedPaymentLink}
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard?.writeText(generatedPaymentLink);
+                                showToast("success", "Payment link copied!");
+                              }}
+                              className="text-slate-500 hover:text-slate-900 shrink-0 cursor-pointer"
+                              title="Copy Payment Link"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
 

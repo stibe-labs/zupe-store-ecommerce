@@ -184,21 +184,6 @@ export default function AdminHeader({
           setDismissedBanner(true);
         }
       } catch {}
-
-      // Automatically request permission on open if not asked yet
-      if (Notification.permission === "default") {
-        Notification.requestPermission().then((perm) => {
-          setBrowserPermission(perm);
-          if (perm === "granted") {
-            setDismissedBanner(true);
-            triggerBrowserNotification(
-              "🛍️ Order Notifications Activated! — Vittal ERP",
-              "You will now receive instant desktop alerts with sound whenever new orders are confirmed, even when minimized.",
-              "/admin/orders"
-            );
-          }
-        });
-      }
     }
   }, []);
 
@@ -228,19 +213,24 @@ export default function AdminHeader({
         return;
       }
 
-      // Check for any new orders
-      const newOrders = data.orders.filter(
-        (o: any) =>
-          !knownOrderIdsRef.current.has(o.id) &&
-          o.status !== "Cancelled"
-      );
+      // Check for any newly confirmed orders (skip pending_whatsapp / unconfirmed orders)
+      const newOrders = data.orders.filter((o: any) => {
+        if (knownOrderIdsRef.current.has(o.id)) return false;
+        if (o.status === "Cancelled" || o.delivery_status === "Cancelled") return false;
+        if (o.whatsapp_confirm_status === "pending_whatsapp") return false;
+        const isConfirmed =
+          o.whatsapp_confirm_status === "confirmed" ||
+          String(o.payment_method || "").toLowerCase().includes("prepaid");
+        return isConfirmed;
+      });
 
       if (newOrders.length > 0) {
         newOrders.forEach((newOrd: any) => {
           knownOrderIdsRef.current.add(newOrd.id);
           const cust = newOrd.customer_name || "Valued Customer";
           const amount = (Number(newOrd.total_amount) || 0).toLocaleString("en-IN");
-          const ordId = newOrd.id?.startsWith("ord_") ? newOrd.id.substring(0, 16) : newOrd.id;
+          const rawOrdId = newOrd.shopify_order_id || (newOrd.id?.startsWith("ord_") ? newOrd.id.substring(0, 16) : newOrd.id);
+          const ordId = String(rawOrdId || "").replace(/^#/, "");
 
           triggerBrowserNotification(
             "🛍️ New Order Confirmed! — Vittal Lifestyle",

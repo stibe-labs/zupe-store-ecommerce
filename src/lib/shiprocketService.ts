@@ -817,10 +817,18 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
     };
   }
 
-  // 2. RTO Initiated / RTO In Transit
+  // 2. RTO Initiated vs RTO In Transit
+  if (norm.includes("RTO INITIATED")) {
+    return {
+      deliveryStatus: "RTO Initiated",
+      orderStatus: "RTO",
+      isRTO: false,
+      isDelivered: false,
+      isNDR: false,
+    };
+  }
   if (
     idNum === 8 ||
-    norm.includes("RTO INITIATED") ||
     norm.includes("RTO IN TRANSIT") ||
     norm.includes("RTO OFD") ||
     norm.includes("RTO")
@@ -828,6 +836,52 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
     return {
       deliveryStatus: "RTO In Transit",
       orderStatus: "RTO",
+      isRTO: false,
+      isDelivered: false,
+      isNDR: false,
+    };
+  }
+
+  // 2b. Cancelled / Lost / Damaged
+  if (
+    idNum === 5 ||
+    norm.includes("CANCELED") ||
+    norm.includes("CANCELLED")
+  ) {
+    return {
+      deliveryStatus: "Cancelled",
+      orderStatus: "Cancelled",
+      isRTO: false,
+      isDelivered: false,
+      isNDR: false,
+    };
+  }
+
+  // 2c. Pickup Exception
+  if (
+    norm.includes("PICKUP EXCEPTION") ||
+    norm.includes("PICKUP FAILED") ||
+    norm.includes("PICKUP RESCHEDULED")
+  ) {
+    return {
+      deliveryStatus: "Pickup Exception",
+      orderStatus: "Processing",
+      isRTO: false,
+      isDelivered: false,
+      isNDR: false,
+    };
+  }
+
+  // 2d. Awaiting Dispatch / Manifested / Pickup Scheduled
+  if (
+    norm.includes("AWAITING DISPATCH") ||
+    norm.includes("PICKUP SCHEDULED") ||
+    norm.includes("MANIFEST") ||
+    norm.includes("READY TO SHIP")
+  ) {
+    return {
+      deliveryStatus: "Awaiting Dispatch",
+      orderStatus: "Processing",
       isRTO: false,
       isDelivered: false,
       isNDR: false,
@@ -1177,80 +1231,57 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
     (o) =>
       Boolean(o.shiprocket_awb) &&
       o.delivery_status !== "Delivered" &&
-      o.delivery_status !== "RTO Delivered"
+      o.delivery_status !== "RTO Delivered" &&
+      o.delivery_status !== "Cancelled" &&
+      o.status !== "Cancelled"
   );
+
+  if (isMock) {
+    return {
+      success: false,
+      checkedCount: 0,
+      updatedCount: 0,
+      rtoCreditsTriggered: 0,
+      message: "Shiprocket credentials not configured — skipped live tracking sync (mock simulation disabled).",
+      details: [],
+    };
+  }
 
   for (const ord of activeOrders) {
     if (!ord.shiprocket_awb) continue;
 
-    if (!isMock) {
-      // Live Shiprocket Tracking API
-      try {
-        const trackUrl = `https://apiv2.shiprocket.in/v1/external/courier/track/awb/${ord.shiprocket_awb}`;
-        const res = await fetch(trackUrl, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        if (res.ok) {
-          const trackData = await res.json();
-          const trackInfo = trackData?.tracking_data?.shipment_track?.[0] || trackData?.tracking_data;
-          if (trackInfo?.current_status) {
-            const webhookPayload = {
-              awb: ord.shiprocket_awb,
-              order_id: ord.id,
-              current_status: trackInfo.current_status,
-              current_status_id: trackInfo.current_status_id,
-              courier_name: trackInfo.courier_name || ord.courier_partner,
-              ndr_remarks: trackInfo.ndr_status,
-            };
-            const result = await processShiprocketWebhook(webhookPayload);
-            if (result.success) {
-              updatedCount++;
-              if (result.rtoCreditTriggered) rtoCreditsTriggered++;
-              details.push(result);
-            }
+    // Live Shiprocket Tracking API
+    try {
+      const trackUrl = `https://apiv2.shiprocket.in/v1/external/courier/track/awb/${ord.shiprocket_awb}`;
+      const res = await fetch(trackUrl, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (res.ok) {
+        const trackData = await res.json();
+        const trackInfo = trackData?.tracking_data?.shipment_track?.[0] || trackData?.tracking_data;
+        if (trackInfo?.current_status) {
+          const webhookPayload = {
+            awb: ord.shiprocket_awb,
+            order_id: ord.id,
+            current_status: trackInfo.current_status,
+            current_status_id: trackInfo.current_status_id,
+            courier_name: trackInfo.courier_name || ord.courier_partner,
+            ndr_remarks: trackInfo.ndr_status,
+          };
+          const result = await processShiprocketWebhook(webhookPayload);
+          if (result.success) {
+            updatedCount++;
+            if (result.rtoCreditTriggered) rtoCreditsTriggered++;
+            details.push(result);
           }
         }
-      } catch (err: any) {
-        console.warn(`Live track error for AWB ${ord.shiprocket_awb}:`, err.message);
       }
-    } else {
-      // Simulated natural progression for development / demo
-      // Orders in 'Processing' -> 'In Transit', 'In Transit' -> 'Out for Delivery' or 'Delivered'
-      let nextStatus = ord.delivery_status;
-      if (ord.delivery_status === "Processing") {
-        nextStatus = "In Transit";
-      } else if (ord.delivery_status === "In Transit") {
-        // Deterministically progress based on order number
-        const num = Number(ord.shopify_order_id.replace(/\D/g, "") || 0);
-        if (num % 5 === 0) {
-          nextStatus = "NDR";
-        } else if (num % 7 === 0) {
-          nextStatus = "RTO Delivered";
-        } else {
-          nextStatus = "Out for Delivery";
-        }
-      } else if (ord.delivery_status === "Out for Delivery") {
-        nextStatus = "Delivered";
-      }
-
-      if (nextStatus !== ord.delivery_status) {
-        const simPayload = {
-          awb: ord.shiprocket_awb,
-          order_id: ord.id,
-          current_status: nextStatus,
-          ndr_remarks: nextStatus === "NDR" ? "Customer phone unanswered at delivery" : undefined,
-        };
-        const result = await processShiprocketWebhook(simPayload);
-        if (result.success) {
-          updatedCount++;
-          if (result.rtoCreditTriggered) rtoCreditsTriggered++;
-          details.push(result);
-        }
-      }
+    } catch (err: any) {
+      console.warn(`Live track error for AWB ${ord.shiprocket_awb}:`, err.message);
     }
   }
 
@@ -1259,10 +1290,47 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
     checkedCount: activeOrders.length,
     updatedCount,
     rtoCreditsTriggered,
-    message: `Shiprocket sync check finished. ${activeOrders.length} active shipments checked, ${updatedCount} updated.${
-      rtoCreditsTriggered > 0 ? ` ${rtoCreditsTriggered} RTO supplier credits created.` : ""
-    }`,
+    message: `Shiprocket sync finished. ${activeOrders.length} active shipments checked, ${updatedCount} updated.`,
     details,
   };
+}
+
+/**
+ * Fetches live Shiprocket wallet balance (returns null if unavailable).
+ */
+export async function getShiprocketWalletBalance(): Promise<{
+  success: boolean;
+  balance: number | null;
+  error?: string;
+}> {
+  const token = await getShiprocketToken();
+  if (!token) {
+    return { success: false, balance: null, error: "Shiprocket token unavailable" };
+  }
+  try {
+    const res = await fetch("https://apiv2.shiprocket.in/v1/external/account/details/wallet-balance", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (!res.ok) {
+      return { success: false, balance: null, error: `HTTP ${res.status}` };
+    }
+    const data = await res.json();
+    const raw =
+      data?.data?.balance_amount ??
+      data?.balance_amount ??
+      data?.balance ??
+      data?.wallet_balance;
+    const num = Number(raw);
+    return {
+      success: !isNaN(num),
+      balance: !isNaN(num) ? num : null,
+    };
+  } catch (err: any) {
+    return { success: false, balance: null, error: err?.message || "Wallet fetch error" };
+  }
 }
 

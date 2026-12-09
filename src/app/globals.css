@@ -1134,8 +1134,10 @@ body.modal-open nav[aria-label="Mobile Bottom Navigation"] {
 }
 
 /* Neutralize white gradient overlays in cards (e.g. True Net Profit card) */
-[data-admin-theme="dark"] :not(aside):not(aside *) [class*="from-white"] {
+[data-admin-theme="dark"] :not(aside):not(aside *) [class*="from-white"],
+[data-admin-theme="dark"] :not(aside):not(aside *) [class*="to-white"] {
   --tw-gradient-from: #141416 !important;
+  --tw-gradient-to: #141416 !important;
   background-image: none !important;
   background-color: #141416 !important;
 }

@@ -16,6 +16,34 @@ import MessageBubble from "./MessageBubble";
 import ChatInputDock from "./ChatInputDock";
 import WhatsAppDoodleBackground from "./WhatsAppDoodleBackground";
 
+function getISTDateKey(msg: WhatsAppMessage): string {
+  const raw = msg.createdAt;
+  if (!raw) return "";
+  let s = String(raw).trim();
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/.test(s)) s = s.replace(" ", "T") + "Z";
+  else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(s)) s = s + "Z";
+  const d = new Date(s);
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}
+
+function formatDateChipLabel(dateKey: string): string {
+  if (!dateKey) return "Today";
+  const now = new Date();
+  const todayKey = now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const yesterdayKey = new Date(now.getTime() - 86400000).toLocaleDateString("en-CA", {
+    timeZone: "Asia/Kolkata",
+  });
+  if (dateKey === todayKey) return "Today";
+  if (dateKey === yesterdayKey) return "Yesterday";
+  const [y, m, d] = dateKey.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 interface ActiveChatAreaProps {
   conversation: WhatsAppConversation;
   messages: WhatsAppMessage[];
@@ -212,25 +240,31 @@ export default function ActiveChatArea({
 
       {/* 2. Messages Canvas */}
       <div className="flex-1 overflow-y-auto px-2 sm:px-6 py-4 z-10 space-y-1">
-        {/* Date chip */}
-        <div className="flex justify-center my-3 select-none">
-          <span className="bg-white/90 dark:bg-[#182229]/90 text-slate-600 dark:text-slate-300 text-[11px] px-3 py-1 rounded-lg shadow-2xs font-medium uppercase tracking-wider border border-black/5 dark:border-white/5">
-            Today
-          </span>
-        </div>
-
-        {/* Messages */}
-        {filteredMessages.map((msg) => (
-          <MessageBubble
-            key={msg.id}
-            message={msg}
-            onReact={(msgId, emoji) => onReactToMessage(msgId, emoji)}
-            onReply={(m) => setReplyTarget(m)}
-            onDelete={(msgId) => onDeleteMessage(msgId)}
-            onUpdateOrderStatus={onUpdateOrderStatus}
-            onImageZoom={(url) => setZoomedImage(url)}
-          />
-        ))}
+        {/* Messages grouped by IST calendar day */}
+        {filteredMessages.map((msg, idx) => {
+          const dateKey = getISTDateKey(msg);
+          const prevDateKey = idx > 0 ? getISTDateKey(filteredMessages[idx - 1]) : null;
+          const showDivider = idx === 0 || (dateKey && dateKey !== prevDateKey);
+          return (
+            <React.Fragment key={msg.id}>
+              {showDivider && (
+                <div className="flex justify-center my-3 select-none">
+                  <span className="bg-white/90 dark:bg-[#182229]/90 text-slate-600 dark:text-slate-300 text-[11px] px-3 py-1 rounded-lg shadow-2xs font-medium uppercase tracking-wider border border-black/5 dark:border-white/5">
+                    {formatDateChipLabel(dateKey)}
+                  </span>
+                </div>
+              )}
+              <MessageBubble
+                message={msg}
+                onReact={(msgId, emoji) => onReactToMessage(msgId, emoji)}
+                onReply={(m) => setReplyTarget(m)}
+                onDelete={(msgId) => onDeleteMessage(msgId)}
+                onUpdateOrderStatus={onUpdateOrderStatus}
+                onImageZoom={(url) => setZoomedImage(url)}
+              />
+            </React.Fragment>
+          );
+        })}
 
         {/* Live Typing Indicator */}
         {isTyping && (

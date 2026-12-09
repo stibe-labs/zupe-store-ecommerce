@@ -434,34 +434,41 @@ export default function AdminShipmentsPage() {
                         {item.shipping_address}
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
-                        {item.delivery_status === "Delivered" && (
+                        {item.delivery_status === "Delivered" ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
                             <CheckCircle2 className="w-3.5 h-3.5" /> Delivered
                           </span>
-                        )}
-                        {item.delivery_status === "In Transit" && (
+                        ) : item.delivery_status === "In Transit" ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700">
                             <Truck className="w-3.5 h-3.5" /> In Transit
                           </span>
-                        )}
-                        {item.delivery_status === "NDR" && (
+                        ) : item.delivery_status === "NDR" ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">
                             <AlertTriangle className="w-3.5 h-3.5" /> NDR
                           </span>
-                        )}
-                        {item.delivery_status === "RTO Delivered" && (
+                        ) : item.delivery_status === "Pickup Exception" ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
+                            <AlertTriangle className="w-3.5 h-3.5" /> Pickup Exception
+                          </span>
+                        ) : item.delivery_status === "Awaiting Dispatch" ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">
+                            <Clock className="w-3.5 h-3.5" /> Awaiting Dispatch
+                          </span>
+                        ) : item.delivery_status === "RTO Initiated" || item.delivery_status === "RTO In Transit" ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-700">
+                            <RotateCcw className="w-3.5 h-3.5" /> {item.delivery_status}
+                          </span>
+                        ) : item.delivery_status === "RTO Delivered" ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
                             <RotateCcw className="w-3.5 h-3.5" /> RTO Delivered
                           </span>
-                        )}
-                        {item.delivery_status === "Out for Delivery" && (
+                        ) : item.delivery_status === "Out for Delivery" ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-700">
                             <Clock className="w-3.5 h-3.5" /> Out for Delivery
                           </span>
-                        )}
-                        {item.delivery_status === "Processing" && (
+                        ) : (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
-                            <Clock className="w-3.5 h-3.5" /> Processing
+                            <Clock className="w-3.5 h-3.5" /> {item.delivery_status || "Processing"}
                           </span>
                         )}
                       </td>

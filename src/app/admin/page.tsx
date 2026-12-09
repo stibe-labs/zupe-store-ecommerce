@@ -216,6 +216,11 @@ export default function AdminDashboardPage() {
 
   const [recentOrders, setRecentOrders] = useState<ERPOrder[]>([]);
   const [totalPendingWACount, setTotalPendingWACount] = useState<number>(0);
+  const [shiprocketWallet, setShiprocketWallet] = useState<{
+    balance: number | null;
+    threshold: number;
+    isLow: boolean;
+  } | null>(null);
 
   const loadDashboardData = async () => {
     setIsRefreshing(true);
@@ -224,12 +229,17 @@ export default function AdminDashboardPage() {
       if (timeframe === "custom") {
         statsUrl += `&startDate=${customStartDate}&endDate=${customEndDate}`;
       }
-      const [statsRes, ordersRes] = await Promise.all([
+      const [statsRes, ordersRes, alertsRes] = await Promise.all([
         fetch(statsUrl, { cache: "no-store" }),
         fetch("/api/admin/orders", { cache: "no-store" }),
+        fetch("/api/admin/alerts", { cache: "no-store" }).catch(() => null),
       ]);
       const statsData = await statsRes.json();
       const ordersData = await ordersRes.json();
+      const alertsData = alertsRes ? await alertsRes.json().catch(() => null) : null;
+      if (alertsData?.shiprocketWallet) {
+        setShiprocketWallet(alertsData.shiprocketWallet);
+      }
 
       if (statsData.success && statsData.kpis) {
         setKpis(statsData.kpis);
@@ -336,6 +346,17 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
+              {shiprocketWallet?.isLow && typeof shiprocketWallet.balance === "number" && (
+                <Link
+                  href="/admin/shipments"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold rounded-xl transition-all shadow-sm"
+                  title={`Shiprocket wallet balance ₹${shiprocketWallet.balance} is below ₹${shiprocketWallet.threshold} threshold`}
+                >
+                  <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
+                  <span>Wallet Low: ₹{shiprocketWallet.balance.toLocaleString("en-IN")}</span>
+                </Link>
+              )}
+
               <button
                 onClick={triggerShiprocketSync}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm"

@@ -97,7 +97,7 @@ export interface ERPOrder {
   shiprocket_awb?: string;
   tracking_number?: string;
   courier_partner?: string;
-  delivery_status: "Processing" | "In Transit" | "Out for Delivery" | "Delivered" | "NDR" | "RTO Initiated" | "RTO In Transit" | "RTO Delivered" | "Cancelled";
+  delivery_status: "Processing" | "Awaiting Dispatch" | "Pickup Exception" | "In Transit" | "Out for Delivery" | "Delivered" | "NDR" | "RTO Initiated" | "RTO In Transit" | "RTO Delivered" | "Cancelled";
   ndr_status: string;
   rto_status: string;
   remittance_status: "Pending" | "Remitted" | "Settled" | "N/A";
@@ -121,6 +121,10 @@ export interface ERPOrder {
   received_date?: string;
   received_utr?: string;
   settlement_batch_id?: string;
+  order_source?: string;
+  advance_via?: string;
+  advance_utr?: string;
+  order_group_id?: string;
   created_at: string;
   items?: {
     product_name: string;
@@ -217,6 +221,10 @@ async function ensureERPTables(): Promise<void> {
     await executeD1Query(`ALTER TABLE orders ADD COLUMN received_date TEXT`).catch(() => {});
     await executeD1Query(`ALTER TABLE orders ADD COLUMN received_utr TEXT`).catch(() => {});
     await executeD1Query(`ALTER TABLE orders ADD COLUMN settlement_batch_id TEXT`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN order_source TEXT`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN advance_via TEXT`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN advance_utr TEXT`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN order_group_id TEXT`).catch(() => {});
     await executeD1Query(`CREATE TABLE IF NOT EXISTS month_closes (
       id TEXT PRIMARY KEY,
       month TEXT NOT NULL,
@@ -1516,6 +1524,10 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     received_date: orderData.received_date || undefined,
     received_utr: orderData.received_utr || undefined,
     settlement_batch_id: orderData.settlement_batch_id || undefined,
+    order_source: orderData.order_source || "Website",
+    advance_via: orderData.advance_via || undefined,
+    advance_utr: orderData.advance_utr || undefined,
+    order_group_id: orderData.order_group_id || undefined,
     created_at: orderData.created_at || new Date().toISOString(),
     items: orderData.items || [],
   };
@@ -1532,8 +1544,9 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
         supplier_id, product_cost, rto_shipping_charge, ad_spend_attributed, net_profit, created_at, items,
         whatsapp_confirm_status, whatsapp_confirm_token, whatsapp_token_used,
         razorpay_payment_id, razorpay_order_id,
-        payout_owner, extra_cost, expected_payout, gateway_fee, gateway_tax, net_settled, is_fee_estimated
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        payout_owner, extra_cost, expected_payout, gateway_fee, gateway_tax, net_settled, is_fee_estimated,
+        order_source, advance_via, advance_utr, order_group_id
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         newOrder.id,
         newOrder.shopify_order_id,
@@ -1575,6 +1588,10 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
         newOrder.gateway_tax ?? 0,
         newOrder.net_settled ?? 0,
         newOrder.is_fee_estimated ? 1 : 0,
+        newOrder.order_source || "Website",
+        newOrder.advance_via || null,
+        newOrder.advance_utr || null,
+        newOrder.order_group_id || null,
       ]
     );
   } catch (err) {
@@ -1896,6 +1913,22 @@ export async function updateERPOrder(
     if (updates.settlement_batch_id !== undefined) {
       fieldsToUpdate.push("settlement_batch_id = ?");
       values.push(updates.settlement_batch_id);
+    }
+    if (updates.order_source !== undefined) {
+      fieldsToUpdate.push("order_source = ?");
+      values.push(updates.order_source);
+    }
+    if (updates.advance_via !== undefined) {
+      fieldsToUpdate.push("advance_via = ?");
+      values.push(updates.advance_via);
+    }
+    if (updates.advance_utr !== undefined) {
+      fieldsToUpdate.push("advance_utr = ?");
+      values.push(updates.advance_utr);
+    }
+    if (updates.order_group_id !== undefined) {
+      fieldsToUpdate.push("order_group_id = ?");
+      values.push(updates.order_group_id);
     }
 
     if (fieldsToUpdate.length > 0) {

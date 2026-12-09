@@ -271,6 +271,87 @@ export async function fetchRazorpayRecon(year: number, month: number): Promise<R
   }
 }
 
+export interface CreatePaymentLinkParams {
+  amount: number; // in INR rupees
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  description?: string;
+  referenceId?: string;
+  notifySms?: boolean;
+  notifyEmail?: boolean;
+}
+
+export interface RazorpayPaymentLinkResult {
+  id: string;
+  short_url: string;
+  status: string;
+  amount: number;
+}
+
+/**
+ * Creates a hosted Razorpay Payment Link via POST /v1/payment_links.
+ */
+export async function createRazorpayPaymentLink(
+  params: CreatePaymentLinkParams
+): Promise<{ success: boolean; link?: RazorpayPaymentLinkResult; error?: string }> {
+  try {
+    const amountPaise = Math.round(Number(params.amount || 0) * 100);
+    if (amountPaise < 100) {
+      return { success: false, error: "Amount must be at least ₹1" };
+    }
+    const cleanPhone = String(params.customerPhone || "").replace(/\D/g, "").slice(-10);
+    const contact = cleanPhone.length === 10 ? `+91${cleanPhone}` : undefined;
+
+    const body: Record<string, any> = {
+      amount: amountPaise,
+      currency: "INR",
+      accept_partial: false,
+      description: params.description || "VittalLifestyle Order Payment",
+      reference_id: params.referenceId || `VL-${Date.now()}`,
+      customer: {
+        name: params.customerName || "Customer",
+        ...(contact ? { contact } : {}),
+        ...(params.customerEmail ? { email: params.customerEmail } : {}),
+      },
+      notify: {
+        sms: params.notifySms ?? Boolean(contact),
+        email: params.notifyEmail ?? Boolean(params.customerEmail),
+      },
+      reminder_enable: true,
+    };
+
+    const res = await fetch("https://api.razorpay.com/v1/payment_links", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: getRazorpayAuthHeader(),
+      },
+      body: JSON.stringify(body),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      return {
+        success: false,
+        error: data?.error?.description || `Razorpay API returned HTTP ${res.status}`,
+      };
+    }
+
+    return {
+      success: true,
+      link: {
+        id: data.id,
+        short_url: data.short_url,
+        status: data.status,
+        amount: Math.round((Number(data.amount) || amountPaise) / 100),
+      },
+    };
+  } catch (err: any) {
+    return { success: false, error: err?.message || "Failed to create Razorpay payment link" };
+  }
+}
+
 /**
  * Dynamically loads the Razorpay checkout.js script on client side.
  */

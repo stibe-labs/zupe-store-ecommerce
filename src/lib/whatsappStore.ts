@@ -3,6 +3,42 @@ import { getERPOrders, ERPOrder, isCodPaymentMethod } from "@/lib/erpStore";
 import { executeD1Query } from "@/lib/d1";
 import { siteConfig } from "@/config/siteConfig";
 
+function normalizeUtcDate(input?: string | number | null): Date {
+  if (!input) return new Date();
+  if (typeof input === "number") return new Date(input);
+  let s = String(input).trim();
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$/.test(s)) {
+    s = s.replace(" ", "T") + "Z";
+  } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(s)) {
+    s = s + "Z";
+  }
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? new Date() : d;
+}
+
+function formatISTTime(input?: string | number | Date | null): string {
+  const d = input instanceof Date ? input : normalizeUtcDate(input as any);
+  return d.toLocaleTimeString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+function formatISTSidebarLabel(input?: string | number | null): string {
+  const d = normalizeUtcDate(input);
+  const now = new Date();
+  const istDay = d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const todayIST = now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  if (istDay === todayIST) return formatISTTime(d);
+  return d.toLocaleDateString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "numeric",
+    month: "short",
+  });
+}
+
 export interface WhatsAppReaction {
   emoji: string;
   by: "agent" | "customer";
@@ -51,6 +87,7 @@ export interface WhatsAppMessage {
   };
   status: "sending" | "sent" | "delivered" | "read";
   timestamp: string;
+  createdAt?: string;
 }
 
 export interface WhatsAppConversation {
@@ -187,11 +224,11 @@ export async function syncConversationsFromERP(): Promise<void> {
                 text: row.last_message_text || "No messages yet",
                 sender: (row.last_message_sender as any) || "agent",
                 timestamp: row.last_message_time
-                  ? new Date(row.last_message_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-                  : "Today",
+                  ? formatISTSidebarLabel(row.last_message_time)
+                  : formatISTTime(new Date()),
                 status: "delivered",
               },
-              lastMessageTimestamp: row.last_message_time ? new Date(row.last_message_time).getTime() : Date.now(),
+              lastMessageTimestamp: row.last_message_time ? normalizeUtcDate(row.last_message_time).getTime() : Date.now(),
               lastSeen: "online",
             });
           } else {
@@ -203,7 +240,7 @@ export async function syncConversationsFromERP(): Promise<void> {
               existing.lastMessage.sender = row.last_message_sender || existing.lastMessage.sender;
               if (row.unread_count !== undefined) existing.unreadCount = row.unread_count;
               if (row.is_pinned !== undefined) existing.isPinned = Boolean(row.is_pinned);
-              if (row.last_message_time) existing.lastMessageTimestamp = new Date(row.last_message_time).getTime();
+              if (row.last_message_time) existing.lastMessageTimestamp = normalizeUtcDate(row.last_message_time).getTime();
             }
           }
         }
@@ -248,6 +285,10 @@ export async function syncConversationsFromERP(): Promise<void> {
             ord.delivery_status?.toLowerCase().includes("cancel") ||
             ord.status?.toLowerCase().includes("cancel");
 
+          const orderDate = ord.created_at ? normalizeUtcDate(ord.created_at) : new Date();
+          const orderIso = orderDate.toISOString();
+          const orderTimeStr = formatISTTime(orderDate);
+
           const newConv: WhatsAppConversation = {
             id,
             customerPhone: phone.startsWith("+") ? phone : `+91 ${phone}`,
@@ -264,10 +305,10 @@ export async function syncConversationsFromERP(): Promise<void> {
             lastMessage: {
               text: `Order #${ord.id.substring(0, 8)} • ₹${ord.total_amount} (${ord.delivery_status || "Processing"})`,
               sender: "system",
-              timestamp: "Today",
+              timestamp: formatISTSidebarLabel(ord.created_at),
               status: isCancelled ? "read" : "delivered",
             },
-            lastMessageTimestamp: ord.created_at ? new Date(ord.created_at).getTime() : Date.now(),
+            lastMessageTimestamp: orderDate.getTime(),
             lastSeen: "online",
           };
 
@@ -283,7 +324,8 @@ export async function syncConversationsFromERP(): Promise<void> {
                 content:
                   "🔒 Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them. Tap to learn more.",
                 status: "read",
-                timestamp: "Today",
+                timestamp: orderTimeStr,
+                createdAt: orderIso,
               },
               {
                 id: `msg-init-${ord.id}`,
@@ -302,7 +344,8 @@ export async function syncConversationsFromERP(): Promise<void> {
                   courier: ord.courier_partner,
                 },
                 status: "delivered",
-                timestamp: "Today",
+                timestamp: orderTimeStr,
+                createdAt: orderIso,
               },
             ];
           }
@@ -380,7 +423,8 @@ export async function getWhatsAppMessages(conversationId: string): Promise<Whats
         mediaDuration: r.media_duration,
         reactions: r.reactions ? JSON.parse(r.reactions) : [],
         status: r.status || "delivered",
-        timestamp: new Date(r.created_at || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        timestamp: formatISTTime(r.created_at),
+        createdAt: normalizeUtcDate(r.created_at).toISOString(),
       }));
       // Deduplicate by message ID
       const seenIds = new Set<string>();
@@ -410,7 +454,8 @@ export async function addWhatsAppMessage(
 ): Promise<WhatsAppMessage> {
   const msgId = `msg-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
   const now = new Date();
-  const timeFormatted = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const nowIso = now.toISOString();
+  const timeFormatted = formatISTTime(now);
 
   const newMessage: WhatsAppMessage = {
     id: msgId,
@@ -427,6 +472,7 @@ export async function addWhatsAppMessage(
     reactions: [],
     status: payload.sender === "customer" ? "read" : "sending",
     timestamp: timeFormatted,
+    createdAt: nowIso,
   };
 
   if (!inMemoryMessages[conversationId]) {
@@ -453,7 +499,7 @@ export async function addWhatsAppMessage(
   try {
     await executeD1Query(
       `INSERT INTO whatsapp_messages (id, conversation_id, sender, type, content, media_url, media_caption, media_duration, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         newMessage.id,
         newMessage.conversationId,
@@ -464,6 +510,7 @@ export async function addWhatsAppMessage(
         newMessage.mediaCaption || null,
         newMessage.mediaDuration || null,
         newMessage.status,
+        nowIso,
       ]
     );
   } catch (e) {
@@ -682,6 +729,10 @@ export async function createNewConversation(payload: {
     : `+91 ${payload.customerPhone}`;
 
   const id = `conv-phone-${norm10 || Date.now()}`;
+  const startedNow = new Date();
+  const startedIso = startedNow.toISOString();
+  const startedTime = formatISTTime(startedNow);
+
   const newConv: WhatsAppConversation = {
     id,
     customerPhone: formattedPhone,
@@ -695,7 +746,7 @@ export async function createNewConversation(payload: {
     lastMessage: {
       text: "Conversation started",
       sender: "system",
-      timestamp: "Just now",
+      timestamp: startedTime,
       status: "read",
     },
     lastSeen: "online",
@@ -711,7 +762,8 @@ export async function createNewConversation(payload: {
       content:
         "🔒 Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them.",
       status: "read",
-      timestamp: "Just now",
+      timestamp: startedTime,
+      createdAt: startedIso,
     },
   ];
 

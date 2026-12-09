@@ -2,17 +2,19 @@ import { NextRequest, NextResponse } from "next/server";
 import { executeD1Query } from "@/lib/d1";
 import {
   getERPOrders,
+  getSettings,
   ERPOrder,
   isOrderCancelled,
   parseOrderTimestampMs,
 } from "@/lib/erpStore";
+import { getShiprocketWalletBalance } from "@/lib/shiprocketService";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export interface ERPAlertItem {
   id: string;
-  type: "order" | "whatsapp" | "ndr" | "rto" | "stock" | "cart";
+  type: "order" | "whatsapp" | "ndr" | "pickup" | "rto" | "stock" | "cart" | "wallet";
   title: string;
   description: string;
   time: string;
@@ -45,16 +47,70 @@ export async function GET(req: NextRequest) {
   try {
     const alerts: ERPAlertItem[] = [];
 
-    // 1. Fetch live orders from ERP Store / D1
-    const orders: ERPOrder[] = await getERPOrders();
+    // 1. Fetch live orders from ERP Store / D1 (capped to last 30 days)
+    const [orders, settings, walletRes] = await Promise.all([
+      getERPOrders(),
+      getSettings(),
+      getShiprocketWalletBalance().catch(() => ({ success: false, balance: null as number | null })),
+    ]);
+
+    const thirtyDaysAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
+
+    // 1A. Shiprocket Wallet Low Balance Alert
+    const walletThreshold = Number(settings?.charges?.shiprocketWalletLowThreshold ?? 500);
+    let shiprocketWallet: { balance: number | null; threshold: number; isLow: boolean } = {
+      balance: walletRes?.balance ?? null,
+      threshold: walletThreshold,
+      isLow: false,
+    };
+
+    if (walletRes?.success && typeof walletRes.balance === "number") {
+      shiprocketWallet.isLow = walletRes.balance < walletThreshold;
+      if (shiprocketWallet.isLow) {
+        alerts.push({
+          id: "shiprocket-wallet-low",
+          type: "wallet",
+          title: `Shiprocket Wallet Low: ₹${walletRes.balance.toLocaleString("en-IN")}`,
+          description: `Balance is below your ₹${walletThreshold.toLocaleString("en-IN")} alert threshold. Recharge Shiprocket to avoid pickup/AWB failures.`,
+          time: "Live Wallet",
+          timestamp: Date.now(),
+          href: "/admin/shipments",
+          badge: "Wallet Low",
+          iconType: "AlertTriangle",
+          iconColor: "bg-rose-100 text-rose-700",
+          priority: "high",
+        });
+      }
+    }
 
     for (const ord of orders) {
       if (isOrderCancelled(ord)) continue;
       const orderDate = ord.created_at || "";
       const timestamp = orderDate ? parseOrderTimestampMs(orderDate) || Date.now() : Date.now();
-      const orderIdShort = ord.shopify_order_id || (ord.id?.startsWith("ord_") ? ord.id.substring(0, 18) : ord.id);
+      if (timestamp < thirtyDaysAgo) continue;
+
+      const rawOrderId = ord.shopify_order_id || (ord.id?.startsWith("ord_") ? ord.id.substring(0, 18) : ord.id);
+      const orderIdShort = String(rawOrderId || "").replace(/^#/, "");
       const custName = ord.customer_name || "Customer";
       const amountStr = `₹${(Number(ord.total_amount) || 0).toLocaleString("en-IN")}`;
+
+      // A0. Pickup Exception Alert (High Priority)
+      if (ord.delivery_status === "Pickup Exception") {
+        alerts.push({
+          id: `pickup-${ord.id}`,
+          type: "pickup",
+          title: `Pickup Exception: #${orderIdShort}`,
+          description: `${custName} • Courier failed/delayed pickup. Re-schedule or escalate in Shiprocket.`,
+          time: formatRelativeTime(orderDate),
+          timestamp,
+          href: `/admin/shipments?search=${encodeURIComponent(ord.id)}`,
+          badge: "Pickup Issue",
+          iconType: "AlertTriangle",
+          iconColor: "bg-amber-100 text-amber-800",
+          priority: "high",
+        });
+        continue;
+      }
 
       // A. NDR Exception Alert (High Priority)
       const isNDR =
@@ -235,6 +291,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       success: true,
       alerts,
+      shiprocketWallet,
       count: alerts.length,
       highPriorityCount: alerts.filter((a) => a.priority === "high").length,
     });
