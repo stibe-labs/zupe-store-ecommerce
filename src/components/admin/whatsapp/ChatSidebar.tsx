@@ -57,6 +57,8 @@ export default function ChatSidebar({
 }: ChatSidebarProps) {
   const [isMuted, setIsMuted] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [clearChatsOpen, setClearChatsOpen] = useState(false);
+  const [clearChatsText, setClearChatsText] = useState("");
 
   const toggleMute = () => {
     const next = !isMuted;
@@ -73,8 +75,8 @@ export default function ChatSidebar({
         <div className="flex items-center gap-3">
           <div className="relative w-10 h-10 rounded-full bg-[#002D62] flex items-center justify-center text-white font-bold text-sm shadow-xs overflow-hidden p-1.5">
             <Image
-              src="/vittal-digital-logo-white.png"
-              alt="Vittal Digital Support"
+              src="/vl-logo-light.svg"
+              alt="Vittal Lifestyle Support"
               width={28}
               height={28}
               className="object-contain"
@@ -83,7 +85,7 @@ export default function ChatSidebar({
           </div>
           <div>
             <div className="font-semibold text-xs text-slate-800 dark:text-white flex items-center gap-1">
-              Vittal Digital Support
+              Vittal Lifestyle Support
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             </div>
             <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
@@ -145,9 +147,8 @@ export default function ChatSidebar({
                   <button
                     onClick={() => {
                       setShowMenu(false);
-                      if (window.confirm("Are you sure you want to clear all WhatsApp chats? This will permanently delete test conversations and messages.")) {
-                        onClearAllChats();
-                      }
+                      setClearChatsText("");
+                      setClearChatsOpen(true);
                     }}
                     className="w-full text-left px-3 py-2 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 border-t border-slate-100 dark:border-white/5 cursor-pointer font-medium"
                   >
@@ -338,6 +339,45 @@ export default function ChatSidebar({
           })
         )}
       </div>
+
+      {clearChatsOpen && onClearAllChats && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white dark:bg-[#233138] rounded-2xl max-w-sm w-full p-6 space-y-3 shadow-2xl border border-slate-200 dark:border-white/10">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white text-center">Clear All WhatsApp Chats?</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-300 text-center">
+              This permanently deletes all conversations and messages. Type <strong className="font-mono text-rose-600">DELETE</strong> to confirm.
+            </p>
+            <input
+              type="text"
+              value={clearChatsText}
+              onChange={(e) => setClearChatsText(e.target.value)}
+              placeholder="DELETE"
+              className="w-full px-3 py-2 bg-slate-50 dark:bg-[#111b21] border border-slate-300 dark:border-white/10 rounded-xl text-xs font-mono font-bold text-center text-slate-900 dark:text-white"
+            />
+            <div className="flex items-center justify-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setClearChatsOpen(false)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={clearChatsText.trim().toUpperCase() !== "DELETE"}
+                onClick={() => {
+                  setClearChatsOpen(false);
+                  setClearChatsText("");
+                  onClearAllChats();
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-40"
+              >
+                Delete All Chats
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

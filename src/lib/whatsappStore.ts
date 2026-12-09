@@ -1,5 +1,5 @@
-// Vittal Digital Internal WhatsApp Store & Messaging Logic
-import { getERPOrders, ERPOrder } from "@/lib/erpStore";
+// Vittal Lifestyle Internal WhatsApp Store & Messaging Logic
+import { getERPOrders, ERPOrder, isCodPaymentMethod } from "@/lib/erpStore";
 import { executeD1Query } from "@/lib/d1";
 import { siteConfig } from "@/config/siteConfig";
 
@@ -177,7 +177,7 @@ export async function syncConversationsFromERP(): Promise<void> {
               orderId: row.order_id || undefined,
               orderStatus: row.order_status || "Active",
               orderTotal: row.order_total || undefined,
-              paymentMethod: (row.payment_method?.toLowerCase() === "cod" ? "cod" : "prepaid") as any,
+              paymentMethod: (isCodPaymentMethod(row.payment_method) ? "cod" : "prepaid") as any,
               shippingAddress: row.shipping_address || undefined,
               avatarUrl: row.avatar_url || undefined,
               unreadCount: row.unread_count || 0,
@@ -226,7 +226,7 @@ export async function syncConversationsFromERP(): Promise<void> {
         if (!exists) {
           const id = `conv-ord-${ord.id}`;
 
-          let itemsSummary = "Vittal Digital Electronics";
+          let itemsSummary = "Vittal Lifestyle Order";
           if (ord.items) {
             try {
               const parsed = typeof ord.items === "string" ? JSON.parse(ord.items) : ord.items;
@@ -256,7 +256,7 @@ export async function syncConversationsFromERP(): Promise<void> {
             orderId: ord.id,
             orderStatus: ord.delivery_status || ord.status || "Processing",
             orderTotal: ord.total_amount,
-            paymentMethod: (ord.payment_method?.toLowerCase() === "cod" ? "cod" : "prepaid") as any,
+            paymentMethod: (isCodPaymentMethod(ord.payment_method) ? "cod" : "prepaid") as any,
             shippingAddress: ord.shipping_address,
             unreadCount: 0,
             isPinned: false,
@@ -897,7 +897,7 @@ export async function recordOutboundSystemMessage(
       let orderId = metadata?.orderData?.orderId;
       let orderStatus = metadata?.orderData?.status;
       let orderTotal = metadata?.orderData?.totalAmount;
-      let paymentMethod = (metadata?.orderData?.paymentMethod?.toLowerCase() === "cod"
+      let paymentMethod = (isCodPaymentMethod(metadata?.orderData?.paymentMethod)
         ? "cod"
         : "prepaid") as any;
 

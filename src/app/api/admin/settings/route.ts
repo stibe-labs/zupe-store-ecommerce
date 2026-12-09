@@ -17,14 +17,6 @@ export async function POST(req: NextRequest) {
     // Check if this is a connection test request
     if (body.action === "test_connection") {
       const { provider } = body;
-      if (provider === "shopify") {
-        const domain = body.domain || "";
-        const token = body.token || "";
-        const { testShopifyConnection } = await import("@/lib/shopifyOutbound");
-        const testRes = await testShopifyConnection(domain, token, body.apiVersion || "2024-01");
-        return NextResponse.json(testRes);
-      }
-
       if (provider === "shiprocket") {
         const { testShiprocketConnection } = await import("@/lib/shiprocketService");
         const testRes = await testShiprocketConnection({
@@ -76,10 +68,10 @@ export async function POST(req: NextRequest) {
           paymentStatus: body.paymentMethod === "Prepaid" ? "paid" : "pending",
           items: [
             {
-              name: "Themra Epimedium Herbal Macun (Original Turkish Paste)",
+              name: "Vittal Lifestyle Performance Stack",
               quantity: 1,
-              price: 2899,
-              image: "/products/themra/turkiye-jam-jar.png",
+              price: 1099,
+              image: "/vl-logo-nobg.png",
             },
           ],
         });

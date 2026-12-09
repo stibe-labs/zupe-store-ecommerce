@@ -205,16 +205,16 @@ export default function ChatInputDock({
     setShowAttachmentMenu(false);
     waAudio.playOutgoingPop();
     onSendMessage({
-      content: "Check out premium electronics from Vittal Digital. 100% genuine with 1-Year Comprehensive Warranty.",
+      content: "Check out our bestsellers at Vittal Lifestyle. Premium quality with pan-India delivery.",
       type: "product_card",
       productData: {
-        name: "B&O Beoplay E8 3.0 Wireless Earbuds",
-        price: 2499,
-        mrp: 3499,
+        name: "Vittal Lifestyle Bestseller",
+        price: 1099,
+        mrp: 1699,
         image: "/vl-logo-black.png",
-        badge: "Top Seller • 1-Year Warranty",
+        badge: "Top Seller",
         description:
-          "True wireless earbuds with rich acoustic sound, fast wireless charging case, and comprehensive 1-year brand warranty.",
+          "Customer favorite from Vittal Lifestyle with fast pan-India dispatch and verified quality.",
       },
       sendLiveMeta,
     });
@@ -235,7 +235,7 @@ export default function ChatInputDock({
     waAudio.playOutgoingPop();
     onSendMessage({
       content:
-        "📍 Vittal Digital Logistics Fulfillment Center\nErnakulam Logistics Dispatch Bay, Kerala 682001\nPickup & Dispatch Timing: 9 AM - 7 PM Mon-Sat",
+        "📍 Vittal Lifestyle Logistics Fulfillment Center\nErnakulam Logistics Dispatch Bay, Kerala 682001\nPickup & Dispatch Timing: 9 AM - 7 PM Mon-Sat",
       type: "text",
       sendLiveMeta,
     });
@@ -324,7 +324,7 @@ export default function ChatInputDock({
             <div className="w-7 h-7 rounded-full bg-amber-500/20 text-amber-600 flex items-center justify-center">
               <ShoppingBag className="w-4 h-4" />
             </div>
-            Vittal Digital Catalog Item
+            Vittal Lifestyle Catalog Item
           </button>
           <button
             onClick={handleSendInvoiceDoc}

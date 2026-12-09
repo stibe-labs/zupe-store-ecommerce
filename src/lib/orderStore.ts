@@ -1,5 +1,5 @@
 import { executeD1Query } from "@/lib/d1";
-import { createERPOrder, updateERPOrder, getERPOrders, getOrderById } from "@/lib/erpStore";
+import { createERPOrder, updateERPOrder, getERPOrders, getOrderById, normalizePaymentMethod } from "@/lib/erpStore";
 import { decrementInventory, restockInventory } from "@/lib/inventoryService";
 
 export interface OrderItem {
@@ -75,7 +75,7 @@ export async function createOrder(order: OrderRecord): Promise<OrderRecord> {
       discount_amount: order.discount_amount,
       promo_code: order.promo_code,
       shipping_address: `${order.shipping_address}, ${order.city} ${order.postal_code}`,
-      payment_method: order.payment_method === "Credit Card" ? "Prepaid" : order.payment_method,
+      payment_method: normalizePaymentMethod(order.payment_method === "Credit Card" ? "Prepaid" : order.payment_method),
       payment_status: order.payment_status === "paid" ? "Completed" : (order as any).advance_paid ? "Partial (₹1 Paid)" : "Pending",
       advance_paid: (order as any).advance_paid,
       balance_due: (order as any).balance_due,
@@ -244,7 +244,7 @@ export async function getOrdersAsync(
           discount_amount: Number(r.discount_amount || 0),
           shipping_cost: Number(r.shipping_cost || 0),
           order_status: (r.status || "processing").toLowerCase() as any,
-          payment_method: r.payment_method || "COD",
+          payment_method: r.payment_method || "Cash on Delivery",
           payment_status: (r.payment_status || "Pending").toLowerCase() as any,
           shipping_address: r.shipping_address || "",
           city: "",
@@ -252,7 +252,11 @@ export async function getOrdersAsync(
           country: "India",
           created_at: r.created_at || new Date().toISOString(),
           tracking_number: r.tracking_number,
-        };
+          ...(r.shopify_order_id ? { shopify_order_id: r.shopify_order_id } : {}),
+          ...(r.whatsapp_confirm_status ? { whatsapp_confirm_status: r.whatsapp_confirm_status } : {}),
+          ...(r.advance_paid !== undefined ? { advance_paid: Number(r.advance_paid) } : {}),
+          ...(r.balance_due !== undefined ? { balance_due: Number(r.balance_due) } : {}),
+        } as OrderRecord;
       });
 
       const seen = new Set(memOrders.map((o) => o.id));
@@ -304,8 +308,8 @@ export async function getOrderByToken(token: string): Promise<OrderRecord | any 
           if (oiRows && oiRows.length > 0) {
             itemsList = oiRows.map((it: any) => ({
               product_id: it.product_id,
-              name: it.product_name || "Turkiye Jam",
-              product_name: it.product_name || "Turkiye Jam",
+              name: it.product_name || "Vittal Lifestyle",
+              product_name: it.product_name || "Vittal Lifestyle",
               quantity: Number(it.quantity || 1),
               unit_price: Number(it.unit_price || it.total_price || 0),
               price: Number(it.unit_price || it.total_price || 0),

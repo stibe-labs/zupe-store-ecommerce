@@ -110,6 +110,7 @@ export async function GET(req: NextRequest) {
           orderId: displayOrderId,
           totalAmount: Number(ord.total_amount) || 0,
           paymentMethod: isCod ? "cod" : "prepaid",
+          advancePaid: Number(ord.advance_paid || 0),
           items: rawItems.map((it: any) => ({
             name: it.product_name || it.name || siteConfig.name,
             quantity: Number(it.quantity || 1),

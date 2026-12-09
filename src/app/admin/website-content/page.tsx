@@ -146,6 +146,8 @@ export default function WebsiteContentPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [resetConfirmText, setResetConfirmText] = useState("");
 
   // Category Modal state
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
@@ -557,17 +559,35 @@ export default function WebsiteContentPage() {
     }
   };
 
-  const handleResetDefaults = async () => {
-    if (!confirm("Reset store categories to official default templates?")) return;
+  const handleResetDefaults = () => {
+    setResetConfirmText("");
+    setResetConfirmOpen(true);
+  };
+
+  const confirmResetDefaults = async () => {
+    if (resetConfirmText.trim().toUpperCase() !== "RESET" || saving) return;
     setSaving(true);
     try {
+      // Download JSON backup of existing categories before resetting
+      const backupBlob = new Blob([JSON.stringify(categories, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(backupBlob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `vittallifestyle_categories_backup_${new Date().toISOString().split("T")[0]}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
       await fetch("/api/content/categories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "reset_defaults" }),
       });
       await fetchData();
-      showToast("success", "Categories reset to defaults");
+      setResetConfirmOpen(false);
+      setResetConfirmText("");
+      showToast("success", "Backup saved and categories reset to defaults");
     } catch (err: any) {
       showToast("error", "Reset failed");
     } finally {
@@ -1901,6 +1921,46 @@ export default function WebsiteContentPage() {
                 className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700"
               >
                 Delete Now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* RESET DEFAULTS CONFIRMATION MODAL */}
+      {resetConfirmOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-3 shadow-2xl animate-scaleIn">
+            <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+              <RotateCcw className="w-6 h-6" />
+            </div>
+            <h3 className="text-base font-bold text-slate-900 text-center">Reset Categories to Defaults?</h3>
+            <p className="text-xs text-slate-500 text-center">
+              A JSON backup of your current categories will download automatically before restoring defaults. Type <strong className="font-mono text-rose-600">RESET</strong> to confirm.
+            </p>
+            <input
+              type="text"
+              value={resetConfirmText}
+              onChange={(e) => setResetConfirmText(e.target.value)}
+              placeholder="RESET"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-900 text-center focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+            />
+            <div className="flex items-center justify-center gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setResetConfirmOpen(false)}
+                disabled={saving}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmResetDefaults}
+                disabled={saving || resetConfirmText.trim().toUpperCase() !== "RESET"}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-40"
+              >
+                {saving ? "Resetting..." : "Backup & Reset"}
               </button>
             </div>
           </div>

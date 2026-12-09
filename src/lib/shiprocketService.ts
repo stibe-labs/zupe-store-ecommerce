@@ -1,5 +1,5 @@
 import { executeD1Query } from "@/lib/d1";
-import { getSettings, ERPOrder } from "@/lib/erpStore";
+import { getSettings, ERPOrder, isCodPaymentMethod } from "@/lib/erpStore";
 import { OrderRecord } from "@/lib/orderStore";
 
 export interface ShiprocketAWBResult {
@@ -1002,7 +1002,7 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
   } else if (mapped.isDelivered) {
     updates.ndr_status = "Resolved (Delivered)";
     // If COD, set remittance status to Pending
-    if (targetOrder.payment_method === "COD" && targetOrder.remittance_status !== "Remitted") {
+    if (isCodPaymentMethod(targetOrder.payment_method) && targetOrder.remittance_status !== "Remitted") {
       updates.remittance_status = "Pending";
     }
   }

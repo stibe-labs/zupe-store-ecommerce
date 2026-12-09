@@ -1,4 +1,4 @@
-// Vittal Digital ERP Data Store & Business Logic Layer
+// Vittal Lifestyle ERP Data Store & Business Logic Layer
 import { executeD1Query } from "@/lib/d1";
 import { decrementInventory, restockInventory } from "@/lib/inventoryService";
 import { siteConfig } from "@/config/siteConfig";
@@ -178,6 +178,8 @@ async function ensureERPTables(): Promise<void> {
       orders_count INTEGER DEFAULT 0,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN advance_paid REAL DEFAULT 0`).catch(() => {});
+    await executeD1Query(`ALTER TABLE orders ADD COLUMN balance_due REAL DEFAULT 0`).catch(() => {});
   } catch {
     // Non-fatal if D1 is offline
   }
@@ -186,10 +188,17 @@ async function ensureERPTables(): Promise<void> {
 export function isCodPaymentMethod(method?: string): boolean {
   const m = (method || "").trim().toLowerCase();
   if (!m) return true;
-  if (m.includes("prepaid") || m.includes("online") || m.includes("upi") || m.includes("card")) {
+  if (m.includes("prepaid") || m.includes("online") || m.includes("upi") || m.includes("card") || m.includes("razorpay")) {
     return false;
   }
   return m === "cod" || m.includes("cash");
+}
+
+export function normalizePaymentMethod(method?: string): string {
+  const trimmed = (method || "").trim();
+  if (!trimmed) return "Cash on Delivery";
+  if (isCodPaymentMethod(trimmed)) return "Cash on Delivery";
+  return trimmed;
 }
 
 export function isAwaitingWhatsApp(o: Partial<ERPOrder>): boolean {
@@ -924,7 +933,7 @@ export async function getERPOrders(filters?: {
     }
     if (filters?.payment_method && filters.payment_method !== "all") {
       if (filters.payment_method === "Prepaid") {
-        sql += " AND (orders.payment_method = 'Prepaid' OR orders.payment_method LIKE '%UPI%' OR orders.payment_method = 'Credit Card' OR orders.payment_method = 'Online')";
+        sql += " AND (orders.payment_method LIKE '%Prepaid%' OR orders.payment_method LIKE '%Razorpay%' OR orders.payment_method LIKE '%UPI%' OR orders.payment_method = 'Credit Card' OR orders.payment_method = 'Online')";
       } else if (filters.payment_method === "COD" || filters.payment_method.toLowerCase().includes("cash")) {
         sql += " AND (orders.payment_method = 'COD' OR orders.payment_method LIKE '%Cash%')";
       } else if (filters.payment_method === "Refunded") {
@@ -1081,8 +1090,8 @@ export async function getOrderById(orderId: string): Promise<ERPOrder | null> {
           if (oiRows && oiRows.length > 0) {
             itemsList = oiRows.map((it: any) => ({
               product_id: it.product_id,
-              name: it.product_name || "Vittal Digital",
-              product_name: it.product_name || "Vittal Digital",
+              name: it.product_name || "Vittal Lifestyle",
+              product_name: it.product_name || "Vittal Lifestyle",
               quantity: Number(it.quantity || 1),
               unit_price: Number(it.unit_price || it.total_price || 0),
               price: Number(it.unit_price || it.total_price || 0),
@@ -1104,24 +1113,142 @@ export async function getOrderById(orderId: string): Promise<ERPOrder | null> {
   return null;
 }
 
+async function persistOrderSequence(lastOrderNumber: number): Promise<void> {
+  try {
+    await executeD1Query(
+      `INSERT INTO integrations_config (provider, config_data, is_active, updated_at)
+       VALUES ('order_sequence', ?, 1, datetime('now'))
+       ON CONFLICT(provider) DO UPDATE SET
+         config_data = excluded.config_data,
+         updated_at = excluded.updated_at`,
+      [JSON.stringify({ lastOrderNumber })]
+    );
+  } catch {
+    // Non-fatal if D1 is offline
+  }
+}
+
+export async function getNextOrderNumber(): Promise<string> {
+  let seqLast = 1058;
+  let dbMax = 1058;
+  let memMax = 1058;
+
+  for (const o of inMemoryERPOrders) {
+    const m = (o.shopify_order_id || "").match(/^#(\d+)$/);
+    if (m) {
+      const n = parseInt(m[1], 10);
+      if (n > memMax) memMax = n;
+    }
+  }
+
+  try {
+    const seqRows = await executeD1Query<{ config_data: string }>(
+      "SELECT config_data FROM integrations_config WHERE provider = 'order_sequence' LIMIT 1"
+    );
+    if (seqRows && seqRows[0]?.config_data) {
+      const parsed = JSON.parse(seqRows[0].config_data);
+      const n = Number(parsed?.lastOrderNumber);
+      if (!isNaN(n) && n > seqLast) seqLast = n;
+    }
+  } catch {}
+
+  try {
+    const maxRows = await executeD1Query<{ max_num: number | null }>(
+      "SELECT MAX(CAST(SUBSTR(shopify_order_id, 2) AS INTEGER)) AS max_num FROM orders WHERE shopify_order_id GLOB '#[0-9]*'"
+    );
+    const n = Number(maxRows?.[0]?.max_num || 0);
+    if (!isNaN(n) && n > dbMax) dbMax = n;
+  } catch {}
+
+  const nextNum = Math.max(1058, seqLast, dbMax, memMax) + 1;
+  await persistOrderSequence(nextNum);
+  return `#${nextNum}`;
+}
+
+async function resolveOrderProductCost(items: any[] | undefined, fallbackTotal: number): Promise<number> {
+  if (!Array.isArray(items) || items.length === 0) {
+    return Math.round(fallbackTotal * 0.42);
+  }
+
+  const costByKey = new Map<string, number>();
+  for (const dp of DEFAULT_PRODUCTS) {
+    const c = Number((dp as any).cost_price || 0);
+    if (c > 0) {
+      if (dp.id) costByKey.set(String(dp.id).toLowerCase(), c);
+      if (dp.slug) costByKey.set(String(dp.slug).toLowerCase(), c);
+      if (dp.name) costByKey.set(String(dp.name).toLowerCase().trim(), c);
+    }
+  }
+
+  try {
+    const rows = await executeD1Query<{ id: string; slug: string; name: string; cost_price: number }>(
+      "SELECT id, slug, name, cost_price FROM products"
+    );
+    if (Array.isArray(rows)) {
+      for (const r of rows) {
+        const c = Number(r.cost_price || 0);
+        if (c > 0) {
+          if (r.id) costByKey.set(String(r.id).toLowerCase(), c);
+          if (r.slug) costByKey.set(String(r.slug).toLowerCase(), c);
+          if (r.name) costByKey.set(String(r.name).toLowerCase().trim(), c);
+        }
+      }
+    }
+  } catch {}
+
+  let totalCost = 0;
+  for (const it of items) {
+    const qty = Math.max(1, Number(it?.quantity || it?.units || 1));
+    const explicitCost = Number(it?.cost_price ?? it?.unit_cost ?? 0);
+    if (explicitCost > 0) {
+      totalCost += explicitCost * qty;
+      continue;
+    }
+
+    const keys = [
+      String(it?.product_id || it?.id || "").toLowerCase(),
+      String(it?.slug || "").toLowerCase(),
+      String(it?.product_name || it?.name || "").toLowerCase().trim(),
+    ].filter(Boolean);
+
+    let unitCost = 0;
+    for (const k of keys) {
+      const found = costByKey.get(k);
+      if (found && found > 0) {
+        unitCost = found;
+        break;
+      }
+    }
+
+    if (unitCost <= 0) {
+      const unitPrice = Number(it?.unit_price ?? it?.price ?? 0);
+      unitCost = unitPrice > 0 ? Math.round(unitPrice * 0.42) : 0;
+    }
+
+    totalCost += unitCost * qty;
+  }
+
+  return totalCost > 0 ? Math.round(totalCost) : Math.round(fallbackTotal * 0.42);
+}
+
 export async function createERPOrder(orderData: Partial<ERPOrder> & {
   customer_name: string;
   total_amount: number;
 }): Promise<ERPOrder> {
-  const count = inMemoryERPOrders.length;
+  await ensureERPTables();
   const total = Number(orderData.total_amount) || 0;
   const prodCost = orderData.product_cost !== undefined
     ? Number(orderData.product_cost)
-    : Math.round(total * 0.42);
+    : await resolveOrderProductCost(orderData.items, total);
   const shipCost = orderData.shipping_cost !== undefined
     ? Number(orderData.shipping_cost)
     : 0;
   const rtoCharge = Number(orderData.rto_shipping_charge || 0);
   const adSpend = orderData.ad_spend_attributed !== undefined
     ? Number(orderData.ad_spend_attributed)
-    : Math.round(total * 0.15);
+    : 0;
   const netProfit = total - prodCost - shipCost - rtoCharge - adSpend;
-  const paymentMethod = orderData.payment_method || "COD";
+  const paymentMethod = normalizePaymentMethod(orderData.payment_method);
   const isCodOrder = isCodPaymentMethod(paymentMethod);
   const advancePaid =
     orderData.advance_paid !== undefined
@@ -1136,21 +1263,20 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
       ? Math.max(0, total - advancePaid)
       : 0;
 
-  let nextOrderNum = 1059 + count;
-  if (!orderData.shopify_order_id) {
-    try {
-      const countRows = await executeD1Query<{ cnt: number }>(
-        "SELECT COUNT(*) as cnt FROM orders"
-      );
-      if (countRows && countRows[0]?.cnt !== undefined) {
-        nextOrderNum = 1059 + Number(countRows[0].cnt);
-      }
-    } catch {}
+  let displayOrderId = (orderData.shopify_order_id || "").trim();
+  if (!displayOrderId) {
+    displayOrderId = await getNextOrderNumber();
+  } else {
+    const m = displayOrderId.match(/^#(\d+)$/);
+    if (m) {
+      const n = parseInt(m[1], 10);
+      if (!isNaN(n)) await persistOrderSequence(n);
+    }
   }
 
   const newOrder: ERPOrder = {
     id: orderData.id || `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-    shopify_order_id: orderData.shopify_order_id || `#${nextOrderNum}`,
+    shopify_order_id: displayOrderId,
     customer_name: orderData.customer_name,
     customer_phone: orderData.customer_phone || "+91 98000 00000",
     guest_email: orderData.guest_email || "",
@@ -1248,16 +1374,6 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     } catch (invErr) {
       console.warn("Inventory decrement warning in createERPOrder:", invErr);
     }
-  }
-
-  // Outbound push to Shopify Admin API (asynchronously, non-blocking)
-  try {
-    const { pushOrderToShopify } = await import("@/lib/shopifyOutbound");
-    pushOrderToShopify(newOrder).catch((e) =>
-      console.warn("Asynchronous Shopify order push warning:", e)
-    );
-  } catch (pushErr) {
-    console.warn("Shopify push loader warning:", pushErr);
   }
 
   // Outbound push to Shiprocket (asynchronously, non-blocking for confirmed prepaid orders)
@@ -1444,6 +1560,14 @@ export async function updateERPOrder(
     if (updates.payment_status !== undefined) {
       fieldsToUpdate.push("payment_status = ?");
       values.push(updates.payment_status);
+    }
+    if (updates.advance_paid !== undefined) {
+      fieldsToUpdate.push("advance_paid = ?");
+      values.push(updates.advance_paid);
+    }
+    if (updates.balance_due !== undefined) {
+      fieldsToUpdate.push("balance_due = ?");
+      values.push(updates.balance_due);
     }
     if (updates.total_amount !== undefined) {
       fieldsToUpdate.push("total_amount = ?");
@@ -1896,15 +2020,6 @@ export interface ERPIntegrationsSettings {
     freeShippingThreshold: number;
     standardShippingFee: number;
   };
-  shopify: {
-    domain: string;
-    token: string;
-    webhookSecret: string;
-    autoPushOrders?: boolean;
-    apiVersion?: string;
-    isActive: boolean;
-    lastSyncedAt?: string;
-  };
   shiprocket: {
     email: string;
     password?: string;
@@ -1932,15 +2047,6 @@ let inMemorySettings: ERPIntegrationsSettings = {
     currency: "INR (₹)",
     freeShippingThreshold: 499,
     standardShippingFee: 49,
-  },
-  shopify: {
-    domain: "vittallifestyle.myshopify.com",
-    token: "shpat_live_98a76d54f32e10cba",
-    webhookSecret: "whsec_9871122334455",
-    autoPushOrders: true,
-    apiVersion: "2024-01",
-    isActive: true,
-    lastSyncedAt: new Date().toISOString(),
   },
   shiprocket: {
     email: "support@vittallifestyle.com",
@@ -1970,9 +2076,7 @@ export async function getSettings(): Promise<ERPIntegrationsSettings> {
       for (const row of rows) {
         try {
           const parsed = JSON.parse(row.config_data);
-          if (row.provider === "shopify") {
-            inMemorySettings.shopify = { ...inMemorySettings.shopify, ...parsed, isActive: Boolean(row.is_active) };
-          } else if (row.provider === "shiprocket") {
+          if (row.provider === "shiprocket") {
             inMemorySettings.shiprocket = { ...inMemorySettings.shiprocket, ...parsed, isActive: Boolean(row.is_active) };
           } else if (row.provider === "meta") {
             inMemorySettings.meta = { ...inMemorySettings.meta, ...parsed, isActive: Boolean(row.is_active) };
@@ -1994,9 +2098,6 @@ export async function saveSettings(updates: Partial<ERPIntegrationsSettings>): P
   if (updates.storeProfile) {
     inMemorySettings.storeProfile = { ...inMemorySettings.storeProfile, ...updates.storeProfile };
   }
-  if (updates.shopify) {
-    inMemorySettings.shopify = { ...inMemorySettings.shopify, ...updates.shopify };
-  }
   if (updates.shiprocket) {
     inMemorySettings.shiprocket = { ...inMemorySettings.shiprocket, ...updates.shiprocket };
   }
@@ -2006,7 +2107,7 @@ export async function saveSettings(updates: Partial<ERPIntegrationsSettings>): P
 
   // Persist to D1
   try {
-    const providers: (keyof ERPIntegrationsSettings)[] = ["storeProfile", "shopify", "shiprocket", "meta"];
+    const providers: (keyof ERPIntegrationsSettings)[] = ["storeProfile", "shiprocket", "meta"];
     for (const p of providers) {
       if (updates[p]) {
         const configData = JSON.stringify(inMemorySettings[p]);

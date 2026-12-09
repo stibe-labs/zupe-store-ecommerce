@@ -269,20 +269,6 @@ export default function AdminDashboardPage() {
     };
   }, [timeframe, customStartDate, customEndDate]);
 
-  const triggerShopifySync = async () => {
-    setSyncStatus("Syncing Shopify orders...");
-    try {
-      const res = await fetch("/api/admin/sync/shopify");
-      const data = await res.json();
-      setSyncStatus(data.message || "Shopify synced!");
-      setTimeout(() => setSyncStatus(null), 4000);
-      loadDashboardData();
-    } catch (err) {
-      setSyncStatus("Shopify sync failed");
-      setTimeout(() => setSyncStatus(null), 3000);
-    }
-  };
-
   const triggerShiprocketSync = async () => {
     setSyncStatus("Syncing Shiprocket tracking & NDR/RTO...");
     try {
@@ -339,7 +325,7 @@ export default function AdminDashboardPage() {
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                Real-time Shopify orders, Shiprocket logistics tracking, COD remittance & double-entry supplier credit ledger.
+                Real-time store orders, Shiprocket logistics tracking, COD remittance &amp; profit analytics.
               </p>
               {syncStatus && (
                 <div className="mt-2 text-xs font-semibold text-[#0B5D44] flex items-center gap-1.5 animate-pulse">
@@ -350,14 +336,6 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                onClick={triggerShopifySync}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm"
-              >
-                <RefreshCw className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Sync Shopify</span>
-              </button>
-
               <button
                 onClick={triggerShiprocketSync}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm"
@@ -905,7 +883,7 @@ export default function AdminDashboardPage() {
                   Live Operations & Order Flow
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Synced in real time across Shopify, Shiprocket & Cloudflare D1
+                  Synced in real time across Storefront, Shiprocket &amp; Cloudflare D1
                 </p>
               </div>
 

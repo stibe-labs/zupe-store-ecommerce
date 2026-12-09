@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { siteConfig } from "@/config/siteConfig";
 import { recordInboundCustomerMessage, updateMessageStatusByRecipient } from "@/lib/whatsappStore";
+import { isCodPaymentMethod } from "@/lib/erpStore";
 
 export const dynamic = "force-dynamic";
 
@@ -187,7 +188,8 @@ export async function POST(req: NextRequest) {
                         customerPhone: targetOrder.customer_phone || msg.from,
                         orderId: targetOrder.shopify_order_id || targetOrder.id,
                         totalAmount: Number(targetOrder.total_amount) || 0,
-                        paymentMethod: (targetOrder.payment_method || "").toLowerCase().includes("cod") ? "cod" : "prepaid",
+                        paymentMethod: isCodPaymentMethod(targetOrder.payment_method) ? "cod" : "prepaid",
+                        advancePaid: Number(targetOrder.advance_paid || 0),
                         items: parsedItems.map((it: any) => ({
                           name: it.product_name || it.name || siteConfig.name,
                           quantity: Number(it.quantity || 1),
@@ -205,7 +207,7 @@ export async function POST(req: NextRequest) {
                         try {
                           const { sendOrderConfirmationEmail } = await import("@/lib/orderEmailService");
                           const { markOrderEmailSent } = await import("@/lib/orderStore");
-                          const isCod = (targetOrder.payment_method || "").toLowerCase().includes("cod");
+                          const isCod = isCodPaymentMethod(targetOrder.payment_method);
                           const displayOrderId = targetOrder.shopify_order_id || targetOrder.id;
 
                           const emailRes = await sendOrderConfirmationEmail({

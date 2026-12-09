@@ -143,7 +143,6 @@ function AdminOrdersContent() {
   const [editRemittance, setEditRemittance] = useState<string>("Pending");
   const [isSavingOrder, setIsSavingOrder] = useState<boolean>(false);
   const [isCreditingSupplier, setIsCreditingSupplier] = useState<boolean>(false);
-  const [isPushingToShopify, setIsPushingToShopify] = useState<boolean>(false);
   const [isGeneratingAWB, setIsGeneratingAWB] = useState<boolean>(false);
   const [orderModalMsg, setOrderModalMsg] = useState<{ text: string; type: "success" | "error" } | null>(null);
   const [toastMessage, setToastMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
@@ -159,6 +158,7 @@ function AdminOrdersContent() {
   // Clear All Orders Modal State
   const [clearOrdersModalOpen, setClearOrdersModalOpen] = useState(false);
   const [clearWarningConfirmed, setClearWarningConfirmed] = useState(false);
+  const [clearConfirmText, setClearConfirmText] = useState("");
   const [isClearingOrders, setIsClearingOrders] = useState(false);
   const [clearOrdersError, setClearOrdersError] = useState<string | null>(null);
 
@@ -467,43 +467,6 @@ function AdminOrdersContent() {
       showToast("error", errMsg);
     } finally {
       setIsSavingOrder(false);
-    }
-  };
-
-  const handlePushToShopify = async () => {
-    if (!selectedOrder) return;
-    setIsPushingToShopify(true);
-    setOrderModalMsg(null);
-    try {
-      const res = await fetch("/api/admin/sync/shopify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "push_order",
-          order_id: selectedOrder.id,
-        }),
-      });
-      const data = await res.json();
-      if (data.success && data.shopifyOrderId) {
-        const updated = { ...selectedOrder, shopify_order_id: data.shopifyOrderId };
-        setSelectedOrder(updated);
-        setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
-        showToast("success", `Pushed order to Shopify! Assigned Order ID: ${data.shopifyOrderId}`);
-        setOrderModalMsg({
-          text: `Successfully synced with Shopify! Assigned Order: ${data.shopifyOrderId}`,
-          type: "success",
-        });
-      } else {
-        const errMsg = data.error || data.message || "Failed to push order to Shopify";
-        setOrderModalMsg({ text: errMsg, type: "error" });
-        showToast("error", errMsg);
-      }
-    } catch (err: any) {
-      const errMsg = err.message || "Network error while pushing to Shopify";
-      setOrderModalMsg({ text: errMsg, type: "error" });
-      showToast("error", errMsg);
-    } finally {
-      setIsPushingToShopify(false);
     }
   };
 
@@ -841,11 +804,14 @@ function AdminOrdersContent() {
   };
 
   const handleClearAllOrders = async () => {
-    if (!clearWarningConfirmed || isClearingOrders) return;
+    if (!clearWarningConfirmed || clearConfirmText.trim().toUpperCase() !== "DELETE" || isClearingOrders) return;
     setIsClearingOrders(true);
     setClearOrdersError(null);
 
     try {
+      if (orders.length > 0) {
+        handleExportCSV();
+      }
       const res = await fetch("/api/admin/orders", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
@@ -860,7 +826,8 @@ function AdminOrdersContent() {
       setSelectedOrder(null);
       setClearOrdersModalOpen(false);
       setClearWarningConfirmed(false);
-      showToast("success", "All orders have been permanently cleared from database.");
+      setClearConfirmText("");
+      showToast("success", "CSV backup downloaded and all orders cleared from database.");
     } catch (err: any) {
       setClearOrdersError(err.message || "Failed to clear orders from database");
     } finally {
@@ -927,6 +894,7 @@ function AdminOrdersContent() {
                 type="button"
                 onClick={() => {
                   setClearWarningConfirmed(false);
+                  setClearConfirmText("");
                   setClearOrdersError(null);
                   setClearOrdersModalOpen(true);
                 }}
@@ -1027,7 +995,7 @@ function AdminOrdersContent() {
               <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                 <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                   <tr>
-                    <th className="py-3.5 px-4 sm:px-6">Shopify ID</th>
+                    <th className="py-3.5 px-4 sm:px-6">Order ID</th>
                     <th className="py-3.5 px-4">Date</th>
                     <th className="py-3.5 px-4">Customer</th>
                     <th className="py-3.5 px-4">Payment</th>
@@ -1725,7 +1693,7 @@ function AdminOrdersContent() {
                   <Link
                     href={`/admin/whatsapp?chat=${encodeURIComponent(selectedOrder.customer_phone || selectedOrder.id)}`}
                     className="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 shrink-0"
-                    title="Open live chat with customer in Vittal Digital WhatsApp desk"
+                    title="Open live chat with customer in Vittal Lifestyle WhatsApp desk"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />
                     <span>WhatsApp Desk</span>
@@ -1818,36 +1786,6 @@ function AdminOrdersContent() {
 
                   return null;
                 })()}
-              </div>
-
-              {/* Shopify Sync Card */}
-              <div className="bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-200/80 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                    <ShoppingBag className="w-4 h-4 stroke-[2.2]" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Shopify Order:</span>
-                      <span className="font-mono font-bold text-xs text-emerald-800">
-                        {selectedOrder.shopify_order_id || "Unsynced"}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-500">
-                      Syncs order with Shopify Admin API for fulfillment app routing
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handlePushToShopify}
-                  disabled={isPushingToShopify}
-                  className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50 shrink-0"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isPushingToShopify ? "animate-spin" : ""}`} />
-                  <span>{isPushingToShopify ? "Syncing..." : "Push to Shopify"}</span>
-                </button>
               </div>
 
               {/* Editable Operational Controls */}
@@ -2965,8 +2903,8 @@ function AdminOrdersContent() {
                 </div>
               )}
 
-              {/* Mandatory Security Checkbox */}
-              <div className="pt-2">
+              {/* Mandatory Security Checkbox + Typed DELETE */}
+              <div className="pt-2 space-y-3">
                 <label className="flex items-start gap-3 p-3.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 hover:border-rose-300 rounded-2xl cursor-pointer transition-all select-none">
                   <input
                     type="checkbox"
@@ -2979,9 +2917,23 @@ function AdminOrdersContent() {
                     <span className="font-bold text-slate-900 block mb-0.5">
                       Security Confirmation Check:
                     </span>
-                    I understand what I am doing and confirm that I want to permanently delete all {orders.length} order(s) from the database.
+                    I understand a CSV backup will download automatically and all {orders.length} order(s) will be permanently deleted.
                   </div>
                 </label>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    Type <span className="font-mono text-rose-600">DELETE</span> to confirm
+                  </label>
+                  <input
+                    type="text"
+                    value={clearConfirmText}
+                    onChange={(e) => setClearConfirmText(e.target.value)}
+                    disabled={isClearingOrders}
+                    placeholder="DELETE"
+                    className="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500"
+                  />
+                </div>
               </div>
             </div>
 
@@ -2996,8 +2948,8 @@ function AdminOrdersContent() {
                 Cancel / Keep Orders
               </button>
 
-              {/* Proceed Delete Button Only Visible Once Ticked */}
-              {clearWarningConfirmed ? (
+              {/* Proceed Delete Button Only Visible Once Ticked & Typed */}
+              {clearWarningConfirmed && clearConfirmText.trim().toUpperCase() === "DELETE" ? (
                 <button
                   type="button"
                   onClick={handleClearAllOrders}
@@ -3019,7 +2971,7 @@ function AdminOrdersContent() {
               ) : (
                 <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
                   <Lock className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Tick the box above to reveal delete button</span>
+                  <span>Tick box &amp; type DELETE to enable</span>
                 </div>
               )}
             </div>

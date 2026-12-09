@@ -7,6 +7,9 @@ import {
   getOrderById,
   clearAllOrders,
   deleteOrder,
+  getNextOrderNumber,
+  isCodPaymentMethod,
+  normalizePaymentMethod,
 } from "@/lib/erpStore";
 import { updateStorefrontOrder } from "@/lib/orderStore";
 import { executeD1Query } from "@/lib/d1";
@@ -406,17 +409,15 @@ export async function POST(req: NextRequest) {
 
           if (rawItems.length === 0) {
             rawItems = [{
-              name: "Vittal Digital Electronics Package",
-              product_name: "Vittal Digital Electronics Package",
+              name: `${siteConfig.name} Package`,
+              product_name: `${siteConfig.name} Package`,
               quantity: 1,
-              unit_price: Number(ord.total_amount) || 2499,
-              price: Number(ord.total_amount) || 2499,
+              unit_price: Number(ord.total_amount) || 1099,
+              price: Number(ord.total_amount) || 1099,
             }];
           }
 
-          const isCod =
-            (ord.payment_method || "").toLowerCase().includes("cash on delivery") ||
-            (ord.payment_method || "").toUpperCase() === "COD";
+          const isCod = isCodPaymentMethod(ord.payment_method);
 
           await sendOrderConfirmationWhatsApp({
             customerName: ord.customer_name || "Valued Customer",
@@ -424,8 +425,9 @@ export async function POST(req: NextRequest) {
             orderId: orderDisplayId,
             totalAmount: Number(ord.total_amount) || 0,
             paymentMethod: isCod ? "cod" : "prepaid",
+            advancePaid: Number(ord.advance_paid || 0),
             items: rawItems.map((it: any) => ({
-              name: it.product_name || it.name || "Vittal Digital",
+              name: it.product_name || it.name || siteConfig.name,
               quantity: Number(it.quantity || 1),
               price: Number(it.unit_price || it.price || 0),
             })),
@@ -688,27 +690,26 @@ export async function POST(req: NextRequest) {
         }
       ];
 
-      // Auto-determine next shopify_order_id if not supplied
-      let targetShopifyId = (custom_order_id || "").trim();
-      if (!targetShopifyId) {
-        try {
-          const existingRows = await executeD1Query<any>(
-            "SELECT shopify_order_id FROM orders WHERE shopify_order_id LIKE '#%' ORDER BY id DESC LIMIT 50"
-          );
-          let maxId = 1109;
-          if (existingRows && existingRows.length > 0) {
-            for (const r of existingRows) {
-              const m = (r.shopify_order_id || "").match(/#(\d+)/);
-              if (m) {
-                const parsed = parseInt(m[1], 10);
-                if (parsed > maxId) maxId = parsed;
-              }
-            }
-          }
-          targetShopifyId = `#${maxId + 1}`;
-        } catch {
-          targetShopifyId = `#${1110}`;
+      // Auto-determine next monotonic order ID if not supplied, or validate uniqueness
+      let targetOrderNum = (custom_order_id || "").trim();
+      if (targetOrderNum) {
+        if (!targetOrderNum.startsWith("#") && /^\d+$/.test(targetOrderNum)) {
+          targetOrderNum = `#${targetOrderNum}`;
         }
+        try {
+          const dupRows = await executeD1Query<{ id: string }>(
+            "SELECT id FROM orders WHERE LOWER(shopify_order_id) = LOWER(?) OR LOWER(id) = LOWER(?) LIMIT 1",
+            [targetOrderNum, targetOrderNum]
+          );
+          if (dupRows && dupRows.length > 0) {
+            return NextResponse.json(
+              { success: false, error: `Order ID ${targetOrderNum} already exists.` },
+              { status: 409 }
+            );
+          }
+        } catch {}
+      } else {
+        targetOrderNum = await getNextOrderNumber();
       }
 
       const cleanPhone = (customer_phone || "").replace(/\D/g, "");
@@ -717,8 +718,8 @@ export async function POST(req: NextRequest) {
       const fullAddress = [shipping_address, city, postal_code].filter(Boolean).join(", ");
       const finalTotal = Number(total_amount) || 0;
       const finalShipCost = shipping_cost !== undefined ? Number(shipping_cost) : 0;
-      const finalProdCost = product_cost !== undefined ? Number(product_cost) : Math.round(finalTotal * 0.42);
-      const isCod = (payment_method || "COD").toLowerCase().includes("cod") || (payment_method || "COD").toLowerCase().includes("cash on delivery");
+      const finalProdCost = product_cost !== undefined && product_cost !== "" ? Number(product_cost) : undefined;
+      const isCod = isCodPaymentMethod(payment_method || "Cash on Delivery");
 
       const isConfirmedMode = whatsapp_mode === "confirmed";
       const isPreConfirmMode = whatsapp_mode === "pre_confirmation";
@@ -728,16 +729,16 @@ export async function POST(req: NextRequest) {
 
       const newOrder = await createERPOrder({
         id: orderId,
-        shopify_order_id: targetShopifyId,
+        shopify_order_id: targetOrderNum,
         customer_name: customer_name.trim(),
         customer_phone: finalPhone,
         guest_email: (customer_email || "").trim(),
         shipping_address: fullAddress,
         total_amount: finalTotal,
         shipping_cost: finalShipCost,
-        product_cost: finalProdCost,
+        ...(finalProdCost !== undefined ? { product_cost: finalProdCost } : {}),
         discount_amount: Number(discount_amount || 0),
-        payment_method: isCod ? "Cash on Delivery" : (payment_method || "Prepaid"),
+        payment_method: normalizePaymentMethod(isCod ? "Cash on Delivery" : (payment_method || "Prepaid")),
         payment_status: payment_status || (isCod ? "Pending" : "Completed"),
         advance_paid: advance_paid !== undefined ? Number(advance_paid) : (isCod ? 0 : finalTotal),
         balance_due: balance_due !== undefined ? Number(balance_due) : (isCod ? finalTotal : 0),
@@ -783,7 +784,7 @@ export async function POST(req: NextRequest) {
           await sendOrderPreConfirmationWhatsApp({
             customerName: customer_name,
             customerPhone: finalPhone,
-            orderId: targetShopifyId,
+            orderId: targetOrderNum,
             totalAmount: finalTotal,
             paymentMethod: isCod ? "cod" : "prepaid",
             token: confirmToken,
@@ -802,9 +803,10 @@ export async function POST(req: NextRequest) {
           await sendOrderConfirmationWhatsApp({
             customerName: customer_name,
             customerPhone: finalPhone,
-            orderId: targetShopifyId,
+            orderId: targetOrderNum,
             totalAmount: finalTotal,
             paymentMethod: isCod ? "cod" : "prepaid",
+            advancePaid: Number(advance_paid || 0),
             shippingAddress: fullAddress,
             items: orderItems.map((it: any) => ({
               name: it.name || it.product_name,
@@ -820,7 +822,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         success: true,
         order: newOrder,
-        message: `Order ${targetShopifyId} created successfully!`,
+        message: `Order ${targetOrderNum} created successfully!`,
       });
     }
 

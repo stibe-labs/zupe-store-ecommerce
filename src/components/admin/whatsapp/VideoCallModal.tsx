@@ -104,15 +104,15 @@ export default function VideoCallModal({ conversation, onEndCall }: VideoCallMod
                   )}
                 </div>
                 <div className="text-sm font-semibold">{conversation.customerName}</div>
-                <div className="text-xs text-slate-400">Vittal Digital Customer Video Stream</div>
+                <div className="text-xs text-slate-400">Vittal Lifestyle Customer Video Stream</div>
               </div>
 
               {/* Local agent picture-in-picture */}
               <div className="absolute bottom-20 right-4 w-28 h-36 rounded-2xl bg-black border-2 border-white/20 shadow-xl overflow-hidden flex flex-col items-center justify-center text-center p-2">
                 <div className="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center mb-1 text-xs font-bold">
-                  VD
+                  VL
                 </div>
-                <span className="text-[10px] text-slate-300 font-medium">Vittal Digital Desk</span>
+                <span className="text-[10px] text-slate-300 font-medium">Vittal Lifestyle Desk</span>
               </div>
             </div>
           )}

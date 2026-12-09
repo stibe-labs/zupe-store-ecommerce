@@ -1548,7 +1548,7 @@ export default function AdminReportsPage() {
                           <div className="flex items-center justify-between pt-3">
                             <div>
                               <p className="font-semibold text-slate-800 text-xs sm:text-sm">Operating Overheads & Software</p>
-                              <p className="text-[11px] text-slate-400">Packaging, Shopify apps, domain & support expenses</p>
+                              <p className="text-[11px] text-slate-400">Packaging, software apps, domain &amp; support expenses</p>
                             </div>
                             <span className="font-bold text-rose-600 text-xs sm:text-sm">
                               -₹{summaryKPIs.totalOtherExpenses.toLocaleString("en-IN")}
@@ -1866,7 +1866,7 @@ export default function AdminReportsPage() {
                               </td>
                               <td className="py-3.5 px-4 text-center whitespace-nowrap">
                                 <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                                  ord.paymentMethod === "COD"
+                                  (ord.paymentMethod === "COD" || (ord.paymentMethod || "").toLowerCase().includes("cash"))
                                     ? "bg-amber-50 text-amber-700 border border-amber-200"
                                     : "bg-sky-50 text-sky-700 border border-sky-200"
                                 }`}>
@@ -2310,7 +2310,7 @@ export default function AdminReportsPage() {
                     BI & Financial Reports Calculation Guide
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-400">
-                    Transparent formula breakdowns and unit economics guide for Turkiye Jam administrators.
+                    Transparent formula breakdowns and unit economics guide for Vittal Lifestyle administrators.
                   </p>
                 </div>
               </div>
@@ -2410,7 +2410,7 @@ export default function AdminReportsPage() {
                     <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
                       <p className="font-bold text-slate-900">Operating Overheads</p>
                       <p className="text-xs text-slate-500 mt-1">
-                        Packaging materials, software subscriptions (Shopify, domain, APIs), and general business administrative overheads.
+                        Packaging materials, software subscriptions (SaaS apps, domain, APIs), and general business administrative overheads.
                       </p>
                     </div>
                   </div>
@@ -2667,7 +2667,7 @@ export default function AdminReportsPage() {
                     <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
                       <p className="font-bold text-slate-900">Integrated RTO Ledger Recovery</p>
                       <p className="text-xs text-slate-600 mt-1">
-                        When an order fails delivery, Turkiye Jam's RTO Ledger logs the parcel return back to the supplier. Once approved, the supplier issues an <strong>RTO Credit Balance</strong> which you apply against future wholesale inventory orders. A recovery rate above <strong>95%</strong> ensures you never lose money on unsold stock!
+                        When an order fails delivery, the RTO Ledger logs the parcel return back to inventory.
                       </p>
                     </div>
                   </div>

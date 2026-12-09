@@ -1771,7 +1771,7 @@ export default function AdminCRMPage() {
                         const creative = ad.creative || {};
                         const thumb = creative.image_url || creative.thumbnail_url;
                         const bodyText = creative.body || "";
-                        const headline = creative.title || creative.name || "Vittal Digital | Premium Electronics & Smart Gadgets";
+                        const headline = creative.title || creative.name || "Vittal Lifestyle | Storefront Collection";
                         const cta = creative.call_to_action_type || "ORDER_NOW";
 
                         return (
@@ -3007,11 +3007,11 @@ export default function AdminCRMPage() {
                 <div className="p-3.5 flex items-center justify-between border-b border-slate-800/80">
                   <div className="flex items-center gap-2.5">
                     <div className="h-9 w-9 rounded-full bg-gradient-to-tr from-amber-600 to-indigo-600 flex items-center justify-center text-xs font-black text-white shadow-sm">
-                      TJ
+                      VL
                     </div>
                     <div>
                       <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                        Vittal Digital
+                        Vittal Lifestyle
                         <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
                       </div>
                       <div className="text-[10px] text-slate-400 flex items-center gap-1">

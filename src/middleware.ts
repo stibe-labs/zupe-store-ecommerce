@@ -130,7 +130,7 @@ export async function middleware(req: NextRequest) {
 
   // -- 2. Protect Admin Internal APIs (/api/admin/*) --
   if (pathname.startsWith("/api/admin")) {
-    // Only exempt admin login/auth routes, whatsapp media streaming proxy, and incoming external POST webhooks (Shiprocket/Shopify)
+    // Only exempt admin login/auth routes, whatsapp media streaming proxy, and incoming external POST webhooks (Shiprocket)
     const isExempt =
       pathname.startsWith("/api/admin/auth") ||
       pathname.startsWith("/api/admin/whatsapp/media") ||
