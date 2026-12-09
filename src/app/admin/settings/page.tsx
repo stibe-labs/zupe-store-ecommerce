@@ -20,8 +20,10 @@ import {
   Activity,
   Layers,
   Mail,
+  CreditCard,
+  IndianRupee,
 } from "lucide-react";
-import { ERPIntegrationsSettings } from "@/lib/erpStore";
+import type { ERPIntegrationsSettings } from "@/lib/erpStore";
 
 export default function AdminSettingsPage() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -30,9 +32,10 @@ export default function AdminSettingsPage() {
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [testResult, setTestResult] = useState<{ provider: string; success: boolean; message: string } | null>(null);
   const [testingProvider, setTestingProvider] = useState<string | null>(null);
+  const [fetchingPickups, setFetchingPickups] = useState(false);
 
   // Store Profile
-  const [storeName, setStoreName] = useState("Zupe Store India");
+  const [storeName, setStoreName] = useState("Zupestore");
   const [supportEmail, setSupportEmail] = useState("zupestoreonline@gmail.com");
   const [testEmailAddress, setTestEmailAddress] = useState("zupestoreonline@gmail.com");
   const [supportPhone, setSupportPhone] = useState("+91 97441 22853");
@@ -40,28 +43,36 @@ export default function AdminSettingsPage() {
   const [freeShippingThreshold, setFreeShippingThreshold] = useState("499");
   const [standardShippingFee, setStandardShippingFee] = useState("49");
 
-  // Shopify
-  const [shopifyDomain, setShopifyDomain] = useState("zupe-store.myshopify.com");
-  const [shopifyToken, setShopifyToken] = useState("shpat_live_98a76d54f32e10cba");
-  const [shopifyWebhookSecret, setShopifyWebhookSecret] = useState("whsec_9871122334455");
-  const [shopifyAutoPush, setShopifyAutoPush] = useState(true);
-  const [shopifyApiVersion, setShopifyApiVersion] = useState("2024-01");
-  const [shopifyActive, setShopifyActive] = useState(true);
+  // Razorpay
+  const [razorpayKeyId, setRazorpayKeyId] = useState("");
+  const [razorpayMode, setRazorpayMode] = useState("live");
+  const [razorpayWebhookUrl, setRazorpayWebhookUrl] = useState("https://zupe-store.stibelabs.workers.dev/api/razorpay/webhook");
+  const [razorpayActive, setRazorpayActive] = useState(true);
+
+  // Payment & Courier Charges (Feature 9 & 11)
+  const [razorpayFeePct, setRazorpayFeePct] = useState("2");
+  const [razorpayGstPct, setRazorpayGstPct] = useState("18");
+  const [shiprocketCodRemittancePct, setShiprocketCodRemittancePct] = useState("0.99");
+  const [shiprocketCodMinFee, setShiprocketCodMinFee] = useState("47");
+  const [shiprocketCodPct, setShiprocketCodPct] = useState("1.9");
+  const [shiprocketRtoEstimate, setShiprocketRtoEstimate] = useState("52");
+  const [shiprocketWalletMin, setShiprocketWalletMin] = useState("300");
 
   // Shiprocket
-  const [shiprocketEmail, setShiprocketEmail] = useState("logistics@zupestore.com");
+  const [shiprocketEmail, setShiprocketEmail] = useState("");
   const [shiprocketPassword, setShiprocketPassword] = useState("");
-  const [shiprocketToken, setShiprocketToken] = useState("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...");
+  const [shiprocketToken, setShiprocketToken] = useState("");
   const [shiprocketPickupLocation, setShiprocketPickupLocation] = useState("Primary");
+  const [shiprocketPickupLocations, setShiprocketPickupLocations] = useState<string[]>([]);
   const [shiprocketAutoSync, setShiprocketAutoSync] = useState(true);
   const [preferredCourier, setPreferredCourier] = useState("Delhivery Priority");
   const [shiprocketActive, setShiprocketActive] = useState(true);
 
   // Meta
-  const [metaAccountId, setMetaAccountId] = useState("1912686219488746");
-  const [metaToken, setMetaToken] = useState("EAAK10928374...");
-  const [metaPixelId, setMetaPixelId] = useState("2452586698455782");
-  const [metaActive, setMetaActive] = useState(true);
+  const [metaAccountId, setMetaAccountId] = useState("");
+  const [metaToken, setMetaToken] = useState("");
+  const [metaPixelId, setMetaPixelId] = useState("");
+  const [metaActive, setMetaActive] = useState(false);
   const [metaTestEventCode, setMetaTestEventCode] = useState("");
 
   const fetchSettings = async () => {
@@ -71,26 +82,38 @@ export default function AdminSettingsPage() {
       if (data.success && data.settings) {
         const s: ERPIntegrationsSettings = data.settings;
         if (s.storeProfile) {
-          setStoreName(s.storeProfile.storeName || "Zupe Store India");
+          setStoreName(
+            s.storeProfile.storeName === "Zupe Store India"
+              ? "Zupestore"
+              : s.storeProfile.storeName || "Zupestore"
+          );
           setSupportEmail(s.storeProfile.supportEmail || "zupestoreonline@gmail.com");
           setSupportPhone(s.storeProfile.supportPhone || "+91 97441 22853");
           setCurrency(s.storeProfile.currency || "INR (₹)");
           setFreeShippingThreshold(String(s.storeProfile.freeShippingThreshold ?? 499));
           setStandardShippingFee(String(s.storeProfile.standardShippingFee ?? 49));
         }
-        if (s.shopify) {
-          setShopifyDomain(s.shopify.domain || "");
-          setShopifyToken(s.shopify.token || "");
-          setShopifyWebhookSecret(s.shopify.webhookSecret || "");
-          setShopifyAutoPush((s.shopify as any).autoPushOrders !== false);
-          setShopifyApiVersion((s.shopify as any).apiVersion || "2024-01");
-          setShopifyActive(s.shopify.isActive !== false);
+        if (s.razorpay) {
+          setRazorpayKeyId(s.razorpay.keyId || "");
+          setRazorpayMode(s.razorpay.mode || "live");
+          setRazorpayWebhookUrl(s.razorpay.webhookUrl || "https://zupe-store.stibelabs.workers.dev/api/razorpay/webhook");
+          setRazorpayActive(s.razorpay.isActive !== false);
+        }
+        if (s.charges) {
+          setRazorpayFeePct(String(s.charges.razorpayFeePct ?? 2));
+          setRazorpayGstPct(String(s.charges.razorpayGstPct ?? 18));
+          setShiprocketCodRemittancePct(String(s.charges.shiprocketCodRemittancePct ?? 0.99));
+          setShiprocketCodMinFee(String(s.charges.shiprocketCodMinFee ?? 47));
+          setShiprocketCodPct(String(s.charges.shiprocketCodPct ?? 1.9));
+          setShiprocketRtoEstimate(String(s.charges.shiprocketRtoEstimate ?? 52));
+          setShiprocketWalletMin(String(s.charges.shiprocketWalletMin ?? 300));
         }
         if (s.shiprocket) {
           setShiprocketEmail(s.shiprocket.email || "");
           setShiprocketPassword((s.shiprocket as any).password || "");
           setShiprocketToken(s.shiprocket.token || "");
           setShiprocketPickupLocation((s.shiprocket as any).pickup_location || "Primary");
+          setShiprocketPickupLocations(Array.isArray(s.shiprocket.pickup_locations) ? s.shiprocket.pickup_locations : []);
           setShiprocketAutoSync(s.shiprocket.autoSync !== false);
           setPreferredCourier(s.shiprocket.preferredCourier || "Delhivery Priority");
           setShiprocketActive(s.shiprocket.isActive !== false);
@@ -99,7 +122,7 @@ export default function AdminSettingsPage() {
           setMetaAccountId(s.meta.accountId || "");
           setMetaToken(s.meta.token || "");
           setMetaPixelId(s.meta.pixelId || "");
-          setMetaActive(s.meta.isActive !== false);
+          setMetaActive(Boolean(s.meta.isActive && s.meta.token));
         }
       }
     } catch (err) {
@@ -120,7 +143,7 @@ export default function AdminSettingsPage() {
 
     const payload = {
       storeProfile: {
-        storeName: storeName.trim(),
+        storeName: storeName.trim() || "Zupestore",
         supportEmail: supportEmail.trim(),
         supportPhone: supportPhone.trim(),
         currency,
@@ -128,18 +151,34 @@ export default function AdminSettingsPage() {
         standardShippingFee: Number(standardShippingFee) || 49,
       },
       shopify: {
-        domain: shopifyDomain.trim(),
-        token: shopifyToken.trim(),
-        webhookSecret: shopifyWebhookSecret.trim(),
-        autoPushOrders: shopifyAutoPush,
-        apiVersion: shopifyApiVersion.trim() || "2024-01",
-        isActive: shopifyActive,
+        domain: "",
+        token: "",
+        webhookSecret: "",
+        autoPushOrders: false,
+        apiVersion: "2024-01",
+        isActive: false,
+      },
+      razorpay: {
+        keyId: razorpayKeyId.trim(),
+        mode: razorpayMode,
+        webhookUrl: razorpayWebhookUrl.trim(),
+        isActive: razorpayActive,
+      },
+      charges: {
+        razorpayFeePct: Number(razorpayFeePct) || 2,
+        razorpayGstPct: Number(razorpayGstPct) || 18,
+        shiprocketCodRemittancePct: Number(shiprocketCodRemittancePct) || 0.99,
+        shiprocketCodMinFee: Number(shiprocketCodMinFee) || 47,
+        shiprocketCodPct: Number(shiprocketCodPct) || 1.9,
+        shiprocketRtoEstimate: Number(shiprocketRtoEstimate) || 52,
+        shiprocketWalletMin: Number(shiprocketWalletMin) || 300,
       },
       shiprocket: {
         email: shiprocketEmail.trim(),
         password: shiprocketPassword.trim(),
         token: shiprocketToken.trim(),
         pickup_location: shiprocketPickupLocation.trim() || "Primary",
+        pickup_locations: shiprocketPickupLocations,
         autoSync: shiprocketAutoSync,
         preferredCourier,
         isActive: shiprocketActive,
@@ -148,7 +187,7 @@ export default function AdminSettingsPage() {
         accountId: metaAccountId.trim(),
         token: metaToken.trim(),
         pixelId: metaPixelId.trim(),
-        isActive: metaActive,
+        isActive: Boolean(metaActive && metaToken.trim()),
       },
     };
 
@@ -160,7 +199,7 @@ export default function AdminSettingsPage() {
       });
       const data = await res.json();
       if (data.success) {
-        setSavedMessage("All integration credentials and store settings saved securely!");
+        setSavedMessage("All integration credentials, charges & store settings saved securely!");
         setTimeout(() => setSavedMessage(null), 5000);
       }
     } catch (err) {
@@ -170,15 +209,13 @@ export default function AdminSettingsPage() {
     }
   };
 
-  const handleTestConnection = async (provider: "shopify" | "shiprocket" | "meta" | "email") => {
+  const handleTestConnection = async (provider: "razorpay" | "shiprocket" | "meta" | "email") => {
     setTestingProvider(provider);
     setTestResult(null);
 
     let testPayload: any = { action: "test_connection", provider };
-    if (provider === "shopify") {
-      testPayload.domain = shopifyDomain;
-      testPayload.token = shopifyToken;
-      testPayload.apiVersion = shopifyApiVersion;
+    if (provider === "razorpay") {
+      testPayload.keyId = razorpayKeyId.trim();
     } else if (provider === "shiprocket") {
       testPayload.email = shiprocketEmail.trim();
       testPayload.password = shiprocketPassword.trim();
@@ -204,6 +241,12 @@ export default function AdminSettingsPage() {
         success: Boolean(data.success),
         message: data.message || (data.success ? "Connection verified!" : "Handshake failed."),
       });
+      if (provider === "shiprocket" && data.success && data.token) {
+        setShiprocketToken(data.token);
+      }
+      if (provider === "razorpay" && data.success && data.keyId) {
+        setRazorpayKeyId(data.keyId);
+      }
     } catch (err: any) {
       setTestResult({
         provider,
@@ -212,6 +255,44 @@ export default function AdminSettingsPage() {
       });
     } finally {
       setTestingProvider(null);
+    }
+  };
+
+  const handleFetchPickups = async () => {
+    setFetchingPickups(true);
+    setTestResult(null);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "fetch_shiprocket_pickups" }),
+      });
+      const data = await res.json();
+      if (data.success && Array.isArray(data.names)) {
+        setShiprocketPickupLocations(data.names);
+        if (data.names.length > 0 && (!shiprocketPickupLocation || shiprocketPickupLocation === "Primary")) {
+          setShiprocketPickupLocation(data.names[0]);
+        }
+        setTestResult({
+          provider: "shiprocket",
+          success: true,
+          message: `Synced ${data.names.length} pickup locations from Shiprocket: ${data.names.join(", ")}`,
+        });
+      } else {
+        setTestResult({
+          provider: "shiprocket",
+          success: false,
+          message: data.message || "Could not fetch pickup locations from Shiprocket.",
+        });
+      }
+    } catch (err: any) {
+      setTestResult({
+        provider: "shiprocket",
+        success: false,
+        message: err?.message || "Failed to fetch pickup locations.",
+      });
+    } finally {
+      setFetchingPickups(false);
     }
   };
 
@@ -227,9 +308,24 @@ export default function AdminSettingsPage() {
         standardShippingFee,
       },
       integrations: {
-        shopify: { domain: shopifyDomain, isActive: shopifyActive },
-        shiprocket: { email: shiprocketEmail, preferredCourier, autoSync: shiprocketAutoSync },
-        meta: { accountId: metaAccountId, pixelId: metaPixelId },
+        razorpay: { keyId: razorpayKeyId, mode: razorpayMode, isActive: razorpayActive },
+        shiprocket: {
+          email: shiprocketEmail,
+          pickupLocation: shiprocketPickupLocation,
+          pickupLocations: shiprocketPickupLocations,
+          preferredCourier,
+          autoSync: shiprocketAutoSync,
+        },
+        meta: { accountId: metaAccountId, pixelId: metaPixelId, isActive: metaActive },
+        charges: {
+          razorpayFeePct,
+          razorpayGstPct,
+          shiprocketCodRemittancePct,
+          shiprocketCodMinFee,
+          shiprocketCodPct,
+          shiprocketRtoEstimate,
+          shiprocketWalletMin,
+        },
       },
       exportedBy: "Zupe Administrator",
     };
@@ -269,7 +365,7 @@ export default function AdminSettingsPage() {
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                Configure live API tokens for Shopify orders, Shiprocket logistics, and Meta Conversion tracking.
+                Configure Razorpay gateway, Shiprocket logistics & pickup hubs, Meta CAPI, and payment/courier charge rates.
               </p>
             </div>
 
@@ -416,30 +512,30 @@ export default function AdminSettingsPage() {
                 </div>
               </div>
 
-              {/* 2. Shopify Integration Box */}
+              {/* 2. Razorpay Payment Gateway & Payment/Courier Charges */}
               <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                      <ShoppingBag className="w-4 h-4 stroke-[2.2]" />
+                    <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
+                      <CreditCard className="w-4 h-4 stroke-[2.2]" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-slate-900 text-base">Shopify Storefront Sync</h3>
-                      <p className="text-xs text-slate-500">Automatic order ingest and fulfillment tracking sync</p>
+                      <h3 className="font-bold text-slate-900 text-base">Razorpay Gateway &amp; Fee Rules</h3>
+                      <p className="text-xs text-slate-500">Live prepaid settlement sync, payment links &amp; automatic P&amp;L charge rates</p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => handleTestConnection("shopify")}
-                      disabled={testingProvider === "shopify"}
+                      onClick={() => handleTestConnection("razorpay")}
+                      disabled={testingProvider === "razorpay"}
                       className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50"
                     >
-                      {testingProvider === "shopify" ? "Testing..." : "Test Connection"}
+                      {testingProvider === "razorpay" ? "Testing..." : "Test Connection"}
                     </button>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Active
+                    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${razorpayActive ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
+                      <CheckCircle2 className="w-3.5 h-3.5" /> {razorpayMode === "live" ? "Live Mode" : "Test Mode"}
                     </span>
                   </div>
                 </div>
@@ -447,75 +543,108 @@ export default function AdminSettingsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1">
-                      Shopify Store Domain (.myshopify.com)
+                      Razorpay Key ID (from Worker Secrets / Config)
                     </label>
                     <input
                       type="text"
-                      value={shopifyDomain}
-                      onChange={(e) => setShopifyDomain(e.target.value)}
+                      value={razorpayKeyId}
+                      onChange={(e) => setRazorpayKeyId(e.target.value)}
+                      placeholder="rzp_live_..."
                       className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs"
                     />
                   </div>
-
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1">
-                      Shopify Admin Access Token
-                    </label>
-                    <input
-                      type="password"
-                      value={shopifyToken}
-                      onChange={(e) => setShopifyToken(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
-                      Shopify API Version
-                    </label>
-                    <select
-                      value={shopifyApiVersion}
-                      onChange={(e) => setShopifyApiVersion(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-xs font-semibold"
-                    >
-                      <option value="2024-01">2024-01 (Stable LTS)</option>
-                      <option value="2024-04">2024-04 (Latest)</option>
-                      <option value="2024-07">2024-07</option>
-                      <option value="2024-10">2024-10</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
-                      Auto-Configured Webhook Ingestion URL
+                      Razorpay Webhook Receiver URL
                     </label>
                     <input
                       type="text"
                       readOnly
-                      value="https://zupestore.in/api/admin/sync/shopify"
+                      value={razorpayWebhookUrl}
                       className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl font-mono text-xs text-slate-600 cursor-not-allowed"
                     />
                   </div>
                 </div>
 
-                <div className="p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center justify-between">
-                  <div>
-                    <p className="font-semibold text-slate-900 text-xs">Automatically Push Web Orders to Shopify</p>
-                    <p className="text-[11px] text-slate-500">
-                      When customers place orders on Zupe Store, instantly post them to Shopify Admin API so fulfillment apps (Roposo/GlowRoad/DSers) can process them.
-                    </p>
+                <div className="pt-3 border-t border-slate-100">
+                  <div className="flex items-center gap-2 mb-3">
+                    <IndianRupee className="w-4 h-4 text-[#FF7A00]" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                      Payment &amp; Courier Charges (used for live margin &amp; alert calculations)
+                    </span>
                   </div>
-                  <label className="relative inline-flex items-center cursor-pointer shrink-0 ml-4">
-                    <input
-                      type="checkbox"
-                      checked={shopifyAutoPush}
-                      onChange={(e) => setShopifyAutoPush(e.target.checked)}
-                      className="sr-only peer"
-                    />
-                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
-                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">Razorpay Fee %</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={razorpayFeePct}
+                        onChange={(e) => setRazorpayFeePct(e.target.value)}
+                        className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">GST on Fee %</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={razorpayGstPct}
+                        onChange={(e) => setRazorpayGstPct(e.target.value)}
+                        className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">COD Remit %</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={shiprocketCodRemittancePct}
+                        onChange={(e) => setShiprocketCodRemittancePct(e.target.value)}
+                        className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">SR COD Min ₹</label>
+                      <input
+                        type="number"
+                        step="1"
+                        value={shiprocketCodMinFee}
+                        onChange={(e) => setShiprocketCodMinFee(e.target.value)}
+                        className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">SR COD %</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={shiprocketCodPct}
+                        onChange={(e) => setShiprocketCodPct(e.target.value)}
+                        className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">RTO Est. ₹</label>
+                      <input
+                        type="number"
+                        step="1"
+                        value={shiprocketRtoEstimate}
+                        onChange={(e) => setShiprocketRtoEstimate(e.target.value)}
+                        className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">Wallet Alert ₹</label>
+                      <input
+                        type="number"
+                        step="50"
+                        value={shiprocketWalletMin}
+                        onChange={(e) => setShiprocketWalletMin(e.target.value)}
+                        className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -575,16 +704,41 @@ export default function AdminSettingsPage() {
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
-                      Pickup Location Name
-                    </label>
-                    <input
-                      type="text"
-                      value={shiprocketPickupLocation}
-                      onChange={(e) => setShiprocketPickupLocation(e.target.value)}
-                      placeholder="Primary"
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
-                    />
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block font-semibold text-slate-700">
+                        Default Pickup Location
+                      </label>
+                      <button
+                        type="button"
+                        onClick={handleFetchPickups}
+                        disabled={fetchingPickups}
+                        className="text-[11px] font-bold text-[#FF7A00] hover:underline disabled:opacity-50"
+                      >
+                        {fetchingPickups ? "Fetching..." : "Sync Pickups"}
+                      </button>
+                    </div>
+                    {shiprocketPickupLocations.length > 0 ? (
+                      <select
+                        value={shiprocketPickupLocation}
+                        onChange={(e) => setShiprocketPickupLocation(e.target.value)}
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold"
+                      >
+                        {shiprocketPickupLocations.map((loc) => (
+                          <option key={loc} value={loc}>{loc}</option>
+                        ))}
+                        {!shiprocketPickupLocations.includes(shiprocketPickupLocation) && shiprocketPickupLocation && (
+                          <option value={shiprocketPickupLocation}>{shiprocketPickupLocation}</option>
+                        )}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        value={shiprocketPickupLocation}
+                        onChange={(e) => setShiprocketPickupLocation(e.target.value)}
+                        placeholder="Primary"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                      />
+                    )}
                   </div>
 
                   <div>
@@ -653,8 +807,8 @@ export default function AdminSettingsPage() {
                     >
                       {testingProvider === "meta" ? "Testing..." : "Test Connection"}
                     </button>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-100 text-purple-700">
-                      CAPI Ready
+                    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${metaActive && metaToken ? "bg-purple-100 text-purple-700" : "bg-slate-100 text-slate-500"}`}>
+                      {metaActive && metaToken ? "CAPI Ready" : "Not Connected"}
                     </span>
                   </div>
                 </div>

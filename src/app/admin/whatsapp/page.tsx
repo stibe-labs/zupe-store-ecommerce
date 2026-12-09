@@ -95,7 +95,7 @@ export default function WhatsAppAdminPage() {
 
   // Filters & Search
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeFilter, setActiveFilter] = useState<"all" | "unread" | "pinned" | "orders">("all");
+  const [activeFilter, setActiveFilter] = useState<"all" | "unread" | "pinned" | "orders" | "otp">("all");
 
   // Chat Input
   const [inputText, setInputText] = useState("");
@@ -138,23 +138,69 @@ export default function WhatsAppAdminPage() {
     return phone.startsWith("+") ? phone : `+${digits}`;
   };
 
-  // Format timestamp (e.g., 10:14 AM or Yesterday or 29 Oct)
+  // Format IST date key (YYYY-MM-DD) and human-readable date divider
+  const getISTDateKey = (isoString?: string) => {
+    if (!isoString) return "";
+    const d = new Date(isoString.includes("T") ? isoString : isoString.replace(" ", "T") + "Z");
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  };
+
+  const formatDateDivider = (isoString?: string) => {
+    const key = getISTDateKey(isoString);
+    if (!key) return "";
+    const todayKey = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+    const yesterdayKey = new Date(Date.now() - 86400000).toLocaleDateString("en-CA", {
+      timeZone: "Asia/Kolkata",
+    });
+    if (key === todayKey) return "Today";
+    if (key === yesterdayKey) return "Yesterday";
+    const d = new Date(`${key}T12:00:00+05:30`);
+    return d.toLocaleDateString("en-IN", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Kolkata",
+    });
+  };
+
+  // Format timestamp (e.g., 10:14 AM or Yesterday or Fri or 29 Oct) using IST calendar days
   const formatTime = (isoString?: string) => {
     if (!isoString) return "";
     try {
-      const date = new Date(isoString);
-      const now = new Date();
-      const diffDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+      const date = new Date(isoString.includes("T") ? isoString : isoString.replace(" ", "T") + "Z");
+      if (isNaN(date.getTime())) return "";
+      const key = getISTDateKey(isoString);
+      const todayKey = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+      const yesterdayKey = new Date(Date.now() - 86400000).toLocaleDateString("en-CA", {
+        timeZone: "Asia/Kolkata",
+      });
 
-      if (diffDays === 0) {
-        return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: true });
-      } else if (diffDays === 1) {
-        return "Yesterday";
-      } else if (diffDays < 7) {
-        return date.toLocaleDateString([], { weekday: "short" });
-      } else {
-        return date.toLocaleDateString([], { day: "numeric", month: "short" });
+      if (key === todayKey) {
+        return date.toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
+          timeZone: "Asia/Kolkata",
+        });
       }
+      if (key === yesterdayKey) {
+        return "Yesterday";
+      }
+      const diffDays = Math.round(
+        (new Date(`${todayKey}T00:00:00+05:30`).getTime() -
+          new Date(`${key}T00:00:00+05:30`).getTime()) /
+          86400000
+      );
+      if (diffDays > 0 && diffDays < 7) {
+        return date.toLocaleDateString("en-IN", { weekday: "short", timeZone: "Asia/Kolkata" });
+      }
+      return date.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        timeZone: "Asia/Kolkata",
+      });
     } catch {
       return "";
     }
@@ -511,6 +557,7 @@ export default function WhatsAppAdminPage() {
                       { id: "unread", label: "Unread" },
                       { id: "orders", label: "Orders" },
                       { id: "pinned", label: "Pinned" },
+                      { id: "otp", label: "OTP Logs" },
                     ] as const
                   ).map((tab) => (
                     <button
@@ -741,14 +788,7 @@ export default function WhatsAppAdminPage() {
                       </p>
                     </div>
 
-                    {/* Date Separator Pill */}
-                    <div className="flex justify-center my-2">
-                      <span className="px-3 py-0.5 rounded-md bg-white text-[#54656F] text-[11px] font-semibold uppercase tracking-wider shadow-sm border border-slate-200/60">
-                        Today
-                      </span>
-                    </div>
-
-                    {/* Message Bubbles */}
+                    {/* Message Bubbles with Real IST Date Dividers */}
                     {loadingMessages ? (
                       <div className="py-12 text-center text-[#8696A0] text-xs flex flex-col items-center justify-center gap-2">
                         <RotateCw className="w-6 h-6 animate-spin text-[#00A884]" />
@@ -759,7 +799,10 @@ export default function WhatsAppAdminPage() {
                         No messages in this conversation yet. Send a message below to start chatting!
                       </div>
                     ) : (
-                      messages.map((msg) => {
+                      messages.map((msg, msgIdx) => {
+                        const prevKey = msgIdx > 0 ? getISTDateKey(messages[msgIdx - 1].created_at) : "";
+                        const currKey = getISTDateKey(msg.created_at);
+                        const showDateDivider = currKey && currKey !== prevKey;
                         const isOutgoing = msg.sender === "admin" || msg.sender === "system" || msg.sender === "bot";
                         const isTemplate = msg.message_type === "template" || Boolean(msg.template_name);
 
@@ -772,8 +815,15 @@ export default function WhatsAppAdminPage() {
                         }
 
                         return (
+                          <React.Fragment key={msg.id}>
+                            {showDateDivider && (
+                              <div className="flex justify-center my-2">
+                                <span className="px-3 py-0.5 rounded-md bg-white text-[#54656F] text-[11px] font-semibold uppercase tracking-wider shadow-sm border border-slate-200/60">
+                                  {formatDateDivider(msg.created_at)}
+                                </span>
+                              </div>
+                            )}
                           <div
-                            key={msg.id}
                             className={`flex ${isOutgoing ? "justify-end" : "justify-start"} w-full`}
                           >
                             <div
@@ -842,6 +892,7 @@ export default function WhatsAppAdminPage() {
                               </div>
                             </div>
                           </div>
+                          </React.Fragment>
                         );
                       })
                     )}

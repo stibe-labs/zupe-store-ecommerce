@@ -25,6 +25,7 @@ export interface PaymentComparableOrder {
   payout_owner?: string | null;
   supplier_quote?: number | string | null;
   extra_cost?: number | string | null;
+  cod_charge?: number | string | null;
   items?: Array<{ quantity?: number | string }> | string | null;
 }
 
@@ -66,6 +67,8 @@ export interface OrderPaymentBreakdown {
   payoutOwnerLabel: string;
   effectiveRemittanceStatus: EffectiveCodRemittanceStatus;
   codStage: CodLifecycleStage;
+  razorpayFee: number;
+  codCharge: number;
 }
 
 export function isNonPLExpenseCategory(category?: string): boolean {
@@ -291,6 +294,15 @@ export function getOrderPaymentBreakdown(
     codStage = "processing";
   }
 
+  const razorpayFee = onlinePaid > 0 && !cancelled ? Math.round(onlinePaid * 0.0236 * 100) / 100 : 0;
+  const storedCodCharge = Number(order.cod_charge) || 0;
+  const codCharge =
+    storedCodCharge > 0
+      ? storedCodCharge
+      : !cancelled && isCod && codPayoutOwner === "shiprocket" && codBalance > 0
+        ? Math.max(47, Math.round(codBalance * 0.019 * 100) / 100)
+        : 0;
+
   return {
     isCod,
     canonicalPaymentMethod: canonicalizePaymentMethod(order.payment_method),
@@ -305,5 +317,7 @@ export function getOrderPaymentBreakdown(
     payoutOwnerLabel: getPayoutOwnerLabel(codPayoutOwner, order, supplier),
     effectiveRemittanceStatus,
     codStage,
+    razorpayFee,
+    codCharge,
   };
 }

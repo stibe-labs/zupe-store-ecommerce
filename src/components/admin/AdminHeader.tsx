@@ -32,12 +32,11 @@ interface AdminHeaderProps {
 
 interface AdminAlert {
   id: string;
+  type: "wallet" | "ndr" | "pickup_exception" | "new_order";
   title: string;
   description: string;
   time: string;
   href: string;
-  icon: any;
-  iconColor: string;
 }
 
 export default function AdminHeader({
@@ -56,35 +55,26 @@ export default function AdminHeader({
   const [showAdminUserDropdown, setShowAdminUserDropdown] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
 
-  const [alerts, setAlerts] = useState<AdminAlert[]>([
-    {
-      id: "alt-1",
-      title: "Consignment NDR Alert",
-      description: "AWB SR-AWB-9871104 marked as Customer Unreachable. Follow up required.",
-      time: "25m ago",
-      href: "/admin/shipments",
-      icon: Truck,
-      iconColor: "text-amber-500 bg-amber-50",
-    },
-    {
-      id: "alt-2",
-      title: "Supplier RTO Credit Available",
-      description: "₹500 doorstep return credit ready to claim against Supplier A.",
-      time: "1h ago",
-      href: "/admin/rto-refund-balance",
-      icon: RotateCcw,
-      iconColor: "text-[#FF7A00] bg-orange-50",
-    },
-    {
-      id: "alt-3",
-      title: "New Store Order Placed",
-      description: "Order #1059 for Portable Steam Iron placed via COD.",
-      time: "2h ago",
-      href: "/admin/orders",
-      icon: ShoppingBag,
-      iconColor: "text-emerald-500 bg-emerald-50",
-    },
-  ]);
+  const [alerts, setAlerts] = useState<AdminAlert[]>([]);
+  const [alertsLoading, setAlertsLoading] = useState(true);
+
+  const fetchAlerts = async () => {
+    try {
+      const res = await fetch("/api/admin/notifications", { cache: "no-store" });
+      const data = await res.json();
+      if (data.success && Array.isArray(data.alerts)) {
+        setAlerts(data.alerts);
+      }
+    } catch {
+      // ignore transient errors
+    } finally {
+      setAlertsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAlerts();
+  }, []);
 
   const notifRef = useRef<HTMLDivElement>(null);
   const userRef = useRef<HTMLDivElement>(null);
@@ -273,13 +263,28 @@ export default function AdminHeader({
               </div>
 
               <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
-                {alerts.length === 0 ? (
+                {alertsLoading ? (
                   <div className="p-6 text-center text-xs text-slate-400">
-                    No new alerts. All operations running smoothly!
+                    Loading live alerts...
+                  </div>
+                ) : alerts.length === 0 ? (
+                  <div className="p-6 text-center text-xs text-slate-400">
+                    No active alerts. All operations running smoothly!
                   </div>
                 ) : (
                   alerts.map((alt) => {
-                    const Icon = alt.icon;
+                    const Icon =
+                      alt.type === "wallet"
+                        ? AlertTriangle
+                        : alt.type === "ndr" || alt.type === "pickup_exception"
+                        ? Truck
+                        : ShoppingBag;
+                    const iconColor =
+                      alt.type === "wallet"
+                        ? "text-rose-600 bg-rose-50"
+                        : alt.type === "ndr" || alt.type === "pickup_exception"
+                        ? "text-amber-600 bg-amber-50"
+                        : "text-emerald-600 bg-emerald-50";
                     return (
                       <Link
                         key={alt.id}
@@ -287,7 +292,7 @@ export default function AdminHeader({
                         onClick={() => setShowNotifications(false)}
                         className="p-3.5 flex items-start gap-3 hover:bg-slate-50 transition-colors block"
                       >
-                        <div className={`p-2 rounded-xl shrink-0 ${alt.iconColor}`}>
+                        <div className={`p-2 rounded-xl shrink-0 ${iconColor}`}>
                           <Icon className="w-4 h-4" />
                         </div>
                         <div className="flex-1 min-w-0">

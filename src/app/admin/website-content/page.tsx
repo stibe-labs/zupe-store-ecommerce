@@ -120,6 +120,8 @@ export default function WebsiteContentPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [resetConfirmText, setResetConfirmText] = useState("");
 
   // Banner Modal state
   const [bannerModalOpen, setBannerModalOpen] = useState(false);
@@ -686,8 +688,13 @@ export default function WebsiteContentPage() {
     }
   };
 
-  const handleResetDefaults = async () => {
-    if (!confirm("Reset all banners and categories to official default templates?")) return;
+  const handleResetDefaults = () => {
+    setResetConfirmText("");
+    setResetModalOpen(true);
+  };
+
+  const confirmResetDefaults = async () => {
+    if (resetConfirmText.trim() !== "RESET") return;
     setSaving(true);
     try {
       await Promise.all([
@@ -703,6 +710,8 @@ export default function WebsiteContentPage() {
         }),
       ]);
       await fetchData();
+      setResetModalOpen(false);
+      setResetConfirmText("");
       showToast("success", "Templates reset to defaults");
     } catch (err: any) {
       showToast("error", "Reset failed");
@@ -1056,7 +1065,7 @@ export default function WebsiteContentPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">
-                    Store Categories ({categories.filter((c) => c.active !== false).length} Active)
+                    Store Categories ({loading ? "Loading..." : `${categories.filter((c) => c.active !== false).length} Active`})
                   </h2>
                   <p className="text-xs text-slate-500">
                     Updates here sync across Navbar, Home Category Pills, Search modal, and Product add/edit dropdowns.
@@ -2647,6 +2656,48 @@ export default function WebsiteContentPage() {
       {/* ========================================================
           DELETE CONFIRMATION MODAL
          ======================================================== */}
+      {/* Reset Defaults Typed Confirmation Modal */}
+      {resetModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+            <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+              <RotateCcw className="w-6 h-6" />
+            </div>
+            <div className="text-center space-y-1">
+              <h3 className="text-base font-bold text-slate-900">Reset Banners &amp; Categories?</h3>
+              <p className="text-xs text-slate-500">
+                This overwrites all custom hero banners and categories with the default templates. Type{" "}
+                <strong className="font-mono text-rose-600">RESET</strong> to confirm.
+              </p>
+            </div>
+            <input
+              type="text"
+              value={resetConfirmText}
+              onChange={(e) => setResetConfirmText(e.target.value)}
+              placeholder="RESET"
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-center"
+            />
+            <div className="flex items-center justify-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setResetModalOpen(false)}
+                className="flex-1 px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 border border-slate-200"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={saving || resetConfirmText.trim() !== "RESET"}
+                onClick={confirmResetDefaults}
+                className="flex-1 px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-40"
+              >
+                {saving ? "Resetting..." : "Confirm Reset"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {deleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-sm w-full p-6 text-center space-y-3 shadow-2xl animate-scaleIn">

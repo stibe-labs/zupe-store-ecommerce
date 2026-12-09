@@ -492,3 +492,45 @@ export async function fetchRazorpayPayments(count = 100): Promise<RazorpayRawPay
   }
 }
 
+/**
+ * Creates a Razorpay Payment Link (e.g. for WhatsApp/manual order advance collection).
+ */
+export async function createRazorpayPaymentLink(params: {
+  amount: number; // INR
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  description: string;
+  referenceId?: string;
+}): Promise<{ id: string; short_url: string; status: string }> {
+  const res = await fetch("https://api.razorpay.com/v1/payment_links", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: getRazorpayAuthHeader(),
+    },
+    body: JSON.stringify({
+      amount: Math.round(Number(params.amount) * 100),
+      currency: "INR",
+      description: params.description,
+      reference_id: params.referenceId || `adv_${Date.now()}`,
+      customer: {
+        name: params.customerName || "Customer",
+        contact: params.customerPhone,
+        ...(params.customerEmail ? { email: params.customerEmail } : {}),
+      },
+      notify: { sms: true, email: Boolean(params.customerEmail) },
+      reminder_enable: true,
+    }),
+  });
+  const data = (await res.json()) as any;
+  if (!res.ok) {
+    throw new Error(data?.error?.description || `Razorpay payment link failed (${res.status})`);
+  }
+  return {
+    id: data.id,
+    short_url: data.short_url,
+    status: data.status || "created",
+  };
+}
+

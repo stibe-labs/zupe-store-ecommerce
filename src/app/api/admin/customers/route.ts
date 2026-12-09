@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getERPOrders, ERPOrder } from "@/lib/erpStore";
+import { getERPOrders } from "@/lib/erpStore";
 import { executeD1Query } from "@/lib/d1";
+import {
+  extractIndianPhone10,
+  isTestCustomerRecord,
+  normalizeIndianPhone,
+} from "@/lib/normalize";
 
 export interface CustomerProfile {
   id: string;
@@ -21,6 +26,7 @@ export interface CustomerProfile {
     delivery_status: string;
     created_at: string;
   }[];
+  _purchaseGroups?: Set<string>;
 }
 
 export async function GET(req: NextRequest) {
@@ -38,20 +44,40 @@ export async function GET(req: NextRequest) {
       console.warn("D1 users query warning:", err);
     }
 
-    // Map customers by normalized email or phone
+    // Map customers by normalized 10-digit phone first, then email, merging duplicates & excluding test accounts
     const customerMap = new Map<string, CustomerProfile>();
+    const emailToKey = new Map<string, string>();
+
+    const resolveCustomerKey = (phone?: string | null, email?: string | null, name?: string | null) => {
+      const d10 = extractIndianPhone10(phone);
+      if (d10.length === 10) return `ph:${d10}`;
+      const em = (email || "").trim().toLowerCase();
+      if (em && !em.endsWith("@customer.zupestore.com")) {
+        return emailToKey.get(em) || `em:${em}`;
+      }
+      const nm = (name || "").trim().toLowerCase();
+      return nm ? `nm:${nm}` : "";
+    };
 
     for (const ord of orders) {
-      const key = (ord.guest_email || ord.customer_phone || ord.customer_name).toLowerCase().trim();
+      if (isTestCustomerRecord(ord)) continue;
+      if ((ord.shopify_order_id || "").toUpperCase().startsWith("TEST-")) continue;
+
+      const key = resolveCustomerKey(ord.customer_phone, ord.guest_email, ord.customer_name);
       if (!key) continue;
+
+      const em = (ord.guest_email || "").trim().toLowerCase();
+      if (em && !em.endsWith("@customer.zupestore.com")) {
+        emailToKey.set(em, key);
+      }
 
       let profile = customerMap.get(key);
       const isRTO =
         ord.delivery_status === "RTO Delivered" ||
         ord.delivery_status === "RTO Initiated" ||
+        ord.delivery_status === "RTO In Transit" ||
         ord.status === "Returned";
 
-      // Attempt to extract city from address
       let city = "India";
       if (ord.shipping_address) {
         const parts = ord.shipping_address.split(",");
@@ -62,13 +88,15 @@ export async function GET(req: NextRequest) {
         }
       }
 
+      const normPhone = normalizeIndianPhone(ord.customer_phone);
+
       if (!profile) {
         profile = {
           id: `cust_${key.replace(/[^a-z0-9]/g, "")}`,
           name: ord.customer_name,
           email: ord.guest_email || "",
-          phone: ord.customer_phone || "",
-          city: city,
+          phone: normPhone,
+          city,
           shipping_address: ord.shipping_address || "",
           ordersCount: 0,
           totalSpend: 0,
@@ -76,11 +104,27 @@ export async function GET(req: NextRequest) {
           rtoRate: 0,
           lastOrderDate: ord.created_at,
           recentOrders: [],
+          _purchaseGroups: new Set<string>(),
         };
         customerMap.set(key, profile);
+      } else {
+        if ((!profile.phone || profile.phone.length < 10) && normPhone) profile.phone = normPhone;
+        if ((!profile.city || profile.city === "Registered User" || profile.city === "India") && city) {
+          profile.city = city;
+        }
+        if (
+          (!profile.email || profile.email.endsWith("@customer.zupestore.com")) &&
+          ord.guest_email &&
+          !ord.guest_email.endsWith("@customer.zupestore.com")
+        ) {
+          profile.email = ord.guest_email;
+        }
       }
 
-      profile.ordersCount += 1;
+      // Count linked split orders (same order_group_id) as one purchase
+      const purchaseKey = ord.order_group_id ? `grp:${ord.order_group_id}` : `ord:${ord.id}`;
+      profile._purchaseGroups!.add(purchaseKey);
+      profile.ordersCount = profile._purchaseGroups!.size;
       profile.totalSpend += Number(ord.total_amount) || 0;
       if (isRTO) {
         profile.rtoCount += 1;
@@ -101,15 +145,21 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // Include registered users who haven't ordered yet
+    // Merge registered users who haven't ordered yet (deduplicated by normalized phone / email)
     for (const u of registeredUsers) {
-      const key = (u.email || u.phone || u.name || "").toLowerCase().trim();
-      if (key && !customerMap.has(key)) {
+      if (isTestCustomerRecord(u)) continue;
+      const key = resolveCustomerKey(u.phone, u.email, u.name);
+      if (!key) continue;
+
+      const uEm = (u.email || "").trim().toLowerCase();
+      if (uEm && emailToKey.has(uEm)) continue; // already merged via phone
+
+      if (!customerMap.has(key)) {
         customerMap.set(key, {
           id: u.id || `cust_${key.replace(/[^a-z0-9]/g, "")}`,
           name: u.name || "Customer",
           email: u.email || "",
-          phone: u.phone || "",
+          phone: normalizeIndianPhone(u.phone),
           city: "Registered User",
           shipping_address: "",
           ordersCount: 0,
@@ -122,7 +172,7 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    const customers = Array.from(customerMap.values()).map((c) => ({
+    const customers = Array.from(customerMap.values()).map(({ _purchaseGroups, ...c }) => ({
       ...c,
       rtoRate: c.ordersCount > 0 ? Math.round((c.rtoCount / c.ordersCount) * 100) : 0,
     }));

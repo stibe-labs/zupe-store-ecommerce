@@ -61,7 +61,10 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const result = await dispatchShiprocketOrder(target, { assignAwb: false });
+      const result = await dispatchShiprocketOrder(target, {
+        assignAwb: false,
+        pickupLocation: body.pickupLocation,
+      });
       return NextResponse.json(result, {
         status: result.success ? 200 : 400,
       });
@@ -83,6 +86,7 @@ export async function POST(req: NextRequest) {
 
       const result = await generateShiprocketAWB(target, {
         preferredCourier: body.preferredCourier,
+        pickupLocation: body.pickupLocation,
       });
 
       return NextResponse.json(result);

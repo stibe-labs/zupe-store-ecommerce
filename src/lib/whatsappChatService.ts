@@ -232,9 +232,25 @@ export async function updateWhatsAppMessageStatus(
 /**
  * Retrieves all conversations with search, filtering, and order details
  */
+const DEMO_CHAT_NAMES = new Set(["rohan mehra", "meera iyer", "test", "test customer"]);
+
+function isOtpOnlyChat(chat: WhatsAppChat): boolean {
+  const msg = (chat.last_message || "").toLowerCase();
+  return (
+    msg.includes("is your verification code") ||
+    msg.includes("verification code is") ||
+    msg.includes("login otp")
+  );
+}
+
+function isDemoChat(chat: WhatsAppChat): boolean {
+  const name = (chat.customer_name || "").trim().toLowerCase();
+  return DEMO_CHAT_NAMES.has(name);
+}
+
 export async function getWhatsAppChatsList(options?: {
   search?: string;
-  filter?: "all" | "unread" | "pinned" | "archived";
+  filter?: "all" | "unread" | "pinned" | "archived" | "otp";
 }): Promise<WhatsAppChat[]> {
   try {
     let sql = `SELECT * FROM whatsapp_chats WHERE 1=1`;
@@ -257,10 +273,16 @@ export async function getWhatsAppChatsList(options?: {
       params.push(q, q, q);
     }
 
-    sql += ` ORDER BY is_pinned DESC, last_message_at DESC LIMIT 100`;
+    sql += ` ORDER BY is_pinned DESC, last_message_at DESC LIMIT 150`;
 
     const res = await executeD1Query<WhatsAppChat>(sql, params);
-    const chats = (Array.isArray(res) ? res : (res as any)?.results) || [];
+    const rawChats = (Array.isArray(res) ? res : (res as any)?.results) || [];
+    const chats = rawChats.filter((c: WhatsAppChat) => {
+      if (isDemoChat(c)) return false;
+      if (filter === "otp") return isOtpOnlyChat(c);
+      if (isOtpOnlyChat(c) && !options?.search?.trim()) return false;
+      return true;
+    });
 
     // Enrich chats with recent order info if available
     for (const chat of chats) {

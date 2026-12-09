@@ -27,6 +27,7 @@ export default function AdminExpensesPage() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [products, setProducts] = useState<{ id: string; name: string }[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [totalExpense, setTotalExpense] = useState(0);
@@ -40,6 +41,7 @@ export default function AdminExpensesPage() {
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
   const [vendor, setVendor] = useState("");
+  const [productId, setProductId] = useState("");
   const [referenceNo, setReferenceNo] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -84,6 +86,15 @@ export default function AdminExpensesPage() {
         }
       })
       .catch(() => {});
+
+    fetch("/api/products")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && Array.isArray(d.products)) {
+          setProducts(d.products.map((p: any) => ({ id: String(p.id), name: String(p.name) })));
+        }
+      })
+      .catch(() => {});
   }, []);
 
   // Lock background scroll when modals are open
@@ -117,6 +128,7 @@ export default function AdminExpensesPage() {
           vendor: vendor.trim(),
           reference_no: referenceNo.trim(),
           notes: notes.trim(),
+          product_id: category === "Meta Ads" ? productId.trim() : "",
         }),
       });
       const data = await res.json();
@@ -124,6 +136,7 @@ export default function AdminExpensesPage() {
         setShowAddModal(false);
         setAmount("");
         setVendor("");
+        setProductId("");
         setReferenceNo("");
         setNotes("");
         fetchExpenses();
@@ -370,6 +383,11 @@ export default function AdminExpensesPage() {
                               Cash Only
                             </span>
                           )}
+                          {exp.product_id && (
+                            <span className="ml-1.5 text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                              {products.find((p) => p.id === exp.product_id)?.name || exp.product_id}
+                            </span>
+                          )}
                         </td>
                         <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
                           ₹{exp.amount.toLocaleString("en-IN")}
@@ -530,6 +548,26 @@ export default function AdminExpensesPage() {
                   />
                 </div>
               </div>
+
+              {category === "Meta Ads" && (
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Product <span className="text-[11px] font-normal text-slate-400">(Optional — allocates ad spend to product P&amp;L)</span>
+                  </label>
+                  <select
+                    value={productId}
+                    onChange={(e) => setProductId(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+                  >
+                    <option value="">All Products / Storewide Campaign</option>
+                    {products.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">

@@ -16,18 +16,21 @@ import {
 } from "@/lib/payments";
 import { normalizeCourierPartner } from "@/lib/couriers";
 import { fetchRazorpaySettlements } from "@/lib/razorpay";
+import { executeD1Query } from "@/lib/d1";
 
 export async function GET(req: NextRequest) {
   try {
-    const [orders, expenses, suppliers, ledger, remittances, razorpaySettlements] = await Promise.all([
+    const [orders, expenses, suppliers, ledger, remittances, razorpaySettlements, catalogProducts] = await Promise.all([
       getERPOrders(),
       getExpenses(),
       getSuppliers(),
       getRTOLedger(),
       getRemittances(),
       fetchRazorpaySettlements(100),
+      executeD1Query<{ id: string; name: string }>("SELECT id, name FROM products").catch(() => []),
     ]);
     const supplierById = new Map(suppliers.map((s) => [s.id, s]));
+    const productNameById = new Map((catalogProducts || []).map((p) => [String(p.id), String(p.name)]));
 
     // =========================================================
     // HELPER: Determine order fulfillment status
@@ -196,14 +199,18 @@ export async function GET(req: NextRequest) {
         revenue: number;
         cogs: number;
         shipping: number;
+        paymentFees: number;
+        adSpend: number;
         netProfit: number;
         rtoCount: number;
         rtoRate: string;
         supplierCreditEarned: number;
       }
     >();
+    const productIdToKey = new Map<string, string>();
 
     for (const ord of orders) {
+      if (isOrderCancelled(ord)) continue;
       const delivered = isOrderDelivered(ord);
       const rto = isOrderRTO(ord);
       const dispatched = isOrderDispatched(ord);
@@ -213,7 +220,7 @@ export async function GET(req: NextRequest) {
           ? ord.items
           : [{ product_name: "Store Product", quantity: 1, unit_price: ord.total_amount }];
 
-      // Calculate order total for proportional shipping allocation
+      // Calculate order total for proportional cost allocation
       const orderTotal = items.reduce(
         (sum: number, it: any) => sum + (Number(it.unit_price) || 0) * (it.quantity || 1),
         0
@@ -221,10 +228,17 @@ export async function GET(req: NextRequest) {
       const orderShipping = Number(ord.shipping_cost) || 0;
       const orderRTOCharge = Number(ord.rto_shipping_charge) || 0;
       const orderProductCost = Number(ord.product_cost) || 0;
+      const orderExtraCost = Number(ord.extra_cost) || 0;
+      const supplier = ord.supplier_id ? supplierById.get(ord.supplier_id) : undefined;
+      const pb = getOrderPaymentBreakdown(ord, supplier);
+      const orderPaymentFees = Math.round(((pb.razorpayFee || 0) + (pb.codCharge || 0)) * 100) / 100;
 
       for (const it of items) {
         const pName = it.product_name || "General Product";
         const key = pName.toLowerCase().trim();
+        if (it.product_id) {
+          productIdToKey.set(String(it.product_id), key);
+        }
         const qty = it.quantity || 1;
         const itemRev = (Number(it.unit_price) || 0) * qty;
 
@@ -238,6 +252,8 @@ export async function GET(req: NextRequest) {
             revenue: 0,
             cogs: 0,
             shipping: 0,
+            paymentFees: 0,
+            adSpend: 0,
             netProfit: 0,
             rtoCount: 0,
             rtoRate: "0.0%",
@@ -253,16 +269,20 @@ export async function GET(req: NextRequest) {
         const itemCostShare = Math.round(orderProductCost * revenueShare);
         const itemShippingShare = Math.round(orderShipping * revenueShare);
         const itemRTOChargeShare = Math.round(orderRTOCharge * revenueShare);
+        const itemExtraShare = Math.round(orderExtraCost * revenueShare);
+        const itemFeeShare = Math.round(orderPaymentFees * revenueShare);
 
         // Revenue & COGS: Only for delivered orders
         if (delivered) {
           stat.deliveredOrders += qty;
           stat.revenue += itemRev;
-          stat.cogs += itemCostShare;
-          stat.netProfit += itemRev - itemCostShare - itemShippingShare;
+          stat.cogs += itemCostShare + itemExtraShare;
+          stat.paymentFees += itemFeeShare;
+          stat.netProfit += itemRev - itemCostShare - itemExtraShare - itemShippingShare - itemFeeShare;
         } else if (rto) {
-          // RTO: Loss = forward shipping + reverse freight (product cost recovered via credit)
-          stat.netProfit -= (itemShippingShare + itemRTOChargeShare);
+          // RTO: Loss = forward shipping + reverse freight + any prepaid payment fee (product cost recovered via credit)
+          stat.paymentFees += itemFeeShare;
+          stat.netProfit -= (itemShippingShare + itemRTOChargeShare + itemFeeShare);
           stat.supplierCreditEarned += itemCostShare;
         }
 
@@ -277,8 +297,44 @@ export async function GET(req: NextRequest) {
       }
     }
 
+    // Allocate product-specific Meta Ads expenses (Feature 13)
+    for (const exp of expenses) {
+      if (exp.category === "Meta Ads" && exp.product_id) {
+        const pid = String(exp.product_id).trim();
+        const catalogName = productNameById.get(pid);
+        const resolvedKey =
+          productIdToKey.get(pid) ||
+          (catalogName ? catalogName.toLowerCase().trim() : pid.toLowerCase());
+        if (!productStats.has(resolvedKey)) {
+          const displayName = catalogName || pid;
+          productStats.set(resolvedKey, {
+            name: displayName,
+            sku: `ZUPE-${resolvedKey.substring(0, 4).toUpperCase()}-01`,
+            orders: 0,
+            deliveredOrders: 0,
+            revenue: 0,
+            cogs: 0,
+            shipping: 0,
+            paymentFees: 0,
+            adSpend: 0,
+            netProfit: 0,
+            rtoCount: 0,
+            rtoRate: "0.0%",
+            supplierCreditEarned: 0,
+          });
+        }
+        const stat = productStats.get(resolvedKey)!;
+        const amt = Number(exp.amount) || 0;
+        stat.adSpend += amt;
+        stat.netProfit -= amt;
+      }
+    }
+
     const productData = Array.from(productStats.values()).map((p) => ({
       ...p,
+      netProfit: roundCurrency(p.netProfit),
+      paymentFees: roundCurrency(p.paymentFees),
+      adSpend: roundCurrency(p.adSpend),
       rtoRate: p.orders > 0 ? ((p.rtoCount / p.orders) * 100).toFixed(1) + "%" : "0.0%",
     }));
 
@@ -650,6 +706,7 @@ export async function GET(req: NextRequest) {
       suppliers,
       remittances,
       razorpaySettlements,
+      products: catalogProducts || [],
     });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });

@@ -1404,6 +1404,11 @@ export default function AdminProductsPage() {
       setActionMessage({ text: "Selling Price is required", type: "error" });
       return;
     }
+    if (!formSupplierId) {
+      setActiveTab("pricing");
+      setActionMessage({ text: "Assigned Supplier Partner is required for every product", type: "error" });
+      return;
+    }
 
     setIsSubmitting(true);
     setActionMessage(null);
@@ -1663,27 +1668,21 @@ export default function AdminProductsPage() {
 
   // KPI calculations
   const totalProducts = products.length;
-  const totalUnits = products.reduce((sum, p) => sum + (Number(p.stock_count) || 0), 0);
-  const totalCatalogValue = products.reduce(
-    (sum, p) => sum + (Number(p.stock_count) || 0) * (Number(p.price) || 0),
-    0
-  );
-  const totalCapitalInvested = products.reduce(
-    (sum, p) =>
-      sum +
-      (Number(p.stock_count) || 0) *
-        (p.cost_price !== undefined
-          ? Number(p.cost_price)
-          : Math.round(Number(p.price) * 0.42)),
-    0
-  );
-  const avgMargin =
-    totalCatalogValue > 0
+  const activeSupplierProducts = products.filter((p) => p.in_stock === 1).length;
+  const missingSupplierCount = products.filter((p) => !p.supplier_name && !p.supplier_id).length;
+  const avgNetMargin =
+    products.length > 0
       ? (
-          ((totalCatalogValue - totalCapitalInvested) / totalCatalogValue) *
-          100
+          products.reduce((sum, p) => {
+            const price = Number(p.price) || 0;
+            const cost = p.cost_price !== undefined ? Number(p.cost_price) : Math.round(price * 0.42);
+            const estFee = price * 0.0236;
+            const estShip = 75;
+            const net = price - cost - estShip - estFee;
+            return sum + (price > 0 ? (net / price) * 100 : 0);
+          }, 0) / products.length
         ).toFixed(1)
-      : "58.0";
+      : "0.0";
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] text-slate-800 font-sans">
@@ -1707,7 +1706,7 @@ export default function AdminProductsPage() {
                 Products & Multi-Angle Catalog
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                Edit all details of live products, create new entries, configure color variants with multiple angle photos, and manage pricing & stock.
+                Manage dropship SKUs, assigned suppliers, default order costs, and net margins after shipping &amp; payment fees.
               </p>
             </div>
 
@@ -1720,7 +1719,6 @@ export default function AdminProductsPage() {
             </button>
           </div>
 
-          {/* Catalog KPI Cards */}
           {/* Catalog KPI Cards: 2 per row on mobile */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
@@ -1731,43 +1729,43 @@ export default function AdminProductsPage() {
                 {totalProducts}
               </p>
               <span className="text-[10px] sm:text-xs text-slate-500 mt-1 block truncate">
-                {totalUnits.toLocaleString("en-IN")} units in stock
+                {activeSupplierProducts} available at supplier
               </span>
             </div>
 
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
               <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
-                Retail Value
+                Fulfillment Model
               </span>
-              <p className="text-lg sm:text-3xl font-bold text-slate-900 mt-1 sm:mt-2 tracking-tight truncate">
-                ₹{totalCatalogValue.toLocaleString("en-IN")}
+              <p className="text-lg sm:text-2xl font-bold text-slate-900 mt-1 sm:mt-2 tracking-tight truncate">
+                Dropship
               </p>
               <span className="text-[10px] sm:text-xs text-slate-500 mt-1 block truncate">
-                At selling prices
+                No warehouse stock capital held
               </span>
             </div>
 
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
               <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
-                Capital (COGS)
+                Supplier Coverage
               </span>
-              <p className="text-lg sm:text-3xl font-bold text-slate-900 mt-1 sm:mt-2 tracking-tight truncate">
-                ₹{totalCapitalInvested.toLocaleString("en-IN")}
+              <p className={`text-lg sm:text-3xl font-bold mt-1 sm:mt-2 tracking-tight truncate ${missingSupplierCount > 0 ? "text-amber-600" : "text-emerald-600"}`}>
+                {totalProducts - missingSupplierCount}/{totalProducts}
               </p>
               <span className="text-[10px] sm:text-xs text-slate-500 mt-1 block truncate">
-                Capital tied in stock
+                {missingSupplierCount > 0 ? `${missingSupplierCount} missing supplier` : "All products linked"}
               </span>
             </div>
 
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
               <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
-                Gross Margin
+                Est. Net Margin
               </span>
-              <p className="text-lg sm:text-3xl font-bold text-emerald-600 mt-1 sm:mt-2 tracking-tight truncate">
-                {avgMargin}%
+              <p className={`text-lg sm:text-3xl font-bold mt-1 sm:mt-2 tracking-tight truncate ${Number(avgNetMargin) >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                {avgNetMargin}%
               </p>
               <span className="text-[10px] sm:text-xs text-slate-500 mt-1 block truncate">
-                Active catalog avg
+                After ₹75 avg ship &amp; 2.36% fee
               </span>
             </div>
           </div>
@@ -1894,9 +1892,11 @@ export default function AdminProductsPage() {
                         prod.cost_price !== undefined
                           ? prod.cost_price
                           : Math.round(prod.price * 0.42);
-                      const marginAmount = prod.price - cost;
-                      const marginPercent =
-                        prod.price > 0 ? ((marginAmount / prod.price) * 100).toFixed(0) : "0";
+                      const estShipping = 75;
+                      const estPayFee = Math.round(prod.price * 0.0236);
+                      const netMarginAmount = Math.round(prod.price - cost - estShipping - estPayFee);
+                      const netMarginPercent =
+                        prod.price > 0 ? ((netMarginAmount / prod.price) * 100).toFixed(0) : "0";
 
                       const colorCount = prod.colors?.length || 0;
                       const totalPhotosCount =
@@ -1997,7 +1997,7 @@ export default function AdminProductsPage() {
                           {/* Supplier Cost & Vendor */}
                           <td className="py-3.5 px-4 font-medium text-amber-700">
                             <div>₹{cost.toLocaleString("en-IN")}</div>
-                            {prod.supplier_name && (
+                            {prod.supplier_name ? (
                               <div
                                 className="text-[10px] text-slate-500 font-medium truncate max-w-[130px] flex items-center gap-1 mt-0.5"
                                 title={`Supplier: ${prod.supplier_name}`}
@@ -2005,13 +2005,25 @@ export default function AdminProductsPage() {
                                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
                                 {prod.supplier_name}
                               </div>
+                            ) : (
+                              <span className="inline-block text-[10px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 mt-0.5">
+                                Missing supplier
+                              </span>
                             )}
                           </td>
 
-                          {/* Margin */}
+                          {/* Net Margin (After Avg Shipping & Payment Fee) */}
                           <td className="py-3.5 px-4">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              +{marginPercent}% (₹{marginAmount})
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold border ${
+                                netMarginAmount >= 0
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                  : "bg-rose-50 text-rose-700 border-rose-200"
+                              }`}
+                              title={`Price ₹${prod.price} − Cost ₹${cost} − ₹75 avg ship − ₹${estPayFee} fee`}
+                            >
+                              {netMarginAmount >= 0 ? "+" : ""}
+                              {netMarginPercent}% (₹{netMarginAmount})
                             </span>
                           </td>
 
@@ -2040,7 +2052,7 @@ export default function AdminProductsPage() {
                                 }`}
                               >
                                 {prod.in_stock === 1
-                                  ? `In Stock (${prod.stock_count || 0})`
+                                  ? "Available at supplier"
                                   : "Out of Stock"}
                               </span>
                             </div>
@@ -2867,7 +2879,7 @@ export default function AdminProductsPage() {
                     <div className="pt-3 border-t border-slate-200/80">
                       <div className="flex items-center justify-between mb-1.5">
                         <label className="block text-[11px] font-bold text-slate-800">
-                          Assigned Supplier / Vendor
+                          Assigned Supplier / Vendor <span className="text-rose-500">*</span>
                         </label>
                         <a
                           href="/admin/suppliers"
@@ -2879,6 +2891,7 @@ export default function AdminProductsPage() {
                         </a>
                       </div>
                       <select
+                        required
                         value={formSupplierId}
                         onChange={(e) => {
                           const sid = e.target.value;

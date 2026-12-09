@@ -22,7 +22,8 @@ export async function GET(req: NextRequest) {
       | "all"
       | "unread"
       | "pinned"
-      | "archived";
+      | "archived"
+      | "otp";
 
     const chats = await getWhatsAppChatsList({ search, filter });
 
@@ -147,6 +148,42 @@ export async function PATCH(req: NextRequest) {
     console.error("[Admin WA Chats PATCH] Error:", err);
     return NextResponse.json(
       { success: false, error: err.message || "Update failed" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const chatId = searchParams.get("chatId");
+    const cleanupDemo = searchParams.get("cleanup_demo") === "true";
+
+    if (cleanupDemo) {
+      await executeD1Query(
+        `DELETE FROM whatsapp_messages WHERE chat_id IN (SELECT id FROM whatsapp_chats WHERE LOWER(TRIM(COALESCE(customer_name, ''))) IN ('rohan mehra', 'meera iyer', 'test', 'test customer'))`
+      );
+      await executeD1Query(
+        `DELETE FROM whatsapp_chats WHERE LOWER(TRIM(COALESCE(customer_name, ''))) IN ('rohan mehra', 'meera iyer', 'test', 'test customer')`
+      );
+      return NextResponse.json({ success: true, message: "Demo WhatsApp chats removed" });
+    }
+
+    if (!chatId) {
+      return NextResponse.json({ success: false, error: "chatId is required" }, { status: 400 });
+    }
+
+    const phoneDigits = normalizePhone(chatId);
+    await executeD1Query(`DELETE FROM whatsapp_messages WHERE chat_id = ? OR phone = ?`, [
+      phoneDigits,
+      phoneDigits,
+    ]);
+    await executeD1Query(`DELETE FROM whatsapp_chats WHERE id = ?`, [phoneDigits]);
+    return NextResponse.json({ success: true });
+  } catch (err: any) {
+    console.error("[Admin WA Chats DELETE] Error:", err);
+    return NextResponse.json(
+      { success: false, error: err.message || "Delete failed" },
       { status: 500 }
     );
   }

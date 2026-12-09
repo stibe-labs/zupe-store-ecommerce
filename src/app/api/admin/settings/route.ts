@@ -4,7 +4,18 @@ import { getSettings, saveSettings, ERPIntegrationsSettings } from "@/lib/erpSto
 export async function GET(req: NextRequest) {
   try {
     const settings = await getSettings();
-    return NextResponse.json({ success: true, settings });
+    const envRzpKey = (process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "").trim();
+    const resolvedSettings = {
+      ...settings,
+      razorpay: {
+        ...settings.razorpay,
+        keyId: settings.razorpay?.keyId || envRzpKey,
+        mode: (settings.razorpay?.keyId || envRzpKey).startsWith("rzp_live") ? "live" : "test",
+        webhookUrl: settings.razorpay?.webhookUrl || "https://zupe-store.stibelabs.workers.dev/api/razorpay/webhook",
+        isActive: Boolean(settings.razorpay?.isActive ?? Boolean(envRzpKey)),
+      },
+    };
+    return NextResponse.json({ success: true, settings: resolvedSettings });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }
@@ -17,6 +28,41 @@ export async function POST(req: NextRequest) {
     // Check if this is a connection test request
     if (body.action === "test_connection") {
       const { provider } = body;
+      if (provider === "razorpay") {
+        const keyId = (body.keyId || process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "").trim();
+        const keySecret = (body.keySecret || process.env.RAZORPAY_KEY_SECRET || "").trim();
+        if (!keyId || !keySecret) {
+          return NextResponse.json({
+            success: false,
+            message: "RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET is not configured in worker environment.",
+          });
+        }
+        try {
+          const auth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+          const rzpRes = await fetch("https://api.razorpay.com/v1/payments?count=1", {
+            headers: { Authorization: `Basic ${auth}` },
+            signal: AbortSignal.timeout(8000),
+          });
+          if (!rzpRes.ok) {
+            return NextResponse.json({
+              success: false,
+              message: `Razorpay API authentication failed (${rzpRes.status}). Check Key ID / Secret.`,
+            });
+          }
+          const rzpData = (await rzpRes.json()) as any;
+          return NextResponse.json({
+            success: true,
+            keyId,
+            message: `Razorpay connected (${keyId.startsWith("rzp_live") ? "LIVE" : "TEST"} mode). ${Array.isArray(rzpData?.items) ? "Settlements & Payments API accessible." : ""}`,
+          });
+        } catch (err: any) {
+          return NextResponse.json({
+            success: false,
+            message: `Razorpay connection error: ${err.message}`,
+          });
+        }
+      }
+
       if (provider === "shopify") {
         const domain = body.domain || "";
         const token = body.token || "";
@@ -139,6 +185,12 @@ export async function POST(req: NextRequest) {
           });
         }
       }
+    }
+
+    if (body.action === "fetch_shiprocket_pickups") {
+      const { fetchShiprocketPickupLocations } = await import("@/lib/shiprocketService");
+      const pickupRes = await fetchShiprocketPickupLocations();
+      return NextResponse.json(pickupRes);
     }
 
     // Normal settings save

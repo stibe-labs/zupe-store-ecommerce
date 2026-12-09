@@ -292,6 +292,71 @@ export async function testShiprocketConnection(credentials?: {
   }
 }
 
+export interface ShiprocketPickupLocation {
+  id: number;
+  pickup_location: string;
+  name?: string;
+  city?: string;
+  state?: string;
+  pin_code?: string;
+  address?: string;
+  status?: number;
+}
+
+export async function fetchShiprocketPickupLocations(): Promise<{
+  success: boolean;
+  locations: ShiprocketPickupLocation[];
+  names: string[];
+  message?: string;
+}> {
+  try {
+    const token = await getShiprocketToken();
+    if (!token) {
+      return { success: false, locations: [], names: [], message: "Shiprocket credentials not configured" };
+    }
+    const res = await fetch("https://apiv2.shiprocket.in/v1/external/settings/company/pickup", {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) {
+      return { success: false, locations: [], names: [], message: `Shiprocket pickup API error (${res.status})` };
+    }
+    const data = (await res.json()) as any;
+    const rawList: any[] = data?.data?.shipping_address || data?.shipping_address || [];
+    const locations: ShiprocketPickupLocation[] = rawList.map((loc: any) => ({
+      id: Number(loc.id || 0),
+      pickup_location: String(loc.pickup_location || "").trim(),
+      name: loc.name,
+      city: loc.city,
+      state: loc.state,
+      pin_code: loc.pin_code,
+      address: loc.address,
+      status: Number(loc.status ?? 1),
+    })).filter((l) => Boolean(l.pickup_location));
+
+    const names = Array.from(new Set(locations.map((l) => l.pickup_location)));
+
+    if (names.length > 0) {
+      const { getSettings, saveSettings } = await import("@/lib/erpStore");
+      const current = await getSettings();
+      await saveSettings({
+        shiprocket: {
+          ...current.shiprocket,
+          pickup_locations: names,
+          pickup_location:
+            current.shiprocket.pickup_location && current.shiprocket.pickup_location !== "Primary"
+              ? current.shiprocket.pickup_location
+              : names[0],
+        },
+      });
+    }
+
+    return { success: true, locations, names };
+  } catch (err: any) {
+    return { success: false, locations: [], names: [], message: err?.message || "Failed to fetch pickup locations" };
+  }
+}
+
 /**
  * Pushes order to Shiprocket as 'NEW' so it appears on the Shiprocket dashboard with the "Ship Now" button.
  * The order remains in 'Processing' status without fake AWBs or forced 'In Transit'.
@@ -299,17 +364,20 @@ export async function testShiprocketConnection(credentials?: {
  */
 export async function dispatchShiprocketOrder(
   order: ERPOrder | OrderRecord,
-  options?: { preferredCourier?: string; assignAwb?: boolean }
+  options?: { preferredCourier?: string; assignAwb?: boolean; pickupLocation?: string }
 ): Promise<ShiprocketAWBResult> {
   try {
     const settings = await getSettings();
     const config = settings.shiprocket || ({} as any);
 
     const token = await getShiprocketToken();
+    const explicitPickup = options?.pickupLocation?.trim();
     const pickupLocation =
-      (config?.pickup_location && config.pickup_location !== "Primary")
-        ? config.pickup_location
-        : process.env.SHIPROCKET_PICKUP_LOCATION || "jv ecom";
+      explicitPickup && explicitPickup !== "Primary"
+        ? explicitPickup
+        : config?.pickup_location && config.pickup_location !== "Primary"
+          ? config.pickup_location
+          : process.env.SHIPROCKET_PICKUP_LOCATION || "jv ecom";
 
     const isMock = !token;
 
@@ -586,7 +654,7 @@ export async function dispatchShiprocketOrder(
  */
 export async function generateShiprocketAWB(
   order: ERPOrder | OrderRecord,
-  options?: { preferredCourier?: string; assignAwb?: boolean }
+  options?: { preferredCourier?: string; assignAwb?: boolean; pickupLocation?: string }
 ): Promise<ShiprocketAWBResult> {
   return dispatchShiprocketOrder(order, { ...options, assignAwb: true });
 }

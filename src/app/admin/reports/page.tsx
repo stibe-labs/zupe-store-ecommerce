@@ -65,6 +65,8 @@ interface ProductProfitRow {
   orders: number;
   revenue: number;
   cogs: number;
+  adSpend?: number;
+  paymentFees?: number;
   netProfit: number;
   rtoCount: number;
   rtoRate: string;
@@ -194,6 +196,7 @@ export default function AdminReportsPage() {
   const [suppliersList, setSuppliersList] = useState<Supplier[]>([]);
   const [remittancesList, setRemittancesList] = useState<any[]>([]);
   const [razorpaySettlements, setRazorpaySettlements] = useState<any[]>([]);
+  const [catalogProducts, setCatalogProducts] = useState<{ id: string; name: string }[]>([]);
   const [plData, setPlData] = useState<PLRow[]>([]);
   const [orderWiseData, setOrderWiseData] = useState<OrderWiseRow[]>([]);
   const [adSpendData, setAdSpendData] = useState<AdSpendRow[]>([]);
@@ -221,6 +224,7 @@ export default function AdminReportsPage() {
         if (Array.isArray(data.suppliers)) setSuppliersList(data.suppliers);
         if (Array.isArray(data.remittances)) setRemittancesList(data.remittances);
         if (Array.isArray(data.razorpaySettlements)) setRazorpaySettlements(data.razorpaySettlements);
+        if (Array.isArray(data.products)) setCatalogProducts(data.products);
         if (data.summaryKPIs?.supplierCredit) {
           setServerSupplierCredit(data.summaryKPIs.supplierCredit);
         }
@@ -658,25 +662,30 @@ export default function AdminReportsPage() {
       .filter((r) => r.spend > 0 || r.ordersCount > 0);
   }, [filteredOrders, filteredExpenses]);
 
-  // Section 4: Product Margins (Using Actual COGS and Proportional Freight Allocation)
-  // Revenue & COGS = Delivered orders only, Shipping allocated proportionally
+  // Section 4: Product Margins (Using Actual COGS, Payment Charges, Ad Spend, and Freight)
   const displayProductData = useMemo<ProductProfitRow[]>(() => {
     const statsMap = new Map<string, ProductProfitRow>();
+    const productIdToKey = new Map<string, string>();
+    const catalogNameById = new Map(catalogProducts.map((p) => [String(p.id), String(p.name)]));
+    const supplierById = new Map(suppliersList.map((s) => [s.id, s]));
 
     for (const ord of filteredOrders) {
+      if (isCancelled(ord)) continue;
       const delivered = isDelivered(ord);
       const rto = isRTO(ord);
-      const dispatched = isDispatched(ord);
 
       const items =
         ord.items && ord.items.length > 0
           ? ord.items
           : [{ product_name: ord.product || "Store Product", quantity: ord.quantity || 1, unit_price: ord.total_amount || ord.sellingPrice || 799 }];
 
-      // Order-level costs for proportional allocation
       const orderProductCost = Number(ord.product_cost || ord.cogs) || 0;
       const orderShipping = Number(ord.shipping_cost || ord.shipping) || 0;
       const orderRTOCharge = Number(ord.rto_shipping_charge || ord.rtoShipping) || 0;
+      const orderExtraCost = Number(ord.extra_cost) || 0;
+      const supplier = ord.supplier_id ? supplierById.get(ord.supplier_id) : undefined;
+      const pb = getOrderPaymentBreakdown(ord, supplier);
+      const orderPaymentFees = (pb.razorpayFee || 0) + (pb.codCharge || 0);
       const orderTotal = items.reduce(
         (sum: number, it: any) => sum + (Number(it.unit_price) || 0) * (it.quantity || 1),
         0
@@ -685,6 +694,9 @@ export default function AdminReportsPage() {
       for (const it of items) {
         const pName = it.product_name || "General Product";
         const key = pName.toLowerCase().trim();
+        if (it.product_id) {
+          productIdToKey.set(String(it.product_id), key);
+        }
         const qty = it.quantity || 1;
         const itemRev = (Number(it.unit_price) || 0) * qty;
 
@@ -696,6 +708,8 @@ export default function AdminReportsPage() {
             orders: 0,
             revenue: 0,
             cogs: 0,
+            adSpend: 0,
+            paymentFees: 0,
             netProfit: 0,
             rtoCount: 0,
             rtoRate: "0.0%",
@@ -705,25 +719,53 @@ export default function AdminReportsPage() {
         const stat = statsMap.get(key)!;
         stat.orders += qty;
 
-        // Proportional allocation of shared costs
         const revenueShare = orderTotal > 0 ? itemRev / orderTotal : 1 / items.length;
         const itemCostShare = Math.round(orderProductCost * revenueShare);
         const itemShippingShare = Math.round(orderShipping * revenueShare);
         const itemRTOChargeShare = Math.round(orderRTOCharge * revenueShare);
+        const itemExtraShare = Math.round(orderExtraCost * revenueShare);
+        const itemFeeShare = Math.round(orderPaymentFees * revenueShare);
 
-        // Revenue & COGS: Only for delivered orders
         if (delivered) {
           stat.revenue += itemRev;
-          stat.cogs += itemCostShare;
-          stat.netProfit += itemRev - itemCostShare - itemShippingShare;
+          stat.cogs += itemCostShare + itemExtraShare;
+          stat.paymentFees = (stat.paymentFees || 0) + itemFeeShare;
+          stat.netProfit += itemRev - itemCostShare - itemExtraShare - itemShippingShare - itemFeeShare;
         } else if (rto) {
-          // RTO loss: forward shipping + reverse freight (product cost recovered via credit)
-          stat.netProfit -= (itemShippingShare + itemRTOChargeShare);
+          stat.paymentFees = (stat.paymentFees || 0) + itemFeeShare;
+          stat.netProfit -= (itemShippingShare + itemRTOChargeShare + itemFeeShare);
         }
 
         if (rto) {
           stat.rtoCount += 1;
         }
+      }
+    }
+
+    // Allocate Meta Ads expenses linked to a specific product
+    for (const exp of filteredExpenses) {
+      if (exp.category === "Meta Ads" && exp.product_id) {
+        const pid = String(exp.product_id).trim();
+        const catName = catalogNameById.get(pid);
+        const resolvedKey = productIdToKey.get(pid) || (catName ? catName.toLowerCase().trim() : pid.toLowerCase());
+        if (!statsMap.has(resolvedKey)) {
+          statsMap.set(resolvedKey, {
+            name: catName || pid,
+            sku: `ZUPE-${resolvedKey.substring(0, 4).toUpperCase()}-01`,
+            orders: 0,
+            revenue: 0,
+            cogs: 0,
+            adSpend: 0,
+            paymentFees: 0,
+            netProfit: 0,
+            rtoCount: 0,
+            rtoRate: "0.0%",
+          });
+        }
+        const stat = statsMap.get(resolvedKey)!;
+        const amt = Number(exp.amount) || 0;
+        stat.adSpend = (stat.adSpend || 0) + amt;
+        stat.netProfit -= amt;
       }
     }
 
@@ -733,9 +775,10 @@ export default function AdminReportsPage() {
 
     return Array.from(statsMap.values()).map((p) => ({
       ...p,
+      netProfit: Math.round(p.netProfit),
       rtoRate: p.orders > 0 ? ((p.rtoCount / p.orders) * 100).toFixed(1) + "%" : "0.0%",
     }));
-  }, [filteredOrders, productData]);
+  }, [filteredOrders, filteredExpenses, productData, catalogProducts, suppliersList, timeFilter]);
 
   // Section 5: RTO Diagnostics & Couriers
   const displayRtoDiagnostics = useMemo<RTODiagnostics>(() => {
@@ -918,6 +961,7 @@ export default function AdminReportsPage() {
         "Orders Sold",
         "Gross Revenue (INR)",
         "Supplier Cost (INR)",
+        "Ad Spend (INR)",
         "Net Profit (INR)",
         "RTO Rate",
       ];
@@ -927,6 +971,7 @@ export default function AdminReportsPage() {
         d.orders,
         d.revenue,
         d.cogs,
+        d.adSpend || 0,
         d.netProfit,
         `"${d.rtoRate}"`,
       ]);
@@ -1601,7 +1646,7 @@ export default function AdminReportsPage() {
                           <div className="flex items-center justify-between pt-3">
                             <div>
                               <p className="font-semibold text-slate-800 text-xs sm:text-sm">Operating Overheads & Software</p>
-                              <p className="text-[11px] text-slate-400">Packaging, Shopify apps, domain & support expenses</p>
+                              <p className="text-[11px] text-slate-400">Packaging, domain, apps &amp; support expenses</p>
                             </div>
                             <span className="font-bold text-rose-600 text-xs sm:text-sm">
                               -₹{summaryKPIs.totalOtherExpenses.toLocaleString("en-IN")}
@@ -2119,6 +2164,7 @@ export default function AdminReportsPage() {
                           <th className="py-3.5 px-4 text-center">Orders Sold</th>
                           <th className="py-3.5 px-4 text-right">Gross Revenue</th>
                           <th className="py-3.5 px-4 text-right">Supplier Cost (COGS)</th>
+                          <th className="py-3.5 px-4 text-right">Ad Spend</th>
                           <th className="py-3.5 px-4 text-right">Est. Net Profit</th>
                           <th className="py-3.5 px-5 text-right">RTO Rate</th>
                         </tr>
@@ -2126,7 +2172,7 @@ export default function AdminReportsPage() {
                       <tbody className="divide-y divide-slate-100 font-medium">
                         {displayProductData.length === 0 ? (
                           <tr>
-                            <td colSpan={7} className="py-8 text-center text-slate-400">
+                            <td colSpan={8} className="py-8 text-center text-slate-400">
                               No product sales recorded in the selected period ({activePeriodLabel}).
                             </td>
                           </tr>
@@ -2148,8 +2194,11 @@ export default function AdminReportsPage() {
                               <td className="py-3.5 px-4 text-slate-600 text-right whitespace-nowrap">
                                 ₹{p.cogs.toLocaleString("en-IN")}
                               </td>
-                              <td className="py-3.5 px-4 font-bold text-emerald-600 text-right whitespace-nowrap">
-                                ₹{p.netProfit.toLocaleString("en-IN")}
+                              <td className="py-3.5 px-4 text-purple-700 text-right whitespace-nowrap">
+                                ₹{(p.adSpend || 0).toLocaleString("en-IN")}
+                              </td>
+                              <td className={`py-3.5 px-4 font-bold text-right whitespace-nowrap ${p.netProfit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                                {p.netProfit < 0 ? "-" : ""}₹{Math.abs(p.netProfit).toLocaleString("en-IN")}
                               </td>
                               <td className="py-3.5 px-5 text-right whitespace-nowrap">
                                 <span
@@ -2463,7 +2512,7 @@ export default function AdminReportsPage() {
                     <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
                       <p className="font-bold text-slate-900">Operating Overheads</p>
                       <p className="text-xs text-slate-500 mt-1">
-                        Packaging materials, software subscriptions (Shopify, domain, APIs), and general business administrative overheads.
+                        Packaging materials, software subscriptions (domain, hosting, APIs), and general business administrative overheads.
                       </p>
                     </div>
                   </div>

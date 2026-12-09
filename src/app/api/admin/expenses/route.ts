@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { category, amount, date, vendor, reference_no, notes } = body;
+    const { category, amount, date, vendor, reference_no, notes, product_id } = body;
 
     if (!category || !amount || !date) {
       return NextResponse.json(
@@ -43,6 +43,7 @@ export async function POST(req: NextRequest) {
       vendor,
       reference_no,
       notes,
+      product_id: product_id || "",
     });
 
     return NextResponse.json({ success: true, expense: newExpense });

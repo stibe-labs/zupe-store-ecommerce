@@ -18,6 +18,7 @@ import { restockInventory } from "@/lib/inventoryService";
 import {
   getRazorpayPaymentDetails,
   getRazorpayPaymentByOrderId,
+  createRazorpayPaymentLink,
   RAZORPAY_KEY_ID,
   RAZORPAY_KEY_SECRET,
 } from "@/lib/razorpay";
@@ -173,6 +174,10 @@ export async function POST(req: NextRequest) {
         token,
       });
 
+      if (sent) {
+        await updateERPOrder(ord.id || order_id, { whatsapp_confirmation_sent: true });
+      }
+
       return NextResponse.json({
         success: true,
         sent,
@@ -268,7 +273,7 @@ export async function POST(req: NextRequest) {
             (ord.payment_method || "").toLowerCase().includes("cash on delivery") ||
             (ord.payment_method || "").toUpperCase() === "COD";
 
-          await sendOrderConfirmationWhatsApp({
+          const waSent = await sendOrderConfirmationWhatsApp({
             customerName: ord.customer_name || "Valued Customer",
             customerPhone,
             orderId: orderDisplayId,
@@ -280,6 +285,9 @@ export async function POST(req: NextRequest) {
               price: Number(it.unit_price || it.price || 0),
             })),
           });
+          if (waSent) {
+            await updateERPOrder(targetId, { whatsapp_confirmation_sent: true });
+          }
         } catch (waErr) {
           console.warn("WhatsApp confirmation notification warning:", waErr);
         }
@@ -635,6 +643,64 @@ export async function POST(req: NextRequest) {
     }
 
     // ========================================================
+    // ACTION 6: CREATE RAZORPAY ADVANCE PAYMENT LINK (ADMIN)
+    // ========================================================
+    if (body.action === "send_advance_link") {
+      const { customer_name, customer_phone, customer_email, amount, description, order_id } = body;
+      const numAmt = Number(amount) || 0;
+      if (!customer_phone || numAmt <= 0) {
+        return NextResponse.json(
+          { success: false, error: "Customer phone and positive advance amount are required" },
+          { status: 400 }
+        );
+      }
+      const link = await createRazorpayPaymentLink({
+        amount: numAmt,
+        customerName: customer_name || "Customer",
+        customerPhone: customer_phone,
+        customerEmail: customer_email || undefined,
+        description: description || "Zupestore COD Advance Payment",
+        referenceId: order_id ? `adv_${order_id}` : undefined,
+      });
+      return NextResponse.json({
+        success: true,
+        payment_link: link,
+        message: `Razorpay payment link created: ${link.short_url}`,
+      });
+    }
+
+    // ========================================================
+    // ACTION 7: LINK SPLIT ORDERS INTO ONE ORDER GROUP
+    // ========================================================
+    if (body.action === "link_orders") {
+      const { primary_order_id, target_order_id } = body;
+      if (!primary_order_id || !target_order_id) {
+        return NextResponse.json(
+          { success: false, error: "primary_order_id and target_order_id are required" },
+          { status: 400 }
+        );
+      }
+      const primary = await getOrderById(primary_order_id);
+      const target = await getOrderById(target_order_id);
+      if (!primary || !target) {
+        return NextResponse.json(
+          { success: false, error: "One or both orders not found" },
+          { status: 404 }
+        );
+      }
+      const groupId = primary.order_group_id || target.order_group_id || `grp_${Date.now()}`;
+      await Promise.all([
+        updateERPOrder(primary.id, { order_group_id: groupId }),
+        updateERPOrder(target.id, { order_group_id: groupId }),
+      ]);
+      return NextResponse.json({
+        success: true,
+        order_group_id: groupId,
+        message: `Linked ${primary.shopify_order_id || primary.id} and ${target.shopify_order_id || target.id} into group ${groupId}`,
+      });
+    }
+
+    // ========================================================
     // ACTION 5: CREATE MANUAL ORDER (ADMIN)
     // ========================================================
     if (body.action === "create_order" || (!body.action && body.customer_name)) {
@@ -658,6 +724,10 @@ export async function POST(req: NextRequest) {
         send_whatsapp,
         send_email,
         notes,
+        order_source,
+        advance_paid,
+        advance_method,
+        advance_utr,
       } = body;
 
       if (!customer_name || !customer_name.trim()) {
@@ -726,8 +796,15 @@ export async function POST(req: NextRequest) {
         shipping_cost: shippingNum,
         total_amount: totalNum,
         items: formattedItems,
+        order_source: order_source || "WhatsApp",
+        advance_paid: Number(advance_paid) || 0,
+        is_cod_partial: Number(advance_paid) > 0,
+        advance_method: Number(advance_paid) > 0 ? (advance_method || "UPI to bank") : undefined,
+        advance_utr: advance_utr ? String(advance_utr).trim() : undefined,
+        admin_note: notes ? String(notes).trim() : undefined,
         whatsapp_confirm_status: "confirmed",
         whatsapp_token_used: true,
+        whatsapp_confirmation_sent: false,
       });
 
       // Insert each item into order_items table for consistency
@@ -762,7 +839,7 @@ export async function POST(req: NextRequest) {
       // If send_whatsapp requested:
       if (send_whatsapp && cleanPhone) {
         try {
-          await sendOrderConfirmationWhatsApp({
+          const waSent = await sendOrderConfirmationWhatsApp({
             customerName: customer_name.trim(),
             customerPhone: cleanPhone,
             orderId: newOrder.shopify_order_id || newOrder.id,
@@ -774,6 +851,10 @@ export async function POST(req: NextRequest) {
               price: it.unit_price,
             })),
           });
+          if (waSent) {
+            newOrder.whatsapp_confirmation_sent = true;
+            await updateERPOrder(newOrder.id, { whatsapp_confirmation_sent: true });
+          }
         } catch (waErr) {
           console.warn("WhatsApp notification error on manual order create:", waErr);
         }

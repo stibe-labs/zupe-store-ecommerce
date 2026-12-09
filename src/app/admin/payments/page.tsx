@@ -14,8 +14,9 @@ import {
   Truck,
   Store,
   AlertCircle,
+  Landmark,
 } from "lucide-react";
-import { RemittanceRecord, ERPOrder } from "@/lib/erpStore";
+import type { RemittanceRecord, ERPOrder } from "@/lib/erpStore";
 
 interface EnrichedCodOrder extends ERPOrder {
   supplier_name?: string;
@@ -111,6 +112,80 @@ export default function AdminPaymentsPage() {
   const [bankUtr, setBankUtr] = useState("");
   const [ordersCount, setOrdersCount] = useState("1");
   const [submittingBatch, setSubmittingBatch] = useState(false);
+
+  // Month Close Bank Reconciliation Modal (Feature 14)
+  const [showMonthCloseModal, setShowMonthCloseModal] = useState(false);
+  const [mcMonth, setMcMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [mcLoading, setMcLoading] = useState(false);
+  const [mcSaving, setMcSaving] = useState(false);
+  const [mcData, setMcData] = useState<any>(null);
+  const [mcOpeningInput, setMcOpeningInput] = useState("0");
+  const [mcActualInput, setMcActualInput] = useState("");
+  const [mcNotes, setMcNotes] = useState("");
+  const [mcSavedToast, setMcSavedToast] = useState<string | null>(null);
+
+  const loadMonthClose = async (monthStr: string) => {
+    setMcLoading(true);
+    setMcSavedToast(null);
+    try {
+      const res = await fetch(`/api/admin/month-close?month=${encodeURIComponent(monthStr)}`, { cache: "no-store" });
+      const data = await res.json();
+      if (data.success) {
+        setMcData(data);
+        setMcOpeningInput(String(data.openingBalance ?? 0));
+        setMcActualInput(
+          data.savedClose?.actualBankBalance !== undefined
+            ? String(data.savedClose.actualBankBalance)
+            : String(data.expectedClosing ?? 0)
+        );
+        setMcNotes(data.savedClose?.notes || "");
+      }
+    } catch (err) {
+      console.warn("Month close load failed:", err);
+    } finally {
+      setMcLoading(false);
+    }
+  };
+
+  const handleOpenMonthClose = () => {
+    setShowMonthCloseModal(true);
+    loadMonthClose(mcMonth);
+  };
+
+  const handleSaveMonthClose = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!mcData) return;
+    setMcSaving(true);
+    const opening = Number(mcOpeningInput) || 0;
+    const inflows = Number(mcData.inflows?.total) || 0;
+    const outflows = Number(mcData.outflows?.total) || 0;
+    const expectedClosing = Math.round((opening + inflows - outflows) * 100) / 100;
+    const actualBank = Number(mcActualInput) || 0;
+    try {
+      const res = await fetch("/api/admin/month-close", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          month: mcMonth,
+          openingBalance: opening,
+          expectedClosing,
+          actualBankBalance: actualBank,
+          inflowsTotal: inflows,
+          outflowsTotal: outflows,
+          notes: mcNotes,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setMcSavedToast(`Saved close for ${mcMonth}.`);
+        loadMonthClose(mcMonth);
+      }
+    } catch (err) {
+      console.error("Save month close failed:", err);
+    } finally {
+      setMcSaving(false);
+    }
+  };
 
   const fetchRemittances = async () => {
     setIsRefreshing(true);
@@ -334,7 +409,15 @@ export default function AdminPaymentsPage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleOpenMonthClose}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm cursor-pointer"
+              >
+                <Landmark className="w-4 h-4 text-emerald-300" />
+                <span>Month Close</span>
+              </button>
               {activeTab === "cod" && (
                 <button
                   onClick={() => setShowAddModal(true)}
@@ -1196,6 +1279,199 @@ export default function AdminPaymentsPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Month Close Bank Reconciliation Modal */}
+      {showMonthCloseModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto overscroll-contain space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-slate-900 text-emerald-300 flex items-center justify-center">
+                  <Landmark className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base">Month Close — Bank Statement Match</h3>
+                  <p className="text-xs text-slate-500">Compare expected inflows − outflows against your actual bank closing balance</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMonthCloseModal(false)}
+                className="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <label className="text-xs font-bold text-slate-700">Reconcile Month:</label>
+              <input
+                type="month"
+                value={mcMonth}
+                onChange={(e) => {
+                  setMcMonth(e.target.value);
+                  loadMonthClose(e.target.value);
+                }}
+                className="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800"
+              />
+            </div>
+
+            {mcLoading ? (
+              <div className="py-10 text-center text-xs text-slate-500">Calculating bank ledger for {mcMonth}...</div>
+            ) : mcData ? (
+              <form onSubmit={handleSaveMonthClose} className="space-y-4 text-xs sm:text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Opening Bank Balance (₹)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={mcOpeningInput}
+                      onChange={(e) => setMcOpeningInput(e.target.value)}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Actual Bank Statement Closing (₹)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={mcActualInput}
+                      onChange={(e) => setMcActualInput(e.target.value)}
+                      required
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
+                    <div className="flex justify-between items-center font-bold text-emerald-900">
+                      <span>+ Total Inflows</span>
+                      <span>₹{(mcData.inflows?.total || 0).toLocaleString("en-IN")}</span>
+                    </div>
+                    <div className="text-[11px] text-emerald-800 flex justify-between">
+                      <span>Razorpay {mcData.inflows?.razorpayUsingSettlementApi ? "(Settled)" : "(Online Paid)"}</span>
+                      <span>₹{(mcData.inflows?.razorpaySettled || 0).toLocaleString("en-IN")}</span>
+                    </div>
+                    <div className="text-[11px] text-emerald-800 flex justify-between">
+                      <span>COD Remittances Received</span>
+                      <span>₹{(mcData.inflows?.codRemittances || 0).toLocaleString("en-IN")}</span>
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1.5">
+                    <div className="flex justify-between items-center font-bold text-rose-900">
+                      <span>− Total Outflows</span>
+                      <span>₹{(mcData.outflows?.total || 0).toLocaleString("en-IN")}</span>
+                    </div>
+                    {Object.entries(mcData.outflows?.expenseByCategory || {}).map(([cat, amt]) => (
+                      <div key={cat} className="text-[11px] text-rose-800 flex justify-between">
+                        <span>{cat}</span>
+                        <span>₹{Number(amt || 0).toLocaleString("en-IN")}</span>
+                      </div>
+                    ))}
+                    {(mcData.outflows?.unloggedSupplierOutflow || 0) > 0 && (
+                      <div className="text-[11px] text-rose-800 flex justify-between">
+                        <span>Order Product Costs (outside Expenses)</span>
+                        <span>₹{Number(mcData.outflows.unloggedSupplierOutflow).toLocaleString("en-IN")}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {(() => {
+                  const opening = Number(mcOpeningInput) || 0;
+                  const expected = Math.round((opening + (mcData.inflows?.total || 0) - (mcData.outflows?.total || 0)) * 100) / 100;
+                  const actual = Number(mcActualInput) || 0;
+                  const diff = Math.round((actual - expected) * 100) / 100;
+                  const isMatched = Math.abs(diff) < 1;
+                  return (
+                    <div className={`p-4 rounded-xl border ${isMatched ? "bg-emerald-50 border-emerald-300" : "bg-amber-50 border-amber-300"}`}>
+                      <div className="grid grid-cols-3 gap-2 text-center">
+                        <div>
+                          <span className="text-[11px] text-slate-600 block">Expected Closing</span>
+                          <span className="font-bold text-slate-900 text-sm">₹{expected.toLocaleString("en-IN")}</span>
+                        </div>
+                        <div>
+                          <span className="text-[11px] text-slate-600 block">Actual Bank</span>
+                          <span className="font-bold text-slate-900 text-sm">₹{actual.toLocaleString("en-IN")}</span>
+                        </div>
+                        <div>
+                          <span className="text-[11px] text-slate-600 block">Difference</span>
+                          <span className={`font-bold text-sm ${isMatched ? "text-emerald-700" : "text-rose-700"}`}>
+                            {diff >= 0 ? "+" : ""}₹{diff.toLocaleString("en-IN")}
+                          </span>
+                        </div>
+                      </div>
+                      {!isMatched && (
+                        <p className="text-[11px] text-amber-900 mt-2 text-center">
+                          Check unrecorded Razorpay/Shiprocket wallet transfers, bank charges, or supplier payments to bring Difference close to ₹0.
+                        </p>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Reconciliation Notes</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Verified against HDFC current account statement"
+                    value={mcNotes}
+                    onChange={(e) => setMcNotes(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                  />
+                </div>
+
+                {mcSavedToast && (
+                  <p className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-lg">
+                    {mcSavedToast}
+                  </p>
+                )}
+
+                {Array.isArray(mcData.history) && mcData.history.length > 0 && (
+                  <div className="pt-2 border-t border-slate-100">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Previous Closes</p>
+                    <div className="space-y-1 max-h-28 overflow-y-auto text-xs">
+                      {mcData.history.map((h: any) => (
+                        <div key={h.month} className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200/70">
+                          <span className="font-mono font-bold text-slate-800">{h.month}</span>
+                          <span className="text-slate-600">Bank: ₹{Number(h.actualBankBalance).toLocaleString("en-IN")}</span>
+                          <span className={`font-semibold ${Math.abs(h.difference) < 1 ? "text-emerald-600" : "text-amber-700"}`}>
+                            Diff: ₹{Number(h.difference).toLocaleString("en-IN")}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="pt-2 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowMonthCloseModal(false)}
+                    className="px-4 py-2 text-slate-600 font-semibold hover:bg-slate-100 rounded-xl cursor-pointer"
+                  >
+                    Close
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={mcSaving}
+                    className="px-5 py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white font-bold rounded-xl shadow-sm disabled:opacity-50 cursor-pointer"
+                  >
+                    {mcSaving ? "Saving..." : "Save Month Close"}
+                  </button>
+                </div>
+              </form>
+            ) : null}
           </div>
         </div>
       )}

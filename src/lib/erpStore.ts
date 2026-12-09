@@ -132,6 +132,7 @@ export interface ERPOrder {
   whatsapp_confirm_token?: string;
   whatsapp_token_used?: boolean;
   confirmation_email_sent?: boolean;
+  whatsapp_confirmation_sent?: boolean;
   sent_to_customer?: boolean | number;
   razorpay_payment_id?: string;
   razorpay_order_id?: string;
@@ -786,6 +787,7 @@ export async function addExpense(payload: {
   vendor?: string;
   reference_no?: string;
   notes?: string;
+  product_id?: string;
 }): Promise<ExpenseRecord> {
   const newExp: ExpenseRecord = {
     id: `exp-${Date.now()}`,
@@ -795,6 +797,7 @@ export async function addExpense(payload: {
     vendor: payload.vendor || "",
     reference_no: payload.reference_no || "",
     notes: payload.notes || "",
+    product_id: payload.product_id || "",
     created_by: "Admin",
     created_at: new Date().toISOString(),
   };
@@ -802,9 +805,10 @@ export async function addExpense(payload: {
   inMemoryExpenses.unshift(newExp);
 
   try {
+    await executeD1Query(`ALTER TABLE expenses ADD COLUMN product_id TEXT DEFAULT ''`).catch(() => {});
     await executeD1Query(
-      `INSERT INTO expenses (id, category, amount, date, vendor, reference_no, notes, created_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO expenses (id, category, amount, date, vendor, reference_no, notes, product_id, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         newExp.id,
         newExp.category,
@@ -813,6 +817,7 @@ export async function addExpense(payload: {
         newExp.vendor,
         newExp.reference_no,
         newExp.notes,
+        newExp.product_id || "",
         newExp.created_by,
       ]
     );
@@ -1301,6 +1306,11 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     razorpay_order_id: orderData.razorpay_order_id || undefined,
     advance_paid: orderData.advance_paid !== undefined ? Number(orderData.advance_paid) : 0,
     is_cod_partial: Boolean(orderData.is_cod_partial || Number(orderData.advance_paid || 0) > 0),
+    order_group_id: orderData.order_group_id || undefined,
+    order_source: orderData.order_source || "Website",
+    advance_method: orderData.advance_method || undefined,
+    advance_utr: orderData.advance_utr || undefined,
+    whatsapp_confirmation_sent: Boolean(orderData.whatsapp_confirmation_sent),
     created_at: orderData.created_at || new Date().toISOString().replace("T", " ").substring(0, 19),
     items: orderData.items || [],
   };
@@ -1352,12 +1362,33 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
         newOrder.razorpay_order_id || null,
       ]
     );
-    if (newOrder.advance_paid || newOrder.is_cod_partial) {
+    if (
+      newOrder.advance_paid ||
+      newOrder.is_cod_partial ||
+      newOrder.order_group_id ||
+      newOrder.order_source ||
+      newOrder.advance_method ||
+      newOrder.advance_utr ||
+      newOrder.whatsapp_confirmation_sent !== undefined
+    ) {
       await executeD1Query(`ALTER TABLE orders ADD COLUMN advance_paid REAL DEFAULT 0`).catch(() => {});
       await executeD1Query(`ALTER TABLE orders ADD COLUMN is_cod_partial INTEGER DEFAULT 0`).catch(() => {});
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN order_group_id TEXT`).catch(() => {});
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN order_source TEXT`).catch(() => {});
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN advance_method TEXT`).catch(() => {});
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN advance_utr TEXT`).catch(() => {});
       await executeD1Query(
-        `UPDATE orders SET advance_paid = ?, is_cod_partial = ? WHERE id = ?`,
-        [Number(newOrder.advance_paid || 0), newOrder.is_cod_partial ? 1 : 0, newOrder.id]
+        `UPDATE orders SET advance_paid = ?, is_cod_partial = ?, order_group_id = ?, order_source = ?, advance_method = ?, advance_utr = ?, whatsapp_confirmation_sent = ? WHERE id = ?`,
+        [
+          Number(newOrder.advance_paid || 0),
+          newOrder.is_cod_partial ? 1 : 0,
+          newOrder.order_group_id || null,
+          newOrder.order_source || "Website",
+          newOrder.advance_method || null,
+          newOrder.advance_utr || null,
+          newOrder.whatsapp_confirmation_sent ? 1 : 0,
+          newOrder.id,
+        ]
       ).catch(() => {});
     }
   } catch (err) {
@@ -1379,15 +1410,16 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     }
   }
 
-  // Outbound push to Shopify Admin API (asynchronously, non-blocking)
+  // Only push to Shopify if explicitly enabled in settings (disabled after store migrated off Shopify)
   try {
-    const { pushOrderToShopify } = await import("@/lib/shopifyOutbound");
-    pushOrderToShopify(newOrder).catch((e) =>
-      console.warn("Asynchronous Shopify order push warning:", e)
-    );
-  } catch (pushErr) {
-    console.warn("Shopify push loader warning:", pushErr);
-  }
+    const s = await getSettings();
+    if (s.shopify?.autoPushOrders && s.shopify?.isActive) {
+      const { pushOrderToShopify } = await import("@/lib/shopifyOutbound");
+      pushOrderToShopify(newOrder).catch((e) =>
+        console.warn("Asynchronous Shopify order push warning:", e)
+      );
+    }
+  } catch {}
 
   return newOrder;
 }
@@ -1580,6 +1612,30 @@ export async function updateERPOrder(
       values.push(adv);
       fieldsToUpdate.push("is_cod_partial = ?");
       values.push(adv > 0 ? 1 : 0);
+    }
+    if (updates.order_group_id !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN order_group_id TEXT`).catch(() => {});
+      fieldsToUpdate.push("order_group_id = ?");
+      values.push(updates.order_group_id);
+    }
+    if (updates.order_source !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN order_source TEXT`).catch(() => {});
+      fieldsToUpdate.push("order_source = ?");
+      values.push(updates.order_source);
+    }
+    if (updates.advance_method !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN advance_method TEXT`).catch(() => {});
+      fieldsToUpdate.push("advance_method = ?");
+      values.push(updates.advance_method);
+    }
+    if (updates.advance_utr !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN advance_utr TEXT`).catch(() => {});
+      fieldsToUpdate.push("advance_utr = ?");
+      values.push(updates.advance_utr);
+    }
+    if (updates.whatsapp_confirmation_sent !== undefined) {
+      fieldsToUpdate.push("whatsapp_confirmation_sent = ?");
+      values.push(updates.whatsapp_confirmation_sent ? 1 : 0);
     }
     if (updates.payment_status !== undefined) {
       fieldsToUpdate.push("payment_status = ?");
@@ -1900,9 +1956,12 @@ export async function getDashboardKPIs(
   timeframe?: string,
   customRange?: { startDate?: string; endDate?: string }
 ) {
-  let orders = await getERPOrders();
-  let expenses = await getExpenses();
+  const allOrders = await getERPOrders();
+  const allExpenses = await getExpenses();
   const suppliers = await getSuppliers();
+  const settings = await getSettings();
+  let orders = allOrders;
+  let expenses = allExpenses;
 
   const now = getNowISTParts();
   const tf = (timeframe || "monthly").toLowerCase();
@@ -2055,6 +2114,145 @@ export async function getDashboardKPIs(
   // Supplier RTO Balance total
   const totalRTOBalance = suppliers.reduce((sum, s) => sum + Number(s.available_rto_balance), 0);
 
+  // Executive Running Balances (All-Time Bank Cash + Receivable + Real Profit This Month)
+  const monthStartStr = `${now.year}-${String(now.month).padStart(2, "0")}-01`;
+  const monthLastDayNum = new Date(now.year, now.month, 0).getDate();
+  const monthEndStr = `${now.year}-${String(now.month).padStart(2, "0")}-${String(monthLastDayNum).padStart(2, "0")}`;
+  const isInCurrentMonth = (dateVal?: string) => {
+    const info = getRecordISTInfo(dateVal);
+    return Boolean(info && info.dateStr >= monthStartStr && info.dateStr <= monthEndStr);
+  };
+  const thisMonthOrders = allOrders.filter((o) => isInCurrentMonth(o.created_at || (o as any).date));
+  const thisMonthExpenses = allExpenses.filter((e) => isInCurrentMonth(e.date || e.created_at));
+  const thisMonthDelivered = thisMonthOrders.filter((o) => o.delivery_status === "Delivered");
+  const thisMonthRevenue = thisMonthDelivered.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+  const thisMonthCogs = thisMonthDelivered.reduce((s, o) => s + (Number(o.product_cost) || 0) + (Number(o.extra_cost) || 0), 0);
+  const thisMonthShipping = thisMonthOrders.filter(isOrderDispatched).reduce((s, o) => s + (Number(o.shipping_cost) || 0), 0);
+  const thisMonthRto = thisMonthOrders.reduce((s, o) => s + (Number(o.rto_shipping_charge) || 0), 0);
+  const thisMonthPayFees = thisMonthOrders.filter((o) => !isOrderCancelled(o)).reduce((s, o) => {
+    const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
+    return s + (bd.razorpayFee || 0) + (bd.codCharge || 0);
+  }, 0);
+  const thisMonthAdSpend = thisMonthExpenses.filter((e) => e.category === "Meta Ads").reduce((s, e) => s + Number(e.amount), 0);
+  const thisMonthOverhead = thisMonthExpenses
+    .filter((e) => e.category !== "Meta Ads" && !isNonPLExpenseCategory(e.category))
+    .reduce((s, e) => s + Number(e.amount), 0);
+  const realProfitThisMonth =
+    thisMonthRevenue - thisMonthCogs - thisMonthShipping - thisMonthRto - thisMonthPayFees - thisMonthAdSpend - thisMonthOverhead;
+
+  const allPendingCOD = allOrders.reduce((sum, o) => {
+    const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
+    if (!bd.isCod || bd.effectiveRemittanceStatus !== "Pending") return sum;
+    return sum + bd.expectedPayout;
+  }, 0);
+  const totalReceivable = allPendingCOD + Math.max(0, totalRTOBalance);
+
+  // All-time cash flow + optional opening balance from month_close config
+  let openingBankBalance = 0;
+  try {
+    const mcRows = await executeD1Query<{ config_data: string }>(
+      "SELECT config_data FROM integrations_config WHERE provider = 'month_close' LIMIT 1"
+    );
+    if (mcRows && mcRows[0]?.config_data) {
+      const parsed = JSON.parse(mcRows[0].config_data);
+      openingBankBalance = Number(parsed?.openingBankBalance) || 0;
+    }
+  } catch {}
+  const allActive = allOrders.filter((o) => !isOrderCancelled(o));
+  const allPrepaidIn = allActive.reduce((s, o) => {
+    const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
+    if (bd.isCod) return s + bd.onlinePaid;
+    const ps = (o.payment_status || "").toLowerCase();
+    return ps === "completed" || ps === "settled" || ps === "paid" ? s + bd.onlinePaid : s;
+  }, 0);
+  const allCodIn = allOrders
+    .filter((o) => o.delivery_status === "Delivered")
+    .reduce((s, o) => {
+      const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
+      if (!bd.isCod || bd.effectiveRemittanceStatus !== "Remitted") return s;
+      return s + bd.expectedPayout;
+    }, 0);
+  const allProductPaid = allActive.reduce((s, o) => {
+    const sup = o.supplier_id ? supplierById.get(o.supplier_id) : undefined;
+    if (sup?.payout_model === "cod_minus_quote" && isCodPaymentMethod(o.payment_method)) {
+      return s + (Number(o.extra_cost) || Number(sup.cod_advance_amount) || 0);
+    }
+    return s + (Number(o.product_cost) || 0);
+  }, 0);
+  const allShippingOut = allOrders.filter(isOrderDispatched).reduce((s, o) => s + (Number(o.shipping_cost) || 0), 0);
+  const allRtoOut = allOrders.reduce((s, o) => s + (Number(o.rto_shipping_charge) || 0), 0);
+  const allNonProductCashOut = allExpenses
+    .filter((e) => e.category !== "Product cost" && e.category !== "Supplier payment")
+    .reduce((s, e) => s + Number(e.amount), 0);
+  const cashInBank = openingBankBalance + (allPrepaidIn + allCodIn) - (allProductPaid + allShippingOut + allRtoOut + allNonProductCashOut);
+
+  // Per-Product Breakdown for Sales & Profit Velocity "By Product" tab
+  const productChartMap = new Map<
+    string,
+    { name: string; orders: number; sales: number; netProfit: number; adSpend: number }
+  >();
+  const pidToProductKey = new Map<string, string>();
+  const catalogProducts = await executeD1Query<{ id: string; name: string }>("SELECT id, name FROM products").catch(() => []);
+  const catalogNameMap = new Map((catalogProducts || []).map((p) => [String(p.id), String(p.name)]));
+
+  for (const o of activeNonCancelledOrders) {
+    const delivered = o.delivery_status === "Delivered";
+    const rto = o.delivery_status === "RTO Delivered" || o.delivery_status === "RTO Initiated" || o.delivery_status === "RTO In Transit";
+    const items = o.items && o.items.length > 0 ? o.items : [{ product_name: "Store Product", quantity: 1, unit_price: o.total_amount }];
+    const ordTotal = items.reduce((sum: number, it: any) => sum + (Number(it.unit_price) || 0) * (it.quantity || 1), 0);
+    const ordCost = Number(o.product_cost) || 0;
+    const ordExtra = Number(o.extra_cost) || 0;
+    const ordShip = Number(o.shipping_cost) || 0;
+    const ordRto = Number(o.rto_shipping_charge) || 0;
+    const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
+    const ordFees = (bd.razorpayFee || 0) + (bd.codCharge || 0);
+
+    for (const it of items) {
+      const pName = it.product_name || "General Product";
+      const key = pName.toLowerCase().trim();
+      if (it.product_id) pidToProductKey.set(String(it.product_id), key);
+      const qty = it.quantity || 1;
+      const rev = (Number(it.unit_price) || 0) * qty;
+      const share = ordTotal > 0 ? rev / ordTotal : 1 / items.length;
+      if (!productChartMap.has(key)) {
+        productChartMap.set(key, { name: pName, orders: 0, sales: 0, netProfit: 0, adSpend: 0 });
+      }
+      const row = productChartMap.get(key)!;
+      row.orders += qty;
+      row.sales += rev;
+      if (delivered) {
+        row.netProfit += rev - (ordCost + ordExtra) * share - ordShip * share - ordFees * share;
+      } else if (rto) {
+        row.netProfit -= ordShip * share + ordRto * share + ordFees * share;
+      }
+    }
+  }
+  for (const exp of expenses) {
+    if (exp.category === "Meta Ads" && exp.product_id) {
+      const pid = String(exp.product_id).trim();
+      const cName = catalogNameMap.get(pid);
+      const key = pidToProductKey.get(pid) || (cName ? cName.toLowerCase().trim() : pid.toLowerCase());
+      if (!productChartMap.has(key)) {
+        productChartMap.set(key, { name: cName || pid, orders: 0, sales: 0, netProfit: 0, adSpend: 0 });
+      }
+      const row = productChartMap.get(key)!;
+      const amt = Number(exp.amount) || 0;
+      row.adSpend += amt;
+      row.netProfit -= amt;
+    }
+  }
+  const productChartData = Array.from(productChartMap.values())
+    .sort((a, b) => b.sales - a.sales)
+    .slice(0, 8)
+    .map((r) => ({
+      name: r.name,
+      orders: r.orders,
+      sales: roundCurrency(r.sales),
+      netProfit: roundCurrency(r.netProfit),
+      adSpend: roundCurrency(r.adSpend),
+      margin: r.sales > 0 ? Number(((r.netProfit / r.sales) * 100).toFixed(1)) : 0,
+    }));
+
   // Generate Time-series Chart Data for Sales & Profit Bar Graph
   const chartPoints: {
     label: string;
@@ -2196,6 +2394,12 @@ export async function getDashboardKPIs(
     netCashFlow: roundCurrency(netCashFlow),
     prepaidSettled: roundCurrency(prepaidSettled),
     codRemitted: roundCurrency(codRemitted),
+    cashInBank: roundCurrency(cashInBank),
+    totalReceivable: roundCurrency(totalReceivable),
+    allPendingCOD: roundCurrency(allPendingCOD),
+    realProfitThisMonth: roundCurrency(realProfitThisMonth),
+    shiprocketWalletMin: Number(settings?.charges?.shiprocketWalletMin ?? 300),
+    productChartData,
     chartData: chartPoints.map((pt) => ({
       ...pt,
       sales: roundCurrency(pt.sales),
@@ -2230,6 +2434,7 @@ export interface ERPIntegrationsSettings {
     password?: string;
     token: string;
     pickup_location?: string;
+    pickup_locations?: string[];
     autoSync: boolean;
     preferredCourier: string;
     isActive: boolean;
@@ -2242,11 +2447,27 @@ export interface ERPIntegrationsSettings {
     isActive: boolean;
     lastSyncedAt?: string;
   };
+  razorpay: {
+    keyId?: string;
+    mode?: string;
+    webhookUrl?: string;
+    isActive: boolean;
+    lastSyncedAt?: string;
+  };
+  charges: {
+    razorpayFeePct: number;
+    razorpayGstPct: number;
+    shiprocketCodRemittancePct: number;
+    shiprocketCodMinFee: number;
+    shiprocketCodPct: number;
+    shiprocketRtoEstimate: number;
+    shiprocketWalletMin: number;
+  };
 }
 
 let inMemorySettings: ERPIntegrationsSettings = {
   storeProfile: {
-    storeName: "Zupe Store India",
+    storeName: "Zupestore",
     supportEmail: "zupestoreonline@gmail.com",
     supportPhone: "+91 97441 22853",
     currency: "INR (₹)",
@@ -2254,30 +2475,43 @@ let inMemorySettings: ERPIntegrationsSettings = {
     standardShippingFee: 49,
   },
   shopify: {
-    domain: "zupe-store.myshopify.com",
-    token: "shpat_live_98a76d54f32e10cba",
-    webhookSecret: "whsec_9871122334455",
-    autoPushOrders: true,
+    domain: "",
+    token: "",
+    webhookSecret: "",
+    autoPushOrders: false,
     apiVersion: "2024-01",
-    isActive: true,
-    lastSyncedAt: new Date().toISOString(),
+    isActive: false,
   },
   shiprocket: {
-    email: "logistics@zupestore.com",
+    email: "",
     password: "",
-    token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    token: "",
     pickup_location: "Primary",
+    pickup_locations: [],
     autoSync: true,
     preferredCourier: "Delhivery Priority",
     isActive: true,
-    lastSyncedAt: new Date().toISOString(),
   },
   meta: {
-    accountId: "1912686219488746",
-    token: "EAAK10928374...",
-    pixelId: "2452586698455782",
+    accountId: "",
+    token: "",
+    pixelId: "",
+    isActive: false,
+  },
+  razorpay: {
+    keyId: "",
+    mode: "live",
+    webhookUrl: "https://zupe-store.stibelabs.workers.dev/api/razorpay/webhook",
     isActive: true,
-    lastSyncedAt: new Date().toISOString(),
+  },
+  charges: {
+    razorpayFeePct: 2,
+    razorpayGstPct: 18,
+    shiprocketCodRemittancePct: 0.99,
+    shiprocketCodMinFee: 47,
+    shiprocketCodPct: 1.9,
+    shiprocketRtoEstimate: 52,
+    shiprocketWalletMin: 300,
   },
 };
 
@@ -2298,6 +2532,10 @@ export async function getSettings(): Promise<ERPIntegrationsSettings> {
             inMemorySettings.meta = { ...inMemorySettings.meta, ...parsed, isActive: Boolean(row.is_active) };
           } else if (row.provider === "storeProfile") {
             inMemorySettings.storeProfile = { ...inMemorySettings.storeProfile, ...parsed };
+          } else if (row.provider === "razorpay") {
+            inMemorySettings.razorpay = { ...inMemorySettings.razorpay, ...parsed, isActive: Boolean(row.is_active) };
+          } else if (row.provider === "charges") {
+            inMemorySettings.charges = { ...inMemorySettings.charges, ...parsed };
           }
         } catch (e) {
           // ignore parsing error
@@ -2323,10 +2561,16 @@ export async function saveSettings(updates: Partial<ERPIntegrationsSettings>): P
   if (updates.meta) {
     inMemorySettings.meta = { ...inMemorySettings.meta, ...updates.meta };
   }
+  if (updates.razorpay) {
+    inMemorySettings.razorpay = { ...inMemorySettings.razorpay, ...updates.razorpay };
+  }
+  if (updates.charges) {
+    inMemorySettings.charges = { ...inMemorySettings.charges, ...updates.charges };
+  }
 
   // Persist to D1
   try {
-    const providers: (keyof ERPIntegrationsSettings)[] = ["storeProfile", "shopify", "shiprocket", "meta"];
+    const providers: (keyof ERPIntegrationsSettings)[] = ["storeProfile", "shopify", "shiprocket", "meta", "razorpay", "charges"];
     for (const p of providers) {
       if (updates[p]) {
         const configData = JSON.stringify(inMemorySettings[p]);

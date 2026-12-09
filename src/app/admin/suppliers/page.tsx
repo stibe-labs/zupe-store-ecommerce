@@ -24,8 +24,10 @@ import {
   MoreVertical,
   Trash2,
   AlertCircle,
+  Download,
+  FileText,
 } from "lucide-react";
-import { Supplier } from "@/lib/erpStore";
+import type { Supplier } from "@/lib/erpStore";
 
 export default function AdminSuppliersPage() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -51,6 +53,137 @@ export default function AdminSuppliersPage() {
   const [balPending, setBalPending] = useState("");
   const [deletingSupplier, setDeletingSupplier] = useState<Supplier | null>(null);
   const [supActionError, setSupActionError] = useState("");
+
+  // Supplier Statement Download Modal (Feature 15)
+  const [statementSupplier, setStatementSupplier] = useState<Supplier | null>(null);
+  const [stmtRange, setStmtRange] = useState<"this_month" | "last_month" | "all" | "custom">("this_month");
+  const [stmtStart, setStmtStart] = useState(() => `${new Date().toISOString().slice(0, 7)}-01`);
+  const [stmtEnd, setStmtEnd] = useState(() => new Date().toISOString().split("T")[0]);
+  const [stmtLoading, setStmtLoading] = useState(false);
+  const [stmtData, setStmtData] = useState<{
+    orders: any[];
+    ledger: any[];
+    expenses: any[];
+  }>({ orders: [], ledger: [], expenses: [] });
+
+  const loadSupplierStatement = async (sup: Supplier) => {
+    setStatementSupplier(sup);
+    setStmtLoading(true);
+    try {
+      const [ordRes, ledRes, expRes] = await Promise.all([
+        fetch("/api/admin/orders?limit=500", { cache: "no-store" }),
+        fetch(`/api/admin/rto-ledger?supplierId=${encodeURIComponent(sup.id)}`, { cache: "no-store" }),
+        fetch("/api/admin/expenses", { cache: "no-store" }),
+      ]);
+      const ordData = await ordRes.json();
+      const ledData = await ledRes.json();
+      const expData = await expRes.json();
+
+      const supOrders = (Array.isArray(ordData?.orders) ? ordData.orders : []).filter(
+        (o: any) => o.supplier_id === sup.id || o.supplier_name === sup.name
+      );
+      const supLedger = Array.isArray(ledData?.ledger) ? ledData.ledger : [];
+      const supExpenses = (Array.isArray(expData?.expenses) ? expData.expenses : []).filter(
+        (e: any) => (e.vendor || "").toLowerCase().trim() === sup.name.toLowerCase().trim()
+      );
+      setStmtData({ orders: supOrders, ledger: supLedger, expenses: supExpenses });
+    } catch (err) {
+      console.warn("Failed to load supplier statement:", err);
+    } finally {
+      setStmtLoading(false);
+    }
+  };
+
+  const getStmtBounds = () => {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth() + 1;
+    if (stmtRange === "this_month") {
+      const mm = String(m).padStart(2, "0");
+      const last = String(new Date(y, m, 0).getDate()).padStart(2, "0");
+      return { start: `${y}-${mm}-01`, end: `${y}-${mm}-${last}` };
+    }
+    if (stmtRange === "last_month") {
+      const py = m === 1 ? y - 1 : y;
+      const pm = m === 1 ? 12 : m - 1;
+      const pmm = String(pm).padStart(2, "0");
+      const last = String(new Date(py, pm, 0).getDate()).padStart(2, "0");
+      return { start: `${py}-${pmm}-01`, end: `${py}-${pmm}-${last}` };
+    }
+    if (stmtRange === "custom") {
+      return { start: stmtStart, end: stmtEnd };
+    }
+    return { start: "", end: "" };
+  };
+
+  const handleDownloadSupplierStatementCSV = () => {
+    if (!statementSupplier) return;
+    const { start, end } = getStmtBounds();
+    const inRange = (d?: string) => {
+      if (!start && !end) return true;
+      const dateOnly = String(d || "").slice(0, 10);
+      if (!dateOnly) return false;
+      if (start && dateOnly < start) return false;
+      if (end && dateOnly > end) return false;
+      return true;
+    };
+
+    const filteredOrders = stmtData.orders.filter((o) => inRange(o.created_at));
+    const filteredLedger = stmtData.ledger.filter((l) => inRange(l.created_at || l.date));
+    const filteredExpenses = stmtData.expenses.filter((e) => inRange(e.date || e.created_at));
+
+    const lines: string[][] = [
+      [`Supplier Statement: ${statementSupplier.name} (${statementSupplier.code})`],
+      [`Period: ${start || "All Time"} to ${end || "Present"}`],
+      [],
+      ["Type", "Date", "Order / Ref ID", "Status / Entry", "Order Value (INR)", "Supplier Quote / Paid (INR)", "RTO Credit / Payout (INR)"],
+    ];
+
+    for (const o of filteredOrders) {
+      lines.push([
+        "Order",
+        String(o.created_at || "").slice(0, 10),
+        String(o.shopify_order_id || o.id),
+        `${o.delivery_status || o.status || ""} (${o.payment_method || ""})`,
+        String(Number(o.total_amount) || 0),
+        String(Number(o.supplier_quote || o.product_cost) || 0),
+        String(Number(o.remittance_status === "Remitted" ? o.total_amount : 0)),
+      ]);
+    }
+    for (const l of filteredLedger) {
+      lines.push([
+        "RTO Ledger",
+        String(l.created_at || l.date || "").slice(0, 10),
+        String(l.order_id || l.reference_id || l.id),
+        String(l.entry_type || l.type || ""),
+        "0",
+        "0",
+        String(Number(l.amount) || 0),
+      ]);
+    }
+    for (const e of filteredExpenses) {
+      lines.push([
+        "Payment / Expense",
+        String(e.date || e.created_at || "").slice(0, 10),
+        String(e.reference_no || e.id),
+        String(e.category || ""),
+        "0",
+        String(Number(e.amount) || 0),
+        "0",
+      ]);
+    }
+
+    const csv = lines
+      .map((row) => row.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `statement_${statementSupplier.code}_${start || "all"}_${end || "now"}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   // Form states for Add Supplier
   const [newName, setNewName] = useState("");
@@ -1053,6 +1186,17 @@ export default function AdminSuppliersPage() {
               <Wallet className="w-3.5 h-3.5 text-[#FF7A00]" />
               <span>Edit Balance</span>
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpenSupMenu(null);
+                loadSupplierStatement(target);
+              }}
+              className="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+            >
+              <FileText className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Download Statement</span>
+            </button>
             <div className="my-1 border-t border-slate-100" />
             <button
               type="button"
@@ -1273,6 +1417,148 @@ export default function AdminSuppliersPage() {
           </div>
         </div>
       )}
+
+      {/* Supplier Statement Modal */}
+      {statementSupplier && (() => {
+        const { start, end } = getStmtBounds();
+        const inRange = (d?: string) => {
+          if (!start && !end) return true;
+          const dateOnly = String(d || "").slice(0, 10);
+          if (!dateOnly) return false;
+          if (start && dateOnly < start) return false;
+          if (end && dateOnly > end) return false;
+          return true;
+        };
+        const periodOrders = stmtData.orders.filter((o) => inRange(o.created_at));
+        const periodLedger = stmtData.ledger.filter((l) => inRange(l.created_at || l.date));
+        const periodExpenses = stmtData.expenses.filter((e) => inRange(e.date || e.created_at));
+        const ordersValue = periodOrders.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+        const totalPaid =
+          periodOrders.reduce((s, o) => s + (Number(o.product_cost) || 0), 0) +
+          periodExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const rtoAdded = periodLedger
+          .filter((l) => (l.entry_type || l.type) === "Credit Added" || (l.entry_type || l.type) === "Opening Balance")
+          .reduce((s, l) => s + (Number(l.amount) || 0), 0);
+        const rtoUsed = periodLedger
+          .filter((l) => (l.entry_type || l.type) === "Credit Used" || (l.entry_type || l.type) === "Settlement Payout")
+          .reduce((s, l) => s + (Number(l.amount) || 0), 0);
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+            <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto overscroll-contain space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <h3 className="font-bold text-slate-900 text-base">
+                    Supplier Statement: {statementSupplier.name}
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Code: {statementSupplier.code} • Available RTO Balance: ₹
+                    {(Number(statementSupplier.available_rto_balance) || 0).toLocaleString("en-IN")}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStatementSupplier(null)}
+                  className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  { id: "this_month", label: "This Month" },
+                  { id: "last_month", label: "Last Month" },
+                  { id: "all", label: "All Time" },
+                  { id: "custom", label: "Custom" },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setStmtRange(opt.id as any)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
+                      stmtRange === opt.id
+                        ? "bg-slate-900 text-white border-slate-900"
+                        : "bg-slate-50 text-slate-700 border-slate-200"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              {stmtRange === "custom" && (
+                <div className="grid grid-cols-2 gap-3">
+                  <input
+                    type="date"
+                    value={stmtStart}
+                    onChange={(e) => setStmtStart(e.target.value)}
+                    className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                  />
+                  <input
+                    type="date"
+                    value={stmtEnd}
+                    onChange={(e) => setStmtEnd(e.target.value)}
+                    className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                  />
+                </div>
+              )}
+
+              {stmtLoading ? (
+                <div className="py-8 text-center text-xs text-slate-500">Loading statement data...</div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span className="text-[11px] text-slate-500 block">Orders Placed</span>
+                    <strong className="text-sm text-slate-900">{periodOrders.length}</strong>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span className="text-[11px] text-slate-500 block">Order Value</span>
+                    <strong className="text-sm text-slate-900">₹{ordersValue.toLocaleString("en-IN")}</strong>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span className="text-[11px] text-slate-500 block">Costs / Payments Logged</span>
+                    <strong className="text-sm text-slate-900">₹{totalPaid.toLocaleString("en-IN")}</strong>
+                  </div>
+                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <span className="text-[11px] text-emerald-700 block">RTO Credits Added</span>
+                    <strong className="text-sm text-emerald-900">₹{rtoAdded.toLocaleString("en-IN")}</strong>
+                  </div>
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                    <span className="text-[11px] text-amber-700 block">RTO Credits Used</span>
+                    <strong className="text-sm text-amber-900">₹{rtoUsed.toLocaleString("en-IN")}</strong>
+                  </div>
+                  <div className="p-3 rounded-xl bg-orange-50 border border-orange-200">
+                    <span className="text-[11px] text-[#FF7A00] block">Closing RTO Balance</span>
+                    <strong className="text-sm text-slate-900">
+                      ₹{(Number(statementSupplier.available_rto_balance) || 0).toLocaleString("en-IN")}
+                    </strong>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setStatementSupplier(null)}
+                  className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-xs cursor-pointer"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadSupplierStatementCSV}
+                  disabled={stmtLoading}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FF7A00] hover:bg-[#E66E00] text-white font-bold text-xs shadow-sm disabled:opacity-50 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download Statement CSV</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

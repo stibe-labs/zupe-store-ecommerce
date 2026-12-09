@@ -25,6 +25,7 @@ import {
   Trash2,
 } from "lucide-react";
 import Image from "next/image";
+import { parseUTCDate } from "@/lib/normalize";
 
 interface AbandonedItem {
   id?: string;
@@ -285,19 +286,16 @@ export default function AbandonedCartsAdminPage() {
   }, [checkouts, statusFilter, searchQuery]);
 
   const formatRelativeTime = (isoString?: string) => {
-    if (!isoString) return "Recently";
-    try {
-      const diffMs = Date.now() - new Date(isoString).getTime();
-      const mins = Math.floor(diffMs / (1000 * 60));
-      if (mins < 1) return "Just now";
-      if (mins < 60) return `${mins}m ago`;
-      const hours = Math.floor(mins / 60);
-      if (hours < 24) return `${hours}h ago`;
-      const days = Math.floor(hours / 24);
-      return `${days}d ago`;
-    } catch {
-      return "Recently";
-    }
+    const parsed = parseUTCDate(isoString);
+    if (!parsed) return "Recently";
+    const diffMs = Math.max(0, Date.now() - parsed.getTime());
+    const mins = Math.floor(diffMs / 60000);
+    if (mins < 1) return "Just now";
+    if (mins < 60) return `${mins}m ago`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    return `${days}d ago`;
   };
 
   return (
@@ -676,10 +674,18 @@ export default function AbandonedCartsAdminPage() {
                               {formatRelativeTime(c.created_at)}
                             </span>
                             <span className="text-[11px] text-slate-400">
-                              {new Date(c.created_at).toLocaleDateString("en-IN", {
-                                month: "short",
-                                day: "numeric",
-                              })}
+                              {(() => {
+                                const d = parseUTCDate(c.created_at);
+                                return d
+                                  ? d.toLocaleString("en-IN", {
+                                      month: "short",
+                                      day: "numeric",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                      timeZone: "Asia/Kolkata",
+                                    })
+                                  : "";
+                              })()}
                             </span>
                           </td>
 

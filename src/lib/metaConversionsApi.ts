@@ -323,3 +323,82 @@ export async function sendMetaConversionsAddToCart(payload: {
     return { success: false, error: err.message };
   }
 }
+
+export interface MetaInsightCampaignRow {
+  campaignId: string;
+  campaignName: string;
+  spend: number;
+  impressions: number;
+  clicks: number;
+  dateStart: string;
+  dateStop: string;
+}
+
+/**
+ * Optional Meta Marketing API Insights fetcher.
+ * Activates automatically when a token with `ads_read` permission and an Ad Account ID
+ * are configured in Settings (or META_MARKETING_TOKEN / META_AD_ACCOUNT_ID env vars).
+ */
+export async function fetchMetaCampaignInsights(daysBack = 30): Promise<{
+  success: boolean;
+  available: boolean;
+  reason?: string;
+  campaigns: MetaInsightCampaignRow[];
+}> {
+  try {
+    const { getSettings } = await import("./erpStore");
+    const settings = await getSettings();
+    const accountId = (settings.meta?.accountId || process.env.META_AD_ACCOUNT_ID || "")
+      .replace(/^act_/, "")
+      .trim();
+    const token = (settings.meta?.token || process.env.META_MARKETING_TOKEN || "").trim();
+
+    if (!accountId || !token || token.startsWith("EAAK10928374")) {
+      return {
+        success: false,
+        available: false,
+        reason: "Meta Marketing API token with ads_read permission not configured.",
+        campaigns: [],
+      };
+    }
+
+    const sinceDate = new Date(Date.now() - Math.max(1, daysBack) * 86400000).toISOString().split("T")[0];
+    const untilDate = new Date().toISOString().split("T")[0];
+    const timeRange = JSON.stringify({ since: sinceDate, until: untilDate });
+
+    const url =
+      `https://graph.facebook.com/v19.0/act_${encodeURIComponent(accountId)}/insights` +
+      `?level=campaign&fields=campaign_id,campaign_name,spend,impressions,clicks,date_start,date_stop` +
+      `&time_range=${encodeURIComponent(timeRange)}&limit=100&access_token=${encodeURIComponent(token)}`;
+
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    const data = (await res.json()) as any;
+    if (!res.ok || data?.error) {
+      return {
+        success: false,
+        available: false,
+        reason: data?.error?.message || `Meta Insights API returned ${res.status}`,
+        campaigns: [],
+      };
+    }
+
+    const campaigns: MetaInsightCampaignRow[] = (Array.isArray(data?.data) ? data.data : []).map((row: any) => ({
+      campaignId: String(row.campaign_id || ""),
+      campaignName: String(row.campaign_name || "Campaign"),
+      spend: Math.round((Number(row.spend) || 0) * 100) / 100,
+      impressions: Number(row.impressions) || 0,
+      clicks: Number(row.clicks) || 0,
+      dateStart: String(row.date_start || sinceDate),
+      dateStop: String(row.date_stop || untilDate),
+    }));
+
+    return { success: true, available: true, campaigns };
+  } catch (err: any) {
+    return {
+      success: false,
+      available: false,
+      reason: err?.message || "Meta Insights request failed",
+      campaigns: [],
+    };
+  }
+}

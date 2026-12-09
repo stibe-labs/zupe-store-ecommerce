@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { executeD1Query } from "@/lib/d1";
 import { sendAbandonedCartWhatsApp } from "@/lib/whatsappOrderConfirmation";
 import { processOverdueAbandonedCarts } from "@/lib/abandonedCartService";
+import {
+  extractIndianPhone10,
+  isTestCustomerRecord,
+  normalizeIndianPhone,
+} from "@/lib/normalize";
 
 export const dynamic = "force-dynamic";
 
@@ -22,17 +27,64 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status") || "all";
 
-    let query = "SELECT * FROM abandoned_checkouts ORDER BY created_at DESC LIMIT 100";
-    let params: any[] = [];
+    // Cross-check placed orders so any abandoned cart whose phone placed an order is marked Recovered
+    const [rawRows, orderRows] = await Promise.all([
+      executeD1Query<any>("SELECT * FROM abandoned_checkouts ORDER BY created_at DESC LIMIT 200"),
+      executeD1Query<any>(
+        "SELECT id, shopify_order_id, customer_phone, status, delivery_status, created_at FROM orders WHERE LOWER(COALESCE(delivery_status, status, '')) != 'cancelled'"
+      ),
+    ]);
 
-    if (status !== "all") {
-      query = "SELECT * FROM abandoned_checkouts WHERE status = ? ORDER BY created_at DESC LIMIT 100";
-      params = [status];
+    const orderByPhone10 = new Map<string, { id: string; orderNum: string; created_at: string }>();
+    for (const o of orderRows || []) {
+      const d10 = extractIndianPhone10(o.customer_phone);
+      if (d10.length === 10 && !orderByPhone10.has(d10)) {
+        orderByPhone10.set(d10, {
+          id: o.id,
+          orderNum: o.shopify_order_id || o.id,
+          created_at: o.created_at || "",
+        });
+      }
     }
 
-    const rows = (await executeD1Query<any>(query, params)) || [];
+    const rows: any[] = [];
+    const seenActivePhone10 = new Set<string>();
 
-    const parsed = rows.map((r: any) => {
+    for (const r of rawRows || []) {
+      if (isTestCustomerRecord(r)) continue;
+      const d10 = extractIndianPhone10(r.customer_phone);
+
+      let effectiveStatus = r.status;
+      let recoveredOrderId = r.recovered_order_id;
+      const matchedOrder = d10.length === 10 ? orderByPhone10.get(d10) : undefined;
+
+      if (effectiveStatus === "abandoned" && matchedOrder) {
+        effectiveStatus = "recovered";
+        recoveredOrderId = matchedOrder.orderNum;
+        executeD1Query(
+          `UPDATE abandoned_checkouts SET status = 'recovered', recovered_order_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+          [matchedOrder.orderNum, r.id]
+        ).catch(() => {});
+      }
+
+      // Deduplicate multiple active abandoned carts for the same customer phone (keep latest only)
+      if (d10.length === 10 && effectiveStatus === "abandoned") {
+        if (seenActivePhone10.has(d10)) continue;
+        seenActivePhone10.add(d10);
+      }
+
+      rows.push({
+        ...r,
+        customer_phone: normalizeIndianPhone(r.customer_phone) || r.customer_phone,
+        status: effectiveStatus,
+        recovered_order_id: recoveredOrderId,
+      });
+    }
+
+    const filteredRows =
+      status !== "all" ? rows.filter((r) => r.status === status) : rows;
+
+    const parsed = filteredRows.map((r: any) => {
       let items = r.items;
       if (typeof items === "string") {
         try { items = JSON.parse(items); } catch { items = []; }
@@ -45,14 +97,17 @@ export async function GET(req: NextRequest) {
       };
     });
 
-    // Summary stats
-    const totalCount = parsed.length;
-    const abandonedCount = parsed.filter((p: any) => p.status === "abandoned").length;
-    const recoveredCount = parsed.filter((p: any) => p.status === "recovered").length;
-    const potentialRevenue = parsed
+    const allParsed = rows.map((r: any) => ({
+      ...r,
+      total_amount: Number(r.total_amount) || 0,
+    }));
+    const totalCount = allParsed.length;
+    const abandonedCount = allParsed.filter((p: any) => p.status === "abandoned").length;
+    const recoveredCount = allParsed.filter((p: any) => p.status === "recovered").length;
+    const potentialRevenue = allParsed
       .filter((p: any) => p.status === "abandoned")
       .reduce((sum: number, p: any) => sum + (Number(p.total_amount) || 0), 0);
-    const recoveredRevenue = parsed
+    const recoveredRevenue = allParsed
       .filter((p: any) => p.status === "recovered")
       .reduce((sum: number, p: any) => sum + (Number(p.total_amount) || 0), 0);
 

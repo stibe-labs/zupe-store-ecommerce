@@ -27,8 +27,10 @@ import {
   Activity,
   Award,
   Clock,
+  Landmark,
+  Wallet,
 } from "lucide-react";
-import { ERPOrder } from "@/lib/erpStore";
+import type { ERPOrder } from "@/lib/erpStore";
 import { formatINR, formatSignedINR, roundCurrency } from "@/lib/currency";
 
 // ==========================================
@@ -166,8 +168,13 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
-  const [chartViewMode, setChartViewMode] = useState<"dual" | "margin">("dual");
+  const [chartViewMode, setChartViewMode] = useState<"dual" | "margin" | "product">("dual");
   const [hoveredPoint, setHoveredPoint] = useState<ChartPoint | null>(null);
+  const [walletInfo, setWalletInfo] = useState<{ balance: number | null; threshold: number; isLow: boolean }>({
+    balance: null,
+    threshold: 300,
+    isLow: false,
+  });
 
   const [kpis, setKpis] = useState<{
     totalOrders: number;
@@ -192,6 +199,19 @@ export default function AdminDashboardPage() {
     rtoPercentage: number;
     pendingCODRemittance: number;
     totalRTOBalance: number;
+    cashInBank?: number;
+    totalReceivable?: number;
+    allPendingCOD?: number;
+    realProfitThisMonth?: number;
+    shiprocketWalletMin?: number;
+    productChartData?: Array<{
+      name: string;
+      orders: number;
+      sales: number;
+      netProfit: number;
+      adSpend: number;
+      margin: number;
+    }>;
     chartData?: ChartPoint[];
   }>({
     totalOrders: 0,
@@ -216,6 +236,12 @@ export default function AdminDashboardPage() {
     rtoPercentage: 0,
     pendingCODRemittance: 0,
     totalRTOBalance: 0,
+    cashInBank: 0,
+    totalReceivable: 0,
+    allPendingCOD: 0,
+    realProfitThisMonth: 0,
+    shiprocketWalletMin: 300,
+    productChartData: [],
     chartData: [],
   });
 
@@ -228,9 +254,10 @@ export default function AdminDashboardPage() {
       if (timeframe === "custom") {
         statsUrl += `&startDate=${customStartDate}&endDate=${customEndDate}`;
       }
-      const [statsRes, ordersRes] = await Promise.all([
+      const [statsRes, ordersRes, notifRes] = await Promise.all([
         fetch(statsUrl, { cache: "no-store" }),
         fetch("/api/admin/orders", { cache: "no-store" }),
+        fetch("/api/admin/notifications", { cache: "no-store" }).catch(() => null),
       ]);
 
       if (statsRes.status === 401 || ordersRes.status === 401) {
@@ -240,12 +267,20 @@ export default function AdminDashboardPage() {
 
       const statsData = await statsRes.json();
       const ordersData = await ordersRes.json();
+      const notifData = notifRes ? await notifRes.json().catch(() => null) : null;
 
       if (statsData.success && statsData.kpis) {
         setKpis(statsData.kpis);
       }
       if (ordersData.success && Array.isArray(ordersData.orders)) {
         setRecentOrders(ordersData.orders.slice(0, 6));
+      }
+      if (notifData?.success) {
+        setWalletInfo({
+          balance: notifData.walletBalance ?? null,
+          threshold: Number(notifData.walletThreshold ?? 300),
+          isLow: Boolean(notifData.isWalletLow),
+        });
       }
     } catch (err) {
       console.warn("Error loading dashboard data:", err);
@@ -265,20 +300,6 @@ export default function AdminDashboardPage() {
       window.removeEventListener("focus", onFocus);
     };
   }, [timeframe, customStartDate, customEndDate]);
-
-  const triggerShopifySync = async () => {
-    setSyncStatus("Syncing Shopify orders...");
-    try {
-      const res = await fetch("/api/admin/sync/shopify");
-      const data = await res.json();
-      setSyncStatus(data.message || "Shopify synced!");
-      setTimeout(() => setSyncStatus(null), 4000);
-      loadDashboardData();
-    } catch (err) {
-      setSyncStatus("Shopify sync failed");
-      setTimeout(() => setSyncStatus(null), 3000);
-    }
-  };
 
   const triggerShiprocketSync = async () => {
     setSyncStatus("Syncing Shiprocket tracking & NDR/RTO...");
@@ -332,7 +353,7 @@ export default function AdminDashboardPage() {
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                Real-time Shopify orders, Shiprocket logistics tracking, COD remittance & double-entry supplier credit ledger.
+                Live Zupestore orders, Shiprocket logistics tracking, COD remittance &amp; double-entry supplier credit ledger.
               </p>
               {syncStatus && (
                 <div className="mt-2 text-xs font-semibold text-[#FF7A00] flex items-center gap-1.5 animate-pulse">
@@ -344,19 +365,26 @@ export default function AdminDashboardPage() {
 
             <div className="flex flex-wrap items-center gap-2.5">
               <button
-                onClick={triggerShopifySync}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm"
-              >
-                <RefreshCw className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Sync Shopify</span>
-              </button>
-
-              <button
                 onClick={triggerShiprocketSync}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm"
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 border text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm ${
+                  walletInfo.isLow
+                    ? "bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-800"
+                    : "bg-white hover:bg-slate-50 border-slate-200 text-slate-700"
+                }`}
               >
-                <Truck className="w-3.5 h-3.5 text-orange-500" />
+                <Truck className={`w-3.5 h-3.5 ${walletInfo.isLow ? "text-rose-600" : "text-orange-500"}`} />
                 <span>Sync Shiprocket</span>
+                {walletInfo.balance !== null && (
+                  <span
+                    className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                      walletInfo.isLow
+                        ? "bg-rose-600 text-white"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {walletInfo.isLow ? `Low ₹${walletInfo.balance.toFixed(0)}` : `₹${walletInfo.balance.toFixed(0)}`}
+                  </span>
+                )}
               </button>
 
               <Link
@@ -463,6 +491,69 @@ export default function AdminDashboardPage() {
               </Link>
             </div>
           )}
+
+          {/* Executive Financial Top Row (Feature 8) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+            <Link
+              href="/admin/payments"
+              className="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 sm:p-5 border border-slate-800 shadow-sm hover:shadow-md transition-all flex items-center justify-between gap-3"
+            >
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                  Cash in Bank (Net Cash Position)
+                </span>
+                <p className="text-xl sm:text-2xl font-bold mt-1">
+                  {formatSignedINR(kpis.cashInBank ?? 0)}
+                </p>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Reconcile opening &amp; bank close in Payments →
+                </p>
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-white/10 text-emerald-300 flex items-center justify-center shrink-0">
+                <Landmark className="w-5 h-5" />
+              </div>
+            </Link>
+
+            <Link
+              href="/admin/payments"
+              className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm hover:border-amber-200 transition-all flex items-center justify-between gap-3"
+            >
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Total Receivable (COD + RTO Credit)
+                </span>
+                <p className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                  ₹{formatINR(kpis.totalReceivable ?? 0)}
+                </p>
+                <p className="text-[11px] text-amber-700 font-medium mt-0.5">
+                  COD ₹{formatINR(kpis.allPendingCOD ?? 0)} • RTO ₹{formatINR(kpis.totalRTOBalance)}
+                </p>
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <Wallet className="w-5 h-5" />
+              </div>
+            </Link>
+
+            <Link
+              href="/admin/reports"
+              className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm hover:border-emerald-200 transition-all flex items-center justify-between gap-3"
+            >
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Real Profit This Month
+                </span>
+                <p className={`text-xl sm:text-2xl font-bold mt-1 ${(kpis.realProfitThisMonth ?? 0) >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                  {formatSignedINR(kpis.realProfitThisMonth ?? 0)}
+                </p>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  After COGS, freight, RTO, gateway fees &amp; ads
+                </p>
+              </div>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${(kpis.realProfitThisMonth ?? 0) >= 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"}`}>
+                <TrendingUp className="w-5 h-5" />
+              </div>
+            </Link>
+          </div>
 
           {/* Order Funnel KPI Cards (Module 1) */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
@@ -699,11 +790,63 @@ export default function AdminDashboardPage() {
                     >
                       Margin %
                     </button>
+                    <button
+                      onClick={() => setChartViewMode("product")}
+                      className={`px-2 sm:px-2.5 py-0.5 rounded-md transition-all ${
+                        chartViewMode === "product"
+                          ? "bg-white text-slate-900 shadow-sm"
+                          : "text-slate-500 hover:text-slate-900"
+                      }`}
+                    >
+                      By Product
+                    </button>
                   </div>
                 </div>
               </div>
 
-              {/* The Compact Visual Bar Chart Container */}
+              {chartViewMode === "product" ? (
+                <div className="pt-2 pb-1 space-y-2.5 max-h-[210px] overflow-y-auto pr-1">
+                  {(!kpis.productChartData || kpis.productChartData.length === 0) ? (
+                    <div className="h-36 flex items-center justify-center text-xs text-slate-400">
+                      No product orders in the selected period.
+                    </div>
+                  ) : (
+                    kpis.productChartData.map((prod) => {
+                      const maxProdSales = Math.max(
+                        ...(kpis.productChartData || []).map((x) => x.sales),
+                        1
+                      );
+                      const salesW = Math.min(100, Math.round((prod.sales / maxProdSales) * 100));
+                      return (
+                        <div key={prod.name} className="p-2 rounded-xl bg-slate-50/80 border border-slate-100">
+                          <div className="flex items-center justify-between text-xs gap-2 mb-1">
+                            <span className="font-bold text-slate-900 truncate">{prod.name}</span>
+                            <div className="flex items-center gap-2 shrink-0 text-[11px]">
+                              <span className="text-slate-500">{prod.orders} units</span>
+                              <span className="font-semibold text-slate-700">₹{formatINR(prod.sales)}</span>
+                              <span className={`font-bold ${prod.netProfit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                                {formatSignedINR(prod.netProfit)} ({prod.margin}%)
+                              </span>
+                            </div>
+                          </div>
+                          <div className="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-[#FF7A00] to-[#FFA742]"
+                              style={{ width: `${salesW}%` }}
+                            />
+                          </div>
+                          {prod.adSpend > 0 && (
+                            <p className="text-[10px] text-purple-600 mt-0.5 font-medium">
+                              Includes ₹{formatINR(prod.adSpend)} allocated Meta Ad spend
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              ) : (
+              /* The Compact Visual Bar Chart Container */
               <div className="relative pt-3 pb-1 w-full overflow-hidden">
                 {/* Background Horizontal Grid Lines */}
                 <div className="absolute inset-x-0 top-3 bottom-7 flex flex-col justify-between pointer-events-none opacity-40">
@@ -841,6 +984,7 @@ export default function AdminDashboardPage() {
                   })}
                 </div>
               </div>
+              )}
 
               {/* Compact Quick Executive Insights Footer */}
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-[11px]">
