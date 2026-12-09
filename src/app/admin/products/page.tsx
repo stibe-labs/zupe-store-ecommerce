@@ -43,6 +43,7 @@ import {
   Smartphone,
   Video,
   Ruler,
+  Copy,
 } from "lucide-react";
 import {
   Product,
@@ -177,6 +178,7 @@ export default function AdminProductsPage() {
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [stockFilter, setStockFilter] = useState("all");
+  const [feedCopied, setFeedCopied] = useState(false);
 
   const isFiltered =
     search.trim() !== "" || categoryFilter !== "all" || stockFilter !== "all";
@@ -1382,13 +1384,39 @@ export default function AdminProductsPage() {
               </p>
             </div>
 
-            <button
-              onClick={openAddModal}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-[#0B5D44]/20 active:scale-[0.98]"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add New Product</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  const feedUrl = "https://vittallifestyle.com/feeds/meta-catalog.csv";
+                  navigator.clipboard?.writeText(feedUrl).catch(() => {});
+                  setFeedCopied(true);
+                  setTimeout(() => setFeedCopied(false), 2500);
+                }}
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold rounded-xl text-xs sm:text-sm transition-all shadow-sm cursor-pointer"
+                title="Copy public CSV feed URL for Meta Commerce Manager / WhatsApp Catalog"
+              >
+                {feedCopied ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-600" />
+                    <span className="text-emerald-700">Copied Feed URL!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4 text-slate-500" />
+                    <span>Meta Catalog Feed</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                onClick={openAddModal}
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0B5D44] hover:bg-[#0A2E22] text-white font-bold rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-[#0B5D44]/20 active:scale-[0.98]"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add New Product</span>
+              </button>
+            </div>
           </div>
 
           {/* Catalog KPI Cards */}
