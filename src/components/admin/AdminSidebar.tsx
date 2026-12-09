@@ -45,6 +45,7 @@ export default function AdminSidebar({
   const [pendingRefundCount, setPendingRefundCount] = useState<number>(0);
   const [totalOrders, setTotalOrders] = useState<number>(0);
   const [profitMargin, setProfitMargin] = useState<number>(0);
+  const [metricsLoaded, setMetricsLoaded] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchSidebarBadges = async () => {
@@ -68,6 +69,8 @@ export default function AdminSidebar({
         }
       } catch (err) {
         console.warn("Failed to fetch sidebar metrics:", err);
+      } finally {
+        setMetricsLoaded(true);
       }
     };
 
@@ -257,15 +260,24 @@ export default function AdminSidebar({
           <div className="p-3 rounded-xl bg-[#10B981]/10 border border-[#10B981]/40 flex items-center justify-between">
             <div>
               <p className="text-[11px] uppercase tracking-wider text-neutral-500 font-semibold">
-                Total Live Orders
+                Total Live Orders (All-Time)
               </p>
               <div className="flex items-center gap-2 mt-0.5">
-                <span className="text-base font-bold text-[#111111]">
-                  {totalOrders.toLocaleString()}
-                </span>
-                <span className="text-xs text-[#0B5D44] font-medium flex items-center">
-                  <TrendingUp className="w-3 h-3 mr-0.5" /> {profitMargin}% margin
-                </span>
+                {!metricsLoaded ? (
+                  <span className="inline-block w-24 h-4 bg-emerald-500/20 rounded animate-pulse" />
+                ) : (
+                  <>
+                    <span className="text-base font-bold text-[#111111]">
+                      {totalOrders.toLocaleString()}
+                    </span>
+                    <span
+                      className="text-xs text-[#0B5D44] font-medium flex items-center"
+                      title="All-time delivered net profit margin"
+                    >
+                      <TrendingUp className="w-3 h-3 mr-0.5" /> {Number(profitMargin).toFixed(1)}% deliv. margin
+                    </span>
+                  </>
+                )}
               </div>
             </div>
             {/* Mini Sparkline Bar Chart */}

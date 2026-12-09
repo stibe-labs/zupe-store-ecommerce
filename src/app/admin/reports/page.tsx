@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
+import { isPLOverheadExpense, isCashFlowOnlyExpense, normalizeCourierName } from "@/lib/erpStore";
 import {
   BarChart2,
   Download,
@@ -338,19 +339,16 @@ export default function AdminReportsPage() {
   const isCodMethod = (method?: string) => {
     const m = (method || "").trim().toLowerCase();
     if (!m) return true;
-    if (m.includes("prepaid") || m.includes("online") || m.includes("upi") || m.includes("card")) return false;
+    if (m.includes("prepaid") || m.includes("online") || m.includes("upi") || m.includes("card") || m.includes("razorpay")) return false;
     return m === "cod" || m.includes("cash");
   };
 
   // Dynamically Recomputed Executive KPI Cards for the active period
-  // Core Delivered-Only Accounting Formula:
-  //   Revenue = Delivered orders only
-  //   COGS = Delivered orders' product cost only (RTO cost recovered via supplier credit)
-  //   Shipping = ALL dispatched orders
   const summaryKPIs = useMemo<SummaryKPIs>(() => {
     const deliveredOrd = filteredOrders.filter(isDelivered);
     const rtoOrd = filteredOrders.filter(isRTO);
     const dispatchedOrd = filteredOrders.filter(isDispatched);
+    const nonCancelledOrd = filteredOrders.filter((o) => !isCancelled(o));
 
     // Revenue: ONLY delivered orders
     const totalRev = deliveredOrd.reduce((sum, o) => sum + (Number(o.total_amount || o.sellingPrice) || 0), 0);
@@ -362,9 +360,11 @@ export default function AdminReportsPage() {
     const totalRtoCharges = filteredOrders.reduce((sum, o) => sum + (Number(o.rto_shipping_charge || o.rtoShipping) || 0), 0);
 
     const metaExp = filteredExpenses.filter((e) => e.category === "Meta Ads");
-    const otherExp = filteredExpenses.filter((e) => e.category !== "Meta Ads");
+    const otherExp = filteredExpenses.filter((e) => isPLOverheadExpense(e.category));
+    const cashOnlyExp = filteredExpenses.filter((e) => isCashFlowOnlyExpense(e.category));
     const totalAdSpend = metaExp.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
     const totalOther = otherExp.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const totalCashOnly = cashOnlyExp.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 
     // Net Profit = Delivered Revenue - Delivered COGS - ALL Shipping - RTO Charges - Ads - Overheads
     const netProfit = totalRev - totalDeliveredCOGS - totalShipping - totalRtoCharges - totalAdSpend - totalOther;
@@ -372,19 +372,26 @@ export default function AdminReportsPage() {
 
     const rtoCount = rtoOrd.length;
 
-    const overallROAS = totalAdSpend > 0 ? (totalRev / totalAdSpend).toFixed(2) + "x" : (totalRev > 0 ? "Organic" : "0.00x");
+    const overallROAS = totalAdSpend > 0 ? (totalRev / totalAdSpend).toFixed(2) + "x" : "No spend data";
     const avgCPA = filteredOrders.length > 0 && totalAdSpend > 0 ? Math.round(totalAdSpend / filteredOrders.length) : 0;
 
-    // Cash Flow Calculation
-    // Cash Inflow: Only money actually received
-    const prepaidSettled = deliveredOrd
-      .filter((o) => !isCodMethod(o.payment_method || o.paymentMethod) &&
-        ((o.payment_status) === "Completed" || (o.payment_status) === "Settled" || (o.payment_status) === "paid"))
-      .reduce((s, o) => s + (Number(o.total_amount || o.sellingPrice) || 0), 0);
+    // Cash Flow Calculation: includes paid prepaid + ₹1 COD advances + remitted COD balances
+    const prepaidSettled =
+      nonCancelledOrd
+        .filter((o) => !isCodMethod(o.payment_method || o.paymentMethod) &&
+          ((o.payment_status) === "Completed" || (o.payment_status) === "Settled" || (o.payment_status) === "paid"))
+        .reduce((s, o) => s + (Number(o.total_amount || o.sellingPrice) || 0), 0) +
+      nonCancelledOrd
+        .filter((o) => isCodMethod(o.payment_method || o.paymentMethod) && Number(o.advance_paid) > 0)
+        .reduce((s, o) => s + (Number(o.advance_paid) || 0), 0);
     const codRemitted = deliveredOrd
       .filter((o) => isCodMethod(o.payment_method || o.paymentMethod) &&
         ((o.remittance_status) === "Remitted" || (o.remittance_status) === "Settled"))
-      .reduce((s, o) => s + (Number(o.total_amount || o.sellingPrice) || 0), 0);
+      .reduce((s, o) => {
+        const total = Number(o.total_amount || o.sellingPrice) || 0;
+        const due = Number(o.balance_due) > 0 ? Number(o.balance_due) : Math.max(0, total - (Number(o.advance_paid) || 0));
+        return s + due;
+      }, 0);
     const codPendingRemittance = deliveredOrd
       .filter((o) => isCodMethod(o.payment_method || o.paymentMethod) &&
         ((o.remittance_status) === "Pending" || !o.remittance_status))
@@ -395,9 +402,9 @@ export default function AdminReportsPage() {
       }, 0);
     const totalCashInflow = prepaidSettled + codRemitted;
 
-    // Cash Outflow: Money paid out (dispatched product invoices + shipping + RTO + ads + overheads)
+    // Cash Outflow: Money paid out (dispatched product cost + shipping + RTO + ads + overheads + transfers/withdrawals)
     const totalProductInvoice = dispatchedOrd.reduce((s, o) => s + (Number(o.product_cost || o.cogs) || 0), 0);
-    const totalCashOutflow = totalProductInvoice + totalShipping + totalRtoCharges + totalAdSpend + totalOther;
+    const totalCashOutflow = totalProductInvoice + totalShipping + totalRtoCharges + totalAdSpend + totalOther + totalCashOnly;
     const netCashFlow = totalCashInflow - totalCashOutflow;
 
     // Supplier Credit from RTO orders in this period
@@ -495,14 +502,22 @@ export default function AdminReportsPage() {
         ? ord.created_at.split("T")[0].split(" ")[0]
         : ord.date || "2026-10-20";
 
+      const totalQty = Array.isArray(ord.items) && ord.items.length > 0
+        ? ord.items.reduce((s: number, it: any) => s + (Number(it?.quantity) || 1), 0)
+        : (Number(ord.quantity) || 1);
+      const firstName = ord.items?.[0]?.product_name || ord.product || "Store Product";
+      const prodDisplay = Array.isArray(ord.items) && ord.items.length > 1
+        ? `${firstName} (+${ord.items.length - 1} more)`
+        : firstName;
+
       return {
         id: ord.id,
         orderId: ord.shopify_order_id || ord.orderId || ord.id,
         date: dateStr,
         customer: ord.customer_name || ord.customer || "Guest Customer",
         customerPhone: ord.customer_phone || ord.customerPhone || "-",
-        product: ord.items?.[0]?.product_name || ord.product || "Store Product",
-        quantity: ord.items?.[0]?.quantity || ord.quantity || 1,
+        product: prodDisplay,
+        quantity: totalQty,
         paymentMethod: ord.payment_method || ord.paymentMethod || "COD",
         sellingPrice,
         cogs,
@@ -558,7 +573,7 @@ export default function AdminReportsPage() {
       .sort((a, b) => b.localeCompare(a))
       .map((dateStr) => {
         const spend = adMap.get(dateStr)?.spend || 0;
-        const campaign = adMap.get(dateStr)?.notes || "Advantage+ Shopping";
+        const campaign = adMap.get(dateStr)?.notes || "No campaign logged";
 
         const dateOrders = filteredOrders.filter((o) => (o.created_at || o.date || "").includes(dateStr));
         const ordersCount = dateOrders.length;
@@ -574,7 +589,7 @@ export default function AdminReportsPage() {
           0
         );
 
-        const roas = spend > 0 ? (grossRev / spend).toFixed(2) + "x" : grossRev > 0 ? "Organic" : "0.00x";
+        const roas = spend > 0 ? (deliveredRev / spend).toFixed(2) + "x" : "No spend data";
         const cpa = ordersCount > 0 && spend > 0 ? Math.round(spend / ordersCount) : 0;
         const orderNetProfits = dateOrders.reduce((sum, o) => sum + (Number(o.net_profit) || 0), 0);
 
@@ -625,7 +640,7 @@ export default function AdminReportsPage() {
         const itemRev = (Number(it.unit_price) || 0) * qty;
 
         if (!statsMap.has(key)) {
-          const skuCode = `TJ-${key.substring(0, 4).toUpperCase()}-01`;
+          const skuCode = `VL-${key.substring(0, 4).toUpperCase()}-01`;
           statsMap.set(key, {
             name: pName,
             sku: skuCode,
@@ -687,7 +702,7 @@ export default function AdminReportsPage() {
       reasonsMap[r] = (reasonsMap[r] || 0) + 1;
     }
 
-    let topReason = "Customer Refused at Doorstep";
+    let topReason = rtoOrders.length > 0 ? "Customer Refused at Doorstep" : "No RTO yet";
     let topReasonCount = 0;
     for (const [r, cnt] of Object.entries(reasonsMap)) {
       if (cnt > topReasonCount) {
@@ -697,17 +712,21 @@ export default function AdminReportsPage() {
     }
     const topReasonPercent = rtoOrders.length > 0 ? `${Math.round((topReasonCount / rtoOrders.length) * 100)}%` : "0%";
 
-    const courierDelivered: Record<string, { total: number; delivered: number }> = {};
+    const courierDelivered: Record<string, { total: number; delivered: number; rto: number }> = {};
     for (const ord of filteredOrders) {
-      const c = ord.courier_partner || ord.courierPartner || "Delhivery";
-      if (!courierDelivered[c]) courierDelivered[c] = { total: 0, delivered: 0 };
+      const c = normalizeCourierName(ord.courier_partner || ord.courierPartner);
+      if (!c) continue;
+      if (!courierDelivered[c]) courierDelivered[c] = { total: 0, delivered: 0, rto: 0 };
       courierDelivered[c].total += 1;
       if ((ord.delivery_status || ord.deliveryStatus) === "Delivered") {
         courierDelivered[c].delivered += 1;
       }
+      if ((ord.delivery_status || ord.deliveryStatus)?.includes("RTO") || ord.status === "Returned") {
+        courierDelivered[c].rto += 1;
+      }
     }
 
-    let bestCourier = "Delhivery";
+    let bestCourier = "No dispatches yet";
     let bestCourierRate = 0;
     for (const [c, data] of Object.entries(courierDelivered)) {
       const rate = data.total > 0 ? (data.delivered / data.total) * 100 : 0;
@@ -718,17 +737,12 @@ export default function AdminReportsPage() {
     }
 
     const courierBreakdown = Object.entries(courierDelivered).map(([courier, data]) => {
-      const rtoCount = filteredOrders.filter(
-        (o) =>
-          (o.courier_partner || "Delhivery") === courier &&
-          ((o.delivery_status || o.deliveryStatus)?.includes("RTO") || o.status === "Returned")
-      ).length;
       const rate = data.total > 0 ? ((data.delivered / data.total) * 100).toFixed(1) + "%" : "0.0%";
       return {
         courier,
         total: data.total,
         delivered: data.delivered,
-        rto: rtoCount,
+        rto: data.rto,
         rate,
       };
     });
@@ -739,16 +753,26 @@ export default function AdminReportsPage() {
       percentage: rtoOrders.length > 0 ? `${Math.round((count / rtoOrders.length) * 100)}%` : "0%",
     }));
 
+    const restockedCount = rtoOrders.filter(
+      (o) => o.rto_status === "Inventory Restocked" || o.rto_status === "Supplier Credited" || (o.delivery_status || o.deliveryStatus) === "RTO Delivered"
+    ).length;
+    const computedRecovery =
+      rtoOrders.length === 0
+        ? "0%"
+        : serverSupplierCredit.totalCreditsAdded > 0
+        ? (rtoDiagnostics.recoveryRate || "0%")
+        : `${Math.round((restockedCount / rtoOrders.length) * 100)}%`;
+
     return {
       topReason,
       topReasonPercent,
-      bestCourier: `${bestCourier} Priority`,
-      bestCourierRate: `${bestCourierRate > 0 ? bestCourierRate.toFixed(1) : "91.5"}%`,
-      recoveryRate: rtoDiagnostics.recoveryRate || "98.2%",
-      courierBreakdown: courierBreakdown.length > 0 ? courierBreakdown : rtoDiagnostics.courierBreakdown,
-      reasonsList: reasonsList.length > 0 ? reasonsList : rtoDiagnostics.reasonsList,
+      bestCourier,
+      bestCourierRate: `${bestCourierRate.toFixed(1)}%`,
+      recoveryRate: computedRecovery,
+      courierBreakdown,
+      reasonsList,
     };
-  }, [filteredOrders, rtoDiagnostics]);
+  }, [filteredOrders, rtoDiagnostics, serverSupplierCredit.totalCreditsAdded]);
 
   const handleExport = () => {
     let headers: string[] = [];
@@ -1949,7 +1973,7 @@ export default function AdminReportsPage() {
                       </p>
                     </div>
                     <span className="text-xs font-semibold px-2.5 py-1 bg-purple-50 text-purple-700 border border-purple-200 rounded-lg self-start sm:self-auto whitespace-nowrap">
-                      Overall ROAS: {summaryKPIs.overallROAS || "6.54x"}
+                      Overall ROAS: {summaryKPIs.overallROAS || "No spend data"}
                     </span>
                   </div>
 

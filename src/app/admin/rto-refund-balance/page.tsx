@@ -324,7 +324,9 @@ export default function RTORefundBalancePage() {
                 <p className="text-base sm:text-2xl font-bold text-slate-900 mt-0.5 tracking-tight truncate">
                   ₹{metrics.totalCreditsAdded.toLocaleString("en-IN")}
                 </p>
-                <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 truncate">From 48 orders</p>
+                <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 truncate">
+                  {ledger.filter((l) => l.type === "RTO Credit").length} credit entries
+                </p>
               </div>
             </div>
 
@@ -340,7 +342,9 @@ export default function RTORefundBalancePage() {
                 <p className="text-base sm:text-2xl font-bold text-slate-900 mt-0.5 tracking-tight truncate">
                   ₹{metrics.totalCreditsUsed.toLocaleString("en-IN")}
                 </p>
-                <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 truncate">Used for 36 orders</p>
+                <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 truncate">
+                  {ledger.filter((l) => l.type === "Credit Used").length} offset entries
+                </p>
               </div>
             </div>
 
@@ -375,7 +379,9 @@ export default function RTORefundBalancePage() {
                 <p className="text-base sm:text-2xl font-bold text-slate-900 mt-0.5 tracking-tight truncate">
                   ₹{metrics.pendingCredits.toLocaleString("en-IN")}
                 </p>
-                <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 truncate">From 6 orders</p>
+                <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 truncate">
+                  {metrics.statusBreakdown.pending.count} pending entries
+                </p>
               </div>
             </div>
           </div>
@@ -402,155 +408,88 @@ export default function RTORefundBalancePage() {
                   </div>
                 </div>
 
-                {/* SVG Visual Chart */}
-                <div className="mt-6 relative h-48 w-full flex flex-col justify-between">
-                  {/* Grid Lines */}
-                  <div className="absolute inset-0 flex flex-col justify-between pointer-events-none text-[10px] text-slate-400">
-                    <div className="border-b border-slate-100 pb-0.5 flex justify-between">
-                      <span>₹20,000</span>
-                    </div>
-                    <div className="border-b border-slate-100 pb-0.5 flex justify-between">
-                      <span>₹15,000</span>
-                    </div>
-                    <div className="border-b border-slate-100 pb-0.5 flex justify-between">
-                      <span>₹10,000</span>
-                    </div>
-                    <div className="border-b border-slate-100 pb-0.5 flex justify-between">
-                      <span>₹5,000</span>
-                    </div>
-                    <div className="border-b border-slate-200 pb-0.5 flex justify-between">
-                      <span>₹0</span>
-                    </div>
-                  </div>
-
-                  {/* Bars & Trendline */}
-                  <div className="relative z-10 pl-10 pr-2 h-full flex items-end justify-between">
-                    {[
-                      { m: "Jan", add: 20, use: 15, bal: 30 },
-                      { m: "Feb", add: 35, use: 20, bal: 42 },
-                      { m: "Mar", add: 45, use: 35, bal: 50 },
-                      { m: "Apr", add: 30, use: 28, bal: 48 },
-                      { m: "May", add: 55, use: 40, bal: 60 },
-                      { m: "Jun", add: 60, use: 48, bal: 65 },
-                      { m: "Jul", add: 50, use: 42, bal: 62 },
-                      { m: "Aug", add: 70, use: 55, bal: 72 },
-                      { m: "Sep", add: 65, use: 50, bal: 70 },
-                      { m: "Oct", add: 58, use: 45, bal: 68 },
-                    ].map((col, idx) => (
-                      <div key={idx} className="flex flex-col items-center gap-1 group">
-                        <div className="flex items-end gap-0.5 h-36">
-                          <div
-                            style={{ height: `${col.add}%` }}
-                            className="w-1.5 sm:w-2 bg-emerald-500 rounded-t transition-all group-hover:bg-emerald-600"
-                            title={`Credits Added: ${col.add * 250}`}
-                          />
-                          <div
-                            style={{ height: `${col.use}%` }}
-                            className="w-1.5 sm:w-2 bg-rose-400 rounded-t transition-all group-hover:bg-rose-500"
-                            title={`Credits Used: ${col.use * 250}`}
-                          />
-                        </div>
-                        <span className="text-[10px] text-slate-500 font-medium">{col.m}</span>
+                {/* Live Monthly Ledger Chart */}
+                {(() => {
+                  const monthlyTotals: Record<string, { added: number; used: number }> = {};
+                  ledger.forEach((entry) => {
+                    const key = (entry.date || "").slice(0, 7) || "Recent";
+                    if (!monthlyTotals[key]) monthlyTotals[key] = { added: 0, used: 0 };
+                    if (entry.type === "RTO Credit") monthlyTotals[key].added += Math.abs(Number(entry.amount) || 0);
+                    else monthlyTotals[key].used += Math.abs(Number(entry.amount) || 0);
+                  });
+                  const cols = Object.entries(monthlyTotals).slice(-10);
+                  const maxVal = Math.max(1, ...cols.map(([, v]) => Math.max(v.added, v.used)));
+                  if (cols.length === 0) {
+                    return (
+                      <div className="mt-6 h-48 rounded-xl border border-dashed border-slate-200 flex items-center justify-center text-xs text-slate-400">
+                        No RTO ledger activity recorded yet.
                       </div>
-                    ))}
-                  </div>
-                </div>
+                    );
+                  }
+                  return (
+                    <div className="mt-6 relative h-48 w-full flex flex-col justify-end">
+                      <div className="relative z-10 px-2 h-full flex items-end justify-around gap-2 border-b border-slate-200">
+                        {cols.map(([label, v]) => (
+                          <div key={label} className="flex flex-col items-center gap-1 group">
+                            <div className="flex items-end gap-1 h-36">
+                              <div
+                                style={{ height: `${Math.max(4, Math.round((v.added / maxVal) * 100))}%` }}
+                                className="w-2.5 bg-emerald-500 rounded-t transition-all group-hover:bg-emerald-600"
+                                title={`Credits Added: ₹${v.added.toLocaleString("en-IN")}`}
+                              />
+                              <div
+                                style={{ height: `${Math.max(4, Math.round((v.used / maxVal) * 100))}%` }}
+                                className="w-2.5 bg-rose-400 rounded-t transition-all group-hover:bg-rose-500"
+                                title={`Credits Used: ₹${v.used.toLocaleString("en-IN")}`}
+                              />
+                            </div>
+                            <span className="text-[10px] text-slate-500 font-medium">{label}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             </div>
 
-            {/* Chart 2: Supplier-wise RTO Balance (col-span-4) */}
+            {/* Chart 2: Live Balance Breakdown (col-span-4) */}
             <div className="lg:col-span-4 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm flex flex-col justify-between">
               <h3 className="text-sm font-bold text-slate-900">
-                Supplier-wise RTO Balance
+                Account / Balance Breakdown
               </h3>
 
               <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-6">
-                {/* Donut representation */}
-                <div className="relative w-36 h-36 flex items-center justify-center">
-                  <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
-                    {/* Background Circle */}
-                    <path
-                      className="text-slate-100"
-                      strokeWidth="4"
-                      stroke="currentColor"
-                      fill="none"
-                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                    />
-                    {/* Supplier A: 42% (Orange) */}
-                    <path
-                      className="text-[#002D62]"
-                      strokeDasharray="42, 100"
-                      strokeWidth="4"
-                      stroke="currentColor"
-                      fill="none"
-                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                    />
-                    {/* Supplier B: 28% (Orange) */}
-                    <path
-                      className="text-amber-500"
-                      strokeDasharray="28, 100"
-                      strokeDashoffset="-42"
-                      strokeWidth="4"
-                      stroke="currentColor"
-                      fill="none"
-                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                    />
-                    {/* Supplier C: 15% (Emerald) */}
-                    <path
-                      className="text-emerald-500"
-                      strokeDasharray="15, 100"
-                      strokeDashoffset="-70"
-                      strokeWidth="4"
-                      stroke="currentColor"
-                      fill="none"
-                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                    />
-                    {/* Supplier D: 15% (Purple) */}
-                    <path
-                      className="text-purple-600"
-                      strokeDasharray="15, 100"
-                      strokeDashoffset="-85"
-                      strokeWidth="4"
-                      stroke="currentColor"
-                      fill="none"
-                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                    />
-                  </svg>
-
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-sm font-bold text-slate-900">₹7,500</span>
-                    <span className="text-[10px] text-slate-500 font-medium">
-                      Total Balance
-                    </span>
-                  </div>
+                <div className="relative w-32 h-32 rounded-full border-8 border-emerald-500/20 flex flex-col items-center justify-center text-center shrink-0">
+                  <span className="text-sm font-bold text-slate-900">
+                    ₹{metrics.availableBalance.toLocaleString("en-IN")}
+                  </span>
+                  <span className="text-[10px] text-slate-500 font-medium">
+                    Total Balance
+                  </span>
                 </div>
 
-                {/* Legend */}
-                <div className="space-y-2.5 text-xs flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2 text-slate-600">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#FFBE00] text-slate-950" /> Supplier A
-                    </span>
-                    <span className="font-bold text-slate-900">₹3,200</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2 text-slate-600">
-                      <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> Supplier B
-                    </span>
-                    <span className="font-bold text-slate-900">₹2,150</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2 text-slate-600">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Supplier C
-                    </span>
-                    <span className="font-bold text-slate-900">₹1,000</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-2 text-slate-600">
-                      <span className="w-2.5 h-2.5 rounded-full bg-purple-600" /> Supplier D
-                    </span>
-                    <span className="font-bold text-slate-900">₹1,150</span>
-                  </div>
+                <div className="space-y-2 text-xs flex-1 w-full">
+                  {suppliers.length === 0 ? (
+                    <p className="text-slate-400 text-xs">
+                      Self-stocked store (no external supplier balances).
+                    </p>
+                  ) : (
+                    suppliers.slice(0, 4).map((s, i) => {
+                      const dotColors = ["bg-[#002D62]", "bg-amber-500", "bg-emerald-500", "bg-purple-600"];
+                      return (
+                        <div key={s.id} className="flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-2 text-slate-600 truncate">
+                            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${dotColors[i % dotColors.length]}`} />
+                            <span className="truncate">{s.name}</span>
+                          </span>
+                          <span className="font-bold text-slate-900 shrink-0">
+                            ₹{Number(s.available_rto_balance || 0).toLocaleString("en-IN")}
+                          </span>
+                        </div>
+                      );
+                    })
+                  )}
                 </div>
               </div>
             </div>
@@ -569,8 +508,8 @@ export default function RTORefundBalancePage() {
                     <span className="font-semibold text-slate-800">Credited</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-slate-500">42</span>
-                    <span className="font-bold text-slate-900">₹22,600</span>
+                    <span className="text-slate-500">{metrics.statusBreakdown.credited.count}</span>
+                    <span className="font-bold text-slate-900">₹{metrics.statusBreakdown.credited.amount.toLocaleString("en-IN")}</span>
                   </div>
                 </div>
 
@@ -583,8 +522,8 @@ export default function RTORefundBalancePage() {
                     <span className="font-semibold text-slate-800">Pending</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-slate-500">6</span>
-                    <span className="font-bold text-slate-900">₹2,800</span>
+                    <span className="text-slate-500">{metrics.statusBreakdown.pending.count}</span>
+                    <span className="font-bold text-slate-900">₹{metrics.statusBreakdown.pending.amount.toLocaleString("en-IN")}</span>
                   </div>
                 </div>
 
@@ -597,8 +536,8 @@ export default function RTORefundBalancePage() {
                     <span className="font-semibold text-slate-800">Partially Used</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-slate-500">5</span>
-                    <span className="font-bold text-slate-900">₹3,200</span>
+                    <span className="text-slate-500">{metrics.statusBreakdown.partiallyUsed.count}</span>
+                    <span className="font-bold text-slate-900">₹{metrics.statusBreakdown.partiallyUsed.amount.toLocaleString("en-IN")}</span>
                   </div>
                 </div>
 
@@ -611,8 +550,8 @@ export default function RTORefundBalancePage() {
                     <span className="font-semibold text-slate-800">Fully Used</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-slate-500">31</span>
-                    <span className="font-bold text-slate-900">₹14,700</span>
+                    <span className="text-slate-500">{metrics.statusBreakdown.fullyUsed.count}</span>
+                    <span className="font-bold text-slate-900">₹{metrics.statusBreakdown.fullyUsed.amount.toLocaleString("en-IN")}</span>
                   </div>
                 </div>
               </div>

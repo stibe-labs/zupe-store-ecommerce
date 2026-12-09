@@ -36,9 +36,20 @@ export interface RTOLedgerEntry {
   created_at?: string;
 }
 
+export type ExpenseCategory =
+  | "Meta Ads"
+  | "Inventory / Supplier payment"
+  | "Product cost"
+  | "Shiprocket/shipping"
+  | "RTO charges"
+  | "Software/subscriptions"
+  | "Transfer (wallet / ad-account top-up)"
+  | "Owner withdrawal"
+  | "Other";
+
 export interface ExpenseRecord {
   id: string;
-  category: "Meta Ads" | "Product cost" | "Shiprocket/shipping" | "RTO charges" | "Software/subscriptions" | "Other";
+  category: ExpenseCategory;
   amount: number;
   date: string;
   vendor?: string;
@@ -199,6 +210,41 @@ export function normalizePaymentMethod(method?: string): string {
   if (!trimmed) return "Cash on Delivery";
   if (isCodPaymentMethod(trimmed)) return "Cash on Delivery";
   return trimmed;
+}
+
+const CASH_FLOW_ONLY_EXPENSE_CATEGORIES = new Set<string>([
+  "Product cost",
+  "Inventory / Supplier payment",
+  "Shiprocket/shipping",
+  "RTO charges",
+  "Transfer (wallet / ad-account top-up)",
+  "Owner withdrawal",
+]);
+
+export function isCashFlowOnlyExpense(category?: string): boolean {
+  return CASH_FLOW_ONLY_EXPENSE_CATEGORIES.has((category || "").trim());
+}
+
+export function isPLOverheadExpense(category?: string): boolean {
+  const c = (category || "").trim();
+  if (!c || c === "Meta Ads") return false;
+  return !CASH_FLOW_ONLY_EXPENSE_CATEGORIES.has(c);
+}
+
+export function normalizeCourierName(raw?: string): string {
+  const c = (raw || "").trim();
+  if (!c) return "";
+  const lower = c.toLowerCase();
+  if (lower.includes("delhivery")) return "Delhivery";
+  if (lower.includes("bluedart") || lower.includes("blue dart")) return "Bluedart";
+  if (lower.includes("xpressbees")) return "Xpressbees";
+  if (lower.includes("shadowfax")) return "Shadowfax";
+  if (lower.includes("ekart")) return "Ekart";
+  if (lower.includes("dtdc")) return "DTDC";
+  if (lower.includes("india post") || lower.includes("indiapost")) return "India Post";
+  if (lower.includes("ecom express") || lower.includes("ecom")) return "Ecom Express";
+  if (lower.includes("amazon")) return "Amazon Shipping";
+  return c;
 }
 
 export function isAwaitingWhatsApp(o: Partial<ERPOrder>): boolean {
@@ -1681,28 +1727,17 @@ export async function updateERPOrder(
     }
   }
 
-  // Auto-record Supplier RTO Credit when an order status transitions to RTO Delivered
-  if (updates.delivery_status === "RTO Delivered" && targetOrder) {
-    try {
-      const orderId = targetOrder.shopify_order_id || targetOrder.id;
-      const existingEntries = await getRTOLedger(undefined, undefined, orderId);
-      const hasCredit = existingEntries.some((e) => e.order_id === orderId && e.type === "RTO Credit");
-      const rtoCost = Number(targetOrder.product_cost) || 0;
-      if (!hasCredit && rtoCost > 0) {
-        const supId = targetOrder.supplier_id || "sup-a";
-        const pName = targetOrder.items?.[0]?.product_name || "RTO Product";
-        await addRTOCredit({
-          supplier_id: supId,
-          order_id: orderId,
-          product_name: pName,
-          amount: rtoCost,
-          date: new Date().toISOString().split("T")[0],
-          status: "Credited",
-          notes: `Auto-credited upon RTO Delivered status for ${orderId}`,
-        });
-      }
-    } catch (rtoCreditErr) {
-      console.warn("Auto RTO credit error in updateERPOrder:", rtoCreditErr);
+  // Self-stocked store: on RTO Delivered, inventory is restocked above; mark rto_status without external sup-a credit
+  if (transitioningToRTODelivered && targetOrder) {
+    const curRto = (targetOrder.rto_status || "").trim();
+    if (!curRto || curRto === "None" || curRto === "-") {
+      targetOrder.rto_status = "Inventory Restocked";
+      try {
+        await executeD1Query(
+          "UPDATE orders SET rto_status = 'Inventory Restocked' WHERE id = ? OR shopify_order_id = ?",
+          [targetOrder.id, targetOrder.shopify_order_id || targetOrder.id]
+        );
+      } catch {}
     }
   }
 
@@ -1845,25 +1880,33 @@ export async function getDashboardKPIs(
   const shippingCosts = orders.filter(isOrderDispatched).reduce((sum, o) => sum + (Number(o.shipping_cost) || 0), 0);
   const rtoCharges = orders.reduce((sum, o) => sum + (Number(o.rto_shipping_charge) || 0), 0);
   const adSpend = expenses.filter((e) => e.category === "Meta Ads").reduce((sum, e) => sum + Number(e.amount), 0);
-  const otherExpenses = expenses.filter((e) => e.category !== "Meta Ads").reduce((sum, e) => sum + Number(e.amount), 0);
+  const otherExpenses = expenses.filter((e) => isPLOverheadExpense(e.category)).reduce((sum, e) => sum + Number(e.amount), 0);
+  const cashOnlyExpenses = expenses.filter((e) => isCashFlowOnlyExpense(e.category)).reduce((sum, e) => sum + Number(e.amount), 0);
 
   const grossProfit = totalSales - productCosts;
   const netProfit = grossProfit - shippingCosts - rtoCharges - adSpend - otherExpenses;
   const profitMargin = totalSales > 0 ? (netProfit / totalSales) * 100 : 0;
   const rtoPercentage = totalOrders > 0 ? (rtoOrders / totalOrders) * 100 : 0;
 
-  // Cash Flow Calculations
-  const prepaidSettled = deliveredOrdList
-    .filter((o) => !isCodPaymentMethod(o.payment_method) && (o.payment_status === "Completed" || o.payment_status === "Settled" || o.payment_status === "paid"))
-    .reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+  // Cash Flow Calculations (includes paid prepaid orders + ₹1 COD advances + remitted COD balances)
+  const prepaidSettled =
+    orders
+      .filter((o) => !isOrderCancelled(o) && !isCodPaymentMethod(o.payment_method) && (o.payment_status === "Completed" || o.payment_status === "Settled" || o.payment_status === "paid"))
+      .reduce((s, o) => s + (Number(o.total_amount) || 0), 0) +
+    orders
+      .filter((o) => !isOrderCancelled(o) && isCodPaymentMethod(o.payment_method) && Number(o.advance_paid) > 0)
+      .reduce((s, o) => s + (Number(o.advance_paid) || 0), 0);
   const codRemitted = deliveredOrdList
     .filter((o) => isCodPaymentMethod(o.payment_method) && (o.remittance_status === "Remitted" || o.remittance_status === "Settled"))
-    .reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+    .reduce((s, o) => {
+      const due = Number(o.balance_due) > 0 ? Number(o.balance_due) : Math.max(0, (Number(o.total_amount) || 0) - (Number(o.advance_paid) || 0));
+      return s + due;
+    }, 0);
   const cashInflow = prepaidSettled + codRemitted;
   const totalProductInvoice = orders
     .filter(isOrderDispatched)
     .reduce((s, o) => s + (Number(o.product_cost) || 0), 0);
-  const cashOutflow = totalProductInvoice + shippingCosts + rtoCharges + adSpend + otherExpenses;
+  const cashOutflow = totalProductInvoice + shippingCosts + rtoCharges + adSpend + otherExpenses + cashOnlyExpenses;
   const netCashFlow = cashInflow - cashOutflow;
 
   // Pending COD calculation: Delivered COD orders whose courier remittance is still pending
@@ -1891,7 +1934,9 @@ export async function getDashboardKPIs(
     const cogs = bucketDelivered.reduce((s, o) => s + (Number(o.product_cost) || 0), 0);
     const ship = bucketOrders.filter(isOrderDispatched).reduce((s, o) => s + (Number(o.shipping_cost) || 0), 0);
     const rto = bucketOrders.reduce((s, o) => s + (Number(o.rto_shipping_charge) || 0), 0);
-    const exp = bucketExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const exp = bucketExpenses
+      .filter((e) => e.category === "Meta Ads" || isPLOverheadExpense(e.category))
+      .reduce((s, e) => s + (Number(e.amount) || 0), 0);
     const profit = sales - cogs - ship - rto - exp;
     return {
       sales,

@@ -663,48 +663,30 @@ function AdminOrdersContent() {
     setIsCreditingSupplier(true);
     setOrderModalMsg(null);
     try {
-      const creditRes = await fetch("/api/admin/rto-ledger", {
-        method: "POST",
+      const patchRes = await fetch("/api/admin/orders", {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          supplier_id: selectedOrder.supplier_id || "sup-a",
-          order_id: selectedOrder.shopify_order_id,
-          product_name: selectedOrder.items?.[0]?.product_name || "Returned Product",
-          amount: selectedOrder.product_cost || 400,
-          status: "Credited",
-          notes: `RTO item returned & restocked. Credited ₹${selectedOrder.product_cost} to supplier ledger.`,
+          order_id: selectedOrder.id,
+          rto_status: "Inventory Restocked",
         }),
       });
-      const creditData = await creditRes.json();
-      if (creditData.success) {
-        const patchRes = await fetch("/api/admin/orders", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            order_id: selectedOrder.id,
-            rto_status: "Supplier Credited",
-          }),
-        });
-        const patchData = await patchRes.json();
-        if (patchData.success && patchData.order) {
-          setSelectedOrder(patchData.order);
-          setOrders((prev) =>
-            prev.map((o) => (o.id === patchData.order.id ? patchData.order : o))
-          );
-        }
-        const successMsg = `Successfully credited ₹${selectedOrder.product_cost} to supplier balance!`;
-        setOrderModalMsg({
-          text: successMsg,
-          type: "success",
-        });
+      const patchData = await patchRes.json();
+      if (patchData.success && patchData.order) {
+        setSelectedOrder(patchData.order);
+        setOrders((prev) =>
+          prev.map((o) => (o.id === patchData.order.id ? patchData.order : o))
+        );
+        const successMsg = `Order marked as Inventory Restocked!`;
+        setOrderModalMsg({ text: successMsg, type: "success" });
         showToast("success", successMsg);
       } else {
-        const errMsg = creditData.error || "Credit failed";
+        const errMsg = patchData.error || "Failed to update RTO restock status";
         setOrderModalMsg({ text: errMsg, type: "error" });
         showToast("error", errMsg);
       }
     } catch (err: any) {
-      const errMsg = err.message || "Failed to credit supplier";
+      const errMsg = err.message || "Failed to update RTO restock status";
       setOrderModalMsg({ text: errMsg, type: "error" });
       showToast("error", errMsg);
     } finally {
@@ -1903,31 +1885,31 @@ function AdminOrdersContent() {
                   </div>
                 </div>
 
-                {/* RTO Supplier Credit Button */}
+                {/* RTO Inventory Restock Status */}
                 {(editDeliveryStatus === "RTO Delivered" || selectedOrder.status === "Returned") && (
                   <div className="pt-2 border-t border-orange-100 flex items-center justify-between">
                     <div>
-                      <span className="text-[11px] font-bold text-slate-600 block">Supplier Credit Memo</span>
+                      <span className="text-[11px] font-bold text-slate-600 block">Returned Inventory Status</span>
                       <span className="text-xs text-slate-500">
-                        {selectedOrder.rto_status === "Supplier Credited"
-                          ? "✓ Supplier ledger has been credited"
-                          : `Claim ₹${selectedOrder.product_cost} back from supplier`}
+                        {selectedOrder.rto_status === "Inventory Restocked" || selectedOrder.rto_status === "Supplier Credited"
+                          ? "✓ Returned units accounted back in inventory"
+                          : `Confirm physical return & restock (Cost: ₹${selectedOrder.product_cost})`}
                       </span>
                     </div>
 
-                    {selectedOrder.rto_status === "Supplier Credited" ? (
+                    {selectedOrder.rto_status === "Inventory Restocked" || selectedOrder.rto_status === "Supplier Credited" ? (
                       <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                        ✓ Supplier Credited (₹{selectedOrder.product_cost})
+                        ✓ Inventory Restocked
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={handleCreditToSupplier}
                         disabled={isCreditingSupplier}
-                        className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50"
+                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
-                        <span>{isCreditingSupplier ? "Crediting..." : `Credit ₹${selectedOrder.product_cost} to Supplier`}</span>
+                        <span>{isCreditingSupplier ? "Updating..." : "Mark Inventory Restocked"}</span>
                       </button>
                     )}
                   </div>

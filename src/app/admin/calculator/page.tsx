@@ -75,7 +75,7 @@ export default function ProfitCalculatorPage() {
   const [ads, setAds] = useState<number>(0);
   const [other, setOther] = useState<number>(0);
   const [opening, setOpening] = useState<number>(0);
-  const [creditPct, setCreditPct] = useState<number>(100);
+  const [creditPct, setCreditPct] = useState<number>(0);
   const [batchNote, setBatchNote] = useState<string>("");
 
   // Store Products Catalog for Quick Fill
@@ -102,6 +102,7 @@ export default function ProfitCalculatorPage() {
   useEffect(() => {
     try {
       const saved =
+        localStorage.getItem("vlProfitCalculatorV2") ||
         localStorage.getItem("tjSupplierLedgerV2") ||
         localStorage.getItem("zupeSupplierLedgerV2");
       if (saved) {
@@ -113,10 +114,10 @@ export default function ProfitCalculatorPage() {
         }
       }
     } catch (e) {
-      console.warn("Could not read local supplier ledger:", e);
+      console.warn("Could not read local calculator state:", e);
     }
 
-    // Fetch live suppliers from Zupe Store ERP
+    // Fetch live warehouse/supplier list from Vittal Lifestyle ERP
     fetch("/api/admin/suppliers")
       .then((res) => res.json())
       .then((data) => {
@@ -152,9 +153,9 @@ export default function ProfitCalculatorPage() {
   const persistDB = (newDb: StoredDB) => {
     setDb(newDb);
     try {
-      localStorage.setItem("tjSupplierLedgerV2", JSON.stringify(newDb));
+      localStorage.setItem("vlProfitCalculatorV2", JSON.stringify(newDb));
     } catch (e) {
-      console.warn("Could not persist supplier ledger:", e);
+      console.warn("Could not persist calculator state:", e);
     }
   };
 
@@ -177,7 +178,7 @@ export default function ProfitCalculatorPage() {
       setRtoFee(50);
       setAds(0);
       setOther(0);
-      setCreditPct(100);
+      setCreditPct(0);
       setBatchNote("Reference Standard 10-Order Model");
     } else if (preset === "scale") {
       setOrders(50);
@@ -188,7 +189,7 @@ export default function ProfitCalculatorPage() {
       setRtoFee(50);
       setAds(4500);
       setOther(600);
-      setCreditPct(100);
+      setCreditPct(0);
       setBatchNote("Scale Campaign Batch");
     } else if (preset === "high_rto") {
       setOrders(20);
@@ -199,7 +200,7 @@ export default function ProfitCalculatorPage() {
       setRtoFee(55);
       setAds(1500);
       setOther(200);
-      setCreditPct(100);
+      setCreditPct(0);
       setBatchNote("High RTO COD Stress Test");
     } else if (preset === "prepaid") {
       setOrders(30);
@@ -210,7 +211,7 @@ export default function ProfitCalculatorPage() {
       setRtoFee(40);
       setAds(1800);
       setOther(150);
-      setCreditPct(100);
+      setCreditPct(0);
       setBatchNote("Prepaid Direct Campaign");
     } else {
       setOrders(10);
@@ -222,7 +223,7 @@ export default function ProfitCalculatorPage() {
       setAds(0);
       setOther(0);
       setOpening(db.suppliers[db.selected]?.opening || 0);
-      setCreditPct(100);
+      setCreditPct(0);
       setBatchNote("");
       setSelectedProductId("");
     }

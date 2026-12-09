@@ -9,6 +9,9 @@ import {
   isOrderCancelled,
   isOrderRTO,
   isOrderDelivered,
+  isPLOverheadExpense,
+  isCashFlowOnlyExpense,
+  normalizeCourierName,
   extractISTDateStr,
   parseOrderTimestampMs,
 } from "@/lib/erpStore";
@@ -153,7 +156,7 @@ export async function GET(req: NextRequest) {
       const p = monthlyMap.get(period)!;
       if (exp.category === "Meta Ads") {
         p.adSpend += Number(exp.amount) || 0;
-      } else {
+      } else if (isPLOverheadExpense(exp.category)) {
         p.other += Number(exp.amount) || 0;
       }
     }
@@ -216,7 +219,7 @@ export async function GET(req: NextRequest) {
         const itemRev = (Number(it.unit_price) || 0) * qty;
 
         if (!productStats.has(key)) {
-          const skuCode = `TJ-${key.substring(0, 4).toUpperCase()}-01`;
+          const skuCode = `VL-${key.substring(0, 4).toUpperCase()}-01`;
           productStats.set(key, {
             name: pName,
             sku: skuCode,
@@ -286,7 +289,7 @@ export async function GET(req: NextRequest) {
       reasonsMap[r] = (reasonsMap[r] || 0) + 1;
     }
 
-    let topReason = "Customer Refused at Doorstep";
+    let topReason = rtoOrders.length > 0 ? "Customer Refused at Doorstep" : "No RTO yet";
     let topReasonCount = 0;
     for (const [r, cnt] of Object.entries(reasonsMap)) {
       if (cnt > topReasonCount) {
@@ -294,21 +297,24 @@ export async function GET(req: NextRequest) {
         topReasonCount = cnt;
       }
     }
-    const reasonPercent = rtoOrders.length > 0 ? Math.round((topReasonCount / rtoOrders.length) * 100) : 50;
+    const reasonPercent = rtoOrders.length > 0 ? Math.round((topReasonCount / rtoOrders.length) * 100) : 0;
 
-    // Best delivering partner (among orders with a courier assigned)
-    const courierDelivered: Record<string, { total: number; delivered: number }> = {};
+    // Best delivering partner (normalized courier partner names)
+    const courierDelivered: Record<string, { total: number; delivered: number; rto: number }> = {};
     for (const ord of orders) {
-      if (!ord.courier_partner || !ord.courier_partner.trim()) continue;
-      const c = ord.courier_partner.trim();
-      if (!courierDelivered[c]) courierDelivered[c] = { total: 0, delivered: 0 };
+      const c = normalizeCourierName(ord.courier_partner);
+      if (!c) continue;
+      if (!courierDelivered[c]) courierDelivered[c] = { total: 0, delivered: 0, rto: 0 };
       courierDelivered[c].total += 1;
       if (ord.delivery_status === "Delivered") {
         courierDelivered[c].delivered += 1;
       }
+      if (isOrderRTO(ord)) {
+        courierDelivered[c].rto += 1;
+      }
     }
 
-    let bestCourier = "Unassigned";
+    let bestCourier = "No dispatches yet";
     let bestCourierRate = 0;
     for (const [c, data] of Object.entries(courierDelivered)) {
       const rate = data.total > 0 ? (data.delivered / data.total) * 100 : 0;
@@ -318,23 +324,26 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // Recovery rate from Supplier Credit data
+    // Recovery / restock rate from actual RTO orders & supplier credits
     const totalCreditsAdded = suppliers.reduce((sum, s) => sum + Number(s.total_credits_added || 0), 0);
     const totalRTOProductValue = rtoOrders.reduce((sum, o) => sum + Number(o.product_cost || 0), 0);
-    const recoveryRate = totalRTOProductValue > 0 ? Math.min(100, Math.round((totalCreditsAdded / totalRTOProductValue) * 100)) : 0;
+    const restockedRtoCount = rtoOrders.filter(
+      (o) => o.rto_status === "Inventory Restocked" || o.rto_status === "Supplier Credited" || o.delivery_status === "RTO Delivered"
+    ).length;
+    const recoveryRate =
+      rtoOrders.length === 0
+        ? 0
+        : totalCreditsAdded > 0 && totalRTOProductValue > 0
+        ? Math.min(100, Math.round((totalCreditsAdded / totalRTOProductValue) * 100))
+        : Math.round((restockedRtoCount / rtoOrders.length) * 100);
 
     const courierBreakdown = Object.entries(courierDelivered).map(([courier, data]) => {
-      const rtoCount = orders.filter(
-        (o) =>
-          (o.courier_partner || "").trim() === courier &&
-          isOrderRTO(o)
-      ).length;
       const rate = data.total > 0 ? ((data.delivered / data.total) * 100).toFixed(1) + "%" : "0.0%";
       return {
         courier,
         total: data.total,
         delivered: data.delivered,
-        rto: rtoCount,
+        rto: data.rto,
         rate,
       };
     });
@@ -360,35 +369,42 @@ export async function GET(req: NextRequest) {
     // RTO reverse freight charges
     const totalRTOCharges = orders.reduce((sum, o) => sum + (Number(o.rto_shipping_charge) || 0), 0);
 
-    // Expenses
+    // Expenses (only genuine operating overhead enters P&L; transfers/inventory/shipping expenses stay Cash Flow only)
     const metaExpenses = expenses.filter((e) => e.category === "Meta Ads");
-    const otherExpenses = expenses.filter((e) => e.category !== "Meta Ads");
+    const otherExpenses = expenses.filter((e) => isPLOverheadExpense(e.category));
+    const cashOnlyExpenses = expenses.filter((e) => isCashFlowOnlyExpense(e.category));
     const totalAdSpend = metaExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
     const totalOtherExpenses = otherExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const totalCashOnlyExpenses = cashOnlyExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 
     // Net Profit = Delivered Revenue - Delivered COGS - ALL Shipping - RTO Charges - Ads - Overheads
     const totalNetProfit = totalRevenue - totalDeliveredCOGS - totalShipping - totalRTOCharges - totalAdSpend - totalOtherExpenses;
     const avgMargin = totalRevenue > 0 ? ((totalNetProfit / totalRevenue) * 100).toFixed(1) + "%" : "0.0%";
 
     // ROAS & CPA
-    const overallROAS = totalAdSpend > 0 ? (totalRevenue / totalAdSpend).toFixed(2) + "x" : (totalRevenue > 0 ? "Organic" : "0.00x");
+    const overallROAS = totalAdSpend > 0 ? (totalRevenue / totalAdSpend).toFixed(2) + "x" : "No spend data";
     const avgCPA = orders.length > 0 && totalAdSpend > 0 ? Math.round(totalAdSpend / orders.length) : 0;
 
     // =========================================================
     // 5. CASH FLOW CALCULATION (Bank Movement Framework)
-    //
-    // Cash Inflow = Actual money received (Prepaid settled + COD remitted)
-    // Cash Outflow = Total product invoice + ALL shipping + RTO charges + Ads + Overheads
-    // Net Cash Flow = Cash Inflow - Cash Outflow
     // =========================================================
-    
-    // Cash Inflow: Only money actually received
-    const prepaidSettled = deliveredOrders
-      .filter((o) => !isCodPaymentMethod(o.payment_method) && (o.payment_status === "Completed" || o.payment_status === "Settled" || o.payment_status === "paid"))
-      .reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+    const nonCancelledOrders = orders.filter((o) => !isOrderCancelled(o));
+    const prepaidSettled =
+      nonCancelledOrders
+        .filter((o) => !isCodPaymentMethod(o.payment_method) && (o.payment_status === "Completed" || o.payment_status === "Settled" || o.payment_status === "paid"))
+        .reduce((s, o) => s + (Number(o.total_amount) || 0), 0) +
+      nonCancelledOrders
+        .filter((o) => isCodPaymentMethod(o.payment_method) && Number(o.advance_paid) > 0)
+        .reduce((s, o) => s + (Number(o.advance_paid) || 0), 0);
     const codRemitted = deliveredOrders
       .filter((o) => isCodPaymentMethod(o.payment_method) && (o.remittance_status === "Remitted" || o.remittance_status === "Settled"))
-      .reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+      .reduce((s, o) => {
+        const due =
+          Number(o.balance_due) > 0
+            ? Number(o.balance_due)
+            : Math.max(0, (Number(o.total_amount) || 0) - (Number(o.advance_paid) || 0));
+        return s + due;
+      }, 0);
     const codPendingRemittance = deliveredOrders
       .filter((o) => isCodPaymentMethod(o.payment_method) && (o.remittance_status === "Pending" || !o.remittance_status))
       .reduce((s, o) => {
@@ -400,12 +416,11 @@ export async function GET(req: NextRequest) {
       }, 0);
     const totalCashInflow = prepaidSettled + codRemitted;
 
-    // Cash Outflow: ALL money paid out
-    // Product invoice = confirmed/dispatched orders paid to supplier upfront
+    // Cash Outflow: ALL money paid out (includes inventory payments, transfers & withdrawals)
     const totalProductInvoice = dispatchedOrders.reduce((s, o) => s + (Number(o.product_cost) || 0), 0);
     const totalShippingPaid = totalShipping;
     const totalRTOChargesPaid = totalRTOCharges;
-    const totalCashOutflow = totalProductInvoice + totalShippingPaid + totalRTOChargesPaid + totalAdSpend + totalOtherExpenses;
+    const totalCashOutflow = totalProductInvoice + totalShippingPaid + totalRTOChargesPaid + totalAdSpend + totalOtherExpenses + totalCashOnlyExpenses;
 
     const netCashFlow = totalCashInflow - totalCashOutflow;
 
@@ -460,14 +475,22 @@ export async function GET(req: NextRequest) {
 
       const margin = sellingPrice > 0 ? ((netProfit / sellingPrice) * 100).toFixed(1) + "%" : "0.0%";
 
+      const itemCount = Array.isArray(ord.items) && ord.items.length > 0
+        ? ord.items.reduce((s: number, it: any) => s + (Number(it?.quantity) || 1), 0)
+        : 1;
+      const firstProd = ord.items?.[0]?.product_name || "Store Item";
+      const productLabel = Array.isArray(ord.items) && ord.items.length > 1
+        ? `${firstProd} (+${ord.items.length - 1} more)`
+        : firstProd;
+
       return {
         id: ord.id,
         orderId: ord.shopify_order_id || ord.id,
         date: extractISTDateStr(ord.created_at) || "-",
         customer: ord.customer_name,
         customerPhone: ord.customer_phone || "-",
-        product: ord.items?.[0]?.product_name || "Store Item",
-        quantity: ord.items?.[0]?.quantity || 1,
+        product: productLabel,
+        quantity: itemCount,
         paymentMethod: ord.payment_method || "COD",
         sellingPrice,
         cogs,
@@ -509,7 +532,7 @@ export async function GET(req: NextRequest) {
       .sort((a, b) => b.localeCompare(a))
       .map((dateStr) => {
         const spend = adMap.get(dateStr)?.spend || 0;
-        const campaign = adMap.get(dateStr)?.notes || "Advantage+ Shopping";
+        const campaign = adMap.get(dateStr)?.notes || "No campaign logged";
 
         const dateOrders = orders.filter((o) => extractISTDateStr(o.created_at) === dateStr);
         const ordersCount = dateOrders.length;
@@ -518,7 +541,7 @@ export async function GET(req: NextRequest) {
         const grossRev = dateOrders.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
         const deliveredRev = dateDelivered.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
 
-        const roas = spend > 0 ? (deliveredRev / spend).toFixed(2) + "x" : grossRev > 0 ? "Organic" : "0.00x";
+        const roas = spend > 0 ? (deliveredRev / spend).toFixed(2) + "x" : "No spend data";
         const cpa = ordersCount > 0 && spend > 0 ? Math.round(spend / ordersCount) : 0;
         const orderNetProfits = dateOrders.reduce((sum, o) => sum + (Number(o.net_profit) || 0), 0);
 
@@ -568,9 +591,9 @@ export async function GET(req: NextRequest) {
     };
 
     const rtoDiagnostics = {
-      topReason: rtoOrders.length > 0 ? topReason : "No RTO orders yet",
+      topReason: rtoOrders.length > 0 ? topReason : "No RTO yet",
       topReasonPercent: rtoOrders.length > 0 ? `${reasonPercent}%` : "0%",
-      bestCourier: bestCourier !== "Unassigned" ? `${bestCourier}` : "Unassigned",
+      bestCourier: bestCourier !== "No dispatches yet" ? `${bestCourier}` : "No dispatches yet",
       bestCourierRate: `${bestCourierRate.toFixed(1)}%`,
       recoveryRate: `${recoveryRate}%`,
       courierBreakdown,

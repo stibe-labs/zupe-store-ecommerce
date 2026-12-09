@@ -203,7 +203,7 @@ export default function AdminExpensesPage() {
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                Record and audit Meta Ads, courier fees, subscriptions, and overhead costs with live P&L impact.
+                Track Meta Ads, overhead, transfers, and cash movements. Wallet transfers, owner withdrawals &amp; inventory payments count in Cash Flow only (never double-counted in P&amp;L).
               </p>
             </div>
 
@@ -236,15 +236,22 @@ export default function AdminExpensesPage() {
           </div>
 
           {/* Category Metric Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {[
-              { cat: "Meta Ads", color: "text-purple-600", bg: "bg-purple-50" },
-              { cat: "Shiprocket/shipping", color: "text-[#002D62]", bg: "bg-orange-50" },
-              { cat: "Product cost", color: "text-emerald-600", bg: "bg-emerald-50" },
-              { cat: "RTO charges", color: "text-rose-600", bg: "bg-rose-50" },
-              { cat: "Software/subscriptions", color: "text-amber-600", bg: "bg-amber-50" },
-              { cat: "Other", color: "text-slate-600", bg: "bg-slate-100" },
-            ].map((item) => (
+              { cat: "Meta Ads", color: "text-purple-600", badge: "P&L Ad Spend" },
+              { cat: "Software/subscriptions", color: "text-amber-600", badge: "P&L Overhead" },
+              { cat: "Other", color: "text-slate-700", badge: "P&L Overhead" },
+              { cat: "Inventory / Supplier payment", color: "text-emerald-600", badge: "Cash Flow Only" },
+              { cat: "Transfer (wallet / ad-account top-up)", color: "text-sky-600", badge: "Transfer Only" },
+              { cat: "Owner withdrawal", color: "text-rose-600", badge: "Cash Flow Only" },
+              { cat: "Shiprocket/shipping", color: "text-[#002D62]", badge: "Cash Flow Only" },
+              { cat: "RTO charges", color: "text-rose-600", badge: "Cash Flow Only" },
+            ].map((item) => {
+              const totalAmt =
+                item.cat === "Inventory / Supplier payment"
+                  ? (categoryTotals["Inventory / Supplier payment"] || 0) + (categoryTotals["Product cost"] || 0)
+                  : (categoryTotals[item.cat] || 0);
+              return (
               <div
                 key={item.cat}
                 onClick={() => setCategoryFilter(categoryFilter === item.cat ? "all" : item.cat)}
@@ -254,17 +261,23 @@ export default function AdminExpensesPage() {
                     : "border-slate-200/90 bg-white hover:border-slate-300 shadow-sm"
                 }`}
               >
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block truncate">
-                  {item.cat}
-                </span>
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block truncate">
+                    {item.cat}
+                  </span>
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">
+                    {item.badge}
+                  </span>
+                </div>
                 <p className={`text-lg sm:text-xl font-bold mt-1 ${item.color}`}>
-                  ₹{(categoryTotals[item.cat] || 0).toLocaleString("en-IN")}
+                  ₹{totalAmt.toLocaleString("en-IN")}
                 </p>
                 <span className="text-[10px] text-slate-400 mt-1 block">
                   {categoryFilter === item.cat ? "Active Filter (click to reset)" : "Click to filter"}
                 </span>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Search Filter Bar */}
@@ -408,12 +421,14 @@ export default function AdminExpensesPage() {
                   onChange={(e) => setCategory(e.target.value as any)}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
                 >
-                  <option value="Meta Ads">Meta Ads</option>
-                  <option value="Shiprocket/shipping">Shiprocket/shipping</option>
-                  <option value="Product cost">Product cost</option>
-                  <option value="RTO charges">RTO charges</option>
-                  <option value="Software/subscriptions">Software/subscriptions</option>
-                  <option value="Other">Other expenses</option>
+                  <option value="Meta Ads">Meta Ads (P&amp;L Ad Spend)</option>
+                  <option value="Software/subscriptions">Software/subscriptions (P&amp;L Overhead)</option>
+                  <option value="Other">Other operating expenses (P&amp;L Overhead)</option>
+                  <option value="Transfer (wallet / ad-account top-up)">Transfer (wallet / ad-account top-up — Cash Flow Only)</option>
+                  <option value="Inventory / Supplier payment">Inventory / Supplier payment (Cash Flow Only)</option>
+                  <option value="Owner withdrawal">Owner withdrawal (Cash Flow Only)</option>
+                  <option value="Shiprocket/shipping">Shiprocket wallet recharge / shipping (Cash Flow Only)</option>
+                  <option value="RTO charges">RTO charges (Cash Flow Only)</option>
                 </select>
               </div>
 

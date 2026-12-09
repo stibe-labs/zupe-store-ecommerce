@@ -351,7 +351,11 @@ export default function AdminDashboardPage() {
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>
                   RTO Balance (
-                  <AnimatedCounter isCurrency value={kpis.totalRTOBalance} prefix="₹" />
+                  {loading ? (
+                    <span className="inline-block w-10 h-3 bg-slate-200 rounded animate-pulse align-middle" />
+                  ) : (
+                    <AnimatedCounter isCurrency value={kpis.totalRTOBalance} prefix="₹" />
+                  )}
                   )
                 </span>
               </Link>
@@ -442,6 +446,17 @@ export default function AdminDashboardPage() {
           )}
 
           {/* Order Funnel KPI Cards (Module 1) */}
+          {loading ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div key={idx} className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm space-y-2.5 animate-pulse">
+                  <div className="h-3 w-20 bg-slate-200 rounded" />
+                  <div className="h-7 w-14 bg-slate-200 rounded" />
+                  <div className="h-3 w-24 bg-slate-100 rounded" />
+                </div>
+              ))}
+            </div>
+          ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
             <div className="bg-white rounded-2xl p-4 border border-neutral-200/90 shadow-sm hover:border-[#10B981]/60 transition-all">
               <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -528,10 +543,22 @@ export default function AdminDashboardPage() {
               </span>
             </div>
           </div>
+          )}
 
           {/* Financial Intelligence: 2x2 KPI Cards (Left) + Compact Animated Bar Graph (Right) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
             {/* LEFT SIDE: 2x2 Primary Financial KPI Cards (col-span-5) */}
+            {loading ? (
+              <div className="lg:col-span-5 grid grid-cols-2 gap-2.5 sm:gap-4">
+                {Array.from({ length: 4 }).map((_, idx) => (
+                  <div key={idx} className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-3 animate-pulse">
+                    <div className="h-3 w-28 bg-slate-200 rounded" />
+                    <div className="h-7 w-24 bg-slate-200 rounded" />
+                    <div className="h-3 w-32 bg-slate-100 rounded" />
+                  </div>
+                ))}
+              </div>
+            ) : (
             <div className="lg:col-span-5 grid grid-cols-2 gap-2.5 sm:gap-4">
               {/* Card 1: Total Sales Revenue */}
               <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm hover:border-orange-300 transition-all flex flex-col justify-between">
@@ -622,6 +649,7 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
             </div>
+            )}
 
             {/* RIGHT SIDE: Compact Animated Bar Graph (col-span-7) */}
             <div className="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between space-y-3">

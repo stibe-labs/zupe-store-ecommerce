@@ -1010,55 +1010,15 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
   let rtoCreditTriggered = false;
   let rtoCreditAmount = 0;
 
-  // Handle RTO Delivered & Supplier Credit Trigger
+  // Self-stocked store: on RTO Delivered, inventory is restocked inside updateERPOrder (no external supplier credit)
   if (mapped.isRTO) {
-    updates.rto_status = "Returned to Supplier";
-
-    // Check if supplier credit was ALREADY issued for this order (prevent duplicate credit)
-    const alreadyCredited =
-      targetOrder.rto_status === "Supplier Credited" ||
-      targetOrder.rto_status?.includes("Credited");
-
-    if (!alreadyCredited) {
-      // Amount to credit back is the unit Product Cost (COGS)
-      const creditAmount =
-        targetOrder.product_cost && targetOrder.product_cost > 0
-          ? targetOrder.product_cost
-          : Math.round(targetOrder.total_amount * 0.42);
-
-      const supplierId = targetOrder.supplier_id || "sup-a";
-      const productName =
-        targetOrder.items?.[0]?.product_name || "Returned Dropship Product";
-
-      try {
-        await addRTOCredit({
-          supplier_id: supplierId,
-          order_id: targetOrder.shopify_order_id || targetOrder.id,
-          product_name: productName,
-          amount: creditAmount,
-          date: new Date().toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-          }),
-          status: "Credited",
-          notes: `Shiprocket Webhook confirmed package return to supplier. Credited ₹${creditAmount} to supplier balance.`,
-        });
-
-        rtoCreditTriggered = true;
-        rtoCreditAmount = creditAmount;
-        updates.rto_status = "Supplier Credited";
-
-        // Recalculate net profit on RTO:
-        // Net profit = 0 (revenue lost) - forward freight - RTO charge - ad spend + supplier credit
-        const shipCost = Number(targetOrder.shipping_cost) || 0;
-        const rtoCharge = Number(targetOrder.rto_shipping_charge) || 0;
-        const adSpend = targetOrder.ad_spend_attributed || 0;
-        updates.net_profit = 0 - shipCost - rtoCharge - adSpend + creditAmount;
-      } catch (creditErr) {
-        console.warn("Failed to automatically add RTO credit:", creditErr);
-      }
+    if (!targetOrder.rto_status || targetOrder.rto_status === "None" || targetOrder.rto_status === "-") {
+      updates.rto_status = "Inventory Restocked";
     }
+    const shipCost = Number(targetOrder.shipping_cost) || 0;
+    const rtoCharge = Number(targetOrder.rto_shipping_charge) || 0;
+    const adSpend = Number(targetOrder.ad_spend_attributed) || 0;
+    updates.net_profit = 0 - shipCost - rtoCharge - adSpend;
   }
 
   // Persist order updates
