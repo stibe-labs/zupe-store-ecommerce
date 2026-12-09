@@ -7,6 +7,26 @@ export const COURIER_PARTNERS = [
   "Other",
 ] as const;
 
+/**
+ * Groups courier service variants (e.g. "Delhivery Surface", "Delhivery Air",
+ * "Shadowfax Surface") under one canonical courier partner name for reports.
+ */
+export function normalizeCourierPartner(courier?: string, awb?: string): string {
+  if (isIndiaPostShipment(courier, awb)) return "India Post";
+  const c = (courier || "").trim();
+  if (!c) return "Unassigned";
+  const lower = c.toLowerCase();
+  if (lower.includes("delhivery")) return "Delhivery";
+  if (lower.includes("shadowfax")) return "Shadowfax";
+  if (lower.includes("xpressbees")) return "Xpressbees";
+  if (lower.includes("bluedart") || lower.includes("blue dart")) return "Bluedart";
+  if (lower.includes("dtdc")) return "DTDC";
+  if (lower.includes("ekart")) return "Ekart";
+  if (lower.includes("ecom express")) return "Ecom Express";
+  if (lower.includes("amazon")) return "Amazon Shipping";
+  return c;
+}
+
 const STANDARD_COURIER_KEYWORDS = [
   "delhivery",
   "bluedart",

@@ -43,7 +43,9 @@ export default function AdminSidebar({
   const [ordersCount, setOrdersCount] = useState<number>(0);
   const [ndrCount, setNdrCount] = useState<number>(0);
   const [totalOrders, setTotalOrders] = useState<number>(0);
-  const [profitMargin, setProfitMargin] = useState<number>(28.4);
+  const [deliveredOrdersCount, setDeliveredOrdersCount] = useState<number>(0);
+  const [profitMargin, setProfitMargin] = useState<number>(0);
+  const [metricsLoading, setMetricsLoading] = useState<boolean>(true);
 
   useEffect(() => {
     const fetchSidebarBadges = async () => {
@@ -54,12 +56,15 @@ export default function AdminSidebar({
           setOrdersCount(data.kpis.totalOrders || 0);
           setNdrCount(data.kpis.ndrOrders || 0);
           setTotalOrders(data.kpis.totalOrders || 0);
+          setDeliveredOrdersCount(data.kpis.deliveredOrders || 0);
           if (data.kpis.profitMargin !== undefined) {
             setProfitMargin(data.kpis.profitMargin);
           }
         }
       } catch (err) {
         console.warn("Failed to fetch sidebar metrics:", err);
+      } finally {
+        setMetricsLoading(false);
       }
     };
 
@@ -252,11 +257,17 @@ export default function AdminSidebar({
               </p>
               <div className="flex items-center gap-2 mt-0.5">
                 <span className="text-base font-bold text-white">
-                  {totalOrders.toLocaleString()}
+                  {metricsLoading ? "..." : totalOrders.toLocaleString()}
                 </span>
-                <span className="text-xs text-emerald-400 font-medium flex items-center">
-                  <TrendingUp className="w-3 h-3 mr-0.5" /> {profitMargin}% margin
-                </span>
+                {!metricsLoading && deliveredOrdersCount > 0 && (
+                  <span
+                    className={`text-xs font-medium flex items-center ${
+                      profitMargin >= 0 ? "text-emerald-400" : "text-rose-400"
+                    }`}
+                  >
+                    <TrendingUp className="w-3 h-3 mr-0.5" /> {profitMargin}% delivered margin
+                  </span>
+                )}
               </div>
             </div>
             {/* Mini Sparkline Bar Chart Icon */}

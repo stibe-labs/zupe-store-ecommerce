@@ -60,6 +60,12 @@ export default function AdminSuppliersPage() {
   const [newEmail, setNewEmail] = useState("");
   const [newAddress, setNewAddress] = useState("");
   const [newInitialBalance, setNewInitialBalance] = useState("0");
+  const [newCodCollector, setNewCodCollector] = useState<"shiprocket" | "supplier_courier" | "direct_upi">("shiprocket");
+  const [newPayoutModel, setNewPayoutModel] = useState<"full_cod" | "cod_minus_quote" | "nothing">("full_cod");
+  const [newCodAdvance, setNewCodAdvance] = useState("0");
+  const [newCodAdvanceRefundable, setNewCodAdvanceRefundable] = useState(false);
+  const [newPayoutDays, setNewPayoutDays] = useState("7");
+  const [newRtoPolicy, setNewRtoPolicy] = useState<"credit_balance" | "refund_to_bank" | "swap_next_order" | "none">("credit_balance");
   const [formSubmitting, setFormSubmitting] = useState(false);
 
   // Form states for Edit Supplier
@@ -67,6 +73,12 @@ export default function AdminSuppliersPage() {
   const [editPhone, setEditPhone] = useState("");
   const [editEmail, setEditEmail] = useState("");
   const [editAddress, setEditAddress] = useState("");
+  const [editCodCollector, setEditCodCollector] = useState<"shiprocket" | "supplier_courier" | "direct_upi">("shiprocket");
+  const [editPayoutModel, setEditPayoutModel] = useState<"full_cod" | "cod_minus_quote" | "nothing">("full_cod");
+  const [editCodAdvance, setEditCodAdvance] = useState("0");
+  const [editCodAdvanceRefundable, setEditCodAdvanceRefundable] = useState(false);
+  const [editPayoutDays, setEditPayoutDays] = useState("7");
+  const [editRtoPolicy, setEditRtoPolicy] = useState<"credit_balance" | "refund_to_bank" | "swap_next_order" | "none">("credit_balance");
 
   const fetchSuppliers = async (isManual = false) => {
     if (isManual) setRefreshing(true);
@@ -138,6 +150,12 @@ export default function AdminSuppliersPage() {
           email: newEmail.trim(),
           address: newAddress.trim(),
           initial_rto_balance: Number(newInitialBalance) || 0,
+          cod_collector: newCodCollector,
+          payout_model: newPayoutModel,
+          cod_advance_amount: Number(newCodAdvance) || 0,
+          cod_advance_refundable: newCodAdvanceRefundable,
+          payout_days: Number(newPayoutDays) || 7,
+          rto_policy: newRtoPolicy,
         }),
       });
       const data = await res.json();
@@ -150,6 +168,12 @@ export default function AdminSuppliersPage() {
         setNewEmail("");
         setNewAddress("");
         setNewInitialBalance("0");
+        setNewCodCollector("shiprocket");
+        setNewPayoutModel("full_cod");
+        setNewCodAdvance("0");
+        setNewCodAdvanceRefundable(false);
+        setNewPayoutDays("7");
+        setNewRtoPolicy("credit_balance");
         fetchSuppliers();
       }
     } catch (err) {
@@ -165,6 +189,12 @@ export default function AdminSuppliersPage() {
     setEditPhone(sup.phone || "");
     setEditEmail(sup.email || "");
     setEditAddress(sup.address || "");
+    setEditCodCollector(sup.cod_collector || "shiprocket");
+    setEditPayoutModel(sup.payout_model || "full_cod");
+    setEditCodAdvance(String(Number(sup.cod_advance_amount) || 0));
+    setEditCodAdvanceRefundable(Boolean(sup.cod_advance_refundable));
+    setEditPayoutDays(String(Number(sup.payout_days) || 7));
+    setEditRtoPolicy(sup.rto_policy || "credit_balance");
     setShowEditModal(true);
   };
 
@@ -183,6 +213,12 @@ export default function AdminSuppliersPage() {
           phone: editPhone.trim(),
           email: editEmail.trim(),
           address: editAddress.trim(),
+          cod_collector: editCodCollector,
+          payout_model: editPayoutModel,
+          cod_advance_amount: Number(editCodAdvance) || 0,
+          cod_advance_refundable: editCodAdvanceRefundable,
+          payout_days: Number(editPayoutDays) || 7,
+          rto_policy: editRtoPolicy,
         }),
       });
       const data = await res.json();
@@ -719,6 +755,83 @@ export default function AdminSuppliersPage() {
                 />
               </div>
 
+              {/* Supplier Payout Profile */}
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                  Supplier Payout & RTO Profile
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Who collects COD</label>
+                    <select
+                      value={newCodCollector}
+                      onChange={(e) => setNewCodCollector(e.target.value as any)}
+                      className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs"
+                    >
+                      <option value="shiprocket">Shiprocket</option>
+                      <option value="supplier_courier">Supplier&apos;s courier</option>
+                      <option value="direct_upi">Customer pays me directly</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">What we receive back</label>
+                    <select
+                      value={newPayoutModel}
+                      onChange={(e) => setNewPayoutModel(e.target.value as any)}
+                      className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs"
+                    >
+                      <option value="full_cod">Full COD amount</option>
+                      <option value="cod_minus_quote">COD amount − supplier quote</option>
+                      <option value="nothing">Nothing (prepaid upfront)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">COD advance paid (₹)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={newCodAdvance}
+                      onChange={(e) => setNewCodAdvance(e.target.value)}
+                      className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Payout days after delivery</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={newPayoutDays}
+                      onChange={(e) => setNewPayoutDays(e.target.value)}
+                      className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">On RTO</label>
+                    <select
+                      value={newRtoPolicy}
+                      onChange={(e) => setNewRtoPolicy(e.target.value as any)}
+                      className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs"
+                    >
+                      <option value="credit_balance">Credit balance</option>
+                      <option value="refund_to_bank">Refund to bank</option>
+                      <option value="swap_next_order">Product swapped into next order</option>
+                      <option value="none">Nothing (no RTO credit)</option>
+                    </select>
+                  </div>
+                  <div className="flex items-end pb-1.5">
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={newCodAdvanceRefundable}
+                        onChange={(e) => setNewCodAdvanceRefundable(e.target.checked)}
+                        className="rounded border-slate-300 text-[#FF7A00] focus:ring-[#FF7A00]"
+                      />
+                      <span>Advance refundable on RTO</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
               <div className="pt-2 flex justify-end gap-2.5 border-t border-slate-100">
                 <button
                   type="button"
@@ -808,6 +921,83 @@ export default function AdminSuppliersPage() {
                   onChange={(e) => setEditAddress(e.target.value)}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
                 />
+              </div>
+
+              {/* Supplier Payout Profile */}
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                  Supplier Payout & RTO Profile
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Who collects COD</label>
+                    <select
+                      value={editCodCollector}
+                      onChange={(e) => setEditCodCollector(e.target.value as any)}
+                      className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs"
+                    >
+                      <option value="shiprocket">Shiprocket</option>
+                      <option value="supplier_courier">Supplier&apos;s courier</option>
+                      <option value="direct_upi">Customer pays me directly</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">What we receive back</label>
+                    <select
+                      value={editPayoutModel}
+                      onChange={(e) => setEditPayoutModel(e.target.value as any)}
+                      className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs"
+                    >
+                      <option value="full_cod">Full COD amount</option>
+                      <option value="cod_minus_quote">COD amount − supplier quote</option>
+                      <option value="nothing">Nothing (prepaid upfront)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">COD advance paid (₹)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={editCodAdvance}
+                      onChange={(e) => setEditCodAdvance(e.target.value)}
+                      className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Payout days after delivery</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={editPayoutDays}
+                      onChange={(e) => setEditPayoutDays(e.target.value)}
+                      className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">On RTO</label>
+                    <select
+                      value={editRtoPolicy}
+                      onChange={(e) => setEditRtoPolicy(e.target.value as any)}
+                      className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs"
+                    >
+                      <option value="credit_balance">Credit balance</option>
+                      <option value="refund_to_bank">Refund to bank</option>
+                      <option value="swap_next_order">Product swapped into next order</option>
+                      <option value="none">Nothing (no RTO credit)</option>
+                    </select>
+                  </div>
+                  <div className="flex items-end pb-1.5">
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={editCodAdvanceRefundable}
+                        onChange={(e) => setEditCodAdvanceRefundable(e.target.checked)}
+                        className="rounded border-slate-300 text-[#FF7A00] focus:ring-[#FF7A00]"
+                      />
+                      <span>Advance refundable on RTO</span>
+                    </label>
+                  </div>
+                </div>
               </div>
 
               <div className="pt-2 flex justify-end gap-2.5 border-t border-slate-100">

@@ -77,8 +77,9 @@ export default function ProfitCalculatorPage() {
   const [creditPct, setCreditPct] = useState<number>(100);
   const [batchNote, setBatchNote] = useState<string>("");
 
-  // Store Products Catalog for Quick Fill
+  // Store Products Catalog & Live Suppliers (RTO Credit read from RTO Refund Balance)
   const [storeProducts, setStoreProducts] = useState<any[]>([]);
+  const [liveSuppliers, setLiveSuppliers] = useState<any[]>([]);
   const [selectedProductId, setSelectedProductId] = useState<string>("");
 
   // Modals & Feedback
@@ -97,70 +98,76 @@ export default function ProfitCalculatorPage() {
     selected: "Default Supplier",
   });
 
-  // Load from localStorage & fetch live suppliers/products on mount
+  // Load server-persisted batches & live RTO Refund Balance from ERP on mount
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("zupeSupplierLedgerV2");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.suppliers && Object.keys(parsed.suppliers).length > 0) {
-          setDb(parsed);
-          const sel = parsed.selected || Object.keys(parsed.suppliers)[0];
-          setOpening(parsed.suppliers[sel]?.opening || 0);
-        }
+    Promise.all([
+      fetch("/api/admin/calculator").then((r) => r.json()).catch(() => null),
+      fetch("/api/admin/suppliers").then((r) => r.json()).catch(() => null),
+      fetch("/api/products").then((r) => r.json()).catch(() => null),
+    ]).then(([calcData, supData, prodData]) => {
+      if (prodData?.products && Array.isArray(prodData.products)) {
+        setStoreProducts(prodData.products);
       }
-    } catch (e) {
-      console.warn("Could not read local supplier ledger:", e);
-    }
 
-    // Fetch live suppliers from Zupe Store ERP
-    fetch("/api/admin/suppliers")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && Array.isArray(data.suppliers) && data.suppliers.length > 0) {
-          setDb((prev) => {
-            const nextSuppliers = { ...prev.suppliers };
-            data.suppliers.forEach((s: any) => {
-              if (!nextSuppliers[s.name]) {
-                nextSuppliers[s.name] = {
-                  opening: Number(s.available_rto_balance) || 0,
-                  batches: [],
-                };
-              }
-            });
-            return { ...prev, suppliers: nextSuppliers };
-          });
-        }
-      })
-      .catch(() => {});
+      const savedSuppliers: Record<string, SupplierRecord> =
+        calcData?.success && calcData?.data?.suppliers ? calcData.data.suppliers : {};
+      const nextSuppliers: Record<string, SupplierRecord> = { ...savedSuppliers };
 
-    // Fetch store products for quick auto-fill
-    fetch("/api/products")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.products && Array.isArray(data.products)) {
-          setStoreProducts(data.products);
-        }
-      })
-      .catch(() => {});
+      if (supData?.success && Array.isArray(supData.suppliers) && supData.suppliers.length > 0) {
+        setLiveSuppliers(supData.suppliers);
+        supData.suppliers.forEach((s: any) => {
+          const existingBatches = nextSuppliers[s.name]?.batches || [];
+          // Always sync opening balance from authoritative RTO Refund Balance
+          nextSuppliers[s.name] = {
+            name: s.name,
+            opening: Number(s.available_rto_balance) || 0,
+            batches: existingBatches,
+          };
+        });
+      }
+
+      const keys = Object.keys(nextSuppliers);
+      const selectedName =
+        (calcData?.data?.selected && nextSuppliers[calcData.data.selected]
+          ? calcData.data.selected
+          : keys[0]) || "Default Supplier";
+
+      if (keys.length === 0) {
+        nextSuppliers["Default Supplier"] = { opening: 0, batches: [] };
+      }
+
+      setDb({ suppliers: nextSuppliers, selected: selectedName });
+      setOpening(nextSuppliers[selectedName]?.opening || 0);
+
+      const matchedLive = (supData?.suppliers || []).find((s: any) => s.name === selectedName);
+      if (matchedLive?.rto_policy === "none") {
+        setCreditPct(0);
+      } else {
+        setCreditPct(100);
+      }
+    });
   }, []);
 
-  // Save to localStorage whenever db changes
+  // Persist batches to server D1 (not browser-only localStorage)
   const persistDB = (newDb: StoredDB) => {
     setDb(newDb);
-    try {
-      localStorage.setItem("zupeSupplierLedgerV2", JSON.stringify(newDb));
-    } catch (e) {
-      console.warn("Could not persist supplier ledger:", e);
-    }
+    fetch("/api/admin/calculator", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newDb),
+    }).catch((e) => console.warn("Could not persist calculator batches:", e));
   };
 
   // Change selected supplier
   const handleSelectSupplier = (name: string) => {
     const updated: StoredDB = { ...db, selected: name };
-    const supp = updated.suppliers[name] || { opening: 0, batches: [] };
+    const matchedLive = liveSuppliers.find((s: any) => s.name === name);
+    const liveOpening = matchedLive
+      ? Number(matchedLive.available_rto_balance) || 0
+      : updated.suppliers[name]?.opening || 0;
     persistDB(updated);
-    setOpening(supp.opening || 0);
+    setOpening(liveOpening);
+    setCreditPct(matchedLive?.rto_policy === "none" ? 0 : 100);
   };
 
   // Quick Preset Scenarios
@@ -439,7 +446,7 @@ export default function ProfitCalculatorPage() {
 
   // Clear Saved History
   const handleClearHistory = () => {
-    if (!confirm("Clear all saved supplier history on this device? This cannot be undone.")) return;
+    if (!confirm("Clear all saved batch history? This cannot be undone.")) return;
     const nextDb: StoredDB = {
       suppliers: {
         [db.selected || "Default Supplier"]: { opening: 0, batches: [] },
@@ -1122,7 +1129,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                     <span>Supplier Credit Tracker</span>
                   </h2>
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                    Saved on this device & ERP sync
+                    Synced to Server &amp; RTO Ledger
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-1">

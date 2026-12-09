@@ -13,7 +13,21 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, code, contact_person, email, phone, address, initial_rto_balance } = body;
+    const {
+      name,
+      code,
+      contact_person,
+      email,
+      phone,
+      address,
+      initial_rto_balance,
+      cod_collector,
+      payout_model,
+      cod_advance_amount,
+      cod_advance_refundable,
+      payout_days,
+      rto_policy,
+    } = body;
 
     if (!name || !code) {
       return NextResponse.json(
@@ -30,6 +44,12 @@ export async function POST(req: NextRequest) {
       phone,
       address,
       initial_rto_balance: Number(initial_rto_balance) || 0,
+      cod_collector,
+      payout_model,
+      cod_advance_amount: Number(cod_advance_amount) || 0,
+      cod_advance_refundable: Boolean(cod_advance_refundable),
+      payout_days: payout_days !== undefined ? Number(payout_days) : 7,
+      rto_policy,
     });
 
     return NextResponse.json({ success: true, supplier });
@@ -56,6 +76,8 @@ export async function PATCH(req: NextRequest) {
       "total_credits_added",
       "total_credits_used",
       "pending_credits",
+      "cod_advance_amount",
+      "payout_days",
     ]) {
       if (sanitizedUpdates[numField] !== undefined) {
         const val = Number(sanitizedUpdates[numField]);

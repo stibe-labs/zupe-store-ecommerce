@@ -42,6 +42,7 @@ import {
 import { ERPOrder } from "@/lib/erpStore";
 import { COURIER_PARTNERS } from "@/lib/couriers";
 import { formatINR, formatSignedINR, roundCurrency } from "@/lib/currency";
+import { getOrderPaymentBreakdown } from "@/lib/payments";
 
 function AdminOrdersContent() {
   const searchParams = useSearchParams();
@@ -771,12 +772,8 @@ function AdminOrdersContent() {
     setActionLoadingId(ord.id);
     setActionType("refund_update");
 
-    const isCodOrd =
-      (ord.payment_method || "").toLowerCase().includes("cash on delivery") ||
-      (ord.payment_method || "").toUpperCase() === "COD" ||
-      (ord.payment_method || "").toLowerCase().includes("partial");
-    const defaultFee = Number(ord.total_amount) < 500 ? 19 : 49;
-    const computedAmt = isCodOrd ? (Number((ord as any).advance_paid) || defaultFee) : Number(ord.total_amount || 0);
+    const bd = getOrderPaymentBreakdown(ord as any);
+    const computedAmt = bd.isCod ? bd.onlinePaid : Number(ord.total_amount || 0);
     const finalAmt = customRefundAmount !== undefined ? customRefundAmount : computedAmt;
 
     try {
@@ -1465,14 +1462,11 @@ function AdminOrdersContent() {
                         <td className="py-2.5 px-2 whitespace-nowrap">
                           <span className="font-bold text-slate-900">₹{formatINR(ord.total_amount)}</span>
                           {(() => {
-                            const pm = (ord.payment_method || "").toLowerCase();
-                            const isCodRow = pm.includes("cash on delivery") || pm === "cod" || pm.includes("partial");
-                            if (!isCodRow) return null;
-                            const defFee = Number(ord.total_amount) < 500 ? 19 : 49;
-                            const adv = Number((ord as any).advance_paid) || defFee;
+                            const bd = getOrderPaymentBreakdown(ord as any);
+                            if (!bd.isCod || bd.onlinePaid <= 0) return null;
                             return (
                               <span className="block text-[10px] text-amber-700 font-medium">
-                                (₹{formatINR(adv)} COD Advance)
+                                (₹{formatINR(bd.onlinePaid)} COD Advance)
                               </span>
                             );
                           })()}
@@ -2203,13 +2197,9 @@ function AdminOrdersContent() {
                 selectedOrder.status === "Cancelled" ||
                 selectedOrder.whatsapp_confirm_status === "cancelled" ||
                 selectedOrder.payment_status?.toLowerCase().includes("refund")) && (() => {
-                const isCod =
-                  (selectedOrder.payment_method || "").toLowerCase().includes("cash on delivery") ||
-                  (selectedOrder.payment_method || "").toUpperCase() === "COD" ||
-                  (selectedOrder.payment_method || "").toLowerCase().includes("partial");
-
-                const defaultCodFee = Number(selectedOrder.total_amount) < 500 ? 19 : 49;
-                const codAdvance = Number((selectedOrder as any).advance_paid) || defaultCodFee;
+                const bd = getOrderPaymentBreakdown(selectedOrder as any);
+                const isCod = bd.isCod;
+                const codAdvance = bd.onlinePaid;
                 const refundAmount = isCod ? codAdvance : Number(selectedOrder.total_amount || 0);
                 const isStatusRefunded = selectedOrder.payment_status === "Refunded";
                 const isStatusRejected = selectedOrder.payment_status === "Refund Rejected";

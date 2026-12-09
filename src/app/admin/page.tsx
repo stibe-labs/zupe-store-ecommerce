@@ -363,11 +363,17 @@ export default function AdminDashboardPage() {
                 href="/admin/rto-refund-balance"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-orange-500/25"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <RotateCcw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
                 <span>
-                  RTO Balance (
-                  <AnimatedCounter isCurrency value={kpis.totalRTOBalance} prefix="₹" />
-                  )
+                  {loading ? (
+                    "RTO Balance (...)"
+                  ) : (
+                    <>
+                      RTO Balance (
+                      <AnimatedCounter isCurrency value={kpis.totalRTOBalance} prefix="₹" />
+                      )
+                    </>
+                  )}
                 </span>
               </Link>
             </div>

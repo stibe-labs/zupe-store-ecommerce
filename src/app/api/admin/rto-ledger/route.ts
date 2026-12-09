@@ -98,7 +98,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, entry: result.entry });
     }
 
-    // Default: Add RTO Credit
+    // Default: Add RTO Credit or Opening Balance
     const {
       supplier_id,
       order_id,
@@ -107,10 +107,17 @@ export async function POST(req: NextRequest) {
       amount,
       date,
       status,
+      type,
       notes,
     } = body;
 
-    if (!supplier_id || !order_id || !product_name || !amount) {
+    const entryType = type === "Opening Balance" ? "Opening Balance" : "RTO Credit";
+    const resolvedOrderId =
+      order_id || (entryType === "Opening Balance" ? "OPENING-BAL" : "");
+    const resolvedProductName =
+      product_name || (entryType === "Opening Balance" ? "Opening Balance Carryforward" : "");
+
+    if (!supplier_id || !resolvedOrderId || !resolvedProductName || !amount) {
       return NextResponse.json(
         { success: false, error: "Missing required fields for RTO Credit" },
         { status: 400 }
@@ -119,12 +126,13 @@ export async function POST(req: NextRequest) {
 
     const entry = await addRTOCredit({
       supplier_id,
-      order_id,
+      order_id: resolvedOrderId,
       product_id,
-      product_name,
+      product_name: resolvedProductName,
       amount: Number(amount),
       date: date || new Date().toISOString().split("T")[0],
       status: status || "Credited",
+      type: entryType,
       notes,
     });
 

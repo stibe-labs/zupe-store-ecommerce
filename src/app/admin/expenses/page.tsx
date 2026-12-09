@@ -20,11 +20,13 @@ import {
   AlertCircle,
   RotateCcw,
 } from "lucide-react";
-import { ExpenseRecord } from "@/lib/erpStore";
+import type { ExpenseRecord, Supplier } from "@/lib/erpStore";
+import { isNonPLExpenseCategory } from "@/lib/payments";
 
 export default function AdminExpensesPage() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [totalExpense, setTotalExpense] = useState(0);
@@ -72,6 +74,17 @@ export default function AdminExpensesPage() {
   useEffect(() => {
     fetchExpenses();
   }, [categoryFilter]);
+
+  useEffect(() => {
+    fetch("/api/admin/suppliers")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && Array.isArray(d.suppliers)) {
+          setSuppliers(d.suppliers);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Lock background scroll when modals are open
   useEffect(() => {
@@ -238,13 +251,17 @@ export default function AdminExpensesPage() {
           {/* Category Metric Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
             {[
-              { cat: "Meta Ads", color: "text-purple-600", bg: "bg-purple-50" },
-              { cat: "Shiprocket/shipping", color: "text-[#FF7A00]", bg: "bg-orange-50" },
-              { cat: "Product cost", color: "text-emerald-600", bg: "bg-emerald-50" },
-              { cat: "RTO charges", color: "text-rose-600", bg: "bg-rose-50" },
-              { cat: "Software/subscriptions", color: "text-amber-600", bg: "bg-amber-50" },
-              { cat: "Other", color: "text-slate-600", bg: "bg-slate-100" },
-            ].map((item) => (
+              { cat: "Meta Ads", label: "Meta Ads", color: "text-purple-600" },
+              { cat: "Transfer (wallet / ad-account top-up)", label: "Transfers (Excluded P&L)", color: "text-indigo-600" },
+              { cat: "Supplier payment", label: "Supplier Payments (Cash Only)", color: "text-emerald-600", legacyCat: "Product cost" },
+              { cat: "RTO charges", label: "RTO Charges", color: "text-rose-600" },
+              { cat: "Software/subscriptions", label: "Software / Subs", color: "text-amber-600" },
+              { cat: "Other", label: "Other Overhead", color: "text-slate-600" },
+            ].map((item) => {
+              const cardTotal =
+                (categoryTotals[item.cat] || 0) +
+                (item.legacyCat ? categoryTotals[item.legacyCat] || 0 : 0);
+              return (
               <div
                 key={item.cat}
                 onClick={() => setCategoryFilter(categoryFilter === item.cat ? "all" : item.cat)}
@@ -255,16 +272,17 @@ export default function AdminExpensesPage() {
                 }`}
               >
                 <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block truncate">
-                  {item.cat}
+                  {item.label}
                 </span>
                 <p className={`text-lg sm:text-xl font-bold mt-1 ${item.color}`}>
-                  ₹{(categoryTotals[item.cat] || 0).toLocaleString("en-IN")}
+                  ₹{cardTotal.toLocaleString("en-IN")}
                 </p>
                 <span className="text-[10px] text-slate-400 mt-1 block">
                   {categoryFilter === item.cat ? "Active Filter (click to reset)" : "Click to filter"}
                 </span>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Search Filter Bar */}
@@ -344,9 +362,14 @@ export default function AdminExpensesPage() {
                           {exp.date}
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
-                            {exp.category}
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
+                            {exp.category === "Product cost" ? "Supplier payment" : exp.category}
                           </span>
+                          {isNonPLExpenseCategory(exp.category) && (
+                            <span className="ml-1.5 text-[10px] font-semibold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-200">
+                              Cash Only
+                            </span>
+                          )}
                         </td>
                         <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
                           ₹{exp.amount.toLocaleString("en-IN")}
@@ -405,14 +428,26 @@ export default function AdminExpensesPage() {
                 </label>
                 <select
                   value={category}
-                  onChange={(e) => setCategory(e.target.value as any)}
+                  onChange={(e) => {
+                    const nextCat = e.target.value as ExpenseRecord["category"];
+                    setCategory(nextCat);
+                    if (
+                      (nextCat === "Supplier payment" || nextCat === "RTO charges") &&
+                      suppliers.length > 0 &&
+                      !suppliers.some((s) => s.name === vendor)
+                    ) {
+                      setVendor(suppliers[0].name);
+                    }
+                  }}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
                 >
-                  <option value="Meta Ads">Meta Ads</option>
-                  <option value="Shiprocket/shipping">Shiprocket/shipping</option>
-                  <option value="Product cost">Product cost</option>
+                  <option value="Meta Ads">Meta Ads (Campaign Spend)</option>
+                  <option value="Supplier payment">Supplier payment (Cash Flow only, excluded from P&L)</option>
+                  <option value="Transfer (wallet / ad-account top-up)">Transfer (wallet / ad-account top-up — excluded from P&L)</option>
+                  <option value="Shiprocket/shipping">Shiprocket/shipping (Extra non-order courier bill)</option>
                   <option value="RTO charges">RTO charges</option>
                   <option value="Software/subscriptions">Software/subscriptions</option>
+                  <option value="Owner withdrawal">Owner withdrawal (excluded from P&L)</option>
                   <option value="Other">Other expenses</option>
                 </select>
               </div>
@@ -449,15 +484,37 @@ export default function AdminExpensesPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Vendor / Payee
+                    {category === "Supplier payment" || category === "RTO charges"
+                      ? "Supplier (One supplier per entry) *"
+                      : "Vendor / Payee"}
                   </label>
-                  <input
-                    type="text"
-                    placeholder="Meta Platforms"
-                    value={vendor}
-                    onChange={(e) => setVendor(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
-                  />
+                  {category === "Supplier payment" || category === "RTO charges" ? (
+                    <select
+                      value={vendor}
+                      onChange={(e) => setVendor(e.target.value)}
+                      required
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+                    >
+                      <option value="">Select supplier...</option>
+                      {suppliers.map((s) => (
+                        <option key={s.id} value={s.name}>
+                          {s.name} ({s.code})
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      placeholder={
+                        category === "Transfer (wallet / ad-account top-up)"
+                          ? "Shiprocket Wallet / Meta Ad Account"
+                          : "Meta Platforms"
+                      }
+                      value={vendor}
+                      onChange={(e) => setVendor(e.target.value)}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+                    />
+                  )}
                 </div>
 
                 <div>

@@ -82,8 +82,9 @@ export default function RTORefundBalancePage() {
   const [supplierSubmitting, setSupplierSubmitting] = useState(false);
   const [supplierActionError, setSupplierActionError] = useState("");
 
-  // Form state for Add Credit
-  const [formSupplierId, setFormSupplierId] = useState("sup-a");
+  // Form state for Add Credit / Opening Balance
+  const [formSupplierId, setFormSupplierId] = useState("");
+  const [formEntryType, setFormEntryType] = useState<"RTO Credit" | "Opening Balance">("RTO Credit");
   const [formOrderId, setFormOrderId] = useState("");
   const [formProductName, setFormProductName] = useState("");
   const [formAmount, setFormAmount] = useState("");
@@ -91,7 +92,7 @@ export default function RTORefundBalancePage() {
   const [formNotes, setFormNotes] = useState("");
 
   // Form state for Use Credit
-  const [useSupplierId, setUseSupplierId] = useState("sup-a");
+  const [useSupplierId, setUseSupplierId] = useState("");
   const [useOrderId, setUseOrderId] = useState("");
   const [useAmount, setUseAmount] = useState("");
   const [useNotes, setUseNotes] = useState("");
@@ -123,7 +124,12 @@ export default function RTORefundBalancePage() {
 
       if (data.success) {
         setLedger(data.ledger || []);
-        setSuppliers(data.suppliers || []);
+        const sups = data.suppliers || [];
+        setSuppliers(sups);
+        if (sups.length > 0) {
+          setFormSupplierId((prev) => (prev && sups.some((s: Supplier) => s.id === prev) ? prev : sups[0].id));
+          setUseSupplierId((prev) => (prev && sups.some((s: Supplier) => s.id === prev) ? prev : sups[0].id));
+        }
         if (data.metrics) setMetrics(data.metrics);
       }
     } catch (err) {
@@ -188,10 +194,15 @@ export default function RTORefundBalancePage() {
     deletingSupplier,
   ]);
 
-  // Handle Add RTO Credit submit
+  // Handle Add RTO Credit / Opening Balance submit
   const handleAddCredit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formOrderId || !formProductName || !formAmount) return;
+    const isOpening = formEntryType === "Opening Balance";
+    const resolvedOrderId = isOpening ? formOrderId.trim() || "OPENING-BAL" : formOrderId.trim();
+    const resolvedProductName = isOpening
+      ? formProductName.trim() || "Opening Balance Carryforward"
+      : formProductName.trim();
+    if (!formSupplierId || !resolvedOrderId || !resolvedProductName || !formAmount) return;
 
     try {
       const res = await fetch("/api/admin/rto-ledger", {
@@ -199,8 +210,12 @@ export default function RTORefundBalancePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           supplier_id: formSupplierId,
-          order_id: formOrderId.startsWith("#") ? formOrderId : `#${formOrderId}`,
-          product_name: formProductName,
+          type: formEntryType,
+          order_id:
+            isOpening || resolvedOrderId.startsWith("#")
+              ? resolvedOrderId
+              : `#${resolvedOrderId}`,
+          product_name: resolvedProductName,
           amount: Number(formAmount),
           status: formStatus,
           date: new Date().toLocaleDateString("en-GB", {
@@ -214,6 +229,7 @@ export default function RTORefundBalancePage() {
       const data = await res.json();
       if (data.success) {
         setShowAddCreditModal(false);
+        setFormEntryType("RTO Credit");
         setFormOrderId("");
         setFormProductName("");
         setFormAmount("");
@@ -1158,6 +1174,40 @@ export default function RTORefundBalancePage() {
             </div>
 
             <form onSubmit={handleAddCredit} className="mt-4 space-y-4 text-xs sm:text-sm">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Entry Type
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setFormEntryType("RTO Credit")}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border cursor-pointer ${
+                      formEntryType === "RTO Credit"
+                        ? "bg-orange-50 border-[#FF7A00] text-[#FF7A00]"
+                        : "bg-slate-50 border-slate-200 text-slate-600"
+                    }`}
+                  >
+                    RTO Credit (Per Order)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFormEntryType("Opening Balance");
+                      if (!formOrderId) setFormOrderId("OPENING-BAL");
+                      if (!formProductName) setFormProductName("Opening Balance Carryforward");
+                    }}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border cursor-pointer ${
+                      formEntryType === "Opening Balance"
+                        ? "bg-orange-50 border-[#FF7A00] text-[#FF7A00]"
+                        : "bg-slate-50 border-slate-200 text-slate-600"
+                    }`}
+                  >
+                    Opening Balance
+                  </button>
+                </div>
+              </div>
+
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
                   Supplier

@@ -2,8 +2,10 @@
 import { executeD1Query } from "@/lib/d1";
 import { decrementInventory, restockInventory } from "@/lib/inventoryService";
 import {
+  canonicalizePaymentMethod,
   getOrderPaymentBreakdown,
   isCodPaymentMethod,
+  isNonPLExpenseCategory,
 } from "@/lib/payments";
 import { roundCurrency } from "@/lib/currency";
 import { matchesCourierFilter } from "@/lib/couriers";
@@ -20,6 +22,12 @@ export interface Supplier {
   total_credits_added: number;
   total_credits_used: number;
   pending_credits: number;
+  cod_collector?: "shiprocket" | "supplier_courier" | "direct_upi";
+  payout_model?: "full_cod" | "cod_minus_quote" | "nothing";
+  cod_advance_amount?: number;
+  cod_advance_refundable?: boolean | number;
+  payout_days?: number;
+  rto_policy?: "credit_balance" | "refund_to_bank" | "swap_next_order" | "none";
   created_at?: string;
 }
 
@@ -30,7 +38,7 @@ export interface RTOLedgerEntry {
   order_id: string;
   product_id?: string;
   product_name: string;
-  type: "RTO Credit" | "Credit Used";
+  type: "RTO Credit" | "Credit Used" | "Opening Balance";
   amount: number;
   running_balance: number;
   status: "Credited" | "Pending" | "Partially Used" | "Used";
@@ -40,14 +48,26 @@ export interface RTOLedgerEntry {
   created_at?: string;
 }
 
+export type ExpenseCategory =
+  | "Meta Ads"
+  | "Supplier payment"
+  | "Product cost"
+  | "Transfer (wallet / ad-account top-up)"
+  | "Shiprocket/shipping"
+  | "RTO charges"
+  | "Software/subscriptions"
+  | "Owner withdrawal"
+  | "Other";
+
 export interface ExpenseRecord {
   id: string;
-  category: "Meta Ads" | "Product cost" | "Shiprocket/shipping" | "RTO charges" | "Software/subscriptions" | "Other";
+  category: ExpenseCategory;
   amount: number;
   date: string;
   vendor?: string;
   reference_no?: string;
   notes?: string;
+  product_id?: string;
   created_by?: string;
   created_at?: string;
 }
@@ -98,6 +118,16 @@ export interface ERPOrder {
   supplier_id?: string;
   supplier_order_id?: string;
   admin_note?: string;
+  payout_owner?: string;
+  supplier_quote?: number;
+  extra_cost?: number;
+  cod_charge?: number;
+  remittance_date?: string;
+  remittance_utr?: string;
+  order_group_id?: string;
+  order_source?: string;
+  advance_method?: string;
+  advance_utr?: string;
   whatsapp_confirm_status?: string;
   whatsapp_confirm_token?: string;
   whatsapp_token_used?: boolean;
@@ -166,6 +196,12 @@ export async function addSupplier(payload: {
   phone?: string;
   address?: string;
   initial_rto_balance?: number;
+  cod_collector?: Supplier["cod_collector"];
+  payout_model?: Supplier["payout_model"];
+  cod_advance_amount?: number;
+  cod_advance_refundable?: boolean;
+  payout_days?: number;
+  rto_policy?: Supplier["rto_policy"];
 }): Promise<Supplier> {
   const newSupplier: Supplier = {
     id: `sup-${Date.now()}`,
@@ -179,15 +215,28 @@ export async function addSupplier(payload: {
     total_credits_added: Number(payload.initial_rto_balance) || 0,
     total_credits_used: 0,
     pending_credits: 0,
+    cod_collector: payload.cod_collector || "shiprocket",
+    payout_model: payload.payout_model || "full_cod",
+    cod_advance_amount: Number(payload.cod_advance_amount) || 0,
+    cod_advance_refundable: Boolean(payload.cod_advance_refundable),
+    payout_days: Number(payload.payout_days) || 7,
+    rto_policy: payload.rto_policy || "credit_balance",
     created_at: new Date().toISOString(),
   };
 
   inMemorySuppliers.unshift(newSupplier);
 
   try {
+    await executeD1Query(`ALTER TABLE suppliers ADD COLUMN cod_collector TEXT DEFAULT 'shiprocket'`).catch(() => {});
+    await executeD1Query(`ALTER TABLE suppliers ADD COLUMN payout_model TEXT DEFAULT 'full_cod'`).catch(() => {});
+    await executeD1Query(`ALTER TABLE suppliers ADD COLUMN cod_advance_amount REAL DEFAULT 0`).catch(() => {});
+    await executeD1Query(`ALTER TABLE suppliers ADD COLUMN cod_advance_refundable INTEGER DEFAULT 0`).catch(() => {});
+    await executeD1Query(`ALTER TABLE suppliers ADD COLUMN payout_days INTEGER DEFAULT 7`).catch(() => {});
+    await executeD1Query(`ALTER TABLE suppliers ADD COLUMN rto_policy TEXT DEFAULT 'credit_balance'`).catch(() => {});
+
     await executeD1Query(
-      `INSERT INTO suppliers (id, name, code, contact_person, email, phone, address, available_rto_balance, total_credits_added, total_credits_used, pending_credits)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO suppliers (id, name, code, contact_person, email, phone, address, available_rto_balance, total_credits_added, total_credits_used, pending_credits, cod_collector, payout_model, cod_advance_amount, cod_advance_refundable, payout_days, rto_policy)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         newSupplier.id,
         newSupplier.name,
@@ -200,6 +249,12 @@ export async function addSupplier(payload: {
         newSupplier.total_credits_added,
         newSupplier.total_credits_used,
         newSupplier.pending_credits,
+        newSupplier.cod_collector,
+        newSupplier.payout_model,
+        newSupplier.cod_advance_amount,
+        newSupplier.cod_advance_refundable ? 1 : 0,
+        newSupplier.payout_days,
+        newSupplier.rto_policy,
       ]
     );
   } catch (err) {
@@ -219,12 +274,19 @@ export async function updateSupplier(
   }
 
   try {
+    await executeD1Query(`ALTER TABLE suppliers ADD COLUMN cod_collector TEXT DEFAULT 'shiprocket'`).catch(() => {});
+    await executeD1Query(`ALTER TABLE suppliers ADD COLUMN payout_model TEXT DEFAULT 'full_cod'`).catch(() => {});
+    await executeD1Query(`ALTER TABLE suppliers ADD COLUMN cod_advance_amount REAL DEFAULT 0`).catch(() => {});
+    await executeD1Query(`ALTER TABLE suppliers ADD COLUMN cod_advance_refundable INTEGER DEFAULT 0`).catch(() => {});
+    await executeD1Query(`ALTER TABLE suppliers ADD COLUMN payout_days INTEGER DEFAULT 7`).catch(() => {});
+    await executeD1Query(`ALTER TABLE suppliers ADD COLUMN rto_policy TEXT DEFAULT 'credit_balance'`).catch(() => {});
+
     const fields: string[] = [];
     const values: any[] = [];
     for (const [k, v] of Object.entries(payload)) {
       if (v !== undefined && k !== "id") {
         fields.push(`${k} = ?`);
-        values.push(v);
+        values.push(k === "cod_advance_refundable" ? (v ? 1 : 0) : v);
       }
     }
     if (fields.length > 0) {
@@ -326,6 +388,7 @@ export async function addRTOCredit(payload: {
   amount: number;
   date: string;
   status: "Credited" | "Pending";
+  type?: "RTO Credit" | "Opening Balance";
   notes?: string;
 }): Promise<RTOLedgerEntry> {
   const supplier = await getSupplierById(payload.supplier_id);
@@ -339,13 +402,13 @@ export async function addRTOCredit(payload: {
     order_id: payload.order_id,
     product_id: payload.product_id || "",
     product_name: payload.product_name,
-    type: "RTO Credit",
+    type: payload.type || "RTO Credit",
     amount: Number(payload.amount),
     running_balance: newBal,
     status: payload.status,
     used_against_order_id: null,
     date: payload.date,
-    notes: payload.notes || "RTO Product Credit from supplier",
+    notes: payload.notes || (payload.type === "Opening Balance" ? "Opening balance entry" : "RTO Product Credit from supplier"),
     created_at: new Date().toISOString(),
   };
 
@@ -696,8 +759,12 @@ export async function getExpenses(category?: string): Promise<ExpenseRecord[]> {
     let sql = "SELECT * FROM expenses WHERE 1=1";
     const params: any[] = [];
     if (category && category !== "all") {
-      sql += " AND category = ?";
-      params.push(category);
+      if (category === "Supplier payment") {
+        sql += " AND category IN ('Supplier payment', 'Product cost')";
+      } else {
+        sql += " AND category = ?";
+        params.push(category);
+      }
     }
     sql += " ORDER BY date DESC, created_at DESC";
     const rows = await executeD1Query<ExpenseRecord>(sql, params);
@@ -868,10 +935,14 @@ export async function addRemittance(payload: {
     console.warn("D1 addRemittance error:", err);
   }
 
-  // If specific COD orders were selected in this batch and batch is Remitted, mark them Remitted
+  // If specific COD orders were selected in this batch and batch is Remitted, mark them Remitted with date & UTR
   if (newRem.status === "Remitted" && orderIds.length > 0) {
     for (const oid of orderIds) {
-      await updateERPOrder(oid, { remittance_status: "Remitted" }).catch(() => {});
+      await updateERPOrder(oid, {
+        remittance_status: "Remitted",
+        remittance_date: newRem.remittance_date,
+        remittance_utr: newRem.bank_utr || newRem.crn_id,
+      }).catch(() => {});
     }
   }
 
@@ -1147,7 +1218,7 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     ? Number(orderData.ad_spend_attributed)
     : Math.round(total * 0.15);
   const netProfit = roundCurrency(total - prodCost - shipCost - rtoCharge - adSpend);
-  const paymentMethod = orderData.payment_method || "COD";
+  const paymentMethod = canonicalizePaymentMethod(orderData.payment_method || "COD");
   const isCodOrder = isCodPaymentMethod(paymentMethod);
 
   let shopifyOrderId = orderData.shopify_order_id;
@@ -1469,7 +1540,46 @@ export async function updateERPOrder(
     }
     if (updates.payment_method !== undefined) {
       fieldsToUpdate.push("payment_method = ?");
-      values.push(updates.payment_method);
+      values.push(canonicalizePaymentMethod(updates.payment_method));
+    }
+    if (updates.payout_owner !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN payout_owner TEXT`).catch(() => {});
+      fieldsToUpdate.push("payout_owner = ?");
+      values.push(updates.payout_owner);
+    }
+    if (updates.supplier_quote !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN supplier_quote REAL DEFAULT 0`).catch(() => {});
+      fieldsToUpdate.push("supplier_quote = ?");
+      values.push(Number(updates.supplier_quote) || 0);
+    }
+    if (updates.extra_cost !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN extra_cost REAL DEFAULT 0`).catch(() => {});
+      fieldsToUpdate.push("extra_cost = ?");
+      values.push(Number(updates.extra_cost) || 0);
+    }
+    if (updates.cod_charge !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN cod_charge REAL DEFAULT 0`).catch(() => {});
+      fieldsToUpdate.push("cod_charge = ?");
+      values.push(Number(updates.cod_charge) || 0);
+    }
+    if (updates.remittance_date !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN remittance_date TEXT`).catch(() => {});
+      fieldsToUpdate.push("remittance_date = ?");
+      values.push(updates.remittance_date);
+    }
+    if (updates.remittance_utr !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN remittance_utr TEXT`).catch(() => {});
+      fieldsToUpdate.push("remittance_utr = ?");
+      values.push(updates.remittance_utr);
+    }
+    if (updates.advance_paid !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN advance_paid REAL DEFAULT 0`).catch(() => {});
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN is_cod_partial INTEGER DEFAULT 0`).catch(() => {});
+      const adv = Number(updates.advance_paid) || 0;
+      fieldsToUpdate.push("advance_paid = ?");
+      values.push(adv);
+      fieldsToUpdate.push("is_cod_partial = ?");
+      values.push(adv > 0 ? 1 : 0);
     }
     if (updates.payment_status !== undefined) {
       fieldsToUpdate.push("payment_status = ?");
@@ -1889,13 +1999,16 @@ export async function getDashboardKPIs(
   // Delivered-Only Realized Profit Formula:
   // Revenue = Delivered orders only (RTO earned ₹0)
   const totalSales = deliveredOrdList.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
-  // COGS = Delivered orders only (RTO product cost recovered via supplier credit)
+  // COGS = Delivered orders only (order cost is the sole source of truth for product cost)
   const productCosts = deliveredOrdList.reduce((sum, o) => sum + (Number(o.product_cost) || 0), 0);
   // Shipping = ALL dispatched orders (forward freight paid for all)
   const shippingCosts = orders.filter(isOrderDispatched).reduce((sum, o) => sum + (Number(o.shipping_cost) || 0), 0);
   const rtoCharges = orders.reduce((sum, o) => sum + (Number(o.rto_shipping_charge) || 0), 0);
   const adSpend = expenses.filter((e) => e.category === "Meta Ads").reduce((sum, e) => sum + Number(e.amount), 0);
-  const otherExpenses = expenses.filter((e) => e.category !== "Meta Ads").reduce((sum, e) => sum + Number(e.amount), 0);
+  // Exclude cash movements ("Product cost" / "Supplier payment", "Transfer ...", "Owner withdrawal") from P&L overhead
+  const otherExpenses = expenses
+    .filter((e) => e.category !== "Meta Ads" && !isNonPLExpenseCategory(e.category))
+    .reduce((sum, e) => sum + Number(e.amount), 0);
 
   const grossProfit = totalSales - productCosts;
   const netProfit = grossProfit - shippingCosts - rtoCharges - adSpend - otherExpenses;
@@ -1903,27 +2016,40 @@ export async function getDashboardKPIs(
   const rtoPercentage = totalOrders > 0 ? (rtoOrders / totalOrders) * 100 : 0;
 
   // Cash Flow Calculations (Prepaid + COD Online Advances + COD Doorstep Remittances)
-  const prepaidSettled = deliveredOrdList.reduce((s, o) => {
-    const bd = getOrderPaymentBreakdown(o);
+  const supplierById = new Map(suppliers.map((s) => [s.id, s]));
+  const prepaidSettled = activeNonCancelledOrders.reduce((s, o) => {
+    const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
     if (bd.isCod) return s + bd.onlinePaid;
     const ps = (o.payment_status || "").toLowerCase();
     return ps === "completed" || ps === "settled" || ps === "paid" ? s + bd.onlinePaid : s;
   }, 0);
   const codRemitted = deliveredOrdList.reduce((s, o) => {
-    const bd = getOrderPaymentBreakdown(o);
+    const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
     if (!bd.isCod || bd.effectiveRemittanceStatus !== "Remitted") return s;
-    return s + bd.codBalance;
+    return s + bd.expectedPayout;
   }, 0);
   const cashInflow = prepaidSettled + codRemitted;
-  const totalProductInvoice = orders.reduce((s, o) => s + (Number(o.product_cost) || 0), 0);
-  const cashOutflow = totalProductInvoice + shippingCosts + rtoCharges + adSpend + otherExpenses;
+  const totalProductInvoice = activeNonCancelledOrders.reduce((s, o) => {
+    const sup = o.supplier_id ? supplierById.get(o.supplier_id) : undefined;
+    if (sup?.payout_model === "cod_minus_quote" && isCodPaymentMethod(o.payment_method)) {
+      return s + (Number(o.extra_cost) || Number(sup.cod_advance_amount) || 0);
+    }
+    return s + (Number(o.product_cost) || 0);
+  }, 0);
+  const transfersOut = expenses
+    .filter((e) => {
+      const cat = (e.category || "").toLowerCase();
+      return cat === "transfer (wallet / ad-account top-up)" || cat === "transfer";
+    })
+    .reduce((s, e) => s + Number(e.amount), 0);
+  const cashOutflow = totalProductInvoice + shippingCosts + rtoCharges + adSpend + otherExpenses + transfersOut;
   const netCashFlow = cashInflow - cashOutflow;
 
   // Pending COD calculation: active/delivered non-cancelled, non-RTO COD orders awaiting remittance
   const pendingCODRemittance = orders.reduce((sum, o) => {
-    const bd = getOrderPaymentBreakdown(o);
+    const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
     if (!bd.isCod || bd.effectiveRemittanceStatus !== "Pending") return sum;
-    return sum + bd.codBalance;
+    return sum + bd.expectedPayout;
   }, 0);
 
   // Supplier RTO Balance total

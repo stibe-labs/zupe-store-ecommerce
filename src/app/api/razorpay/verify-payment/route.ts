@@ -242,8 +242,8 @@ export async function POST(req: NextRequest) {
 
     const isCodPartial = Boolean(order_payload?.is_cod_partial);
     const orderPaymentMethod = isCodPartial
-      ? "Cash on Delivery"
-      : (payment_method || "Online Payment");
+      ? "COD"
+      : (payment_method || "Prepaid");
     const orderPaymentStatus = isCodPartial ? "pending" : "paid";
 
     const orderId = `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;

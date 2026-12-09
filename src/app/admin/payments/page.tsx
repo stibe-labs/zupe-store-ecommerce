@@ -18,31 +18,56 @@ import {
 import { RemittanceRecord, ERPOrder } from "@/lib/erpStore";
 
 interface EnrichedCodOrder extends ERPOrder {
+  supplier_name?: string;
+  supplier_payout_model?: string;
   online_advance: number;
   cod_balance: number;
-  payout_owner: "shiprocket" | "supplier";
+  expected_payout: number;
+  payout_owner: "shiprocket" | "supplier" | "direct_to_me";
+  payout_owner_label?: string;
   effective_remittance_status: "Pending" | "Remitted" | "Cancelled / RTO";
+  cod_stage: "processing" | "expected" | "receivable" | "received" | "cancelled_rto";
 }
 
 interface EnrichedOnlineTxn extends ERPOrder {
   payment_kind: "Full Prepaid" | "COD Advance";
   online_paid: number;
   cod_balance: number;
+  razorpay_fee: number;
+  razorpay_fee_pct: number;
+  razorpay_net_settled: number;
+  razorpay_settlement_date: string | null;
+  razorpay_utr: string | null;
+  razorpay_settled: boolean;
+  is_estimated_fee: boolean;
+}
+
+interface FailedRazorpayPayment {
+  id: string;
+  order_id?: string;
+  amount: number;
+  method: string;
+  contact: string;
+  email: string;
+  description: string;
+  error_description: string;
+  created_at: string;
 }
 
 export default function AdminPaymentsPage() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"cod" | "prepaid">("cod");
   const [codFilter, setCodFilter] = useState<
-    "all" | "pending" | "shiprocket" | "supplier" | "remitted"
+    "all" | "expected" | "receivable" | "processing" | "shiprocket" | "supplier" | "direct_to_me" | "remitted"
   >("all");
   const [onlineFilter, setOnlineFilter] = useState<
-    "all" | "prepaid" | "cod_advance"
+    "all" | "prepaid" | "cod_advance" | "failed"
   >("all");
 
   const [remittances, setRemittances] = useState<RemittanceRecord[]>([]);
   const [codOrders, setCodOrders] = useState<EnrichedCodOrder[]>([]);
   const [onlineTransactions, setOnlineTransactions] = useState<EnrichedOnlineTxn[]>([]);
+  const [failedPayments, setFailedPayments] = useState<FailedRazorpayPayment[]>([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
@@ -51,22 +76,32 @@ export default function AdminPaymentsPage() {
     totalCollected: 0,
     totalDeducted: 0,
     totalRemitted: 0,
+    processingUnshippedCOD: 0,
+    expectedShippedCOD: 0,
+    receivableDeliveredCOD: 0,
+    receivableShiprocketCOD: 0,
+    receivableSupplierCOD: 0,
+    receivableDirectCOD: 0,
     pendingCODRemittance: 0,
     pendingShiprocketCOD: 0,
     pendingSupplierCOD: 0,
+    pendingDirectCOD: 0,
     pendingDeliveredCOD: 0,
+    comingIn7Days: 0,
     totalPrepaidAmount: 0,
     fullPrepaidAmount: 0,
     fullPrepaidCount: 0,
     codAdvanceAmount: 0,
     codAdvanceCount: 0,
     prepaidOrdersCount: 0,
+    totalRazorpayFees: 0,
+    totalShiprocketCharges: 0,
     pendingCodCount: 0,
   });
 
   // Record Remittance Modal State
   const [showAddModal, setShowAddModal] = useState(false);
-  const [source, setSource] = useState<"shiprocket" | "supplier">("shiprocket");
+  const [source, setSource] = useState<"shiprocket" | "supplier" | "direct_to_me">("shiprocket");
   const [crnId, setCrnId] = useState("");
   const [courier, setCourier] = useState("Shiprocket CRN Payout");
   const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
@@ -89,6 +124,9 @@ export default function AdminPaymentsPage() {
         }
         if (Array.isArray(data.onlineTransactions)) {
           setOnlineTransactions(data.onlineTransactions);
+        }
+        if (Array.isArray(data.failedPayments)) {
+          setFailedPayments(data.failedPayments);
         }
         if (data.metrics) setMetrics(data.metrics);
       }
@@ -126,7 +164,7 @@ export default function AdminPaymentsPage() {
     );
   }, [codOrders, source]);
 
-  const handleSourceChange = (nextSource: "shiprocket" | "supplier") => {
+  const handleSourceChange = (nextSource: "shiprocket" | "supplier" | "direct_to_me") => {
     setSource(nextSource);
     setSelectedOrderIds([]);
     setCollected("");
@@ -134,7 +172,9 @@ export default function AdminPaymentsPage() {
     setCourier(
       nextSource === "shiprocket"
         ? "Shiprocket CRN Payout"
-        : "Supplier COD Settlement (India Post / Direct)"
+        : nextSource === "direct_to_me"
+        ? "Direct to me (Customer UPI)"
+        : "Supplier COD Settlement"
     );
   };
 
@@ -148,15 +188,37 @@ export default function AdminPaymentsPage() {
     if (nextIds.length > 0) {
       const sum = codOrders
         .filter((o) => nextIds.includes(o.id))
-        .reduce((acc, o) => acc + o.cod_balance, 0);
+        .reduce((acc, o) => acc + (Number(o.expected_payout) || o.cod_balance), 0);
       setCollected(String(sum));
       setOrdersCount(String(nextIds.length));
     }
   };
 
-  const handleToggleOrderRemittance = async (ord: EnrichedCodOrder) => {
-    const nextStatus =
-      ord.effective_remittance_status === "Remitted" ? "Pending" : "Remitted";
+  const openRecordRemittanceForOrder = (ord: EnrichedCodOrder) => {
+    setSource(ord.payout_owner);
+    setCourier(
+      ord.payout_owner === "shiprocket"
+        ? "Shiprocket CRN Payout"
+        : ord.payout_owner === "direct_to_me"
+        ? "Direct to me (Customer UPI)"
+        : `${ord.supplier_name || "Supplier"} COD Payout`
+    );
+    setSelectedOrderIds([ord.id]);
+    setCollected(String(Number(ord.expected_payout) || ord.cod_balance));
+    setDeducted("0");
+    setOrdersCount("1");
+    setCrnId(
+      ord.payout_owner === "direct_to_me"
+        ? `UPI-${(ord.shopify_order_id || ord.id).replace("#", "")}`
+        : ""
+    );
+    setShowAddModal(true);
+  };
+
+  const handleUpdatePayoutOwner = async (
+    ord: EnrichedCodOrder,
+    nextOwner: "shiprocket" | "supplier" | "direct_to_me"
+  ) => {
     setUpdatingOrderId(ord.id);
     try {
       const res = await fetch("/api/admin/remittances", {
@@ -164,7 +226,7 @@ export default function AdminPaymentsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           order_id: ord.id,
-          remittance_status: nextStatus,
+          payout_owner: nextOwner,
         }),
       });
       const data = await res.json();
@@ -172,11 +234,18 @@ export default function AdminPaymentsPage() {
         await fetchRemittances();
       }
     } catch (err) {
-      console.warn("Error updating order remittance status:", err);
+      console.warn("Error updating payout owner:", err);
     } finally {
       setUpdatingOrderId(null);
     }
   };
+
+  const selectedExpectedTotal = useMemo(() => {
+    if (selectedOrderIds.length === 0) return Number(collected) || 0;
+    return codOrders
+      .filter((o) => selectedOrderIds.includes(o.id))
+      .reduce((acc, o) => acc + (Number(o.expected_payout) || o.cod_balance), 0);
+  }, [codOrders, selectedOrderIds, collected]);
 
   const handleAddRemittance = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -220,10 +289,13 @@ export default function AdminPaymentsPage() {
 
   const filteredCodOrders = useMemo(() => {
     return codOrders.filter((o) => {
-      if (codFilter === "pending") return o.effective_remittance_status === "Pending";
+      if (codFilter === "expected") return o.cod_stage === "expected";
+      if (codFilter === "receivable") return o.cod_stage === "receivable";
+      if (codFilter === "processing") return o.cod_stage === "processing";
       if (codFilter === "remitted") return o.effective_remittance_status === "Remitted";
       if (codFilter === "shiprocket") return o.payout_owner === "shiprocket";
       if (codFilter === "supplier") return o.payout_owner === "supplier";
+      if (codFilter === "direct_to_me") return o.payout_owner === "direct_to_me";
       return true;
     });
   }, [codOrders, codFilter]);
@@ -232,6 +304,7 @@ export default function AdminPaymentsPage() {
     return onlineTransactions.filter((o) => {
       if (onlineFilter === "prepaid") return o.payment_kind === "Full Prepaid";
       if (onlineFilter === "cod_advance") return o.payment_kind === "COD Advance";
+      if (onlineFilter === "failed") return false;
       return true;
     });
   }, [onlineTransactions, onlineFilter]);
@@ -322,47 +395,35 @@ export default function AdminPaymentsPage() {
           {/* TAB 1: COD COURIER & SUPPLIER REMITTANCES */}
           {activeTab === "cod" && (
             <>
-              {/* 4 COD KPI Cards */}
+              {/* 4 Money Overview KPI Cards */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
                 <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
                   <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
-                    Pending Shiprocket COD
+                    Expected (Shipped, Not Delivered)
                   </p>
                   <p className="text-base sm:text-2xl font-bold text-amber-600 mt-1 truncate">
-                    ₹{metrics.pendingShiprocketCOD.toLocaleString("en-IN")}
+                    ₹{metrics.expectedShippedCOD.toLocaleString("en-IN")}
                   </p>
                   <span className="text-[10px] sm:text-xs text-slate-500 mt-1 block truncate">
-                    Shiprocket doorstep balances
+                    Processing (unshipped): ₹{metrics.processingUnshippedCOD.toLocaleString("en-IN")}
                   </span>
                 </div>
 
                 <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
                   <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
-                    Pending Supplier COD
+                    Receivable (Delivered, Not Paid)
                   </p>
                   <p className="text-base sm:text-2xl font-bold text-indigo-600 mt-1 truncate">
-                    ₹{metrics.pendingSupplierCOD.toLocaleString("en-IN")}
+                    ₹{metrics.receivableDeliveredCOD.toLocaleString("en-IN")}
                   </p>
                   <span className="text-[10px] sm:text-xs text-slate-500 mt-1 block truncate">
-                    India Post / direct supplier balances
+                    SR: ₹{metrics.receivableShiprocketCOD.toLocaleString("en-IN")} · Sup: ₹{metrics.receivableSupplierCOD.toLocaleString("en-IN")} · Direct: ₹{metrics.receivableDirectCOD.toLocaleString("en-IN")}
                   </span>
                 </div>
 
                 <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
                   <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
-                    Delivered Ready for Payout
-                  </p>
-                  <p className="text-base sm:text-2xl font-bold text-slate-900 mt-1 truncate">
-                    ₹{metrics.pendingDeliveredCOD.toLocaleString("en-IN")}
-                  </p>
-                  <span className="text-[10px] sm:text-xs text-amber-700 font-semibold mt-1 block truncate">
-                    Total Pending: ₹{metrics.pendingCODRemittance.toLocaleString("en-IN")}
-                  </span>
-                </div>
-
-                <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
-                  <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
-                    Net Remitted to Bank
+                    Received (In Bank)
                   </p>
                   <p className="text-base sm:text-2xl font-bold text-emerald-600 mt-1 truncate">
                     ₹{metrics.totalRemitted.toLocaleString("en-IN")}
@@ -371,6 +432,38 @@ export default function AdminPaymentsPage() {
                     Deductions: ₹{metrics.totalDeducted.toLocaleString("en-IN")}
                   </span>
                 </div>
+
+                <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+                  <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
+                    Coming in Next 7 Days
+                  </p>
+                  <p className="text-base sm:text-2xl font-bold text-slate-900 mt-1 truncate">
+                    ₹{metrics.comingIn7Days.toLocaleString("en-IN")}
+                  </p>
+                  <span className="text-[10px] sm:text-xs text-slate-500 mt-1 block truncate">
+                    Receivable COD + Unsettled Razorpay
+                  </span>
+                </div>
+              </div>
+
+              {/* Charges Summary Strip */}
+              <div className="bg-white rounded-2xl px-4 py-3 border border-slate-200/90 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-slate-700">
+                  Payment &amp; Courier Charges:{" "}
+                  <strong className="text-rose-600">
+                    ₹{(metrics.totalRazorpayFees + metrics.totalShiprocketCharges).toLocaleString("en-IN")}
+                  </strong>{" "}
+                  (Razorpay ₹{metrics.totalRazorpayFees.toLocaleString("en-IN")}, Shiprocket ₹{metrics.totalShiprocketCharges.toLocaleString("en-IN")})
+                </span>
+                <span className="text-[11px] text-slate-500">
+                  {metrics.totalPrepaidAmount + metrics.totalCollected > 0
+                    ? `${(
+                        ((metrics.totalRazorpayFees + metrics.totalShiprocketCharges) /
+                          (metrics.totalPrepaidAmount + metrics.totalCollected)) *
+                        100
+                      ).toFixed(2)}% of total collections`
+                    : "0.00% of collections"}
+                </span>
               </div>
 
               {/* Order-by-Order COD Balance Reconciliation Table */}
@@ -378,10 +471,10 @@ export default function AdminPaymentsPage() {
                 <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h3 className="font-bold text-slate-900 text-base">
-                      COD Orders Reconciliation (Doorstep Balance Due)
+                      COD Orders Reconciliation (Expected Payout &amp; Owner)
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      Shows order total minus the ₹19/₹49 Razorpay advance, and whether Shiprocket or Supplier owes the COD payout.
+                      Shows doorstep COD balance, expected net payout after supplier quotes, and editable payout owner.
                     </p>
                   </div>
 
@@ -389,10 +482,13 @@ export default function AdminPaymentsPage() {
                     {(
                       [
                         { id: "all", label: "All COD" },
-                        { id: "pending", label: "Pending" },
+                        { id: "expected", label: "Expected" },
+                        { id: "receivable", label: "Receivable" },
+                        { id: "processing", label: "Processing" },
                         { id: "shiprocket", label: "Shiprocket" },
-                        { id: "supplier", label: "Supplier Direct" },
-                        { id: "remitted", label: "Remitted" },
+                        { id: "supplier", label: "Supplier" },
+                        { id: "direct_to_me", label: "Direct to me" },
+                        { id: "remitted", label: "Received" },
                       ] as const
                     ).map((f) => (
                       <button
@@ -417,12 +513,12 @@ export default function AdminPaymentsPage() {
                       <tr>
                         <th className="py-3.5 px-4 sm:px-6">Order ID</th>
                         <th className="py-3.5 px-4">Customer</th>
-                        <th className="py-3.5 px-4">Payout Owner</th>
+                        <th className="py-3.5 px-4">Payout Owner (Editable)</th>
                         <th className="py-3.5 px-4">Order Total</th>
                         <th className="py-3.5 px-4">Online Advance</th>
-                        <th className="py-3.5 px-4">COD Balance Due</th>
+                        <th className="py-3.5 px-4">Expected Payout</th>
                         <th className="py-3.5 px-4">Delivery Status</th>
-                        <th className="py-3.5 px-4">Remittance</th>
+                        <th className="py-3.5 px-4">Stage</th>
                         <th className="py-3.5 px-4 text-right">Action</th>
                       </tr>
                     </thead>
@@ -450,17 +546,27 @@ export default function AdminPaymentsPage() {
                               <p className="text-[11px] text-slate-400">{ord.customer_phone}</p>
                             </td>
                             <td className="py-3.5 px-4 whitespace-nowrap">
-                              {ord.payout_owner === "shiprocket" ? (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                                  <Truck className="w-3 h-3" />
+                              <select
+                                value={ord.payout_owner}
+                                disabled={updatingOrderId === ord.id}
+                                onChange={(e) =>
+                                  handleUpdatePayoutOwner(
+                                    ord,
+                                    e.target.value as "shiprocket" | "supplier" | "direct_to_me"
+                                  )
+                                }
+                                className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#FF7A00]"
+                              >
+                                <option value="shiprocket">
                                   Shiprocket{ord.courier_partner ? ` (${ord.courier_partner})` : ""}
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                                  <Store className="w-3 h-3" />
-                                  Supplier{ord.courier_partner ? ` (${ord.courier_partner})` : " (Direct)"}
-                                </span>
-                              )}
+                                </option>
+                                <option value="supplier">
+                                  {ord.supplier_name || "Supplier"} (Direct)
+                                </option>
+                                <option value="direct_to_me">
+                                  Direct to me (customer UPI)
+                                </option>
+                              </select>
                             </td>
                             <td className="py-3.5 px-4 font-semibold text-slate-600 whitespace-nowrap">
                               ₹{Number(ord.total_amount).toLocaleString("en-IN")}
@@ -471,7 +577,12 @@ export default function AdminPaymentsPage() {
                                 : "₹0"}
                             </td>
                             <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
-                              ₹{ord.cod_balance.toLocaleString("en-IN")}
+                              ₹{(ord.expected_payout ?? ord.cod_balance).toLocaleString("en-IN")}
+                              {ord.expected_payout !== ord.cod_balance && ord.cod_balance > 0 && (
+                                <span className="block text-[10px] font-medium text-slate-400">
+                                  COD ₹{ord.cod_balance.toLocaleString("en-IN")} − quote
+                                </span>
+                              )}
                             </td>
                             <td className="py-3.5 px-4 whitespace-nowrap">
                               <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
@@ -479,40 +590,45 @@ export default function AdminPaymentsPage() {
                               </span>
                             </td>
                             <td className="py-3.5 px-4 whitespace-nowrap">
-                              {ord.effective_remittance_status === "Remitted" ? (
+                              {ord.cod_stage === "received" ? (
                                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
                                   <CheckCircle2 className="w-3 h-3" />
-                                  Remitted
+                                  Received
                                 </span>
-                              ) : ord.effective_remittance_status === "Cancelled / RTO" ? (
+                              ) : ord.cod_stage === "cancelled_rto" ? (
                                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                                   <AlertCircle className="w-3 h-3" />
                                   Cancelled / RTO
                                 </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                              ) : ord.cod_stage === "receivable" ? (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700">
                                   <Clock className="w-3 h-3" />
-                                  Pending
+                                  Receivable
+                                </span>
+                              ) : ord.cod_stage === "expected" ? (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                                  <Truck className="w-3 h-3" />
+                                  Expected
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
+                                  <Clock className="w-3 h-3" />
+                                  Processing
                                 </span>
                               )}
                             </td>
                             <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                              {ord.effective_remittance_status !== "Cancelled / RTO" ? (
+                              {ord.cod_stage === "received" ? (
+                                <span className="text-[11px] font-mono text-emerald-700">
+                                  {(ord as any).remittance_utr || (ord as any).remittance_date || "In Batch"}
+                                </span>
+                              ) : ord.cod_stage !== "cancelled_rto" ? (
                                 <button
                                   type="button"
-                                  disabled={updatingOrderId === ord.id}
-                                  onClick={() => handleToggleOrderRemittance(ord)}
-                                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-50 ${
-                                    ord.effective_remittance_status === "Remitted"
-                                      ? "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                                      : "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200"
-                                  }`}
+                                  onClick={() => openRecordRemittanceForOrder(ord)}
+                                  className="px-3 py-1 rounded-lg text-xs font-bold bg-orange-50 hover:bg-orange-100 text-[#FF7A00] border border-orange-200 transition-all cursor-pointer"
                                 >
-                                  {updatingOrderId === ord.id
-                                    ? "Saving..."
-                                    : ord.effective_remittance_status === "Remitted"
-                                    ? "Mark Pending"
-                                    : "Mark Remitted"}
+                                  Record Remittance
                                 </button>
                               ) : (
                                 <span className="text-xs text-slate-400">—</span>
@@ -681,6 +797,7 @@ export default function AdminPaymentsPage() {
                         { id: "all", label: "All Online" },
                         { id: "prepaid", label: "Full Prepaid" },
                         { id: "cod_advance", label: "COD Advance (₹19/₹49)" },
+                        { id: "failed", label: `Failed (${failedPayments.length})` },
                       ] as const
                     ).map((f) => (
                       <button
@@ -699,32 +816,88 @@ export default function AdminPaymentsPage() {
                   </div>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs sm:text-sm text-slate-700">
-                    <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                      <tr>
-                        <th className="py-3.5 px-4 sm:px-6">Order ID</th>
-                        <th className="py-3.5 px-4">Payment Date</th>
-                        <th className="py-3.5 px-4">Customer</th>
-                        <th className="py-3.5 px-4">Receipt Type</th>
-                        <th className="py-3.5 px-4">Order Total</th>
-                        <th className="py-3.5 px-4">Paid Online</th>
-                        <th className="py-3.5 px-4">Delivery Status</th>
-                        <th className="py-3.5 px-4 text-right">Gateway Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 font-medium">
-                      {filteredOnlineTxns.length === 0 ? (
+                {onlineFilter === "failed" ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs sm:text-sm text-slate-700">
+                      <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                         <tr>
-                          <td colSpan={8} className="py-8 text-center text-slate-400">
-                            No online Razorpay transactions found.
-                          </td>
+                          <th className="py-3.5 px-4 sm:px-6">Payment ID</th>
+                          <th className="py-3.5 px-4">Date &amp; Time</th>
+                          <th className="py-3.5 px-4">Customer / Contact</th>
+                          <th className="py-3.5 px-4">Amount</th>
+                          <th className="py-3.5 px-4">Reason</th>
+                          <th className="py-3.5 px-4 text-right">Follow Up</th>
                         </tr>
-                      ) : (
-                        filteredOnlineTxns.map((ord) => {
-                          const payLower = (ord.payment_status || "").toLowerCase();
-                          const isRefunded = payLower.includes("refund");
-                          return (
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 font-medium">
+                        {failedPayments.length === 0 ? (
+                          <tr>
+                            <td colSpan={6} className="py-8 text-center text-slate-400">
+                              No failed Razorpay attempts found.
+                            </td>
+                          </tr>
+                        ) : (
+                          failedPayments.map((fp) => (
+                            <tr key={fp.id} className="hover:bg-slate-50/70">
+                              <td className="py-3.5 px-4 sm:px-6 font-mono text-xs text-slate-700 whitespace-nowrap">
+                                {fp.id}
+                              </td>
+                              <td className="py-3.5 px-4 font-mono text-xs text-slate-500 whitespace-nowrap">
+                                {new Date(fp.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
+                              </td>
+                              <td className="py-3.5 px-4 whitespace-nowrap">
+                                <p className="font-semibold text-slate-900">{fp.contact || "Guest"}</p>
+                                <p className="text-[11px] text-slate-400">{fp.email || fp.description}</p>
+                              </td>
+                              <td className="py-3.5 px-4 font-bold text-rose-600 whitespace-nowrap">
+                                ₹{fp.amount.toLocaleString("en-IN")}
+                              </td>
+                              <td className="py-3.5 px-4 text-xs text-slate-600">
+                                {fp.error_description}
+                              </td>
+                              <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                                {fp.contact ? (
+                                  <a
+                                    href={`/admin/whatsapp?phone=${encodeURIComponent(fp.contact)}`}
+                                    className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200"
+                                  >
+                                    WhatsApp
+                                  </a>
+                                ) : (
+                                  <span className="text-xs text-slate-400">—</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs sm:text-sm text-slate-700">
+                      <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                        <tr>
+                          <th className="py-3.5 px-4 sm:px-6">Order ID</th>
+                          <th className="py-3.5 px-4">Date</th>
+                          <th className="py-3.5 px-4">Customer</th>
+                          <th className="py-3.5 px-4">Type</th>
+                          <th className="py-3.5 px-4">Paid ₹</th>
+                          <th className="py-3.5 px-4">Fee ₹ (%)</th>
+                          <th className="py-3.5 px-4">Net Settled ₹</th>
+                          <th className="py-3.5 px-4">Settlement Date</th>
+                          <th className="py-3.5 px-4 text-right">UTR</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 font-medium">
+                        {filteredOnlineTxns.length === 0 ? (
+                          <tr>
+                            <td colSpan={9} className="py-8 text-center text-slate-400">
+                              No online Razorpay transactions found.
+                            </td>
+                          </tr>
+                        ) : (
+                          filteredOnlineTxns.map((ord) => (
                             <tr key={ord.id} className="hover:bg-slate-50/70">
                               <td className="py-3.5 px-4 sm:px-6 font-bold text-[#FF7A00] whitespace-nowrap">
                                 {ord.shopify_order_id || ord.id}
@@ -739,46 +912,43 @@ export default function AdminPaymentsPage() {
                               <td className="py-3.5 px-4 whitespace-nowrap">
                                 {ord.payment_kind === "Full Prepaid" ? (
                                   <span className="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
-                                    Full Prepaid (Online)
+                                    Full Prepaid
                                   </span>
                                 ) : (
                                   <span className="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                                    COD Advance (₹{ord.online_paid})
+                                    COD Advance
                                   </span>
                                 )}
                               </td>
-                              <td className="py-3.5 px-4 font-semibold text-slate-500 whitespace-nowrap">
-                                ₹{Number(ord.total_amount).toLocaleString("en-IN")}
-                              </td>
-                              <td className="py-3.5 px-4 font-bold text-emerald-700 whitespace-nowrap">
+                              <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
                                 ₹{Number(ord.online_paid).toLocaleString("en-IN")}
                               </td>
-                              <td className="py-3.5 px-4 whitespace-nowrap">
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                                  {ord.delivery_status || "Processing"}
-                                </span>
-                              </td>
-                              <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                                {isRefunded ? (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
-                                    {ord.payment_status}
-                                  </span>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                    <FileCheck className="w-3.5 h-3.5" />
-                                    {ord.payment_kind === "COD Advance"
-                                      ? "Advance Settled"
-                                      : "Settled"}
+                              <td className="py-3.5 px-4 text-rose-600 whitespace-nowrap">
+                                ₹{Number(ord.razorpay_fee).toLocaleString("en-IN")} ({ord.razorpay_fee_pct}%)
+                                {ord.is_estimated_fee && (
+                                  <span className="ml-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
+                                    Est.
                                   </span>
                                 )}
                               </td>
+                              <td className="py-3.5 px-4 font-bold text-emerald-700 whitespace-nowrap">
+                                ₹{Number(ord.razorpay_net_settled).toLocaleString("en-IN")}
+                              </td>
+                              <td className="py-3.5 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">
+                                {ord.razorpay_settlement_date || (
+                                  <span className="text-amber-700 font-sans font-semibold">Pending T+2</span>
+                                )}
+                              </td>
+                              <td className="py-3.5 px-4 text-right font-mono text-xs text-slate-600 whitespace-nowrap">
+                                {ord.razorpay_utr || "—"}
+                              </td>
                             </tr>
-                          );
-                        })
-                      )}
-                    </tbody>
-                  </table>
-                </div>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             </>
           )}
@@ -804,32 +974,44 @@ export default function AdminPaymentsPage() {
             <form onSubmit={handleAddRemittance} className="mt-4 space-y-4 text-xs sm:text-sm">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1.5">
-                  Payout Source
+                  Payout Owner
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => handleSourceChange("shiprocket")}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 cursor-pointer ${
+                    className={`py-2 px-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1 cursor-pointer ${
                       source === "shiprocket"
                         ? "bg-amber-50 border-amber-400 text-amber-900"
                         : "bg-slate-50 border-slate-200 text-slate-600"
                     }`}
                   >
                     <Truck className="w-3.5 h-3.5" />
-                    <span>Shiprocket CRN</span>
+                    <span>Shiprocket</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSourceChange("supplier")}
-                    className={`py-2 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 cursor-pointer ${
+                    className={`py-2 px-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1 cursor-pointer ${
                       source === "supplier"
                         ? "bg-indigo-50 border-indigo-400 text-indigo-900"
                         : "bg-slate-50 border-slate-200 text-slate-600"
                     }`}
                   >
                     <Store className="w-3.5 h-3.5" />
-                    <span>Supplier COD Payout</span>
+                    <span>Supplier</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSourceChange("direct_to_me")}
+                    className={`py-2 px-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1 cursor-pointer ${
+                      source === "direct_to_me"
+                        ? "bg-emerald-50 border-emerald-400 text-emerald-900"
+                        : "bg-slate-50 border-slate-200 text-slate-600"
+                    }`}
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Direct to me</span>
                   </button>
                 </div>
               </div>
@@ -837,7 +1019,7 @@ export default function AdminPaymentsPage() {
               {pendingOrdersForSource.length > 0 && (
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Select Pending Orders Included (Optional)
+                    Select Orders Covered by This Settlement
                   </label>
                   <div className="max-h-36 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-slate-50/50">
                     {pendingOrdersForSource.map((ord) => {
@@ -862,7 +1044,7 @@ export default function AdminPaymentsPage() {
                             </span>
                           </div>
                           <span className="font-bold text-slate-900">
-                            ₹{ord.cod_balance.toLocaleString("en-IN")}
+                            ₹{(ord.expected_payout ?? ord.cod_balance).toLocaleString("en-IN")}
                           </span>
                         </label>
                       );
@@ -870,6 +1052,35 @@ export default function AdminPaymentsPage() {
                   </div>
                 </div>
               )}
+
+              {/* Expected vs Received & Deductions Summary */}
+              {(() => {
+                const rec = Number(collected || 0) - Number(deducted || 0);
+                const exp = selectedExpectedTotal;
+                const diff = rec - exp;
+                const dedPct =
+                  Number(collected || 0) > 0
+                    ? ((Number(deducted || 0) / Number(collected || 0)) * 100).toFixed(2)
+                    : "0.00";
+                return (
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs grid grid-cols-3 gap-2">
+                    <div>
+                      <span className="text-slate-400 block">Expected Total</span>
+                      <strong className="text-slate-900">₹{exp.toLocaleString("en-IN")}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 block">Net Received</span>
+                      <strong className="text-emerald-700">₹{rec.toLocaleString("en-IN")}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 block">Deductions ({dedPct}%)</span>
+                      <strong className={diff < 0 ? "text-rose-600" : "text-slate-800"}>
+                        Diff: {diff >= 0 ? "+" : ""}₹{diff.toLocaleString("en-IN")}
+                      </strong>
+                    </div>
+                  </div>
+                );
+              })()}
 
               <div className="grid grid-cols-2 gap-3">
                 <div>

@@ -20,23 +20,63 @@ export interface PaymentComparableOrder {
   razorpay_order_id?: string | null;
   advance_paid?: number | string | null;
   is_cod_partial?: boolean | number | null;
+  supplier_id?: string | null;
+  product_cost?: number | string | null;
+  payout_owner?: string | null;
+  supplier_quote?: number | string | null;
+  extra_cost?: number | string | null;
+  items?: Array<{ quantity?: number | string }> | string | null;
 }
 
-export type CodPayoutOwner = "shiprocket" | "supplier";
+export type CodPayoutOwner = "shiprocket" | "supplier" | "direct_to_me";
 export type EffectiveCodRemittanceStatus = "Pending" | "Remitted" | "Cancelled / RTO";
+export type CodLifecycleStage =
+  | "processing"
+  | "expected"
+  | "receivable"
+  | "received"
+  | "cancelled_rto";
+
+export interface SupplierPayoutConfig {
+  id?: string;
+  name?: string;
+  code?: string;
+  cod_collector?: "shiprocket" | "supplier_courier" | "direct_upi" | string;
+  payout_model?: "full_cod" | "cod_minus_quote" | "nothing" | string;
+  cod_advance_amount?: number;
+  cod_advance_refundable?: boolean | number;
+  payout_days?: number;
+  rto_policy?: "credit_balance" | "refund_to_bank" | "swap_next_order" | "none" | string;
+}
 
 export interface OrderPaymentBreakdown {
   isCod: boolean;
+  canonicalPaymentMethod: "COD" | "Prepaid";
   isCancelled: boolean;
   isRto: boolean;
   totalAmount: number;
-  /** Amount actually paid online via Razorpay (full total for Prepaid, ₹19/₹49 advance for Checkout COD, 0 for manual COD without Razorpay). */
+  /** Amount actually paid online via Razorpay or recorded advance (full total for Prepaid, advance for COD, 0 if none recorded). */
   onlinePaid: number;
   /** Remaining COD amount to be collected at doorstep (0 for Prepaid, Cancelled, or RTO). */
   codBalance: number;
+  /** Expected payout to Zupestore bank account after supplier quote deductions (for quote-deducting suppliers like SR Gadgets). */
+  expectedPayout: number;
   hasOnlinePayment: boolean;
   codPayoutOwner: CodPayoutOwner;
+  payoutOwnerLabel: string;
   effectiveRemittanceStatus: EffectiveCodRemittanceStatus;
+  codStage: CodLifecycleStage;
+}
+
+export function isNonPLExpenseCategory(category?: string): boolean {
+  const c = (category || "").trim().toLowerCase();
+  return (
+    c === "product cost" ||
+    c === "supplier payment" ||
+    c === "transfer (wallet / ad-account top-up)" ||
+    c === "transfer" ||
+    c === "owner withdrawal"
+  );
 }
 
 export function isCodPaymentMethod(paymentMethod?: string): boolean {
@@ -47,6 +87,34 @@ export function isCodPaymentMethod(paymentMethod?: string): boolean {
     pm.includes("cod") ||
     pm.includes("partial")
   );
+}
+
+/**
+ * Canonicalizes all COD variants ("Cash on Delivery", "COD", "Partial COD") to "COD"
+ * and all online variants to "Prepaid".
+ */
+export function canonicalizePaymentMethod(paymentMethod?: string): "COD" | "Prepaid" {
+  return isCodPaymentMethod(paymentMethod) ? "COD" : "Prepaid";
+}
+
+/**
+ * Sums total item quantity on an order (handles multi-item arrays or JSON strings).
+ */
+export function getOrderTotalQuantity(order: { items?: any }): number {
+  let items: any[] = [];
+  if (Array.isArray(order?.items)) {
+    items = order.items;
+  } else if (typeof order?.items === "string" && order.items.trim()) {
+    try {
+      const parsed = JSON.parse(order.items);
+      if (Array.isArray(parsed)) items = parsed;
+    } catch {
+      items = [];
+    }
+  }
+  if (items.length === 0) return 1;
+  const total = items.reduce((sum, it) => sum + Math.max(1, Number(it?.quantity) || 1), 0);
+  return Math.max(1, total);
 }
 
 export function isOrderCancelled(order: PaymentComparableOrder): boolean {
@@ -73,18 +141,68 @@ export function isOrderRTO(order: PaymentComparableOrder): boolean {
   );
 }
 
+export function isOrderShipped(order: PaymentComparableOrder): boolean {
+  if (isOrderCancelled(order) || isOrderRTO(order)) return false;
+  const ds = (order.delivery_status || "").trim().toLowerCase();
+  return (
+    ds === "delivered" ||
+    ds === "in transit" ||
+    ds === "out for delivery" ||
+    ds === "ndr" ||
+    ds === "shipped" ||
+    ds === "pickup exception"
+  );
+}
+
 /**
- * Determines whether the doorstep COD balance is settled by Shiprocket (CRN) or by the Supplier directly (e.g. India Post / manual dispatch).
+ * Determines whether the doorstep COD balance is settled by Shiprocket, Supplier, or Direct to me (customer UPI).
+ * Respects explicit per-order override first, then supplier payout profile, then shipment/courier heuristics.
  */
-export function getCodPayoutOwner(order: PaymentComparableOrder): CodPayoutOwner {
+export function getCodPayoutOwner(
+  order: PaymentComparableOrder,
+  supplier?: SupplierPayoutConfig | null
+): CodPayoutOwner {
+  const explicit = (order.payout_owner || "").trim().toLowerCase();
+  if (explicit === "direct_to_me" || explicit === "direct") return "direct_to_me";
+  if (explicit === "supplier") return "supplier";
+  if (explicit === "shiprocket") return "shiprocket";
+
   const awb = (order.shiprocket_awb || order.tracking_number || "").trim();
   if (isIndiaPostShipment(order.courier_partner, awb)) {
     return "supplier";
   }
-  if (!order.shiprocket_shipment_id) {
+  if (supplier?.cod_collector === "direct_upi") {
+    return "direct_to_me";
+  }
+  if (supplier?.cod_collector === "supplier_courier") {
     return "supplier";
   }
-  return "shiprocket";
+  if (order.shiprocket_shipment_id) {
+    return "shiprocket";
+  }
+  if (supplier?.cod_collector === "shiprocket") {
+    return "shiprocket";
+  }
+  return "supplier";
+}
+
+export function getPayoutOwnerLabel(
+  owner: CodPayoutOwner,
+  order: PaymentComparableOrder,
+  supplier?: SupplierPayoutConfig | null
+): string {
+  if (owner === "direct_to_me") return "Direct to me (customer UPI)";
+  if (owner === "shiprocket") {
+    return order.courier_partner
+      ? `Shiprocket (${order.courier_partner})`
+      : "Shiprocket";
+  }
+  const supName = supplier?.name ? supplier.name : "Supplier";
+  const awb = (order.shiprocket_awb || order.tracking_number || "").trim();
+  if (isIndiaPostShipment(order.courier_partner, awb)) {
+    return `${supName} (India Post)`;
+  }
+  return `${supName} (Direct)`;
 }
 
 /**
@@ -110,7 +228,8 @@ export function getEffectiveCodRemittanceStatus(
 }
 
 export function getOrderPaymentBreakdown(
-  order: PaymentComparableOrder
+  order: PaymentComparableOrder,
+  supplier?: SupplierPayoutConfig | null
 ): OrderPaymentBreakdown {
   const totalAmount = Math.max(0, Number(order.total_amount) || 0);
   const isCod = isCodPaymentMethod(order.payment_method);
@@ -143,15 +262,48 @@ export function getOrderPaymentBreakdown(
     codBalance = cancelled || rto ? 0 : Math.max(0, totalAmount - onlinePaid);
   }
 
+  const codPayoutOwner = getCodPayoutOwner(order, supplier);
+  const effectiveRemittanceStatus = getEffectiveCodRemittanceStatus(order);
+  const payoutModel = supplier?.payout_model || "full_cod";
+  let expectedPayout = codBalance;
+  if (cancelled || rto || !isCod) {
+    expectedPayout = 0;
+  } else if (payoutModel === "nothing") {
+    expectedPayout = 0;
+  } else if (payoutModel === "cod_minus_quote" && codPayoutOwner !== "direct_to_me") {
+    const quote =
+      order.supplier_quote !== undefined && order.supplier_quote !== null && Number(order.supplier_quote) > 0
+        ? Number(order.supplier_quote)
+        : Number(order.product_cost) || 0;
+    expectedPayout = Math.max(0, codBalance - quote);
+  }
+
+  let codStage: CodLifecycleStage = "processing";
+  if (cancelled || rto) {
+    codStage = "cancelled_rto";
+  } else if (effectiveRemittanceStatus === "Remitted") {
+    codStage = "received";
+  } else if ((order.delivery_status || "").trim().toLowerCase() === "delivered") {
+    codStage = "receivable";
+  } else if (isOrderShipped(order)) {
+    codStage = "expected";
+  } else {
+    codStage = "processing";
+  }
+
   return {
     isCod,
+    canonicalPaymentMethod: canonicalizePaymentMethod(order.payment_method),
     isCancelled: cancelled,
     isRto: rto,
     totalAmount,
     onlinePaid,
     codBalance,
+    expectedPayout,
     hasOnlinePayment: onlinePaid > 0,
-    codPayoutOwner: getCodPayoutOwner(order),
-    effectiveRemittanceStatus: getEffectiveCodRemittanceStatus(order),
+    codPayoutOwner,
+    payoutOwnerLabel: getPayoutOwnerLabel(codPayoutOwner, order, supplier),
+    effectiveRemittanceStatus,
+    codStage,
   };
 }

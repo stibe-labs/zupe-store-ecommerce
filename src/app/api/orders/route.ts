@@ -272,7 +272,7 @@ export async function POST(req: NextRequest) {
       postal_code: postal_code || "",
       total_amount: Number(total_amount),
       discount_amount: Number(discount_amount || 0),
-      payment_method: payment_method || (isCod ? "Cash on Delivery" : "Prepaid"),
+      payment_method: isCod ? "COD" : (payment_method || "Prepaid"),
       payment_status: isCod ? "pending" : "paid",
       order_status: "processing",
       whatsapp_confirm_status: "pending_whatsapp",

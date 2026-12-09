@@ -1129,7 +1129,10 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
   } else if (mapped.isDelivered) {
     updates.ndr_status = "Resolved (Delivered)";
     // If COD, set remittance status to Pending
-    if (targetOrder.payment_method === "COD" && targetOrder.remittance_status !== "Remitted") {
+    const isCodOrd =
+      (targetOrder.payment_method || "").toLowerCase().includes("cod") ||
+      (targetOrder.payment_method || "").toLowerCase().includes("cash on delivery");
+    if (isCodOrd && targetOrder.remittance_status !== "Remitted") {
       updates.remittance_status = "Pending";
     }
     // Automatically send WhatsApp customer review request
@@ -1208,32 +1211,46 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
         targetOrder.items?.[0]?.product_name || "Returned Dropship Product";
 
       try {
-        await addRTOCredit({
-          supplier_id: supplierId,
-          order_id: targetOrder.shopify_order_id || targetOrder.id,
-          product_name: productName,
-          amount: creditAmount,
-          date: new Date().toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-          }),
-          status: "Credited",
-          notes: `Shiprocket Webhook confirmed package return to supplier. Credited ₹${creditAmount} to supplier balance.`,
-        });
+        const { getSupplierById } = await import("@/lib/erpStore");
+        const sup = await getSupplierById(supplierId);
+        const rtoPolicy = sup?.rto_policy || "credit_balance";
+        const shouldCreditLedger = rtoPolicy === "credit_balance";
 
-        rtoCreditTriggered = true;
-        rtoCreditAmount = creditAmount;
-        updates.rto_status = "Supplier Credited";
+        if (shouldCreditLedger) {
+          await addRTOCredit({
+            supplier_id: supplierId,
+            order_id: targetOrder.shopify_order_id || targetOrder.id,
+            product_name: productName,
+            amount: creditAmount,
+            date: new Date().toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            }),
+            status: "Credited",
+            notes: `Shiprocket Webhook confirmed package return to supplier. Credited ₹${creditAmount} to supplier balance.`,
+          });
+          rtoCreditTriggered = true;
+          rtoCreditAmount = creditAmount;
+          updates.rto_status = "Supplier Credited";
+        } else {
+          updates.rto_status =
+            rtoPolicy === "none"
+              ? "Returned (No Supplier Credit)"
+              : rtoPolicy === "refund_to_bank"
+              ? "Returned (Bank Refund Pending)"
+              : "Returned (Swap Next Order)";
+        }
 
-        // Recalculate net profit on RTO:
-        // Net profit = 0 (revenue lost) - forward freight - RTO charge - ad spend + supplier credit
+        // Recalculate net profit on RTO
         const shipCost = updates.shipping_cost ?? (Number(targetOrder.shipping_cost) || 0);
-        const rtoCharge = targetOrder.rto_shipping_charge || 65;
+        const rtoCharge = targetOrder.rto_shipping_charge || 52;
         const adSpend = targetOrder.ad_spend_attributed || 0;
-        updates.net_profit = roundCurrency(0 - shipCost - rtoCharge - adSpend + creditAmount);
+        updates.net_profit = roundCurrency(
+          0 - shipCost - rtoCharge - adSpend - (Number((targetOrder as any).extra_cost) || 0)
+        );
       } catch (creditErr) {
-        console.warn("Failed to automatically add RTO credit:", creditErr);
+        console.warn("Failed to process RTO supplier policy:", creditErr);
       }
     }
   }
@@ -1256,6 +1273,82 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
   };
 }
 
+export async function fetchShiprocketWalletBalance(): Promise<number | null> {
+  try {
+    const token = await getShiprocketToken();
+    if (!token) return null;
+    const res = await fetch("https://apiv2.shiprocket.in/v1/external/account/details/wallet-balance", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const bal = Number(json?.data?.balance_amount);
+    return Number.isFinite(bal) ? bal : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Syncs per-AWB freight, COD charges, and RTO charges from Shiprocket Shipments API
+ * onto matching orders in D1 (forward freight, COD charge, RTO charge, COD reversal on RTO).
+ */
+export async function syncShiprocketShipmentCharges(token: string, orders: any[]): Promise<number> {
+  let updated = 0;
+  try {
+    const { updateERPOrder } = await import("@/lib/erpStore");
+    const res = await fetch("https://apiv2.shiprocket.in/v1/external/shipments?per_page=100", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return 0;
+    const data = await res.json();
+    const shipments: any[] = data?.data || [];
+    if (shipments.length === 0) return 0;
+
+    const byAwb = new Map<string, any>();
+    const byShipId = new Map<string, any>();
+    for (const s of shipments) {
+      if (s.awb) byAwb.set(String(s.awb).trim(), s);
+      if (s.id) byShipId.set(String(s.id).trim(), s);
+    }
+
+    for (const ord of orders) {
+      const awb = (ord.shiprocket_awb || "").trim();
+      const sid = (ord.shiprocket_shipment_id || "").trim();
+      const match = (awb && byAwb.get(awb)) || (sid && byShipId.get(sid));
+      if (!match?.charges) continue;
+
+      const ch = match.charges;
+      const forwardFreight = Number(ch.freight_charges) || 0;
+      const codCharge = Number(ch.cod_charges) || 0;
+      const rtoCharge = Number(ch.applied_weight_amount_rto) || 0;
+      const isRtoStatus = String(match.status || "").toUpperCase().includes("RTO");
+      const effectiveForwardPlusCod = isRtoStatus
+        ? forwardFreight // On RTO, Shiprocket reverses COD charge (+cod_charges) and applies RTO charge (-applied_weight_amount_rto)
+        : forwardFreight + codCharge;
+
+      const patch: Record<string, any> = {};
+      if (effectiveForwardPlusCod > 0 && Math.abs((Number(ord.shipping_cost) || 0) - effectiveForwardPlusCod) > 0.05) {
+        patch.shipping_cost = Number(effectiveForwardPlusCod.toFixed(2));
+      }
+      if (codCharge > 0 && Math.abs((Number(ord.cod_charge) || 0) - codCharge) > 0.05) {
+        patch.cod_charge = isRtoStatus ? 0 : Number(codCharge.toFixed(2));
+      }
+      if (rtoCharge > 0 && Math.abs((Number(ord.rto_shipping_charge) || 0) - rtoCharge) > 0.05) {
+        patch.rto_shipping_charge = Number(rtoCharge.toFixed(2));
+      }
+
+      if (Object.keys(patch).length > 0) {
+        await updateERPOrder(ord.id, patch);
+        updated++;
+      }
+    }
+  } catch (err) {
+    console.warn("Shiprocket shipment charges sync warning:", err);
+  }
+  return updated;
+}
+
 /**
  * Batch synchronizes active in-transit shipments using Shiprocket Live API or Simulation
  */
@@ -1264,6 +1357,8 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
   checkedCount: number;
   updatedCount: number;
   rtoCreditsTriggered: number;
+  walletBalance: number | null;
+  chargesSynced: number;
   message: string;
   details: any[];
 }> {
@@ -1276,7 +1371,17 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
 
   let updatedCount = 0;
   let rtoCreditsTriggered = 0;
+  let chargesSynced = 0;
+  let walletBalance: number | null = null;
   const details: any[] = [];
+
+  if (!isMock && token) {
+    [walletBalance, chargesSynced] = await Promise.all([
+      fetchShiprocketWalletBalance(),
+      syncShiprocketShipmentCharges(token, orders),
+    ]);
+    updatedCount += chargesSynced;
+  }
 
   // 1. Check orders awaiting AWB assignment to see if Admin clicked "Ship Now" on Shiprocket
   const unassignedOrders = orders.filter(
@@ -1431,9 +1536,11 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
     checkedCount: activeOrders.length,
     updatedCount,
     rtoCreditsTriggered,
-    message: `Shiprocket sync check finished. ${activeOrders.length} active shipments checked, ${updatedCount} updated.${
+    walletBalance,
+    chargesSynced,
+    message: `Shiprocket sync finished. ${activeOrders.length} active shipments checked, ${updatedCount} updated (${chargesSynced} passbook charges synced).${
       rtoCreditsTriggered > 0 ? ` ${rtoCreditsTriggered} RTO supplier credits created.` : ""
-    }`,
+    }${walletBalance !== null ? ` Wallet: ₹${walletBalance}.` : ""}`,
     details,
   };
 }

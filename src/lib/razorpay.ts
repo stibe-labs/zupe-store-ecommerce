@@ -215,6 +215,8 @@ export interface RazorpayPaymentInfo {
   id: string;
   status: string;
   amount: number; // in Rupees
+  fee?: number; // total fee in Rupees (including GST)
+  tax?: number; // GST component in Rupees
   currency: string;
   method: string; // 'upi' | 'card' | 'netbanking' | 'wallet'
   vpa?: string;
@@ -228,8 +230,19 @@ export interface RazorpayPaymentInfo {
   };
   email?: string;
   contact?: string;
+  created_at?: number;
+  error_code?: string;
+  error_description?: string;
   paymentSummary: string;
   raw?: any;
+}
+
+function getRazorpayAuthHeader(): string {
+  const { keyId, keySecret } = getRazorpayCredentials();
+  const rawAuth = `${keyId}:${keySecret}`;
+  const encodedAuth =
+    typeof Buffer !== "undefined" ? Buffer.from(rawAuth).toString("base64") : btoa(rawAuth);
+  return `Basic ${encodedAuth}`;
 }
 
 /**
@@ -240,9 +253,7 @@ export async function getRazorpayPaymentDetails(paymentId: string): Promise<Razo
   if (!cleanId) return null;
 
   try {
-    const authHeader = `Basic ${Buffer.from(
-      `${RAZORPAY_KEY_ID}:${getRazorpayCredentials().keySecret}`
-    ).toString("base64")}`;
+    const authHeader = getRazorpayAuthHeader();
 
     const res = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(cleanId)}`, {
       headers: { Authorization: authHeader },
@@ -274,6 +285,8 @@ export async function getRazorpayPaymentDetails(paymentId: string): Promise<Razo
       id: data.id,
       status: data.status,
       amount: (Number(data.amount) || 0) / 100,
+      fee: data.fee !== undefined && data.fee !== null ? Number(data.fee) / 100 : undefined,
+      tax: data.tax !== undefined && data.tax !== null ? Number(data.tax) / 100 : undefined,
       currency: data.currency || "INR",
       method: data.method,
       vpa: data.vpa || undefined,
@@ -289,6 +302,9 @@ export async function getRazorpayPaymentDetails(paymentId: string): Promise<Razo
         : undefined,
       email: data.email || undefined,
       contact: data.contact || undefined,
+      created_at: data.created_at,
+      error_code: data.error_code || undefined,
+      error_description: data.error_description || undefined,
       paymentSummary: summary,
       raw: data,
     };
@@ -306,9 +322,7 @@ export async function getRazorpayPaymentByOrderId(razorpayOrderId: string): Prom
   if (!cleanId) return null;
 
   try {
-    const authHeader = `Basic ${Buffer.from(
-      `${RAZORPAY_KEY_ID}:${getRazorpayCredentials().keySecret}`
-    ).toString("base64")}`;
+    const authHeader = getRazorpayAuthHeader();
 
     const res = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(cleanId)}/payments`, {
       headers: { Authorization: authHeader },
@@ -327,5 +341,154 @@ export async function getRazorpayPaymentByOrderId(razorpayOrderId: string): Prom
   }
 
   return null;
+}
+
+export interface RazorpaySettlementRecord {
+  id: string;
+  amount: number; // Net INR settled to bank
+  fees: number;
+  tax: number;
+  utr: string;
+  status: string;
+  created_at: number; // unix seconds
+  settled_date: string; // YYYY-MM-DD (IST)
+}
+
+export interface RazorpayReconItem {
+  entity_id: string; // pay_...
+  type: string; // 'payment' | 'refund' | etc.
+  amount: number; // Gross INR
+  fee: number; // Total fee INR
+  tax: number; // GST INR
+  net_settled: number; // amount - fee
+  method?: string;
+  order_id?: string;
+  settled: boolean;
+  settled_at?: number;
+  settled_date?: string;
+  settlement_id?: string;
+  settlement_utr?: string;
+}
+
+export interface RazorpayRawPaymentItem {
+  id: string;
+  order_id?: string;
+  status: string;
+  amount: number;
+  fee: number;
+  tax: number;
+  method?: string;
+  contact?: string;
+  email?: string;
+  description?: string;
+  notes?: Record<string, string>;
+  error_code?: string;
+  error_description?: string;
+  created_at: number;
+}
+
+function toISTDateStr(unixSeconds?: number): string {
+  if (!unixSeconds) return "";
+  const istMs = unixSeconds * 1000 + 5.5 * 60 * 60 * 1000;
+  return new Date(istMs).toISOString().slice(0, 10);
+}
+
+/**
+ * Fetches Razorpay bank settlements (settled amount, date, UTR).
+ */
+export async function fetchRazorpaySettlements(count = 50): Promise<RazorpaySettlementRecord[]> {
+  try {
+    const res = await fetch(`https://api.razorpay.com/v1/settlements?count=${count}`, {
+      headers: { Authorization: getRazorpayAuthHeader() },
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as any;
+    return (data.items || []).map((s: any) => ({
+      id: s.id,
+      amount: (Number(s.amount) || 0) / 100,
+      fees: (Number(s.fees) || 0) / 100,
+      tax: (Number(s.tax) || 0) / 100,
+      utr: s.utr || "",
+      status: s.status || "",
+      created_at: Number(s.created_at) || 0,
+      settled_date: toISTDateStr(Number(s.created_at)),
+    }));
+  } catch (err) {
+    console.warn("Error fetching Razorpay settlements:", err);
+    return [];
+  }
+}
+
+/**
+ * Fetches per-payment Razorpay reconciliation (fee, tax, settlement_id, UTR, settled_at)
+ * for a given year and month (or recent months).
+ */
+export async function fetchRazorpaySettlementRecon(
+  year: number,
+  month: number
+): Promise<RazorpayReconItem[]> {
+  try {
+    const res = await fetch(
+      `https://api.razorpay.com/v1/settlements/recon/combined?year=${year}&month=${month}&count=100`,
+      { headers: { Authorization: getRazorpayAuthHeader() } }
+    );
+    if (!res.ok) return [];
+    const data = (await res.json()) as any;
+    return (data.items || []).map((x: any) => {
+      const amount = (Number(x.amount) || 0) / 100;
+      const fee = (Number(x.fee) || 0) / 100;
+      const tax = (Number(x.tax) || 0) / 100;
+      return {
+        entity_id: x.entity_id || x.payment_id || "",
+        type: x.type || "payment",
+        amount,
+        fee,
+        tax,
+        net_settled: Number((amount - fee).toFixed(2)),
+        method: x.method || undefined,
+        order_id: x.order_id || undefined,
+        settled: Boolean(x.settled),
+        settled_at: x.settled_at ? Number(x.settled_at) : undefined,
+        settled_date: x.settled_at ? toISTDateStr(Number(x.settled_at)) : undefined,
+        settlement_id: x.settlement_id || undefined,
+        settlement_utr: x.settlement_utr || undefined,
+      };
+    });
+  } catch (err) {
+    console.warn("Error fetching Razorpay recon:", err);
+    return [];
+  }
+}
+
+/**
+ * Fetches recent Razorpay payments (captured + failed) including fees and error details.
+ */
+export async function fetchRazorpayPayments(count = 100): Promise<RazorpayRawPaymentItem[]> {
+  try {
+    const res = await fetch(`https://api.razorpay.com/v1/payments?count=${count}`, {
+      headers: { Authorization: getRazorpayAuthHeader() },
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as any;
+    return (data.items || []).map((p: any) => ({
+      id: p.id,
+      order_id: p.order_id || undefined,
+      status: p.status || "",
+      amount: (Number(p.amount) || 0) / 100,
+      fee: (Number(p.fee) || 0) / 100,
+      tax: (Number(p.tax) || 0) / 100,
+      method: p.method || undefined,
+      contact: p.contact || undefined,
+      email: p.email || undefined,
+      description: p.description || undefined,
+      notes: p.notes || undefined,
+      error_code: p.error_code || undefined,
+      error_description: p.error_description || undefined,
+      created_at: Number(p.created_at) || 0,
+    }));
+  } catch (err) {
+    console.warn("Error fetching Razorpay payments:", err);
+    return [];
+  }
 }
 
