@@ -6,6 +6,7 @@ import {
   extractIndianPhone10,
   isTestCustomerRecord,
   normalizeIndianPhone,
+  parseUTCDate,
 } from "@/lib/normalize";
 
 export const dynamic = "force-dynamic";
@@ -35,15 +36,17 @@ export async function GET(req: NextRequest) {
       ),
     ]);
 
-    const orderByPhone10 = new Map<string, { id: string; orderNum: string; created_at: string }>();
+    const ordersByPhone10 = new Map<string, Array<{ id: string; orderNum: string; createdMs: number }>>();
     for (const o of orderRows || []) {
       const d10 = extractIndianPhone10(o.customer_phone);
-      if (d10.length === 10 && !orderByPhone10.has(d10)) {
-        orderByPhone10.set(d10, {
+      if (d10.length === 10) {
+        const list = ordersByPhone10.get(d10) || [];
+        list.push({
           id: o.id,
           orderNum: o.shopify_order_id || o.id,
-          created_at: o.created_at || "",
+          createdMs: parseUTCDate(o.created_at)?.getTime() ?? 0,
         });
+        ordersByPhone10.set(d10, list);
       }
     }
 
@@ -53,10 +56,14 @@ export async function GET(req: NextRequest) {
     for (const r of rawRows || []) {
       if (isTestCustomerRecord(r)) continue;
       const d10 = extractIndianPhone10(r.customer_phone);
+      const cartMs = parseUTCDate(r.created_at)?.getTime() ?? 0;
 
       let effectiveStatus = r.status;
       let recoveredOrderId = r.recovered_order_id;
-      const matchedOrder = d10.length === 10 ? orderByPhone10.get(d10) : undefined;
+      const phoneOrders = d10.length === 10 ? ordersByPhone10.get(d10) || [] : [];
+      const matchedOrder = phoneOrders.find(
+        (po) => !cartMs || !po.createdMs || po.createdMs >= cartMs - 5 * 60 * 1000
+      );
 
       if (effectiveStatus === "abandoned" && matchedOrder) {
         effectiveStatus = "recovered";

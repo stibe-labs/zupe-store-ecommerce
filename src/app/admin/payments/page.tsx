@@ -703,7 +703,7 @@ export default function AdminPaymentsPage() {
                             <td className="py-3.5 px-4 text-right whitespace-nowrap">
                               {ord.cod_stage === "received" ? (
                                 <span className="text-[11px] font-mono text-emerald-700">
-                                  {(ord as any).remittance_utr || (ord as any).remittance_date || "In Batch"}
+                                  {(ord as any).remittance_utr || (ord as any).remittance_crn || (ord as any).remittance_date || "Settled"}
                                 </span>
                               ) : ord.cod_stage !== "cancelled_rto" ? (
                                 <button

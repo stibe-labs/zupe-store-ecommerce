@@ -50,7 +50,7 @@ export default function AdminSidebar({
   useEffect(() => {
     const fetchSidebarBadges = async () => {
       try {
-        const res = await fetch("/api/admin/dashboard/stats?timeframe=all");
+        const res = await fetch("/api/admin/dashboard/stats?timeframe=monthly");
         const data = await res.json();
         if (data.success && data.kpis) {
           setOrdersCount(data.kpis.totalOrders || 0);

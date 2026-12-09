@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyRazorpaySignature } from "@/lib/razorpay";
 import { createOrder, OrderRecord } from "@/lib/orderStore";
+import { normalizeIndianPhone } from "@/lib/normalize";
+import { canonicalizePaymentMethod } from "@/lib/payments";
 
 export async function GET() {
   return NextResponse.json({
@@ -226,6 +228,7 @@ export async function POST(req: NextRequest) {
     }
 
     const cleanPhone = (customer_phone || "").replace(/\D/g, "");
+    const normalizedPhone = normalizeIndianPhone(customer_phone);
     const effectiveUserId = user_id || (cleanPhone ? `guest_${cleanPhone}` : `guest_${Date.now()}`);
 
     // Auto-provision guest user in D1 if not existing
@@ -234,7 +237,7 @@ export async function POST(req: NextRequest) {
       await executeD1Query(
         `INSERT OR IGNORE INTO users (id, name, email, password_hash, phone, created_at)
          VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP);`,
-        [effectiveUserId, customer_name || "Customer", customer_email ? customer_email.trim() : null, "guest_verified_checkout", customer_phone || null]
+        [effectiveUserId, customer_name || "Customer", customer_email ? customer_email.trim() : null, "guest_verified_checkout", normalizedPhone || null]
       );
     } catch (guestErr) {
       // Non-fatal
@@ -243,7 +246,7 @@ export async function POST(req: NextRequest) {
     const isCodPartial = Boolean(order_payload?.is_cod_partial);
     const orderPaymentMethod = isCodPartial
       ? "COD"
-      : (payment_method || "Prepaid");
+      : canonicalizePaymentMethod(payment_method || "Prepaid");
     const orderPaymentStatus = isCodPartial ? "pending" : "paid";
 
     const orderId = `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
@@ -253,7 +256,7 @@ export async function POST(req: NextRequest) {
       user_id: effectiveUserId,
       customer_name: customer_name || "Customer",
       customer_email: customer_email || "",
-      customer_phone: customer_phone || "",
+      customer_phone: normalizedPhone || "",
       shipping_address: shipping_address || "",
       city: city || "",
       postal_code: postal_code || "",

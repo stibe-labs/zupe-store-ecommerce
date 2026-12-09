@@ -809,12 +809,37 @@ export async function syncShiprocketOrderById(orderId: string): Promise<{
       };
     }
 
+    const prevDbRow = await executeD1Query<{ delivery_status: string }>(
+      `SELECT delivery_status FROM orders WHERE id = ? OR shopify_order_id = ? LIMIT 1`,
+      [cleanId, cleanId]
+    ).catch(() => []);
+    const prevDeliveryStatus = prevDbRow?.[0]?.delivery_status || "";
+
+    const shouldSyncNoAwbStatus =
+      mapped.deliveryStatus === "Pickup Exception" ||
+      (prevDeliveryStatus === "In Transit" && mapped.deliveryStatus === "Processing") ||
+      (prevDeliveryStatus !== mapped.deliveryStatus && mapped.deliveryStatus !== "Processing");
+
+    if (shouldSyncNoAwbStatus) {
+      await executeD1Query(
+        `UPDATE orders SET delivery_status = ?, status = ? WHERE id = ? OR shopify_order_id = ?`,
+        [mapped.deliveryStatus, mapped.orderStatus, cleanId, cleanId]
+      ).catch(() => {});
+      try {
+        const { updateERPOrder } = await import("@/lib/erpStore");
+        await updateERPOrder(cleanId, {
+          delivery_status: mapped.deliveryStatus,
+          status: mapped.orderStatus,
+        });
+      } catch {}
+    }
+
     return {
       success: true,
       shipmentId: resolvedShipmentId || undefined,
       status: rawStatus || "NEW",
       delivery_status: mapped.deliveryStatus,
-      message: `Order in Shiprocket is ${rawStatus || "NEW"} (waiting for Ship Now courier selection).`,
+      message: `Order in Shiprocket is ${rawStatus || "NEW"} (${mapped.deliveryStatus}).`,
     };
   } catch (err: any) {
     return {
@@ -1006,12 +1031,26 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
     };
   }
 
-  // 6. Out for Pickup / Pickup Exception / Pre-pickup (status_id 19, 20)
+  // 6. Pickup Exception (status_id 20)
+  if (
+    idNum === 20 ||
+    norm.includes("PICKUP EXCEPTION") ||
+    norm.includes("PICKUP ERROR") ||
+    norm.includes("PICKUP FAILED")
+  ) {
+    return {
+      deliveryStatus: "Pickup Exception",
+      orderStatus: "Processing",
+      isRTO: false,
+      isDelivered: false,
+      isNDR: false,
+    };
+  }
+
+  // 7. Out for Pickup / Pre-pickup (status_id 19)
   if (
     idNum === 19 ||
-    idNum === 20 ||
     norm.includes("OUT FOR PICKUP") ||
-    norm.includes("PICKUP EXCEPTION") ||
     norm.includes("PICKUP SCHEDULED")
   ) {
     return {
@@ -1391,19 +1430,32 @@ export async function syncShiprocketShipmentCharges(token: string, orders: any[]
       const codCharge = Number(ch.cod_charges) || 0;
       const rtoCharge = Number(ch.applied_weight_amount_rto) || 0;
       const isRtoStatus = String(match.status || "").toUpperCase().includes("RTO");
-      const effectiveForwardPlusCod = isRtoStatus
-        ? forwardFreight // On RTO, Shiprocket reverses COD charge (+cod_charges) and applies RTO charge (-applied_weight_amount_rto)
-        : forwardFreight + codCharge;
+      // Shiprocket's freight_charges already equals the Ship Now wallet deduction (forward + COD charge);
+      // do not add codCharge again. On RTO, reverse the COD charge if freight_charges still includes it.
+      const effectiveForwardShipping = isRtoStatus && codCharge > 0 && forwardFreight > codCharge
+        ? forwardFreight - codCharge
+        : forwardFreight;
 
       const patch: Record<string, any> = {};
-      if (effectiveForwardPlusCod > 0 && Math.abs((Number(ord.shipping_cost) || 0) - effectiveForwardPlusCod) > 0.05) {
-        patch.shipping_cost = Number(effectiveForwardPlusCod.toFixed(2));
+      if (effectiveForwardShipping > 0 && Math.abs((Number(ord.shipping_cost) || 0) - effectiveForwardShipping) > 0.05) {
+        patch.shipping_cost = Number(effectiveForwardShipping.toFixed(2));
       }
       if (codCharge > 0 && Math.abs((Number(ord.cod_charge) || 0) - codCharge) > 0.05) {
         patch.cod_charge = isRtoStatus ? 0 : Number(codCharge.toFixed(2));
+      } else if (isRtoStatus && Number(ord.cod_charge) > 0) {
+        patch.cod_charge = 0;
       }
       if (rtoCharge > 0 && Math.abs((Number(ord.rto_shipping_charge) || 0) - rtoCharge) > 0.05) {
         patch.rto_shipping_charge = Number(rtoCharge.toFixed(2));
+      }
+      const matchMapped = mapShiprocketStatus(match.status || match.current_status, match.status_code);
+      if (
+        matchMapped.deliveryStatus === "Pickup Exception" &&
+        ord.delivery_status !== "Pickup Exception" &&
+        ord.delivery_status !== "Delivered" &&
+        !String(ord.delivery_status || "").includes("RTO")
+      ) {
+        patch.delivery_status = "Pickup Exception";
       }
 
       if (Object.keys(patch).length > 0) {
@@ -1463,7 +1515,7 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
   for (const ord of unassignedOrders) {
     if (!isMock) {
       const syncRes = await syncShiprocketOrderById(ord.id);
-      if (syncRes.success && syncRes.awb) {
+      if (syncRes.success && (syncRes.awb || (syncRes.delivery_status && syncRes.delivery_status !== ord.delivery_status))) {
         updatedCount++;
         details.push(syncRes);
       }

@@ -4,9 +4,10 @@ import {
   addRemittance,
   getERPOrders,
   getSuppliers,
+  getSettings,
   updateERPOrder,
 } from "@/lib/erpStore";
-import { getOrderPaymentBreakdown } from "@/lib/payments";
+import { buildBatchedOrderIdSet, getOrderPaymentBreakdown } from "@/lib/payments";
 import { fetchRazorpayPayments, fetchRazorpaySettlementRecon } from "@/lib/razorpay";
 
 export async function GET() {
@@ -18,14 +19,41 @@ export async function GET() {
     const prevMonth = curMonth === 1 ? 12 : curMonth - 1;
     const prevYear = curMonth === 1 ? curYear - 1 : curYear;
 
-    const [remittances, orders, suppliers, rzpPayments, reconCur, reconPrev] = await Promise.all([
+    const [remittances, orders, suppliers, settings, rzpPayments, reconCur, reconPrev] = await Promise.all([
       getRemittances(),
       getERPOrders(),
       getSuppliers(),
+      getSettings(),
       fetchRazorpayPayments(100),
       fetchRazorpaySettlementRecon(curYear, curMonth),
       fetchRazorpaySettlementRecon(prevYear, prevMonth),
     ]);
+
+    const chargesCfg = settings.charges;
+    const baseRzpPct = Number(chargesCfg?.razorpayFeePct ?? 2);
+    const gstPct = Number(chargesCfg?.razorpayGstPct ?? 18);
+    const effectiveRzpRate = (baseRzpPct * (1 + gstPct / 100)) / 100;
+
+    const batchedOrderIds = buildBatchedOrderIdSet(remittances);
+    const batchMetaByOrderId = new Map<string, { crn_id: string; date: string; utr: string }>();
+    for (const rem of remittances) {
+      let oids: any = rem.order_ids;
+      if (typeof oids === "string" && oids.trim()) {
+        try { oids = JSON.parse(oids); } catch { oids = []; }
+      }
+      if (Array.isArray(oids)) {
+        for (const oid of oids) {
+          const k = String(oid || "").trim();
+          if (k) {
+            batchMetaByOrderId.set(k, {
+              crn_id: rem.crn_id,
+              date: rem.remittance_date,
+              utr: rem.bank_utr || rem.crn_id,
+            });
+          }
+        }
+      }
+    }
 
     const supplierById = new Map(suppliers.map((s) => [s.id, s]));
     const reconByPaymentId = new Map(
@@ -67,16 +95,24 @@ export async function GET() {
     let razorpayUnsettledTotal = 0;
     let totalRazorpayFees = 0;
 
+    let totalShiprocketCodCharges = 0;
+
     for (const o of orders) {
       const sup = o.supplier_id ? supplierById.get(o.supplier_id) : undefined;
-      const bd = getOrderPaymentBreakdown(o, sup);
+      const bd = getOrderPaymentBreakdown(o, sup, chargesCfg, batchedOrderIds);
       const isRefunded = (o.payment_status || "").toLowerCase().includes("refund");
 
       if (bd.isCod) {
+        if (!bd.isCancelled && !bd.isRto && bd.codPayoutOwner === "shiprocket") {
+          totalShiprocketCodCharges += bd.codCharge || 0;
+        }
+        const batchMeta =
+          batchMetaByOrderId.get(o.id) ||
+          (o.shopify_order_id ? batchMetaByOrderId.get(o.shopify_order_id) : undefined);
         codOrders.push({
           ...o,
           supplier_name: sup?.name || "",
-          supplier_payout_model: sup?.payout_model || "full_cod",
+          supplier_payout_model: o.payout_model || sup?.payout_model || "full_cod",
           online_advance: bd.onlinePaid,
           cod_balance: bd.codBalance,
           expected_payout: bd.expectedPayout,
@@ -84,6 +120,9 @@ export async function GET() {
           payout_owner_label: bd.payoutOwnerLabel,
           effective_remittance_status: bd.effectiveRemittanceStatus,
           cod_stage: bd.codStage,
+          remittance_crn: batchMeta?.crn_id || null,
+          remittance_date: batchMeta?.date || o.remittance_date || null,
+          remittance_utr: batchMeta?.utr || o.remittance_utr || null,
         });
 
         if (bd.effectiveRemittanceStatus === "Pending") {
@@ -115,13 +154,15 @@ export async function GET() {
         const rzpPay = rzpId ? rzpPaymentById.get(rzpId) : undefined;
 
         const paidAmt = bd.onlinePaid;
-        const estimatedFee = Number((paidAmt * 0.0236).toFixed(2));
+        const estimatedFee = Number((paidAmt * effectiveRzpRate).toFixed(2));
         const feeAmt = recon
           ? recon.fee
           : rzpPay && rzpPay.fee > 0
           ? rzpPay.fee
+          : Number((o as any).razorpay_fee) > 0
+          ? Number((o as any).razorpay_fee)
           : estimatedFee;
-        const isEstimatedFee = !recon && !(rzpPay && rzpPay.fee > 0);
+        const isEstimatedFee = !recon && !(rzpPay && rzpPay.fee > 0) && !(Number((o as any).razorpay_fee) > 0);
         const netSettled = Number((paidAmt - feeAmt).toFixed(2));
         const feePct = paidAmt > 0 ? Number(((feeAmt / paidAmt) * 100).toFixed(2)) : 0;
 
@@ -180,10 +221,6 @@ export async function GET() {
 
     const pendingCODRemittance = expectedShippedCOD + receivableDeliveredCOD;
     const totalPrepaidAmount = fullPrepaidAmount + codAdvanceAmount;
-    const totalShiprocketCodCharges = orders.reduce(
-      (s, o) => s + (Number((o as any).cod_charge) || 0),
-      0
-    );
 
     return NextResponse.json({
       success: true,

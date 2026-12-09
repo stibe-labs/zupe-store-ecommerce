@@ -1,5 +1,6 @@
 import { executeD1Query } from "@/lib/d1";
 import { sendAbandonedCartWhatsApp } from "@/lib/whatsappOrderConfirmation";
+import { parseUTCDate } from "@/lib/normalize";
 
 /**
  * Checks for any abandoned carts that:
@@ -28,8 +29,8 @@ export async function processOverdueAbandonedCarts(): Promise<number> {
 
     if (overdue && overdue.length > 0) {
       for (const row of overdue) {
-        // Double-check 1-hour elapsed time in JavaScript
-        const createdAtMs = new Date(row.created_at).getTime();
+        // Double-check 1-hour elapsed time in JavaScript (using UTC-safe parser)
+        const createdAtMs = parseUTCDate(row.created_at)?.getTime() ?? NaN;
         if (!isNaN(createdAtMs) && nowMs - createdAtMs < ONE_HOUR_MS) {
           continue; // Has not reached 1 full hour yet
         }
@@ -42,16 +43,23 @@ export async function processOverdueAbandonedCarts(): Promise<number> {
         }
         processedPhones.add(rawPhone);
 
-        // Verify if customer has already placed an order since creating this cart
+        // Verify if customer has already placed a non-cancelled order at or after creating this cart
         if (phoneDigits) {
           const recentOrders = await executeD1Query<any>(
-            `SELECT id FROM orders 
-             WHERE (shipping_address LIKE ? OR shipping_address LIKE ?)
-             ORDER BY created_at DESC LIMIT 1`,
-            [`%${phoneDigits}%`, `%${rawPhone}%`]
+            `SELECT id, shopify_order_id, created_at FROM orders 
+             WHERE (customer_phone LIKE ? OR shipping_address LIKE ?)
+               AND LOWER(COALESCE(delivery_status, status, '')) != 'cancelled'
+             ORDER BY created_at DESC LIMIT 5`,
+            [`%${rawPhone}%`, `%${rawPhone}%`]
           );
 
-          if (recentOrders && recentOrders.length > 0) {
+          const matchingOrder = (recentOrders || []).find((o: any) => {
+            if (isNaN(createdAtMs)) return true;
+            const oMs = parseUTCDate(o.created_at)?.getTime();
+            return oMs === undefined || isNaN(oMs) ? true : oMs >= createdAtMs - 5 * 60 * 1000;
+          });
+
+          if (matchingOrder) {
             // Customer already purchased! Mark as recovered and skip sending reminder
             await executeD1Query(
               `UPDATE abandoned_checkouts 
@@ -59,7 +67,7 @@ export async function processOverdueAbandonedCarts(): Promise<number> {
                    recovered_order_id = ?, 
                    updated_at = CURRENT_TIMESTAMP 
                WHERE customer_phone LIKE ? AND status = 'abandoned'`,
-              [recentOrders[0].id, `%${rawPhone}%`]
+              [matchingOrder.shopify_order_id || matchingOrder.id, `%${rawPhone}%`]
             );
             continue;
           }

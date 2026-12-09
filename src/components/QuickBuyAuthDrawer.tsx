@@ -668,7 +668,7 @@ export function QuickBuyAuthDrawer({
         return;
       }
 
-      const methodLabel = isCod ? "Cash on Delivery" : "Prepaid (Online)";
+      const methodLabel = isCod ? "COD" : "Prepaid";
 
       const options = {
         key: orderData.keyId || RAZORPAY_KEY_ID,

@@ -239,6 +239,7 @@ function isOtpOnlyChat(chat: WhatsAppChat): boolean {
   return (
     msg.includes("is your verification code") ||
     msg.includes("verification code is") ||
+    msg.includes("one-time password") ||
     msg.includes("login otp")
   );
 }
@@ -267,13 +268,20 @@ export async function getWhatsAppChatsList(options?: {
       sql += ` AND is_archived = 0`;
     }
 
+    // Filter OTP-only chats in SQL before LIMIT so 45+ OTP logs never crowd out real customer chats
+    if (filter === "otp") {
+      sql += ` AND (LOWER(COALESCE(last_message, '')) LIKE '%verification code%' OR LOWER(COALESCE(last_message, '')) LIKE '%login otp%' OR LOWER(COALESCE(last_message, '')) LIKE '%one-time password%')`;
+    } else if (!options?.search?.trim()) {
+      sql += ` AND LOWER(COALESCE(last_message, '')) NOT LIKE '%is your verification code%' AND LOWER(COALESCE(last_message, '')) NOT LIKE '%verification code is%' AND LOWER(COALESCE(last_message, '')) NOT LIKE '%login otp%' AND LOWER(COALESCE(last_message, '')) NOT LIKE '%one-time password%'`;
+    }
+
     if (options?.search && options.search.trim()) {
       const q = `%${options.search.trim()}%`;
       sql += ` AND (customer_name LIKE ? OR phone LIKE ? OR last_message LIKE ?)`;
       params.push(q, q, q);
     }
 
-    sql += ` ORDER BY is_pinned DESC, last_message_at DESC LIMIT 150`;
+    sql += ` ORDER BY is_pinned DESC, last_message_at DESC LIMIT 200`;
 
     const res = await executeD1Query<WhatsAppChat>(sql, params);
     const rawChats = (Array.isArray(res) ? res : (res as any)?.results) || [];

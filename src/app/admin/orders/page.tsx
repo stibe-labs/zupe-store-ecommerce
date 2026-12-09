@@ -1329,6 +1329,7 @@ function AdminOrdersContent() {
                 <option value="all">All Delivery Statuses</option>
                 <option value="Pending WhatsApp">⏳ Awaiting WhatsApp Confirmation</option>
                 <option value="Processing">Processing</option>
+                <option value="Pickup Exception">⚠️ Pickup Exception</option>
                 <option value="In Transit">In Transit</option>
                 <option value="Out for Delivery">Out for Delivery</option>
                 <option value="Delivered">Delivered</option>
@@ -1618,6 +1619,10 @@ function AdminOrdersContent() {
                           ) : ord.delivery_status === "Delivered" ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
                               <CheckCircle2 className="w-3.5 h-3.5" /> Delivered
+                            </span>
+                          ) : ord.delivery_status === "Pickup Exception" ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                              <AlertTriangle className="w-3.5 h-3.5" /> Pickup Exception
                             </span>
                           ) : ord.delivery_status === "In Transit" ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700">
@@ -2487,14 +2492,21 @@ function AdminOrdersContent() {
                           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-200 text-rose-900">
                             Order Cancelled
                           </span>
-                        ) : selectedOrder.whatsapp_confirmation_sent ? (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-200 text-emerald-900">
-                            Sent
-                          </span>
                         ) : (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-800">
-                            Not sent
-                          </span>
+                          <>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
+                                selectedOrder.whatsapp_confirmation_sent
+                                  ? "bg-emerald-200 text-emerald-900"
+                                  : "bg-slate-200 text-slate-800"
+                              }`}
+                            >
+                              {selectedOrder.whatsapp_confirmation_sent ? "Confirmation Sent" : "Not sent"}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/80 text-slate-700 border border-slate-200">
+                              Stage: {selectedOrder.delivery_status || selectedOrder.status || "Processing"}
+                            </span>
+                          </>
                         )}
                       </div>
                       <p className="text-[12px] text-slate-600 mt-1">
@@ -2503,8 +2515,8 @@ function AdminOrdersContent() {
                           : (selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled")
                           ? "Order is cancelled. Customer received standard cancellation notice."
                           : selectedOrder.whatsapp_confirmation_sent
-                          ? "Order confirmation template dispatched and confirmed by WhatsApp API."
-                          : "Order is active/confirmed in ERP. No WhatsApp confirmation template was dispatched for this order."}
+                          ? `Confirmation template sent via WhatsApp API. Current stage: ${selectedOrder.delivery_status || selectedOrder.status || "Processing"}.`
+                          : `Current stage is ${selectedOrder.delivery_status || selectedOrder.status || "Processing"}. No WhatsApp confirmation template was sent for this order.`}
                       </p>
                     </div>
                   </div>
@@ -2629,6 +2641,7 @@ function AdminOrdersContent() {
                       className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
                     >
                       <option value="Processing">Processing</option>
+                      <option value="Pickup Exception">Pickup Exception</option>
                       <option value="In Transit">In Transit</option>
                       <option value="Out for Delivery">Out for Delivery</option>
                       <option value="Delivered">Delivered</option>
@@ -2869,7 +2882,15 @@ function AdminOrdersContent() {
                   <span className="font-semibold text-slate-700">₹{formatINR(selectedOrder.product_cost)}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-100">
-                  <span className="text-slate-500">Forward Shipping (Shiprocket):</span>
+                  <span className="text-slate-500">
+                    Forward Shipping (Shiprocket):
+                    {Number((selectedOrder as any).cod_charge) > 0 &&
+                      Number(selectedOrder.shipping_cost) >= Number((selectedOrder as any).cod_charge) && (
+                        <span className="block text-[10px] text-slate-400">
+                          Freight ₹{formatINR(Number(selectedOrder.shipping_cost) - Number((selectedOrder as any).cod_charge))} + COD ₹{formatINR((selectedOrder as any).cod_charge)}
+                        </span>
+                      )}
+                  </span>
                   <span className="font-semibold text-slate-700">₹{formatINR(selectedOrder.shipping_cost)}</span>
                 </div>
                 {selectedOrder.rto_shipping_charge > 0 && (
@@ -3120,7 +3141,7 @@ function AdminOrdersContent() {
           >
             <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
               {/* Header */}
-              <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-orange-50/70 via-amber-50/40 to-white">
+              <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-white">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-xl bg-[#FF7A00]/10 border border-[#FF7A00]/20 flex items-center justify-center text-[#FF7A00] shrink-0">
                     <ShoppingBag className="w-5 h-5" />
@@ -3894,7 +3915,7 @@ function AdminOrdersContent() {
         >
           <div className="bg-white rounded-3xl shadow-2xl border border-rose-100 max-w-lg w-full overflow-hidden animate-in zoom-in-95 duration-150">
             {/* Modal Header */}
-            <div className="p-5 sm:p-6 bg-gradient-to-r from-rose-50 via-red-50/40 to-white border-b border-rose-100/80 flex items-start justify-between gap-4">
+            <div className="p-5 sm:p-6 bg-white border-b border-rose-200/80 flex items-start justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-2xl bg-rose-100/90 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0 shadow-sm">
                   <AlertTriangle className="w-6 h-6 stroke-[2.5]" />
@@ -4039,7 +4060,7 @@ function AdminOrdersContent() {
         >
           <div className="bg-white rounded-3xl shadow-2xl border border-rose-100 max-w-lg w-full overflow-hidden animate-in zoom-in-95 duration-150">
             {/* Modal Header */}
-            <div className="p-5 sm:p-6 bg-gradient-to-r from-rose-50 via-red-50/40 to-white border-b border-rose-100/80 flex items-start justify-between gap-4">
+            <div className="p-5 sm:p-6 bg-white border-b border-rose-200/80 flex items-start justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="w-11 h-11 rounded-2xl bg-rose-100/90 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0 shadow-sm">
                   <AlertTriangle className="w-6 h-6 stroke-[2.5]" />

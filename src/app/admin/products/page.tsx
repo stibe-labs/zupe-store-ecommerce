@@ -491,8 +491,8 @@ export default function AdminProductsPage() {
     setFormName("");
     setFormSubtitle("");
     setFormSlug("");
-    setFormCategories(["Home & Living"]);
-    setFormCategory("Home & Living");
+    setFormCategories(["Home Essentials"]);
+    setFormCategory("Home Essentials");
     setFormSubcategories(["Home Comfort & Utility"]);
     setFormSubcategory("Home Comfort & Utility");
     setShowCustomSubInput(false);
@@ -598,11 +598,21 @@ export default function AdminProductsPage() {
     setFormName(prod.name || "");
     setFormSubtitle(prod.subtitle || "");
     setFormSlug(prod.slug || "");
-    const initialCats = Array.isArray(prod.categories) && prod.categories.length > 0
+    const mapCatLabel = (raw: string) => {
+      const trimmed = (raw || "").trim();
+      if (!trimmed) return "";
+      const lower = trimmed.toLowerCase();
+      if (lower === "home & living" || lower === "home and living") return "Home Essentials";
+      const dyn = dynamicCategories.find((c) => c.id.toLowerCase() === lower || c.name.toLowerCase() === lower);
+      return dyn ? dyn.name : trimmed;
+    };
+    const rawInitialCats = Array.isArray(prod.categories) && prod.categories.length > 0
       ? prod.categories
-      : (prod.category ? [prod.category] : ["Home & Living"]);
+      : (prod.category ? [prod.category] : ["Home Essentials"]);
+    const initialCats = Array.from(new Set(rawInitialCats.map(mapCatLabel).filter(Boolean)));
+    if (initialCats.length === 0) initialCats.push("Home Essentials");
     setFormCategories(initialCats);
-    setFormCategory(initialCats[0] || prod.category || "Home & Living");
+    setFormCategory(initialCats[0]);
 
     const initialSubs = Array.isArray(prod.subcategories) && prod.subcategories.length > 0
       ? prod.subcategories
@@ -1937,7 +1947,13 @@ export default function AdminProductsPage() {
                                 </div>
                                 <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
                                   <span className="font-medium text-slate-600">
-                                    {prod.category}
+                                    {(() => {
+                                      const raw = prod.category || "";
+                                      const lower = raw.toLowerCase();
+                                      if (lower === "home & living") return "Home Essentials";
+                                      const match = dynamicCategories.find((c) => c.id.toLowerCase() === lower);
+                                      return match ? match.name : raw;
+                                    })()}
                                   </span>
                                   {prod.categories && prod.categories.length > 1 && (
                                     <span

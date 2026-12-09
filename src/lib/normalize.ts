@@ -11,12 +11,12 @@ export function extractIndianPhone10(raw?: string | null): string {
 }
 
 /**
- * Formats any Indian phone number canonically as "+91 9876543210" (or "+91" + 10 digits without extra internal spaces).
+ * Formats any Indian phone number canonically as "+91XXXXXXXXXX" (no internal spaces).
  */
 export function normalizeIndianPhone(raw?: string | null): string {
   const d10 = extractIndianPhone10(raw);
   if (d10.length === 10) {
-    return `+91 ${d10}`;
+    return `+91${d10}`;
   }
   const trimmed = (raw || "").trim();
   return trimmed;

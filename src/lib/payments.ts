@@ -1,5 +1,15 @@
 import { isIndiaPostShipment } from "@/lib/couriers";
 
+export interface ChargesConfig {
+  razorpayFeePct: number;
+  razorpayGstPct: number;
+  shiprocketCodRemittancePct: number;
+  shiprocketCodMinFee: number;
+  shiprocketCodPct: number;
+  shiprocketRtoEstimate: number;
+  shiprocketWalletMin: number;
+}
+
 export interface PaymentComparableOrder {
   id?: string;
   shopify_order_id?: string;
@@ -11,6 +21,8 @@ export interface PaymentComparableOrder {
   order_status?: string;
   rto_status?: string;
   remittance_status?: string;
+  remittance_date?: string | null;
+  remittance_utr?: string | null;
   whatsapp_confirm_status?: string;
   courier_partner?: string;
   shiprocket_awb?: string;
@@ -23,9 +35,12 @@ export interface PaymentComparableOrder {
   supplier_id?: string | null;
   product_cost?: number | string | null;
   payout_owner?: string | null;
+  payout_model?: string | null;
+  rto_policy?: string | null;
   supplier_quote?: number | string | null;
   extra_cost?: number | string | null;
   cod_charge?: number | string | null;
+  razorpay_fee?: number | string | null;
   items?: Array<{ quantity?: number | string }> | string | null;
 }
 
@@ -80,6 +95,11 @@ export function isNonPLExpenseCategory(category?: string): boolean {
     c === "transfer" ||
     c === "owner withdrawal"
   );
+}
+
+export function isSupplierPaymentExpenseCategory(category?: string): boolean {
+  const c = (category || "").trim().toLowerCase();
+  return c === "product cost" || c === "supplier payment";
 }
 
 export function isCodPaymentMethod(paymentMethod?: string): boolean {
@@ -215,16 +235,30 @@ export function getPayoutOwnerLabel(
  * - Orders mistakenly created as "Settled" while still Processing/In Transit/Out for Delivery are treated as Pending.
  */
 export function getEffectiveCodRemittanceStatus(
-  order: PaymentComparableOrder
+  order: PaymentComparableOrder,
+  batchedOrderIds?: Set<string> | null
 ): EffectiveCodRemittanceStatus {
   if (isOrderCancelled(order) || isOrderRTO(order)) {
     return "Cancelled / RTO";
   }
-  const rem = (order.remittance_status || "").trim();
-  if (rem === "Remitted") {
-    return "Remitted";
+  const oid = (order.id || "").trim();
+  const displayId = (order.shopify_order_id || "").trim();
+  const inSavedBatch = Boolean(
+    batchedOrderIds &&
+      ((oid && batchedOrderIds.has(oid)) || (displayId && batchedOrderIds.has(displayId)))
+  );
+
+  // Only show Received / Remitted when the order is inside a saved settlement batch (or batchedOrderIds wasn't passed & has UTR/batch date)
+  if (batchedOrderIds !== undefined && batchedOrderIds !== null) {
+    return inSavedBatch ? "Remitted" : "Pending";
   }
-  if (rem === "Settled" && (order.delivery_status || "").toLowerCase() === "delivered") {
+
+  const rem = (order.remittance_status || "").trim();
+  const hasBatchProof = Boolean(
+    (order.remittance_utr && String(order.remittance_utr).trim()) ||
+      (order.remittance_date && String(order.remittance_date).trim())
+  );
+  if (rem === "Remitted" && hasBatchProof) {
     return "Remitted";
   }
   return "Pending";
@@ -232,7 +266,9 @@ export function getEffectiveCodRemittanceStatus(
 
 export function getOrderPaymentBreakdown(
   order: PaymentComparableOrder,
-  supplier?: SupplierPayoutConfig | null
+  supplier?: SupplierPayoutConfig | null,
+  charges?: Partial<ChargesConfig> | null,
+  batchedOrderIds?: Set<string> | null
 ): OrderPaymentBreakdown {
   const totalAmount = Math.max(0, Number(order.total_amount) || 0);
   const isCod = isCodPaymentMethod(order.payment_method);
@@ -266,8 +302,8 @@ export function getOrderPaymentBreakdown(
   }
 
   const codPayoutOwner = getCodPayoutOwner(order, supplier);
-  const effectiveRemittanceStatus = getEffectiveCodRemittanceStatus(order);
-  const payoutModel = supplier?.payout_model || "full_cod";
+  const effectiveRemittanceStatus = getEffectiveCodRemittanceStatus(order, batchedOrderIds);
+  const payoutModel = (order.payout_model || supplier?.payout_model || "full_cod").trim();
   let expectedPayout = codBalance;
   if (cancelled || rto || !isCod) {
     expectedPayout = 0;
@@ -294,14 +330,28 @@ export function getOrderPaymentBreakdown(
     codStage = "processing";
   }
 
-  const razorpayFee = onlinePaid > 0 && !cancelled ? Math.round(onlinePaid * 0.0236 * 100) / 100 : 0;
+  const baseRzpPct = Number(charges?.razorpayFeePct ?? 2);
+  const gstPct = Number(charges?.razorpayGstPct ?? 18);
+  const effectiveRzpRate = (baseRzpPct * (1 + gstPct / 100)) / 100;
+  const storedRzpFee = Number(order.razorpay_fee) || 0;
+  const razorpayFee =
+    storedRzpFee > 0 && !cancelled
+      ? storedRzpFee
+      : onlinePaid > 0 && !cancelled
+        ? Math.round(onlinePaid * effectiveRzpRate * 100) / 100
+        : 0;
+
+  const codMinFee = Number(charges?.shiprocketCodMinFee ?? 47);
+  const codPctRate = Number(charges?.shiprocketCodPct ?? 1.9) / 100;
   const storedCodCharge = Number(order.cod_charge) || 0;
   const codCharge =
-    storedCodCharge > 0
-      ? storedCodCharge
-      : !cancelled && isCod && codPayoutOwner === "shiprocket" && codBalance > 0
-        ? Math.max(47, Math.round(codBalance * 0.019 * 100) / 100)
-        : 0;
+    cancelled || rto
+      ? 0
+      : storedCodCharge > 0
+        ? storedCodCharge
+        : isCod && codPayoutOwner === "shiprocket" && codBalance > 0
+          ? Math.max(codMinFee, Math.round(codBalance * codPctRate * 100) / 100)
+          : 0;
 
   return {
     isCod,
@@ -320,4 +370,30 @@ export function getOrderPaymentBreakdown(
     razorpayFee,
     codCharge,
   };
+}
+
+/**
+ * Builds a Set of order IDs and display order IDs present in saved settlement batches.
+ */
+export function buildBatchedOrderIdSet(
+  remittances: Array<{ order_ids?: string[] | string | null }>
+): Set<string> {
+  const ids = new Set<string>();
+  for (const r of remittances || []) {
+    let list = r.order_ids;
+    if (typeof list === "string" && list.trim()) {
+      try {
+        list = JSON.parse(list);
+      } catch {
+        list = [];
+      }
+    }
+    if (Array.isArray(list)) {
+      for (const id of list) {
+        const clean = String(id || "").trim();
+        if (clean) ids.add(clean);
+      }
+    }
+  }
+  return ids;
 }

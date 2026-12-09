@@ -6,6 +6,43 @@ import { getProductReviewStatsMap, getProductReviewStats } from "@/lib/reviewSto
 import { ADMIN_COOKIE_NAME, verifyAdminSessionToken, extractAdminToken } from "@/lib/adminAuth";
 import { getMemoryStockOverride, setMemoryStockOverride } from "@/lib/inventoryService";
 import { uploadBase64Media } from "@/lib/r2";
+import { DEFAULT_STORE_CATEGORIES, getCategories, StoreCategory } from "@/lib/storeContent";
+
+const CATEGORY_ALIAS_MAP: Record<string, string> = {
+  "home & living": "Home Essentials",
+  "home and living": "Home Essentials",
+  gadgets: "Tech & Gadgets",
+};
+
+function mapCategoryValueToName(raw: string, storeCats: StoreCategory[] = DEFAULT_STORE_CATEGORIES): string {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return "";
+  const lower = trimmed.toLowerCase();
+  if (CATEGORY_ALIAS_MAP[lower]) return CATEGORY_ALIAS_MAP[lower];
+
+  // Match exact name first (case-insensitive)
+  const byName = storeCats.find((c) => c.name.toLowerCase() === lower);
+  if (byName) return byName.name;
+
+  // Map category ID or slug to its display name
+  const byId = storeCats.find((c) => c.id.toLowerCase() === lower || (c.slug || "").toLowerCase() === lower);
+  if (byId) return byId.name;
+
+  const byDefaultId = DEFAULT_STORE_CATEGORIES.find(
+    (c) => c.id.toLowerCase() === lower || (c.slug || "").toLowerCase() === lower
+  );
+  if (byDefaultId) return byDefaultId.name;
+
+  return trimmed;
+}
+
+function normalizeProductCategoriesList(
+  list: string[],
+  storeCats: StoreCategory[] = DEFAULT_STORE_CATEGORIES
+): string[] {
+  const mapped = list.map((c) => mapCategoryValueToName(c, storeCats)).filter(Boolean);
+  return Array.from(new Set(mapped));
+}
 
 async function checkAdminAuth(req: NextRequest): Promise<boolean> {
   const token = extractAdminToken(req);
@@ -47,7 +84,10 @@ function formatDbProduct(p: any, reviewStatsMap?: Map<string, { count: number; r
   const parsedComparisonTable = parseJsonSafe(p.comparison_table, defaultFound?.comparison_table || undefined);
   const parsedVideoIds = parseJsonSafe(p.video_ids, defaultFound?.video_ids || undefined);
   const rawCategories = parseJsonSafe<string[]>(p.categories, defaultFound?.categories || (p.category ? [p.category] : []));
-  const parsedCategories = Array.isArray(rawCategories) ? rawCategories.filter(Boolean) : (p.category ? [p.category] : []);
+  const parsedCategories = normalizeProductCategoriesList(
+    Array.isArray(rawCategories) ? rawCategories.filter(Boolean) : (p.category ? [p.category] : [])
+  );
+  const primaryCategoryMapped = mapCategoryValueToName(p.category || parsedCategories[0] || "");
   const rawSubcategories = parseJsonSafe<string[]>(p.subcategories, defaultFound?.subcategories || (p.subcategory ? [p.subcategory] : []));
   const parsedSubcategories = Array.isArray(rawSubcategories) ? rawSubcategories.filter(Boolean) : (p.subcategory ? [p.subcategory] : []);
 
@@ -145,8 +185,8 @@ function formatDbProduct(p: any, reviewStatsMap?: Map<string, { count: number; r
       slug: p.slug,
       name: p.name,
       subtitle: p.subtitle ?? defaultFound?.subtitle ?? "",
-      category: p.category || (parsedCategories[0] || ""),
-      categories: parsedCategories.length > 0 ? parsedCategories : (p.category ? [p.category] : []),
+      category: primaryCategoryMapped || (parsedCategories[0] || ""),
+      categories: parsedCategories.length > 0 ? parsedCategories : (primaryCategoryMapped ? [primaryCategoryMapped] : []),
       subcategory: p.subcategory ?? defaultFound?.subcategory ?? (parsedSubcategories[0] || ""),
       subcategories: parsedSubcategories.length > 0 ? parsedSubcategories : (p.subcategory ? [p.subcategory] : []),
       tagline: p.tagline ?? defaultFound?.tagline ?? "",
@@ -462,19 +502,22 @@ export async function POST(req: NextRequest) {
         ? Boolean(existingProd.has_colors)
         : Array.isArray(colors) && colors.length > 0 && !(colors.length === 1 && colors[0].name?.toLowerCase() === "standard");
 
-    // Multi-category and multi-subcategory normalization
-    let resolvedCategories: string[] = [];
+    // Multi-category and multi-subcategory normalization (always store valid category names, never raw IDs)
+    const storeCats = await getCategories(true).catch(() => DEFAULT_STORE_CATEGORIES);
+    let rawCatsInput: string[] = [];
     if (Array.isArray(categories) && categories.length > 0) {
-      resolvedCategories = categories.map((c) => String(c).trim()).filter(Boolean);
+      rawCatsInput = categories.map((c) => String(c).trim()).filter(Boolean);
     } else if (category && typeof category === "string" && category.trim()) {
-      resolvedCategories = [category.trim()];
+      rawCatsInput = [category.trim()];
     } else if (existingProd?.categories && Array.isArray(existingProd.categories) && existingProd.categories.length > 0) {
-      resolvedCategories = existingProd.categories;
+      rawCatsInput = existingProd.categories;
     } else if (existingProd?.category) {
-      resolvedCategories = [existingProd.category];
+      rawCatsInput = [existingProd.category];
     } else {
-      resolvedCategories = ["Gadgets"];
+      rawCatsInput = ["Home Essentials"];
     }
+    const resolvedCategories = normalizeProductCategoriesList(rawCatsInput, storeCats);
+    if (resolvedCategories.length === 0) resolvedCategories.push("Home Essentials");
 
     let resolvedSubcategories: string[] = [];
     if (Array.isArray(subcategories) && subcategories.length > 0) {
@@ -487,7 +530,7 @@ export async function POST(req: NextRequest) {
       resolvedSubcategories = [existingProd.subcategory];
     }
 
-    const primaryCategory = resolvedCategories[0] || (category !== undefined ? category : existingProd?.category || "Gadgets");
+    const primaryCategory = resolvedCategories[0] || mapCategoryValueToName(category || existingProd?.category || "Home Essentials", storeCats) || "Home Essentials";
     const primarySubcategory = resolvedSubcategories[0] || (subcategory !== undefined ? subcategory : existingProd?.subcategory || "");
 
     const newProd: Product = {

@@ -5,14 +5,16 @@ import {
   getSuppliers,
   getRTOLedger,
   getRemittances,
+  getSettings,
 } from "@/lib/erpStore";
 import { roundCurrency } from "@/lib/currency";
 import {
+  buildBatchedOrderIdSet,
   canonicalizePaymentMethod,
   getOrderPaymentBreakdown,
   getOrderTotalQuantity,
-  isCodPaymentMethod,
   isNonPLExpenseCategory,
+  isSupplierPaymentExpenseCategory,
 } from "@/lib/payments";
 import { normalizeCourierPartner } from "@/lib/couriers";
 import { fetchRazorpaySettlements } from "@/lib/razorpay";
@@ -20,17 +22,20 @@ import { executeD1Query } from "@/lib/d1";
 
 export async function GET(req: NextRequest) {
   try {
-    const [orders, expenses, suppliers, ledger, remittances, razorpaySettlements, catalogProducts] = await Promise.all([
+    const [orders, expenses, suppliers, ledger, remittances, settings, razorpaySettlements, catalogProducts] = await Promise.all([
       getERPOrders(),
       getExpenses(),
       getSuppliers(),
       getRTOLedger(),
       getRemittances(),
+      getSettings(),
       fetchRazorpaySettlements(100),
       executeD1Query<{ id: string; name: string }>("SELECT id, name FROM products").catch(() => []),
     ]);
     const supplierById = new Map(suppliers.map((s) => [s.id, s]));
     const productNameById = new Map((catalogProducts || []).map((p) => [String(p.id), String(p.name)]));
+    const batchedOrderIds = buildBatchedOrderIdSet(remittances);
+    const chargesCfg = settings.charges;
 
     // =========================================================
     // HELPER: Determine order fulfillment status
@@ -118,15 +123,8 @@ export async function GET(req: NextRequest) {
         p.cogs += Number(ord.product_cost) || 0;
       }
 
-      // Track actual supplier cash-out (respecting supplier payout profile)
+      // Track supplier context & actual recorded supplier payments by period
       const sup = ord.supplier_id ? supplierById.get(ord.supplier_id) : undefined;
-      if (!isOrderCancelled(ord)) {
-        if (sup?.payout_model === "cod_minus_quote" && isCodPaymentMethod(ord.payment_method)) {
-          p.totalProductInvoice += Number(ord.extra_cost) || Number(sup.cod_advance_amount) || 0;
-        } else {
-          p.totalProductInvoice += Number(ord.product_cost) || 0;
-        }
-      }
 
       // Track RTO supplier credit earned (only for suppliers that give RTO credit/recovery)
       if (isOrderRTO(ord)) {
@@ -169,6 +167,8 @@ export async function GET(req: NextRequest) {
       const p = monthlyMap.get(period)!;
       if (exp.category === "Meta Ads") {
         p.adSpend += Number(exp.amount) || 0;
+      } else if (isSupplierPaymentExpenseCategory(exp.category)) {
+        p.totalProductInvoice += Number(exp.amount) || 0;
       } else if (!isNonPLExpenseCategory(exp.category)) {
         p.other += Number(exp.amount) || 0;
       }
@@ -230,8 +230,9 @@ export async function GET(req: NextRequest) {
       const orderProductCost = Number(ord.product_cost) || 0;
       const orderExtraCost = Number(ord.extra_cost) || 0;
       const supplier = ord.supplier_id ? supplierById.get(ord.supplier_id) : undefined;
-      const pb = getOrderPaymentBreakdown(ord, supplier);
-      const orderPaymentFees = Math.round(((pb.razorpayFee || 0) + (pb.codCharge || 0)) * 100) / 100;
+      const pb = getOrderPaymentBreakdown(ord, supplier, chargesCfg, batchedOrderIds);
+      // Shiprocket shipping_cost already includes COD charge; only add external Razorpay gateway fees here
+      const orderPaymentFees = Math.round((pb.razorpayFee || 0) * 100) / 100;
 
       for (const it of items) {
         const pName = it.product_name || "General Product";
@@ -470,7 +471,12 @@ export async function GET(req: NextRequest) {
     const prepaidSettledFallback = orders
       .filter((o) => !isOrderCancelled(o))
       .reduce((s, o) => {
-        const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
+        const bd = getOrderPaymentBreakdown(
+          o,
+          o.supplier_id ? supplierById.get(o.supplier_id) : undefined,
+          chargesCfg,
+          batchedOrderIds
+        );
         if (bd.isCod) return s + bd.onlinePaid;
         const ps = (o.payment_status || "").toLowerCase();
         return ps === "completed" || ps === "settled" || ps === "paid" ? s + bd.onlinePaid : s;
@@ -483,34 +489,26 @@ export async function GET(req: NextRequest) {
       (s, r) => s + (Number(r.net_remitted_amount) || 0),
       0
     );
-    const codRemittedFallback = deliveredOrders.reduce((s, o) => {
-      const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
-      if (!bd.isCod || bd.effectiveRemittanceStatus !== "Remitted") return s;
-      return s + bd.expectedPayout;
-    }, 0);
-    const codRemitted = roundCurrency(
-      codRemittedFromBatches > 0 ? codRemittedFromBatches : codRemittedFallback
-    );
+    const codRemitted = roundCurrency(codRemittedFromBatches);
     const codPendingRemittance = roundCurrency(
       orders.reduce((s, o) => {
-        const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
+        const bd = getOrderPaymentBreakdown(
+          o,
+          o.supplier_id ? supplierById.get(o.supplier_id) : undefined,
+          chargesCfg,
+          batchedOrderIds
+        );
         if (!bd.isCod || bd.effectiveRemittanceStatus !== "Pending") return s;
         return s + bd.expectedPayout;
       }, 0)
     );
     const totalCashInflow = roundCurrency(prepaidSettled + codRemitted);
 
-    // Cash Outflow: actual cash paid to suppliers + shipping + RTO + ads + real overheads + wallet/ad transfers
+    // Cash Outflow: actual supplier payments recorded + shipping + RTO + ads + real overheads + wallet/ad transfers
     const totalProductInvoice = roundCurrency(
-      orders
-        .filter((o) => !isOrderCancelled(o))
-        .reduce((s, o) => {
-          const sup = o.supplier_id ? supplierById.get(o.supplier_id) : undefined;
-          if (sup?.payout_model === "cod_minus_quote" && isCodPaymentMethod(o.payment_method)) {
-            return s + (Number(o.extra_cost) || Number(sup.cod_advance_amount) || 0);
-          }
-          return s + (Number(o.product_cost) || 0);
-        }, 0)
+      expenses
+        .filter((e) => isSupplierPaymentExpenseCategory(e.category))
+        .reduce((s, e) => s + (Number(e.amount) || 0), 0)
     );
     const transfersOut = expenses
       .filter((e) => {
@@ -705,6 +703,7 @@ export async function GET(req: NextRequest) {
       rawExpenses: expenses,
       suppliers,
       remittances,
+      charges: chargesCfg,
       razorpaySettlements,
       products: catalogProducts || [],
     });

@@ -2,11 +2,14 @@
 import { executeD1Query } from "@/lib/d1";
 import { decrementInventory, restockInventory } from "@/lib/inventoryService";
 import {
+  buildBatchedOrderIdSet,
   canonicalizePaymentMethod,
   getOrderPaymentBreakdown,
   isCodPaymentMethod,
   isNonPLExpenseCategory,
+  isSupplierPaymentExpenseCategory,
 } from "@/lib/payments";
+import { normalizeIndianPhone } from "@/lib/normalize";
 import { roundCurrency } from "@/lib/currency";
 import { matchesCourierFilter } from "@/lib/couriers";
 
@@ -111,7 +114,7 @@ export interface ERPOrder {
   shiprocket_shipment_id?: string;
   tracking_number?: string;
   courier_partner?: string;
-  delivery_status: "Processing" | "In Transit" | "Out for Delivery" | "Delivered" | "NDR" | "RTO Initiated" | "RTO In Transit" | "RTO Delivered" | "Cancelled";
+  delivery_status: "Processing" | "Pickup Exception" | "In Transit" | "Out for Delivery" | "Delivered" | "NDR" | "RTO Initiated" | "RTO In Transit" | "RTO Delivered" | "Cancelled";
   ndr_status: string;
   rto_status: string;
   remittance_status: "Pending" | "Remitted" | "Settled" | "N/A";
@@ -119,9 +122,12 @@ export interface ERPOrder {
   supplier_order_id?: string;
   admin_note?: string;
   payout_owner?: string;
+  payout_model?: string;
+  rto_policy?: string;
   supplier_quote?: number;
   extra_cost?: number;
   cod_charge?: number;
+  razorpay_fee?: number;
   remittance_date?: string;
   remittance_utr?: string;
   order_group_id?: string;
@@ -1276,11 +1282,31 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     }
   }
 
+  // Snapshot supplier payout profile at order creation time (later profile changes never alter past orders)
+  const matchedSup = finalSupplierId ? await getSupplierById(finalSupplierId) : null;
+  const snapshotPayoutOwner =
+    orderData.payout_owner ||
+    (matchedSup?.cod_collector === "direct_upi"
+      ? "direct_to_me"
+      : matchedSup?.cod_collector === "supplier_courier"
+        ? "supplier"
+        : matchedSup?.cod_collector === "shiprocket"
+          ? "shiprocket"
+          : undefined);
+  const snapshotPayoutModel = orderData.payout_model || matchedSup?.payout_model || undefined;
+  const snapshotRtoPolicy = orderData.rto_policy || matchedSup?.rto_policy || undefined;
+  const snapshotExtraCost =
+    orderData.extra_cost !== undefined
+      ? Number(orderData.extra_cost) || 0
+      : isCodOrder && matchedSup?.cod_advance_amount
+        ? Number(matchedSup.cod_advance_amount) || 0
+        : 0;
+
   const newOrder: ERPOrder = {
     id: orderData.id || `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
     shopify_order_id: shopifyOrderId,
     customer_name: orderData.customer_name,
-    customer_phone: orderData.customer_phone || "+91 98000 00000",
+    customer_phone: normalizeIndianPhone(orderData.customer_phone || "+919800000000"),
     guest_email: orderData.guest_email || "",
     total_amount: total,
     product_cost: prodCost,
@@ -1299,6 +1325,11 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     rto_status: orderData.rto_status || "None",
     remittance_status: (orderData.remittance_status as any) || (isCodOrder ? "Pending" : "Settled"),
     supplier_id: finalSupplierId || "sup-a",
+    payout_owner: snapshotPayoutOwner,
+    payout_model: snapshotPayoutModel,
+    rto_policy: snapshotRtoPolicy,
+    supplier_quote: orderData.supplier_quote !== undefined ? Number(orderData.supplier_quote) || 0 : undefined,
+    extra_cost: snapshotExtraCost,
     whatsapp_confirm_status: orderData.whatsapp_confirm_status || "pending_whatsapp",
     whatsapp_confirm_token: orderData.whatsapp_confirm_token || "",
     whatsapp_token_used: orderData.whatsapp_token_used || false,
@@ -1369,6 +1400,11 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
       newOrder.order_source ||
       newOrder.advance_method ||
       newOrder.advance_utr ||
+      newOrder.payout_owner ||
+      newOrder.payout_model ||
+      newOrder.rto_policy ||
+      newOrder.extra_cost ||
+      newOrder.supplier_quote ||
       newOrder.whatsapp_confirmation_sent !== undefined
     ) {
       await executeD1Query(`ALTER TABLE orders ADD COLUMN advance_paid REAL DEFAULT 0`).catch(() => {});
@@ -1377,8 +1413,13 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
       await executeD1Query(`ALTER TABLE orders ADD COLUMN order_source TEXT`).catch(() => {});
       await executeD1Query(`ALTER TABLE orders ADD COLUMN advance_method TEXT`).catch(() => {});
       await executeD1Query(`ALTER TABLE orders ADD COLUMN advance_utr TEXT`).catch(() => {});
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN payout_owner TEXT`).catch(() => {});
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN payout_model TEXT`).catch(() => {});
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN rto_policy TEXT`).catch(() => {});
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN extra_cost REAL DEFAULT 0`).catch(() => {});
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN supplier_quote REAL DEFAULT 0`).catch(() => {});
       await executeD1Query(
-        `UPDATE orders SET advance_paid = ?, is_cod_partial = ?, order_group_id = ?, order_source = ?, advance_method = ?, advance_utr = ?, whatsapp_confirmation_sent = ? WHERE id = ?`,
+        `UPDATE orders SET advance_paid = ?, is_cod_partial = ?, order_group_id = ?, order_source = ?, advance_method = ?, advance_utr = ?, payout_owner = COALESCE(?, payout_owner), payout_model = COALESCE(?, payout_model), rto_policy = COALESCE(?, rto_policy), extra_cost = COALESCE(NULLIF(?, 0), extra_cost), supplier_quote = COALESCE(NULLIF(?, 0), supplier_quote), whatsapp_confirmation_sent = ? WHERE id = ?`,
         [
           Number(newOrder.advance_paid || 0),
           newOrder.is_cod_partial ? 1 : 0,
@@ -1386,6 +1427,11 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
           newOrder.order_source || "Website",
           newOrder.advance_method || null,
           newOrder.advance_utr || null,
+          newOrder.payout_owner || null,
+          newOrder.payout_model || null,
+          newOrder.rto_policy || null,
+          Number(newOrder.extra_cost || 0),
+          Number(newOrder.supplier_quote || 0),
           newOrder.whatsapp_confirmation_sent ? 1 : 0,
           newOrder.id,
         ]
@@ -1578,6 +1624,16 @@ export async function updateERPOrder(
       await executeD1Query(`ALTER TABLE orders ADD COLUMN payout_owner TEXT`).catch(() => {});
       fieldsToUpdate.push("payout_owner = ?");
       values.push(updates.payout_owner);
+    }
+    if ((updates as any).payout_model !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN payout_model TEXT`).catch(() => {});
+      fieldsToUpdate.push("payout_model = ?");
+      values.push((updates as any).payout_model);
+    }
+    if ((updates as any).rto_policy !== undefined) {
+      await executeD1Query(`ALTER TABLE orders ADD COLUMN rto_policy TEXT`).catch(() => {});
+      fieldsToUpdate.push("rto_policy = ?");
+      values.push((updates as any).rto_policy);
     }
     if (updates.supplier_quote !== undefined) {
       await executeD1Query(`ALTER TABLE orders ADD COLUMN supplier_quote REAL DEFAULT 0`).catch(() => {});
@@ -1959,7 +2015,10 @@ export async function getDashboardKPIs(
   const allOrders = await getERPOrders();
   const allExpenses = await getExpenses();
   const suppliers = await getSuppliers();
+  const allRemittances = await getRemittances();
   const settings = await getSettings();
+  const chargesCfg = settings.charges;
+  const batchedOrderIds = buildBatchedOrderIdSet(allRemittances);
   let orders = allOrders;
   let expenses = allExpenses;
 
@@ -2027,14 +2086,7 @@ export async function getDashboardKPIs(
   const deliveredOrders = deliveredOrdList.length;
   const ndrOrders = orders.filter((o) => o.delivery_status === "NDR").length;
   const rtoOrders = orders.filter((o) => o.delivery_status === "RTO Delivered" || o.delivery_status === "RTO Initiated" || o.delivery_status === "RTO In Transit").length;
-  const isOrderDispatched = (o: any) =>
-    !isOrderCancelled(o) &&
-    (Boolean(
-      o.shiprocket_awb &&
-        !String(o.shiprocket_awb).startsWith("SR-AWB-") &&
-        !String(o.shiprocket_awb).includes("PENDING")
-    ) ||
-      (Boolean(o.delivery_status) && o.delivery_status !== "Processing"));
+  const isOrderDispatched = (o: any) => !isOrderCancelled(o);
 
   // Gross Booked Sales (all non-cancelled orders in timeframe) + Prepaid/COD split
   const grossSales = activeNonCancelledOrders.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
@@ -2077,24 +2129,29 @@ export async function getDashboardKPIs(
   // Cash Flow Calculations (Prepaid + COD Online Advances + COD Doorstep Remittances)
   const supplierById = new Map(suppliers.map((s) => [s.id, s]));
   const prepaidSettled = activeNonCancelledOrders.reduce((s, o) => {
-    const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
+    const bd = getOrderPaymentBreakdown(
+      o,
+      o.supplier_id ? supplierById.get(o.supplier_id) : undefined,
+      chargesCfg,
+      batchedOrderIds
+    );
     if (bd.isCod) return s + bd.onlinePaid;
     const ps = (o.payment_status || "").toLowerCase();
     return ps === "completed" || ps === "settled" || ps === "paid" ? s + bd.onlinePaid : s;
   }, 0);
-  const codRemitted = deliveredOrdList.reduce((s, o) => {
-    const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
-    if (!bd.isCod || bd.effectiveRemittanceStatus !== "Remitted") return s;
-    return s + bd.expectedPayout;
-  }, 0);
+  const periodRemittances = allRemittances.filter((r) => {
+    if (!startDate && !endDate) return true;
+    const info = getRecordISTInfo(r.remittance_date || r.created_at);
+    if (!info) return false;
+    if (startDate && info.dateStr < startDate) return false;
+    if (endDate && info.dateStr > endDate) return false;
+    return true;
+  });
+  const codRemitted = periodRemittances.reduce((s, r) => s + (Number(r.net_remitted_amount) || 0), 0);
   const cashInflow = prepaidSettled + codRemitted;
-  const totalProductInvoice = activeNonCancelledOrders.reduce((s, o) => {
-    const sup = o.supplier_id ? supplierById.get(o.supplier_id) : undefined;
-    if (sup?.payout_model === "cod_minus_quote" && isCodPaymentMethod(o.payment_method)) {
-      return s + (Number(o.extra_cost) || Number(sup.cod_advance_amount) || 0);
-    }
-    return s + (Number(o.product_cost) || 0);
-  }, 0);
+  const totalProductInvoice = expenses
+    .filter((e) => isSupplierPaymentExpenseCategory(e.category))
+    .reduce((s, e) => s + (Number(e.amount) || 0), 0);
   const transfersOut = expenses
     .filter((e) => {
       const cat = (e.category || "").toLowerCase();
@@ -2106,7 +2163,12 @@ export async function getDashboardKPIs(
 
   // Pending COD calculation: active/delivered non-cancelled, non-RTO COD orders awaiting remittance
   const pendingCODRemittance = orders.reduce((sum, o) => {
-    const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
+    const bd = getOrderPaymentBreakdown(
+      o,
+      o.supplier_id ? supplierById.get(o.supplier_id) : undefined,
+      chargesCfg,
+      batchedOrderIds
+    );
     if (!bd.isCod || bd.effectiveRemittanceStatus !== "Pending") return sum;
     return sum + bd.expectedPayout;
   }, 0);
@@ -2130,8 +2192,13 @@ export async function getDashboardKPIs(
   const thisMonthShipping = thisMonthOrders.filter(isOrderDispatched).reduce((s, o) => s + (Number(o.shipping_cost) || 0), 0);
   const thisMonthRto = thisMonthOrders.reduce((s, o) => s + (Number(o.rto_shipping_charge) || 0), 0);
   const thisMonthPayFees = thisMonthOrders.filter((o) => !isOrderCancelled(o)).reduce((s, o) => {
-    const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
-    return s + (bd.razorpayFee || 0) + (bd.codCharge || 0);
+    const bd = getOrderPaymentBreakdown(
+      o,
+      o.supplier_id ? supplierById.get(o.supplier_id) : undefined,
+      chargesCfg,
+      batchedOrderIds
+    );
+    return s + (bd.razorpayFee || 0);
   }, 0);
   const thisMonthAdSpend = thisMonthExpenses.filter((e) => e.category === "Meta Ads").reduce((s, e) => s + Number(e.amount), 0);
   const thisMonthOverhead = thisMonthExpenses
@@ -2141,7 +2208,12 @@ export async function getDashboardKPIs(
     thisMonthRevenue - thisMonthCogs - thisMonthShipping - thisMonthRto - thisMonthPayFees - thisMonthAdSpend - thisMonthOverhead;
 
   const allPendingCOD = allOrders.reduce((sum, o) => {
-    const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
+    const bd = getOrderPaymentBreakdown(
+      o,
+      o.supplier_id ? supplierById.get(o.supplier_id) : undefined,
+      chargesCfg,
+      batchedOrderIds
+    );
     if (!bd.isCod || bd.effectiveRemittanceStatus !== "Pending") return sum;
     return sum + bd.expectedPayout;
   }, 0);
@@ -2160,29 +2232,24 @@ export async function getDashboardKPIs(
   } catch {}
   const allActive = allOrders.filter((o) => !isOrderCancelled(o));
   const allPrepaidIn = allActive.reduce((s, o) => {
-    const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
+    const bd = getOrderPaymentBreakdown(
+      o,
+      o.supplier_id ? supplierById.get(o.supplier_id) : undefined,
+      chargesCfg,
+      batchedOrderIds
+    );
     if (bd.isCod) return s + bd.onlinePaid;
     const ps = (o.payment_status || "").toLowerCase();
     return ps === "completed" || ps === "settled" || ps === "paid" ? s + bd.onlinePaid : s;
   }, 0);
-  const allCodIn = allOrders
-    .filter((o) => o.delivery_status === "Delivered")
-    .reduce((s, o) => {
-      const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
-      if (!bd.isCod || bd.effectiveRemittanceStatus !== "Remitted") return s;
-      return s + bd.expectedPayout;
-    }, 0);
-  const allProductPaid = allActive.reduce((s, o) => {
-    const sup = o.supplier_id ? supplierById.get(o.supplier_id) : undefined;
-    if (sup?.payout_model === "cod_minus_quote" && isCodPaymentMethod(o.payment_method)) {
-      return s + (Number(o.extra_cost) || Number(sup.cod_advance_amount) || 0);
-    }
-    return s + (Number(o.product_cost) || 0);
-  }, 0);
+  const allCodIn = allRemittances.reduce((s, r) => s + (Number(r.net_remitted_amount) || 0), 0);
+  const allProductPaid = allExpenses
+    .filter((e) => isSupplierPaymentExpenseCategory(e.category))
+    .reduce((s, e) => s + (Number(e.amount) || 0), 0);
   const allShippingOut = allOrders.filter(isOrderDispatched).reduce((s, o) => s + (Number(o.shipping_cost) || 0), 0);
   const allRtoOut = allOrders.reduce((s, o) => s + (Number(o.rto_shipping_charge) || 0), 0);
   const allNonProductCashOut = allExpenses
-    .filter((e) => e.category !== "Product cost" && e.category !== "Supplier payment")
+    .filter((e) => !isSupplierPaymentExpenseCategory(e.category))
     .reduce((s, e) => s + Number(e.amount), 0);
   const cashInBank = openingBankBalance + (allPrepaidIn + allCodIn) - (allProductPaid + allShippingOut + allRtoOut + allNonProductCashOut);
 
@@ -2204,8 +2271,13 @@ export async function getDashboardKPIs(
     const ordExtra = Number(o.extra_cost) || 0;
     const ordShip = Number(o.shipping_cost) || 0;
     const ordRto = Number(o.rto_shipping_charge) || 0;
-    const bd = getOrderPaymentBreakdown(o, o.supplier_id ? supplierById.get(o.supplier_id) : undefined);
-    const ordFees = (bd.razorpayFee || 0) + (bd.codCharge || 0);
+    const bd = getOrderPaymentBreakdown(
+      o,
+      o.supplier_id ? supplierById.get(o.supplier_id) : undefined,
+      chargesCfg,
+      batchedOrderIds
+    );
+    const ordFees = bd.razorpayFee || 0;
 
     for (const it of items) {
       const pName = it.product_name || "General Product";

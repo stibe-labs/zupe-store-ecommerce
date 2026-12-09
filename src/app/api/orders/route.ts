@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createOrder, getOrders, updateOrderStatus, OrderRecord, OrderItem } from "@/lib/orderStore";
 import { getERPOrders } from "@/lib/erpStore";
 import { getAuthenticatedUser } from "@/lib/userAuth";
+import { normalizeIndianPhone } from "@/lib/normalize";
+import { canonicalizePaymentMethod } from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
 
@@ -241,6 +243,7 @@ export async function POST(req: NextRequest) {
     }
 
     const cleanPhone = (customer_phone || "").replace(/\D/g, "");
+    const normalizedPhone = normalizeIndianPhone(customer_phone);
     const effectiveUserId = user_id || (cleanPhone ? `guest_${cleanPhone}` : `guest_${Date.now()}`);
 
     // Auto-provision guest user in D1 if not existing
@@ -249,7 +252,7 @@ export async function POST(req: NextRequest) {
       await executeD1Query(
         `INSERT OR IGNORE INTO users (id, name, email, password_hash, phone, created_at)
          VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP);`,
-        [effectiveUserId, customer_name, customer_email ? customer_email.trim() : null, "guest_verified_checkout", customer_phone || null]
+        [effectiveUserId, customer_name, customer_email ? customer_email.trim() : null, "guest_verified_checkout", normalizedPhone || null]
       );
     } catch (guestErr) {
       // Non-fatal
@@ -266,13 +269,13 @@ export async function POST(req: NextRequest) {
       user_id: effectiveUserId,
       customer_name,
       customer_email: customer_email ? customer_email.trim() : "",
-      customer_phone: customer_phone || "",
+      customer_phone: normalizedPhone || "",
       shipping_address,
       city: city || "",
       postal_code: postal_code || "",
       total_amount: Number(total_amount),
       discount_amount: Number(discount_amount || 0),
-      payment_method: isCod ? "COD" : (payment_method || "Prepaid"),
+      payment_method: canonicalizePaymentMethod(payment_method || (isCod ? "COD" : "Prepaid")),
       payment_status: isCod ? "pending" : "paid",
       order_status: "processing",
       whatsapp_confirm_status: "pending_whatsapp",

@@ -1,5 +1,6 @@
 import { executeD1Query } from "@/lib/d1";
 import { normalizePhoneNumber } from "@/lib/whatsappOtp";
+import { normalizeIndianPhone } from "@/lib/normalize";
 
 export interface UserRecord {
   id: string;
@@ -95,6 +96,11 @@ export async function findUserByPhoneAsync(phone: string): Promise<UserRecord | 
 }
 
 export async function saveUser(user: UserRecord): Promise<void> {
+  if (user.phone) {
+    const formatted = normalizeIndianPhone(user.phone);
+    if (formatted) user.phone = formatted;
+  }
+
   const normalizedEmail = user.email ? user.email.toLowerCase().trim() : "";
   if (normalizedEmail) {
     inMemoryUsers.set(normalizedEmail, user);
@@ -145,12 +151,13 @@ export async function findOrCreateWhatsAppUserAsync({
 
   // Create new customer record
   const newUserId = `usr_wa_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const formattedPhone = normalizeIndianPhone(phone);
   const newUser: UserRecord = {
     id: newUserId,
     name: name && name.trim() ? name.trim() : `Customer ${display.slice(-4)}`,
     email: `${digits}@customer.zupestore.com`,
     password_hash: "",
-    phone: display,
+    phone: formattedPhone || display,
     role: "customer",
     created_at: new Date().toISOString(),
   };

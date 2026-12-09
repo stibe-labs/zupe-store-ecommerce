@@ -759,10 +759,12 @@ export async function POST(req: NextRequest) {
         [address, city, state, pincode].filter(Boolean).map((s: string) => s.trim()).join(", ") ||
         "India";
 
-      const finalPaymentMethod = payment_method || "COD";
-      const isCod =
-        finalPaymentMethod.toUpperCase() === "COD" ||
-        finalPaymentMethod.toLowerCase().includes("cash on delivery");
+      const finalPaymentMethod =
+        (payment_method || "").toLowerCase().includes("cash on delivery") ||
+        (payment_method || "").toUpperCase() === "COD"
+          ? "COD"
+          : (payment_method || "COD");
+      const isCod = finalPaymentMethod === "COD";
 
       const finalPaymentStatus =
         payment_status || (isCod ? "Pending" : "Completed");

@@ -38,11 +38,12 @@ import {
   CreditCard,
 } from "lucide-react";
 import {
+  buildBatchedOrderIdSet,
   canonicalizePaymentMethod,
   getOrderPaymentBreakdown,
   getOrderTotalQuantity,
-  isCodPaymentMethod,
   isNonPLExpenseCategory,
+  isSupplierPaymentExpenseCategory,
 } from "@/lib/payments";
 import { normalizeCourierPartner } from "@/lib/couriers";
 import type { Supplier } from "@/lib/erpStore";
@@ -195,6 +196,7 @@ export default function AdminReportsPage() {
   const [rawExpenses, setRawExpenses] = useState<any[]>([]);
   const [suppliersList, setSuppliersList] = useState<Supplier[]>([]);
   const [remittancesList, setRemittancesList] = useState<any[]>([]);
+  const [chargesConfig, setChargesConfig] = useState<any>(null);
   const [razorpaySettlements, setRazorpaySettlements] = useState<any[]>([]);
   const [catalogProducts, setCatalogProducts] = useState<{ id: string; name: string }[]>([]);
   const [plData, setPlData] = useState<PLRow[]>([]);
@@ -223,6 +225,7 @@ export default function AdminReportsPage() {
         if (data.rawExpenses) setRawExpenses(data.rawExpenses);
         if (Array.isArray(data.suppliers)) setSuppliersList(data.suppliers);
         if (Array.isArray(data.remittances)) setRemittancesList(data.remittances);
+        if (data.charges) setChargesConfig(data.charges);
         if (Array.isArray(data.razorpaySettlements)) setRazorpaySettlements(data.razorpaySettlements);
         if (Array.isArray(data.products)) setCatalogProducts(data.products);
         if (data.summaryKPIs?.supplierCredit) {
@@ -380,6 +383,7 @@ export default function AdminReportsPage() {
 
     // Cash Flow Calculation
     const supplierById = new Map(suppliersList.map((s) => [s.id, s]));
+    const batchedOrderIds = buildBatchedOrderIdSet(remittancesList);
     const periodSettlements = razorpaySettlements.filter(
       (s) =>
         (s.status || "").toLowerCase() === "processed" &&
@@ -400,7 +404,9 @@ export default function AdminReportsPage() {
             payment_method: o.payment_method || o.paymentMethod,
             total_amount: o.total_amount ?? o.sellingPrice,
           },
-          sup
+          sup,
+          chargesConfig,
+          batchedOrderIds
         );
         if (bd.isCod) return s + bd.onlinePaid;
         const ps = (o.payment_status || "").toLowerCase();
@@ -412,25 +418,10 @@ export default function AdminReportsPage() {
     const periodRemittances = remittancesList.filter(
       (r) => r.remittance_date && isDateInRange(r.remittance_date)
     );
-    const codRemittedFromBatches = periodRemittances.reduce(
+    const codRemitted = periodRemittances.reduce(
       (s, r) => s + (Number(r.net_remitted_amount) || 0),
       0
     );
-    const codRemittedFallback = deliveredOrd.reduce((s, o) => {
-      const sup = o.supplier_id ? supplierById.get(o.supplier_id) : undefined;
-      const bd = getOrderPaymentBreakdown(
-        {
-          ...o,
-          payment_method: o.payment_method || o.paymentMethod,
-          total_amount: o.total_amount ?? o.sellingPrice,
-        },
-        sup
-      );
-      if (!bd.isCod || bd.effectiveRemittanceStatus !== "Remitted") return s;
-      return s + bd.expectedPayout;
-    }, 0);
-    const codRemitted =
-      codRemittedFromBatches > 0 ? codRemittedFromBatches : codRemittedFallback;
 
     const codPendingRemittance = deliveredOrd.reduce((s, o) => {
       const sup = o.supplier_id ? supplierById.get(o.supplier_id) : undefined;
@@ -440,23 +431,19 @@ export default function AdminReportsPage() {
           payment_method: o.payment_method || o.paymentMethod,
           total_amount: o.total_amount ?? o.sellingPrice,
         },
-        sup
+        sup,
+        chargesConfig,
+        batchedOrderIds
       );
       if (!bd.isCod || bd.effectiveRemittanceStatus !== "Pending") return s;
       return s + bd.expectedPayout;
     }, 0);
     const totalCashInflow = prepaidSettled + codRemitted;
 
-    // Cash Outflow: actual cash paid per order (respecting supplier payout profile) + shipping + RTO + ads + overheads + transfers
-    const totalProductInvoice = filteredOrders
-      .filter((o) => !isCancelled(o))
-      .reduce((s, o) => {
-        const sup = o.supplier_id ? supplierById.get(o.supplier_id) : undefined;
-        if (sup?.payout_model === "cod_minus_quote" && isCodPaymentMethod(o.payment_method || o.paymentMethod)) {
-          return s + (Number(o.extra_cost) || Number(sup.cod_advance_amount) || 0);
-        }
-        return s + (Number(o.product_cost || o.cogs) || 0);
-      }, 0);
+    // Cash Outflow: actual supplier payments recorded + shipping + RTO + ads + overheads + transfers
+    const totalProductInvoice = filteredExpenses
+      .filter((e) => isSupplierPaymentExpenseCategory(e.category))
+      .reduce((s, e) => s + (Number(e.amount) || 0), 0);
     const transfersOut = filteredExpenses
       .filter((e) => {
         const cat = (e.category || "").toLowerCase();
@@ -503,7 +490,7 @@ export default function AdminReportsPage() {
         newRTOCreditEarned,
       },
     };
-  }, [filteredOrders, filteredExpenses, serverSupplierCredit, suppliersList, remittancesList, razorpaySettlements, activeStart, activeEnd]);
+  }, [filteredOrders, filteredExpenses, serverSupplierCredit, suppliersList, remittancesList, chargesConfig, razorpaySettlements, activeStart, activeEnd]);
 
   // Section 1: P&L Statement (includes active period summary row)
   // Standard Delivered-Only Formula: Revenue & COGS = Delivered only, Shipping = ALL dispatched
@@ -684,8 +671,8 @@ export default function AdminReportsPage() {
       const orderRTOCharge = Number(ord.rto_shipping_charge || ord.rtoShipping) || 0;
       const orderExtraCost = Number(ord.extra_cost) || 0;
       const supplier = ord.supplier_id ? supplierById.get(ord.supplier_id) : undefined;
-      const pb = getOrderPaymentBreakdown(ord, supplier);
-      const orderPaymentFees = (pb.razorpayFee || 0) + (pb.codCharge || 0);
+      const pb = getOrderPaymentBreakdown(ord, supplier, chargesConfig);
+      const orderPaymentFees = pb.razorpayFee || 0;
       const orderTotal = items.reduce(
         (sum: number, it: any) => sum + (Number(it.unit_price) || 0) * (it.quantity || 1),
         0
@@ -778,7 +765,7 @@ export default function AdminReportsPage() {
       netProfit: Math.round(p.netProfit),
       rtoRate: p.orders > 0 ? ((p.rtoCount / p.orders) * 100).toFixed(1) + "%" : "0.0%",
     }));
-  }, [filteredOrders, filteredExpenses, productData, catalogProducts, suppliersList, timeFilter]);
+  }, [filteredOrders, filteredExpenses, productData, catalogProducts, suppliersList, timeFilter, chargesConfig]);
 
   // Section 5: RTO Diagnostics & Couriers
   const displayRtoDiagnostics = useMemo<RTODiagnostics>(() => {
@@ -1605,8 +1592,8 @@ export default function AdminReportsPage() {
                         <div className="p-5 divide-y divide-slate-100 space-y-3">
                           <div className="flex items-center justify-between pt-2">
                             <div>
-                              <p className="font-semibold text-slate-800 text-xs sm:text-sm">Supplier Cash Out (Per Order Profile)</p>
-                              <p className="text-[11px] text-slate-400">Actual upfront payments / advances paid across {summaryKPIs.totalOrdersCount} orders</p>
+                              <p className="font-semibold text-slate-800 text-xs sm:text-sm">Supplier Cash Out (Actual Payments Recorded)</p>
+                              <p className="text-[11px] text-slate-400">Recorded supplier payments &amp; prepaid supplier costs</p>
                             </div>
                             <span className="font-bold text-rose-600 text-xs sm:text-sm">
                               -₹{summaryKPIs.totalProductInvoice.toLocaleString("en-IN")}
@@ -1646,7 +1633,7 @@ export default function AdminReportsPage() {
                           <div className="flex items-center justify-between pt-3">
                             <div>
                               <p className="font-semibold text-slate-800 text-xs sm:text-sm">Operating Overheads & Software</p>
-                              <p className="text-[11px] text-slate-400">Packaging, domain, apps &amp; support expenses</p>
+                              <p className="text-[11px] text-slate-400">Packaging, domain, software &amp; support expenses</p>
                             </div>
                             <span className="font-bold text-rose-600 text-xs sm:text-sm">
                               -₹{summaryKPIs.totalOtherExpenses.toLocaleString("en-IN")}
@@ -1681,7 +1668,7 @@ export default function AdminReportsPage() {
                       </p>
                       <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
                         <strong>Why is Net Cash Flow different from Cumulative Net Profit (₹{summaryKPIs.totalNetProfit.toLocaleString("en-IN")})?</strong>
-                        {" "}You paid upfront for all product items from the supplier (₹{summaryKPIs.totalProductInvoice.toLocaleString("en-IN")}), but only collected money on delivered orders. The ₹{summaryKPIs.supplierCredit.newRTOCreditEarned.toLocaleString("en-IN")} product cost for RTOs is protected as Supplier Credit for future purchase orders, while ₹{summaryKPIs.codPendingRemittance.toLocaleString("en-IN")} in COD remittances is pending courier settlement.
+                        {" "}Net Cash Flow reflects actual money hitting your bank (Razorpay settlements + recorded COD remittances) minus actual cash disbursed (recorded supplier payments ₹{summaryKPIs.totalProductInvoice.toLocaleString("en-IN")}, shipping, ads, overheads, and wallet/ad transfers). Meanwhile, ₹{summaryKPIs.codPendingRemittance.toLocaleString("en-IN")} in delivered COD payouts is still receivable, and ₹{summaryKPIs.supplierCredit.newRTOCreditEarned.toLocaleString("en-IN")} in eligible RTO credits sits with suppliers.
                       </p>
                     </div>
 
@@ -1762,7 +1749,7 @@ export default function AdminReportsPage() {
                         <p className="text-base sm:text-2xl font-black text-slate-900 mt-1 truncate">
                           ₹{summaryKPIs.supplierCredit.totalCreditsAdded.toLocaleString("en-IN")}
                         </p>
-                        <p className="text-[10px] sm:text-[11px] text-slate-400 mt-1 truncate">100% cost recovery</p>
+                        <p className="text-[10px] sm:text-[11px] text-slate-400 mt-1 truncate">Based on supplier RTO policies</p>
                       </div>
                     </div>
                   </div>
