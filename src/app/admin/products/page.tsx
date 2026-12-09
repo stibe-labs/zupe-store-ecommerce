@@ -171,7 +171,7 @@ const DEFAULT_BUNDLE_TIERS: BuyMoreSaveMoreConfig = {
 
 export default function AdminProductsPage() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [products, setProducts] = useState<Product[]>(DEFAULT_PRODUCTS);
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [search, setSearch] = useState("");

@@ -190,7 +190,7 @@ export default function AdminReviewsPage() {
 
 
   const getProductThumbnail = (p: any): string => {
-    if (!p) return "/images/placeholder.png";
+    if (!p) return "/vl-logo-nobg.png";
     if (p.poster_image) return p.poster_image;
     if (Array.isArray(p.images) && p.images[0]) return p.images[0];
     if (typeof p.images === "string") {
@@ -200,7 +200,7 @@ export default function AdminReviewsPage() {
       } catch {}
       if (p.images.startsWith("http")) return p.images;
     }
-    return "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200";
+    return "/vl-logo-nobg.png";
   };
 
   const fetchProducts = async () => {
@@ -513,7 +513,7 @@ export default function AdminReviewsPage() {
         fetchReviews();
         setManualModalOpen(false);
         setManualForm({
-          productId: DEFAULT_PRODUCTS[0]?.slug || "dynamic-water-ripple-night-light",
+          productId: productsList[0]?.slug || "whey-protein-isolate",
           userName: "",
           rating: 5,
           title: "",
@@ -755,7 +755,7 @@ export default function AdminReviewsPage() {
                 className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#002D62]"
               >
                 <option value="all">All Sources</option>
-                <option value="storefront">Turkiye Jam Storefront</option>
+                <option value="storefront">VittalLifestyle Storefront</option>
                 <option value="amazon">Amazon India</option>
                 <option value="flipkart">Flipkart</option>
                 <option value="meesho">Meesho</option>
@@ -1043,7 +1043,7 @@ export default function AdminReviewsPage() {
                     <option value="meesho">Meesho</option>
                     <option value="judge.me">Shopify (Judge.me)</option>
                     <option value="loox">Shopify (Loox)</option>
-                    <option value="storefront">Turkiye Jam Storefront</option>
+                    <option value="storefront">VittalLifestyle Storefront</option>
                   </select>
                 </div>
               </div>

@@ -49,7 +49,7 @@ export default function RTORefundBalancePage() {
   const [selectedEntry, setSelectedEntry] = useState<RTOLedgerEntry | null>(null);
 
   // Form state for Add Credit
-  const [formSupplierId, setFormSupplierId] = useState("sup-a");
+  const [formSupplierId, setFormSupplierId] = useState("own-warehouse");
   const [formOrderId, setFormOrderId] = useState("");
   const [formProductName, setFormProductName] = useState("");
   const [formAmount, setFormAmount] = useState("");
@@ -57,7 +57,7 @@ export default function RTORefundBalancePage() {
   const [formNotes, setFormNotes] = useState("");
 
   // Form state for Use Credit
-  const [useSupplierId, setUseSupplierId] = useState("sup-a");
+  const [useSupplierId, setUseSupplierId] = useState("own-warehouse");
   const [useOrderId, setUseOrderId] = useState("");
   const [useAmount, setUseAmount] = useState("");
   const [useNotes, setUseNotes] = useState("");

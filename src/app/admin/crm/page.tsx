@@ -1347,7 +1347,7 @@ export default function AdminCRMPage() {
                               </td>
 
                               <td className="px-4 py-3.5 font-bold text-white">
-                                {cust.ordersCount || 1} Order(s)
+                                {cust.ordersCount || 0} Order(s)
                               </td>
 
                               <td className="px-4 py-3.5 font-bold text-emerald-400 text-sm">
@@ -1522,7 +1522,7 @@ export default function AdminCRMPage() {
                   }`}
                 >
                   <Users className="h-3.5 w-3.5" />
-                  Audience &amp; Who Clicked ({metaMetrics.totalClicks || 119} clicks)
+                  Audience &amp; Who Clicked ({metaMetrics.totalClicks || 0} clicks)
                 </button>
               </div>
 
@@ -1662,13 +1662,13 @@ export default function AdminCRMPage() {
                               <div className="space-y-1.5 text-xs text-slate-300">
                                 {cities.map((city: any, idx: number) => (
                                   <div key={idx} className="flex items-center justify-between py-1 border-b border-slate-800/80">
-                                    <span className="font-semibold">{city.name}, {city.region || "Kerala"}</span>
+                                    <span className="font-semibold">{city.name}{city.region ? `, ${city.region}` : ""}</span>
                                     <span className="text-[10px] text-slate-400">+{city.radius} {city.distance_unit}s</span>
                                   </div>
                                 ))}
                                 {places.map((place: any, idx: number) => (
                                   <div key={idx} className="flex items-center justify-between py-1 border-b border-slate-800/80">
-                                    <span className="font-semibold">{place.name}, Kerala</span>
+                                    <span className="font-semibold">{place.name}{place.region ? `, ${place.region}` : ""}</span>
                                     <span className="text-[10px] text-slate-400">+{place.radius} {place.distance_unit}</span>
                                   </div>
                                 ))}
@@ -1691,11 +1691,17 @@ export default function AdminCRMPage() {
                                 </div>
                                 <div>
                                   <span className="text-slate-400 text-[11px] block">Gender:</span>
-                                  <span className="font-bold text-white">{genders.includes(1) && !genders.includes(2) ? "Men Only (Male)" : "All Genders"}</span>
+                                  <span className="font-bold text-white">
+                                    {genders.includes(1) && !genders.includes(2)
+                                      ? "Men Only (Male)"
+                                      : genders.includes(2) && !genders.includes(1)
+                                      ? "Women Only (Female)"
+                                      : "All Genders"}
+                                  </span>
                                 </div>
                                 <div>
                                   <span className="text-slate-400 text-[11px] block">Language:</span>
-                                  <span className="text-slate-200">Malayalam &amp; English</span>
+                                  <span className="text-slate-200">All Targeted Languages</span>
                                 </div>
                               </div>
                             </div>
@@ -1859,7 +1865,7 @@ export default function AdminCRMPage() {
                     <div className="space-y-1">
                       <strong className="text-white block">Meta Privacy &amp; Data Attribution Protocol</strong>
                       <p className="text-slate-400 leading-relaxed">
-                        Under Meta Platform Privacy Policies, individual contact profiles (personal names and private phone numbers) of users who only view or tap an ad are protected. Meta provides 100% exact aggregated demographic, age, placement, and geographic telemetry for your <strong>{metaMetrics.totalClicks || 119} clicks</strong>. When these clickers land on <strong className="text-white">vittallifestyle.com</strong> and engage with the store or initiate checkout, our system attributes and records their contact details in the Inbound Leads ledger below.
+                        Under Meta Platform Privacy Policies, individual contact profiles (personal names and private phone numbers) of users who only view or tap an ad are protected. Meta provides aggregated demographic, age, placement, and geographic telemetry for your <strong>{metaMetrics.totalClicks || 0} synced clicks</strong>. When these clickers land on <strong className="text-white">vittallifestyle.com</strong> and engage with the store or initiate checkout, our system attributes and records their contact details in the Inbound Leads ledger below.
                       </p>
                     </div>
                   </div>
@@ -1868,26 +1874,32 @@ export default function AdminCRMPage() {
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
                       <span className="text-[11px] text-slate-400 uppercase font-semibold">Total Ad Clicks</span>
-                      <div className="text-2xl font-black text-indigo-400 mt-1">{metaMetrics.totalClicks || 119}</div>
-                      <span className="text-[10px] text-slate-500 mt-0.5 block">{metaMetrics.totalImpressions || 4556} impressions</span>
+                      <div className="text-2xl font-black text-indigo-400 mt-1">{metaMetrics.totalClicks || 0}</div>
+                      <span className="text-[10px] text-slate-500 mt-0.5 block">{(metaMetrics.totalImpressions || 0).toLocaleString("en-IN")} impressions</span>
                     </div>
 
                     <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
                       <span className="text-[11px] text-slate-400 uppercase font-semibold">Average CPC</span>
-                      <div className="text-2xl font-black text-emerald-400 mt-1">₹{metaMetrics.avgCpc || "2.07"}</div>
-                      <span className="text-[10px] text-slate-500 mt-0.5 block">CTR: {metaMetrics.avgCtr || "2.61"}%</span>
+                      <div className="text-2xl font-black text-emerald-400 mt-1">₹{Number(metaMetrics.avgCpc || 0).toFixed(2)}</div>
+                      <span className="text-[10px] text-slate-500 mt-0.5 block">CTR: {Number(metaMetrics.avgCtr || 0).toFixed(2)}%</span>
                     </div>
 
                     <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
-                      <span className="text-[11px] text-slate-400 uppercase font-semibold">Audience Gender</span>
-                      <div className="text-2xl font-black text-amber-400 mt-1">100% Male</div>
-                      <span className="text-[10px] text-slate-500 mt-0.5 block">Men Energy Targeting</span>
+                      <span className="text-[11px] text-slate-400 uppercase font-semibold">Primary Audience</span>
+                      <div className="text-2xl font-black text-amber-400 mt-1">
+                        {metaHierarchy.breakdowns?.ageGender?.length > 0 ? `${metaHierarchy.breakdowns.ageGender[0]?.gender || "Mixed"}` : "Not Synced"}
+                      </div>
+                      <span className="text-[10px] text-slate-500 mt-0.5 block">VittalLifestyle Targeting</span>
                     </div>
 
                     <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
-                      <span className="text-[11px] text-slate-400 uppercase font-semibold">Geographic Center</span>
-                      <div className="text-2xl font-black text-purple-400 mt-1">Kerala</div>
-                      <span className="text-[10px] text-slate-500 mt-0.5 block">Kochi, Malappuram, Kozhikode</span>
+                      <span className="text-[11px] text-slate-400 uppercase font-semibold">Top Region</span>
+                      <div className="text-2xl font-black text-purple-400 mt-1 truncate">
+                        {metaHierarchy.breakdowns?.regions?.[0]?.region || "Pan-India"}
+                      </div>
+                      <span className="text-[10px] text-slate-500 mt-0.5 block">
+                        {metaHierarchy.breakdowns?.regions?.length > 0 ? "From live Meta API" : "Sync Meta Ads for regions"}
+                      </span>
                     </div>
                   </div>
 
@@ -1898,43 +1910,39 @@ export default function AdminCRMPage() {
                       <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                         <h4 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
                           <Users className="h-4 w-4 text-indigo-400" />
-                          Age Distribution of Clicks (119 Clicks)
+                          Age Distribution of Clicks ({metaMetrics.totalClicks || 0} Clicks)
                         </h4>
-                        <span className="text-[10px] text-slate-400 font-mono">100% Men</span>
+                        <span className="text-[10px] text-slate-400 font-mono">Live Meta Breakdown</span>
                       </div>
 
                       <div className="space-y-3">
-                        {(metaHierarchy.breakdowns?.ageGender && metaHierarchy.breakdowns.ageGender.length > 0
-                          ? metaHierarchy.breakdowns.ageGender
-                          : [
-                              { age: "65+", clicks: 37, cpc: "1.53", ctr: "4.77%" },
-                              { age: "55-64", clicks: 30, cpc: "1.64", ctr: "2.91%" },
-                              { age: "45-54", clicks: 20, cpc: "1.90", ctr: "2.20%" },
-                              { age: "35-44", clicks: 13, cpc: "3.08", ctr: "1.61%" },
-                              { age: "25-34", clicks: 11, cpc: "3.78", ctr: "1.56%" },
-                              { age: "18-24", clicks: 8, cpc: "2.55", ctr: "2.45%" },
-                            ]
-                        ).map((row: any, idx: number) => {
-                          const clicks = Number(row.clicks || 0);
-                          const total = metaMetrics.totalClicks || 119;
-                          const pct = total > 0 ? Math.round((clicks / total) * 100) : 0;
-                          return (
-                            <div key={idx} className="space-y-1">
-                              <div className="flex items-center justify-between text-xs">
-                                <span className="font-bold text-white">{row.age} years old</span>
-                                <span className="text-slate-400">
-                                  <strong>{clicks} clicks</strong> ({pct}%) • CPC ₹{Number(row.cpc || 0).toFixed(2)}
-                                </span>
+                        {(!metaHierarchy.breakdowns?.ageGender || metaHierarchy.breakdowns.ageGender.length === 0) ? (
+                          <div className="py-8 text-center text-xs text-slate-400">
+                            No age breakdown telemetry synced yet. Connect your Meta Ad Account & click Sync to load real audience clicks.
+                          </div>
+                        ) : (
+                          metaHierarchy.breakdowns.ageGender.map((row: any, idx: number) => {
+                            const clicks = Number(row.clicks || 0);
+                            const total = Math.max(1, Number(metaMetrics.totalClicks || 0));
+                            const pct = metaMetrics.totalClicks > 0 ? Math.round((clicks / total) * 100) : 0;
+                            return (
+                              <div key={idx} className="space-y-1">
+                                <div className="flex items-center justify-between text-xs">
+                                  <span className="font-bold text-white">{row.age} {row.gender ? `(${row.gender})` : "years old"}</span>
+                                  <span className="text-slate-400">
+                                    <strong>{clicks} clicks</strong> ({pct}%) • CPC ₹{Number(row.cpc || 0).toFixed(2)}
+                                  </span>
+                                </div>
+                                <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                                  <div
+                                    className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-500"
+                                    style={{ width: `${pct}%` }}
+                                  />
+                                </div>
                               </div>
-                              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                                <div
-                                  className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-500"
-                                  style={{ width: `${pct}%` }}
-                                />
-                              </div>
-                            </div>
-                          );
-                        })}
+                            );
+                          })
+                        )}
                       </div>
                     </div>
 
@@ -1949,45 +1957,42 @@ export default function AdminCRMPage() {
                       </div>
 
                       <div className="space-y-3">
-                        {(metaHierarchy.breakdowns?.platforms && metaHierarchy.breakdowns.platforms.length > 0
-                          ? metaHierarchy.breakdowns.platforms
-                          : [
-                              { publisher_platform: "facebook", platform_position: "feed", clicks: 60, cpc: "1.21", impressions: 1466 },
-                              { publisher_platform: "facebook", platform_position: "facebook_reels", clicks: 35, cpc: "2.74", impressions: 2204 },
-                              { publisher_platform: "instagram", platform_position: "instagram_reels", clicks: 12, cpc: "3.67", impressions: 510 },
-                              { publisher_platform: "facebook", platform_position: "facebook_stories", clicks: 7, cpc: "2.14", impressions: 60 },
-                              { publisher_platform: "instagram", platform_position: "feed", clicks: 5, cpc: "3.17", impressions: 262 },
-                            ]
-                        ).map((row: any, idx: number) => {
-                          const clicks = Number(row.clicks || 0);
-                          const total = metaMetrics.totalClicks || 119;
-                          const pct = total > 0 ? Math.round((clicks / total) * 100) : 0;
-                          const platform = row.publisher_platform === "instagram" ? "Instagram" : "Facebook";
-                          const posName = (row.platform_position || "feed").replace(/_/g, " ");
+                        {(!metaHierarchy.breakdowns?.platforms || metaHierarchy.breakdowns.platforms.length === 0) ? (
+                          <div className="py-8 text-center text-xs text-slate-400">
+                            No placement breakdown synced yet. Sync Meta Campaigns to load Facebook/Instagram Feed &amp; Reels data.
+                          </div>
+                        ) : (
+                          metaHierarchy.breakdowns.platforms.map((row: any, idx: number) => {
+                            const clicks = Number(row.clicks || 0);
+                            const total = Math.max(1, Number(metaMetrics.totalClicks || 0));
+                            const pct = metaMetrics.totalClicks > 0 ? Math.round((clicks / total) * 100) : 0;
+                            const platform = row.publisher_platform === "instagram" ? "Instagram" : "Facebook";
+                            const posName = (row.platform_position || "feed").replace(/_/g, " ");
 
-                          return (
-                            <div key={idx} className="space-y-1">
-                              <div className="flex items-center justify-between text-xs">
-                                <span className="font-semibold text-white capitalize">
-                                  {platform} {posName}
-                                </span>
-                                <span className="text-slate-400">
-                                  <strong>{clicks} clicks</strong> ({pct}%) • CPC ₹{Number(row.cpc || 0).toFixed(2)}
-                                </span>
+                            return (
+                              <div key={idx} className="space-y-1">
+                                <div className="flex items-center justify-between text-xs">
+                                  <span className="font-semibold text-white capitalize">
+                                    {platform} {posName}
+                                  </span>
+                                  <span className="text-slate-400">
+                                    <strong>{clicks} clicks</strong> ({pct}%) • CPC ₹{Number(row.cpc || 0).toFixed(2)}
+                                  </span>
+                                </div>
+                                <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                                  <div
+                                    className={`h-full rounded-full transition-all duration-500 ${
+                                      row.publisher_platform === "instagram"
+                                        ? "bg-gradient-to-r from-pink-500 to-rose-500"
+                                        : "bg-gradient-to-r from-blue-500 to-indigo-500"
+                                    }`}
+                                    style={{ width: `${pct}%` }}
+                                  />
+                                </div>
                               </div>
-                              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                                <div
-                                  className={`h-full rounded-full transition-all duration-500 ${
-                                    row.publisher_platform === "instagram"
-                                      ? "bg-gradient-to-r from-pink-500 to-rose-500"
-                                      : "bg-gradient-to-r from-blue-500 to-indigo-500"
-                                  }`}
-                                  style={{ width: `${pct}%` }}
-                                />
-                              </div>
-                            </div>
-                          );
-                        })}
+                            );
+                          })
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2042,7 +2047,7 @@ export default function AdminCRMPage() {
                                 <td className="px-4 py-3.5 text-indigo-400 text-[11px]">
                                   Meta Ad: {lead.source || "website Leads Campaign"}
                                 </td>
-                                <td className="px-4 py-3.5 font-bold text-white">₹{lead.potential_value || 899}</td>
+                                <td className="px-4 py-3.5 font-bold text-white">₹{(Number(lead.potential_value) || 0).toLocaleString("en-IN")}</td>
                                 <td className="px-4 py-3.5">
                                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
                                     {lead.status || "new"}
@@ -2901,7 +2906,7 @@ export default function AdminCRMPage() {
               <div className="p-3 rounded-2xl bg-slate-800/60 border border-slate-700/80">
                 <span className="text-slate-400 text-[10px] uppercase font-bold">Total Orders</span>
                 <div className="text-base font-bold text-white mt-0.5">
-                  {selectedCustomer.ordersCount || 1}
+                  {selectedCustomer.ordersCount || 0}
                 </div>
               </div>
 

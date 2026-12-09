@@ -72,7 +72,7 @@ function AdminOrdersContent() {
     const idQuery = (item?.id || item?.product_id || item?.slug || "").toLowerCase().trim();
 
     if (idQuery || nameQuery) {
-      const matched = DEFAULT_PRODUCTS.find((p) => {
+      const matched = catalogProducts.find((p) => {
         if (idQuery && (p.id?.toLowerCase() === idQuery || p.slug?.toLowerCase() === idQuery)) return true;
         if (nameQuery && (p.name?.toLowerCase() === nameQuery || p.name?.toLowerCase().includes(nameQuery) || nameQuery.includes(p.name?.toLowerCase()))) return true;
         return false;
@@ -200,6 +200,7 @@ function AdminOrdersContent() {
   const [newAdvanceUtr, setNewAdvanceUtr] = useState<string>("");
   const [isSendingPaymentLink, setIsSendingPaymentLink] = useState<boolean>(false);
   const [generatedPaymentLink, setGeneratedPaymentLink] = useState<string | null>(null);
+  const [catalogProducts, setCatalogProducts] = useState<any[]>(DEFAULT_PRODUCTS);
   const [selectedCatalogId, setSelectedCatalogId] = useState<string>(DEFAULT_PRODUCTS[0]?.id || "");
 
   type ManualOrderItem = {
@@ -240,7 +241,7 @@ function AdminOrdersContent() {
       return;
     }
 
-    const prod = DEFAULT_PRODUCTS.find((p) => p.id === targetId || p.slug === targetId) || DEFAULT_PRODUCTS[0];
+    const prod = catalogProducts.find((p) => p.id === targetId || p.slug === targetId) || catalogProducts[0];
     if (prod) {
       let isExisting = false;
       let newQty = 1;
@@ -315,15 +316,16 @@ function AdminOrdersContent() {
     setNewAdvanceVia("UPI to bank");
     setNewAdvanceUtr("");
     setGeneratedPaymentLink(null);
-    setSelectedCatalogId(DEFAULT_PRODUCTS[0]?.id || "");
+    const firstProd = catalogProducts[0] || DEFAULT_PRODUCTS[0];
+    setSelectedCatalogId(firstProd?.id || "");
     setManualItems([
       {
-        product_id: DEFAULT_PRODUCTS[0]?.id || "red-vl-athletic-tee",
-        name: DEFAULT_PRODUCTS[0]?.name || "Crimson Red VL Core Performance Athletic T-Shirt",
-        price: DEFAULT_PRODUCTS[0]?.price || 1099,
+        product_id: firstProd?.id || "red-vl-athletic-tee",
+        name: firstProd?.name || "Crimson Red VL Core Performance Athletic T-Shirt",
+        price: firstProd?.price || 1099,
         quantity: 1,
-        image: DEFAULT_PRODUCTS[0]?.poster_image || DEFAULT_PRODUCTS[0]?.images?.[0] || "/vl-logo-nobg.png",
-        cost_price: DEFAULT_PRODUCTS[0]?.cost_price || 600,
+        image: firstProd?.poster_image || firstProd?.images?.[0] || "/vl-logo-nobg.png",
+        cost_price: firstProd?.cost_price || 600,
       },
     ]);
   };
@@ -847,6 +849,18 @@ function AdminOrdersContent() {
       setIsRefreshing(false);
     }
   };
+
+  useEffect(() => {
+    fetch("/api/products")
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d?.products) && d.products.length > 0) {
+          setCatalogProducts(d.products);
+          setSelectedCatalogId((prev) => prev || d.products[0].id);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     fetchOrders();
@@ -2838,7 +2852,7 @@ function AdminOrdersContent() {
                           onChange={(e) => setSelectedCatalogId(e.target.value)}
                           className="min-w-0 flex-1 w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0B5D44]/20 truncate"
                         >
-                          {DEFAULT_PRODUCTS.map((p) => (
+                          {catalogProducts.map((p) => (
                             <option key={p.id} value={p.id}>
                               {p.name} — ₹{p.price}
                             </option>

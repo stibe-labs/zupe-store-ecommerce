@@ -90,15 +90,15 @@ export default function ProfitCalculatorPage() {
   const [copied, setCopied] = useState(false);
   const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
 
-  // Supplier Database (synced to localStorage)
+  // Scenario Ledger (synced to localStorage)
   const [db, setDb] = useState<StoredDB>({
     suppliers: {
-      "Default Supplier": { opening: 0, batches: [] },
+      "Own Warehouse (VittalLifestyle)": { opening: 0, batches: [] },
     },
-    selected: "Default Supplier",
+    selected: "Own Warehouse (VittalLifestyle)",
   });
 
-  // Load from localStorage & fetch live suppliers/products on mount
+  // Load from localStorage & fetch live products on mount
   useEffect(() => {
     try {
       const saved =
@@ -116,27 +116,6 @@ export default function ProfitCalculatorPage() {
     } catch (e) {
       console.warn("Could not read local calculator state:", e);
     }
-
-    // Fetch live warehouse/supplier list from Vittal Lifestyle ERP
-    fetch("/api/admin/suppliers")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && Array.isArray(data.suppliers) && data.suppliers.length > 0) {
-          setDb((prev) => {
-            const nextSuppliers = { ...prev.suppliers };
-            data.suppliers.forEach((s: any) => {
-              if (!nextSuppliers[s.name]) {
-                nextSuppliers[s.name] = {
-                  opening: Number(s.available_rto_balance) || 0,
-                  batches: [],
-                };
-              }
-            });
-            return { ...prev, suppliers: nextSuppliers };
-          });
-        }
-      })
-      .catch(() => {});
 
     // Fetch store products for quick auto-fill
     fetch("/api/products")
