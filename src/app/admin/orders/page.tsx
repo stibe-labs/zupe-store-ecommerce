@@ -1246,7 +1246,7 @@ function AdminOrdersContent() {
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
           {/* Header */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
             <div className="min-w-0">
               <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                 Orders & Logistics Tracking
@@ -1256,7 +1256,7 @@ function AdminOrdersContent() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 flex-nowrap overflow-x-auto pb-1 sm:pb-0">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
               <button
                 onClick={() => setCreateOrderModalOpen(true)}
                 className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm shadow-orange-500/20 active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
