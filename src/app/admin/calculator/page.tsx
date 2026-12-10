@@ -652,13 +652,13 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
           )}
 
           {/* MAIN 2-COLUMN STUDIO LAYOUT */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
             {/* LEFT COLUMN: 📦 Batch Details (Inputs Card) - 6 Cols */}
-            <div className="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-sm space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                <div>
+            <div className="lg:col-span-6 bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 border border-slate-200/90 shadow-sm space-y-5 sm:space-y-6 min-w-0">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 border-b border-slate-100 pb-3.5 sm:pb-4">
+                <div className="min-w-0 flex-1">
                   <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <Package className="w-5 h-5 text-[#FF7A00]" />
+                    <Package className="w-5 h-5 text-[#FF7A00] shrink-0" />
                     <span>Batch Parameters</span>
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -667,11 +667,11 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                 </div>
 
                 {storeProducts.length > 0 && (
-                  <div className="w-full sm:w-auto">
+                  <div className="w-full sm:w-[205px] shrink-0 min-w-0">
                     <select
                       value={selectedProductId}
                       onChange={(e) => handleSelectProduct(e.target.value)}
-                      className="w-full sm:w-auto max-w-full text-xs font-semibold bg-orange-50 hover:bg-orange-100 text-[#FF7A00] border border-orange-200 rounded-xl px-3 py-2 sm:py-1.5 focus:outline-none cursor-pointer truncate"
+                      className="w-full text-xs font-semibold bg-orange-50 hover:bg-orange-100 text-[#FF7A00] border border-orange-200 rounded-xl px-3 py-2 sm:py-1.5 focus:outline-none cursor-pointer truncate"
                     >
                       <option value="">+ Fill from Store SKU</option>
                       {storeProducts.map((p) => (
