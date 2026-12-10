@@ -1953,7 +1953,7 @@ export default function RTORefundBalancePage() {
                 <Wallet className="w-5 h-5 text-[#FF7A00]" />
                 <div>
                   <h3 className="font-bold text-slate-900 text-base">
-                    Edit Supplier Balance
+                    Edit Supplier Opening &amp; RTO Balance
                   </h3>
                   <p className="text-[11px] text-slate-500">
                     {editingSupplier.name} ({editingSupplier.code})
@@ -1974,7 +1974,7 @@ export default function RTORefundBalancePage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Available Balance (₹)
+                    Opening / Available Balance (₹)
                   </label>
                   <input
                     type="number"

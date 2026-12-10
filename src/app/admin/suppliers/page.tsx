@@ -206,6 +206,7 @@ export default function AdminSuppliersPage() {
   const [editPhone, setEditPhone] = useState("");
   const [editEmail, setEditEmail] = useState("");
   const [editAddress, setEditAddress] = useState("");
+  const [editAvailableBalance, setEditAvailableBalance] = useState("0");
   const [editCodCollector, setEditCodCollector] = useState<"shiprocket" | "supplier_courier" | "direct_upi">("shiprocket");
   const [editPayoutModel, setEditPayoutModel] = useState<"full_cod" | "cod_minus_quote" | "nothing">("full_cod");
   const [editCodAdvance, setEditCodAdvance] = useState("0");
@@ -322,6 +323,7 @@ export default function AdminSuppliersPage() {
     setEditPhone(sup.phone || "");
     setEditEmail(sup.email || "");
     setEditAddress(sup.address || "");
+    setEditAvailableBalance(String(Number(sup.available_rto_balance) || 0));
     setEditCodCollector(sup.cod_collector || "shiprocket");
     setEditPayoutModel(sup.payout_model || "full_cod");
     setEditCodAdvance(String(Number(sup.cod_advance_amount) || 0));
@@ -337,6 +339,11 @@ export default function AdminSuppliersPage() {
 
     setFormSubmitting(true);
     try {
+      const prevAvail = Number(selectedSupplier.available_rto_balance) || 0;
+      const nextAvail = Math.max(0, Number(editAvailableBalance) || 0);
+      const delta = nextAvail - prevAvail;
+      const nextAdded = Math.max(0, (Number(selectedSupplier.total_credits_added) || 0) + delta);
+
       const res = await fetch("/api/admin/suppliers", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -346,6 +353,12 @@ export default function AdminSuppliersPage() {
           phone: editPhone.trim(),
           email: editEmail.trim(),
           address: editAddress.trim(),
+          ...(delta !== 0
+            ? {
+                available_rto_balance: nextAvail,
+                total_credits_added: nextAdded,
+              }
+            : {}),
           cod_collector: editCodCollector,
           payout_model: editPayoutModel,
           cod_advance_amount: Number(editCodAdvance) || 0,
@@ -1056,6 +1069,24 @@ export default function AdminSuppliersPage() {
                 />
               </div>
 
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Opening / Available RTO Balance (₹)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={editAvailableBalance}
+                  onChange={(e) => setEditAvailableBalance(e.target.value)}
+                  placeholder="0"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+                />
+                <p className="text-[11px] text-slate-500 mt-1">
+                  Supplier credit/opening balance available for upcoming orders and RTO adjustments.
+                </p>
+              </div>
+
               {/* Supplier Payout Profile */}
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
                 <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
@@ -1222,7 +1253,7 @@ export default function AdminSuppliersPage() {
               <div className="flex items-center gap-2">
                 <Wallet className="w-5 h-5 text-[#FF7A00]" />
                 <div>
-                  <h3 className="font-bold text-slate-900 text-base">Edit Supplier Balance</h3>
+                  <h3 className="font-bold text-slate-900 text-base">Edit Opening &amp; RTO Balance</h3>
                   <p className="text-xs text-slate-500">
                     {balanceSupplier.name} ({balanceSupplier.code})
                   </p>
@@ -1241,7 +1272,7 @@ export default function AdminSuppliersPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Available Balance (₹)
+                    Opening / Available Balance (₹)
                   </label>
                   <input
                     type="number"
