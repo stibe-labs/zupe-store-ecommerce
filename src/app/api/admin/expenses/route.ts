@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getExpenses, addExpense, deleteExpense, ExpenseRecord } from "@/lib/erpStore";
+import { getExpenses, addExpense, updateExpense, deleteExpense, ExpenseRecord } from "@/lib/erpStore";
 
 export async function GET(req: NextRequest) {
   try {
@@ -47,6 +47,41 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json({ success: true, expense: newExpense });
+  } catch (err: any) {
+    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { id, category, amount, date, vendor, reference_no, notes, product_id } = body;
+
+    if (!id) {
+      return NextResponse.json(
+        { success: false, error: "Expense ID is required" },
+        { status: 400 }
+      );
+    }
+
+    const updated = await updateExpense(id, {
+      ...(category !== undefined ? { category } : {}),
+      ...(amount !== undefined ? { amount: Number(amount) } : {}),
+      ...(date !== undefined ? { date } : {}),
+      ...(vendor !== undefined ? { vendor } : {}),
+      ...(reference_no !== undefined ? { reference_no } : {}),
+      ...(notes !== undefined ? { notes } : {}),
+      ...(product_id !== undefined ? { product_id: product_id || "" } : {}),
+    });
+
+    if (!updated) {
+      return NextResponse.json(
+        { success: false, error: "Expense record not found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ success: true, expense: updated });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }

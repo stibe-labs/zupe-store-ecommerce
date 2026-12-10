@@ -19,6 +19,8 @@ import {
   RefreshCw,
   AlertCircle,
   RotateCcw,
+  MoreVertical,
+  Edit2,
 } from "lucide-react";
 import type { ExpenseRecord, Supplier } from "@/lib/erpStore";
 import { isNonPLExpenseCategory } from "@/lib/payments";
@@ -35,8 +37,9 @@ export default function AdminExpensesPage() {
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Add Expense Modal
+  // Add / Edit Expense Modal
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<ExpenseRecord | null>(null);
   const [category, setCategory] = useState<ExpenseRecord["category"]>("Meta Ads");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
@@ -45,6 +48,13 @@ export default function AdminExpensesPage() {
   const [referenceNo, setReferenceNo] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  // 3-dots Action Menu State
+  const [openExpMenu, setOpenExpMenu] = useState<{
+    id: string;
+    top: number;
+    right: number;
+  } | null>(null);
 
   // Delete Expense Confirmation Modal
   const [expenseToDelete, setExpenseToDelete] = useState<ExpenseRecord | null>(null);
@@ -97,6 +107,22 @@ export default function AdminExpensesPage() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (!openExpMenu) return;
+    const closeMenu = () => setOpenExpMenu(null);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeMenu();
+    };
+    window.addEventListener("click", closeMenu);
+    window.addEventListener("scroll", closeMenu, true);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("click", closeMenu);
+      window.removeEventListener("scroll", closeMenu, true);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openExpMenu]);
+
   // Lock background scroll when modals are open
   useEffect(() => {
     if (showAddModal || Boolean(expenseToDelete)) {
@@ -112,16 +138,58 @@ export default function AdminExpensesPage() {
     }
   }, [showAddModal, expenseToDelete]);
 
+  const openNewExpenseModal = () => {
+    setEditingExpense(null);
+    setCategory("Meta Ads");
+    setAmount("");
+    setDate(new Date().toISOString().split("T")[0]);
+    setVendor("");
+    setProductId("");
+    setReferenceNo("");
+    setNotes("");
+    setShowAddModal(true);
+  };
+
+  const openEditExpenseModal = (exp: ExpenseRecord) => {
+    setEditingExpense(exp);
+    setCategory(exp.category);
+    setAmount(String(exp.amount ?? ""));
+    setDate((exp.date || "").slice(0, 10) || new Date().toISOString().split("T")[0]);
+    setVendor(exp.vendor || "");
+    setProductId(exp.product_id || "");
+    setReferenceNo(exp.reference_no || "");
+    setNotes(exp.notes || "");
+    setShowAddModal(true);
+  };
+
+  const toggleExpActionMenu = (e: React.MouseEvent<HTMLButtonElement>, expId: string) => {
+    e.stopPropagation();
+    if (openExpMenu && openExpMenu.id === expId) {
+      setOpenExpMenu(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const menuHeight = 96;
+    const openUpward = rect.bottom + menuHeight > window.innerHeight - 12;
+    setOpenExpMenu({
+      id: expId,
+      top: openUpward ? Math.max(8, rect.top - menuHeight - 6) : rect.bottom + 6,
+      right: Math.max(8, window.innerWidth - rect.right),
+    });
+  };
+
   const handleAddExpense = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!amount || !date) return;
 
     setSubmitting(true);
     try {
+      const isEdit = Boolean(editingExpense);
       const res = await fetch("/api/admin/expenses", {
-        method: "POST",
+        method: isEdit ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          ...(isEdit && editingExpense ? { id: editingExpense.id } : {}),
           category,
           amount: Number(amount),
           date,
@@ -134,6 +202,7 @@ export default function AdminExpensesPage() {
       const data = await res.json();
       if (data.success) {
         setShowAddModal(false);
+        setEditingExpense(null);
         setAmount("");
         setVendor("");
         setProductId("");
@@ -252,7 +321,7 @@ export default function AdminExpensesPage() {
               </button>
 
               <button
-                onClick={() => setShowAddModal(true)}
+                onClick={openNewExpenseModal}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-orange-500/25"
               >
                 <Plus className="w-4 h-4 stroke-[2.5]" />
@@ -406,11 +475,12 @@ export default function AdminExpensesPage() {
                         </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <button
-                            onClick={() => setExpenseToDelete(exp)}
-                            title="Delete this expense"
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                            type="button"
+                            onClick={(e) => toggleExpActionMenu(e, exp.id)}
+                            title="More actions"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <MoreVertical className="w-4 h-4" />
                           </button>
                         </td>
                       </tr>
@@ -429,10 +499,13 @@ export default function AdminExpensesPage() {
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="font-bold text-slate-900 text-base">
-                Record Business Expense
+                {editingExpense ? "Edit Business Expense" : "Record Business Expense"}
               </h3>
               <button
-                onClick={() => setShowAddModal(false)}
+                onClick={() => {
+                  setShowAddModal(false);
+                  setEditingExpense(null);
+                }}
                 className="text-slate-400 hover:text-slate-600 p-1"
               >
                 <X className="w-5 h-5" />
@@ -585,7 +658,10 @@ export default function AdminExpensesPage() {
               <div className="pt-2 flex justify-end gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setShowAddModal(false)}
+                  onClick={() => {
+                    setShowAddModal(false);
+                    setEditingExpense(null);
+                  }}
                   className="px-4 py-2 border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 font-semibold"
                 >
                   Cancel
@@ -595,7 +671,7 @@ export default function AdminExpensesPage() {
                   disabled={submitting}
                   className="px-5 py-2 bg-[#FF7A00] text-white rounded-xl hover:bg-[#E66E00] font-semibold shadow-sm shadow-orange-500/25 disabled:opacity-60"
                 >
-                  {submitting ? "Saving..." : "Save Expense"}
+                  {submitting ? "Saving..." : editingExpense ? "Update Expense" : "Save Expense"}
                 </button>
               </div>
             </form>
@@ -644,6 +720,42 @@ export default function AdminExpensesPage() {
           </div>
         </div>
       )}
+
+      {/* 3-Dots Action Dropdown Menu */}
+      {openExpMenu && (() => {
+        const targetExp = expenses.find((e) => e.id === openExpMenu.id);
+        if (!targetExp) return null;
+        return (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ top: openExpMenu.top, right: openExpMenu.right }}
+            className="fixed z-50 w-44 bg-white rounded-xl border border-slate-200 shadow-xl py-1.5 text-xs font-semibold text-slate-700 animate-in fade-in zoom-in-95 duration-100"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setOpenExpMenu(null);
+                openEditExpenseModal(targetExp);
+              }}
+              className="w-full px-3.5 py-2 text-left hover:bg-slate-50 flex items-center gap-2 text-slate-700 cursor-pointer"
+            >
+              <Edit2 className="w-3.5 h-3.5 text-slate-500" />
+              <span>Edit Expense</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpenExpMenu(null);
+                setExpenseToDelete(targetExp);
+              }}
+              className="w-full px-3.5 py-2 text-left hover:bg-rose-50 flex items-center gap-2 text-rose-600 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Delete Expense</span>
+            </button>
+          </div>
+        );
+      })()}
     </div>
   );
 }

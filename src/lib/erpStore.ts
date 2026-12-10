@@ -834,6 +834,61 @@ export async function addExpense(payload: {
   return newExp;
 }
 
+export async function updateExpense(
+  id: string,
+  updates: Partial<{
+    category: ExpenseRecord["category"];
+    amount: number;
+    date: string;
+    vendor: string;
+    reference_no: string;
+    notes: string;
+    product_id: string;
+  }>
+): Promise<ExpenseRecord | null> {
+  let updatedRecord: ExpenseRecord | null = null;
+  const idx = inMemoryExpenses.findIndex((e) => e.id === id);
+  if (idx !== -1) {
+    inMemoryExpenses[idx] = {
+      ...inMemoryExpenses[idx],
+      ...(updates.category !== undefined ? { category: updates.category } : {}),
+      ...(updates.amount !== undefined ? { amount: Number(updates.amount) } : {}),
+      ...(updates.date !== undefined ? { date: updates.date } : {}),
+      ...(updates.vendor !== undefined ? { vendor: updates.vendor } : {}),
+      ...(updates.reference_no !== undefined ? { reference_no: updates.reference_no } : {}),
+      ...(updates.notes !== undefined ? { notes: updates.notes } : {}),
+      ...(updates.product_id !== undefined ? { product_id: updates.product_id } : {}),
+    };
+    updatedRecord = inMemoryExpenses[idx];
+  }
+
+  try {
+    await executeD1Query(`ALTER TABLE expenses ADD COLUMN product_id TEXT DEFAULT ''`).catch(() => {});
+    const fields: string[] = [];
+    const values: any[] = [];
+    if (updates.category !== undefined) { fields.push("category = ?"); values.push(updates.category); }
+    if (updates.amount !== undefined) { fields.push("amount = ?"); values.push(Number(updates.amount)); }
+    if (updates.date !== undefined) { fields.push("date = ?"); values.push(updates.date); }
+    if (updates.vendor !== undefined) { fields.push("vendor = ?"); values.push(updates.vendor); }
+    if (updates.reference_no !== undefined) { fields.push("reference_no = ?"); values.push(updates.reference_no); }
+    if (updates.notes !== undefined) { fields.push("notes = ?"); values.push(updates.notes); }
+    if (updates.product_id !== undefined) { fields.push("product_id = ?"); values.push(updates.product_id); }
+
+    if (fields.length > 0) {
+      values.push(id);
+      await executeD1Query(`UPDATE expenses SET ${fields.join(", ")} WHERE id = ?`, values);
+    }
+    if (!updatedRecord) {
+      const rows = await executeD1Query<ExpenseRecord>("SELECT * FROM expenses WHERE id = ? LIMIT 1", [id]);
+      if (rows && rows.length > 0) updatedRecord = rows[0];
+    }
+  } catch (err) {
+    console.warn("D1 updateExpense error:", err);
+  }
+
+  return updatedRecord;
+}
+
 export async function deleteExpense(id: string): Promise<boolean> {
   const idx = inMemoryExpenses.findIndex((e) => e.id === id);
   if (idx !== -1) {
