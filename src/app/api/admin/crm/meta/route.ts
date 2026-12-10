@@ -149,7 +149,7 @@ export async function GET(req: NextRequest) {
 
     // 2. Fetch WhatsApp Integration Config from D1 (fallback to env)
     const envWaPhone = process.env.WHATSAPP_PHONE_NUMBER || "919744175000";
-    const envWaPhoneId = process.env.WHATSAPP_PHONE_NUMBER_ID || "1477900698733187";
+    const envWaPhoneId = process.env.WHATSAPP_PHONE_NUMBER_ID || "1477866258751354";
     const envWaToken = process.env.WHATSAPP_TOKEN || "";
     const envWaTemplate = process.env.WHATSAPP_TEMPLATE_NAME || "vittaldigital_otp";
     const envWaVerify = process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN || "vittaldigital_wa_secret_2026";
@@ -379,7 +379,7 @@ export async function POST(req: NextRequest) {
 
       const waConfigData = JSON.stringify({
         phoneNumber: cleanPhone || process.env.WHATSAPP_PHONE_NUMBER || "919744175000",
-        phoneNumberId: cleanPhoneId || process.env.WHATSAPP_PHONE_NUMBER_ID || "1477900698733187",
+        phoneNumberId: cleanPhoneId || process.env.WHATSAPP_PHONE_NUMBER_ID || "1477866258751354",
         token: effectiveToken,
         templateName: cleanTemplate,
         webhookVerifyToken: cleanVerify,
@@ -447,7 +447,7 @@ export async function POST(req: NextRequest) {
     // 3. TEST WHATSAPP CONNECTION HANDSHAKE
     if (action === "test_whatsapp_connection") {
       const { phoneNumberId, whatsappToken } = body;
-      const cleanPhoneId = (phoneNumberId || process.env.WHATSAPP_PHONE_NUMBER_ID || "1477900698733187").trim();
+      const cleanPhoneId = (phoneNumberId || process.env.WHATSAPP_PHONE_NUMBER_ID || "1477866258751354").trim();
       let effectiveToken = (whatsappToken || "").trim();
 
       if (!effectiveToken || effectiveToken.includes("...")) {

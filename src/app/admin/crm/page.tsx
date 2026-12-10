@@ -86,7 +86,7 @@ export default function AdminCRMPage() {
   // WhatsApp CRM Integration State
   const [whatsappConfig, setWhatsappConfig] = useState({
     phoneNumber: "919744175000",
-    phoneNumberId: "1477900698733187",
+    phoneNumberId: "1477866258751354",
     token: "",
     templateName: "vittaldigital_otp",
     webhookVerifyToken: "vittaldigital_wa_secret_2026",
@@ -2463,7 +2463,7 @@ export default function AdminCRMPage() {
                           type="text"
                           value={whatsappConfig.phoneNumberId}
                           onChange={(e) => setWhatsappConfig({ ...whatsappConfig, phoneNumberId: e.target.value })}
-                          placeholder="e.g. 1477900698733187"
+                          placeholder="e.g. 1477866258751354"
                           className="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono"
                         />
                         <span className="text-[10px] text-slate-500 mt-1 block">Meta App &gt; WhatsApp &gt; API Setup &gt; Phone Number ID</span>

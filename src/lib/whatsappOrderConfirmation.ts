@@ -8,7 +8,7 @@ import { siteConfig } from "@/config/siteConfig";
 const DEFAULT_WA_TOKEN =
   process.env.WHATSAPP_TOKEN ||
   "EAATwm2s3GMYBS7KhJQ2MDiAyAGFS6OwFHiXZAFvfPlyMUg4Jf3wV5e8TPj0PKC8rkE6x9vkzuZANllpjCUHvJaXYAZB6Ursyzc26l0SDJrBEEPJYB4ZB8rjEQ2qTSBI6tEYgZBOTJ47DAmVNAhuyaQAoryvhYiO6vRpAFdE0H61gFXCkwttX5sZCCSyR20kCwOOQZDZD";
-const DEFAULT_WA_PHONE_ID = process.env.WHATSAPP_PHONE_NUMBER_ID || "1477900698733187";
+const DEFAULT_WA_PHONE_ID = process.env.WHATSAPP_PHONE_NUMBER_ID || "1477866258751354";
 let STORE_BASE_URL = siteConfig.url || "https://vittaldigital.com";
 if (STORE_BASE_URL.includes("workers.dev") || !STORE_BASE_URL.startsWith("http")) {
   STORE_BASE_URL = "https://vittaldigital.com";
