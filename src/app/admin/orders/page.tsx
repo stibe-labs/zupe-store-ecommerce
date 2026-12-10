@@ -1244,41 +1244,41 @@ function AdminOrdersContent() {
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
           {/* Header */}
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 sm:gap-4">
             <div className="min-w-0">
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
                 Orders & Logistics Tracking
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+              <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5">
                 Complete order lifecycle, courier AWB tracking, NDR management, and net profit per order.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 shrink-0">
               <button
                 onClick={() => setCreateOrderModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm shadow-orange-500/20 active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white text-[11px] sm:text-sm font-bold rounded-xl transition-all shadow-sm shadow-orange-500/20 active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
                 title="Create a new manual order"
               >
-                <Plus className="w-4 h-4 text-white stroke-[2.5]" />
+                <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white stroke-[2.5]" />
                 <span>Create Order</span>
               </button>
               <button
                 onClick={handleSyncShiprocketAll}
                 disabled={isSyncingShiprocket}
-                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 bg-orange-50 border border-orange-200 hover:bg-orange-100 text-[#FF7A00] text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-orange-50 border border-orange-200 hover:bg-orange-100 text-[#FF7A00] text-[11px] sm:text-sm font-semibold rounded-xl transition-all shadow-sm cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
                 title="Sync AWB, couriers, and live tracking status directly from Shiprocket"
               >
-                <RefreshCw className={`w-4 h-4 text-[#FF7A00] ${isSyncingShiprocket ? "animate-spin" : ""}`} />
+                <RefreshCw className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FF7A00] ${isSyncingShiprocket ? "animate-spin" : ""}`} />
                 <span>{isSyncingShiprocket ? "Syncing..." : "Sync Shiprocket"}</span>
               </button>
               <button
                 onClick={handleExportCSV}
-                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] sm:text-sm font-semibold rounded-xl transition-all shadow-sm whitespace-nowrap shrink-0"
               >
-                <Download className="w-4 h-4 text-slate-500" />
+                <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500" />
                 <span>Export CSV</span>
               </button>
               <button
@@ -1288,17 +1288,17 @@ function AdminOrdersContent() {
                   setClearOrdersError(null);
                   setClearOrdersModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 bg-rose-50 border border-rose-200 hover:bg-rose-100 hover:border-rose-300 text-rose-700 text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-rose-50 border border-rose-200 hover:bg-rose-100 hover:border-rose-300 text-rose-700 text-[11px] sm:text-sm font-semibold rounded-xl transition-all shadow-sm cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
                 title="Permanently clear test or all orders from database"
               >
-                <Trash2 className="w-4 h-4 text-rose-600" />
+                <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-600" />
                 <span>Clear Orders</span>
               </button>
             </div>
           </div>
 
           {/* Filters Bar */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-2 sm:gap-3">
             <div className="relative w-full md:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -1320,11 +1320,11 @@ function AdminOrdersContent() {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full md:w-auto">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+                className="w-full sm:w-auto px-2.5 sm:px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
               >
                 <option value="all">All Delivery Statuses</option>
                 <option value="Pending WhatsApp">⏳ Awaiting WhatsApp Confirmation</option>
@@ -1341,7 +1341,7 @@ function AdminOrdersContent() {
               <select
                 value={courierFilter}
                 onChange={(e) => setCourierFilter(e.target.value)}
-                className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+                className="w-full sm:w-auto px-2.5 sm:px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
               >
                 <option value="all">All Courier Partners</option>
                 {COURIER_PARTNERS.map((partner) => (
@@ -1354,7 +1354,7 @@ function AdminOrdersContent() {
               <select
                 value={paymentFilter}
                 onChange={(e) => setPaymentFilter(e.target.value)}
-                className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+                className="w-full sm:w-auto px-2.5 sm:px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
               >
                 <option value="all">All Payment Methods</option>
                 <option value="COD">Cash on Delivery (COD)</option>
@@ -1366,7 +1366,7 @@ function AdminOrdersContent() {
                 type="button"
                 onClick={handleResetFilters}
                 disabled={!isFiltered}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                className={`w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all ${
                   isFiltered
                     ? "bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer shadow-xs"
                     : "bg-slate-100 text-slate-400 border border-slate-200/60 cursor-not-allowed opacity-60"
