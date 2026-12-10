@@ -1708,30 +1708,30 @@ export default function AdminProductsPage() {
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
           {/* Header & Add Button */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
                 Products & Multi-Angle Catalog
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+              <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5">
                 Manage dropship SKUs, assigned suppliers, default order costs, and net margins after shipping &amp; payment fees.
               </p>
             </div>
 
             <button
               onClick={openAddModal}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FF7A00] hover:bg-[#E66E00] text-white rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-orange-500/25 active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2.5 bg-[#FF7A00] hover:bg-[#E66E00] text-white rounded-xl text-[11px] sm:text-sm font-semibold transition-all shadow-sm shadow-orange-500/25 active:scale-[0.98] self-start sm:self-auto"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>Add New Product</span>
             </button>
           </div>
 
           {/* Catalog KPI Cards: 2 per row on mobile */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+            <div className="bg-white rounded-2xl p-3 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
               <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
                 Total Products
               </span>
@@ -1781,8 +1781,8 @@ export default function AdminProductsPage() {
           </div>
 
           {/* Search & Category Filter Toolbar */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col gap-3">
-            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 w-full">
+          <div className="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/90 shadow-sm flex flex-col gap-2.5 sm:gap-3">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-2.5 w-full">
               <div className="relative w-full sm:w-72">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input

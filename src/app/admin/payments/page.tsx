@@ -398,32 +398,32 @@ export default function AdminPaymentsPage() {
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
                 Payments & Settlement Ledger
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+              <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5">
                 Track Shiprocket COD payouts, direct supplier COD settlements, and Razorpay online receipts (Full Prepaid + ₹19/₹49 COD advances).
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
               <button
                 type="button"
                 onClick={handleOpenMonthClose}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-slate-900 hover:bg-slate-800 text-white text-[11px] sm:text-sm font-semibold rounded-xl transition-all shadow-sm cursor-pointer"
               >
-                <Landmark className="w-4 h-4 text-emerald-300" />
+                <Landmark className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-300" />
                 <span>Month Close</span>
               </button>
               {activeTab === "cod" && (
                 <button
                   onClick={() => setShowAddModal(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-orange-500/25 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white text-[11px] sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-orange-500/25 cursor-pointer"
                 >
-                  <Plus className="w-4 h-4 stroke-[2.5]" />
+                  <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
                   <span>Record Remittance</span>
                 </button>
               )}
@@ -431,19 +431,19 @@ export default function AdminPaymentsPage() {
           </div>
 
           {/* Navigation Tabs (COD vs Prepaid) */}
-          <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-slate-200 pb-2">
             <button
               onClick={() => setActiveTab("cod")}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-bold transition-all cursor-pointer ${
                 activeTab === "cod"
                   ? "bg-[#FF7A00] text-white shadow-sm shadow-orange-500/20"
                   : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
               }`}
             >
-              <Building className="w-4 h-4" />
+              <Building className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>COD Remittances & Balances</span>
               <span
-                className={`ml-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                className={`ml-0.5 sm:ml-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold ${
                   activeTab === "cod"
                     ? "bg-white/20 text-white"
                     : "bg-slate-100 text-slate-600"
@@ -455,13 +455,13 @@ export default function AdminPaymentsPage() {
 
             <button
               onClick={() => setActiveTab("prepaid")}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-bold transition-all cursor-pointer ${
                 activeTab === "prepaid"
                   ? "bg-[#FF7A00] text-white shadow-sm shadow-orange-500/20"
                   : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
               }`}
             >
-              <CreditCard className="w-4 h-4" />
+              <CreditCard className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>Prepaid & Online Receipts</span>
               <span
                 className={`ml-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${

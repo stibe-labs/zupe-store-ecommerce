@@ -1367,29 +1367,29 @@ export default function AdminReviewsPage() {
           isRefreshing={isRefreshing || loadingVideos}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
           {/* Top Title & Action Buttons */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="p-1.5 rounded-lg bg-orange-100 text-[#FF7A00]">
-                  <Sparkles className="w-5 h-5 fill-current" />
+                <span className="p-1.5 rounded-lg bg-orange-100 text-[#FF7A00] shrink-0">
+                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
                 </span>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
                   Social Proof Hub
                 </h1>
               </div>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5 sm:mt-1">
                 Manage verified customer ratings, CSV imports, and shoppable 9:16 product videos & reels.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
               {activeTab === "reviews" ? (
                 <>
                   <button
                     onClick={handleDownloadSampleCSV}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-50 text-xs font-semibold shadow-xs transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-50 text-[11px] sm:text-xs font-semibold shadow-xs transition-all cursor-pointer"
                     title="Download CSV Template with sample Amazon & Flipkart reviews"
                   >
                     <Download className="w-3.5 h-3.5 text-slate-500" />
@@ -1398,7 +1398,7 @@ export default function AdminReviewsPage() {
 
                   <button
                     onClick={() => setManualModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-50 text-xs font-semibold shadow-xs transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-50 text-[11px] sm:text-xs font-semibold shadow-xs transition-all cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5 text-[#FF7A00]" />
                     <span>Add Review</span>
@@ -1409,18 +1409,18 @@ export default function AdminReviewsPage() {
                       setImportModalOpen(true);
                       setImportResult(null);
                     }}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-orange-500/25 active:scale-[0.98] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white rounded-xl text-[11px] sm:text-sm font-semibold transition-all shadow-sm shadow-orange-500/25 active:scale-[0.98] cursor-pointer"
                   >
-                    <Upload className="w-4 h-4" />
+                    <Upload className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     <span>Import Reviews (CSV)</span>
                   </button>
                 </>
               ) : (
                 <button
                   onClick={handleOpenAddVideo}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-orange-500/25 active:scale-[0.98] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white rounded-xl text-[11px] sm:text-sm font-semibold transition-all shadow-sm shadow-orange-500/25 active:scale-[0.98] cursor-pointer"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   <span>Attach New Video</span>
                 </button>
               )}
@@ -1428,30 +1428,30 @@ export default function AdminReviewsPage() {
           </div>
 
           {/* Social Proof Segment Tabs */}
-          <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 border-b border-slate-200 pb-2.5 sm:pb-3">
             <button
               type="button"
               onClick={() => setActiveTab("reviews")}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-xl font-bold text-[11px] sm:text-sm transition-all cursor-pointer ${
                 activeTab === "reviews"
                   ? "bg-[#FF7A00] text-white shadow-sm shadow-orange-500/25"
                   : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50"
               }`}
             >
-              <Star className="w-4 h-4 fill-current" />
+              <Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" />
               <span>1. Customer Reviews ({reviews.length})</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab("videos")}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-xl font-bold text-[11px] sm:text-sm transition-all cursor-pointer ${
                 activeTab === "videos"
                   ? "bg-[#FF7A00] text-white shadow-sm shadow-orange-500/25"
                   : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50"
               }`}
             >
-              <Video className="w-4 h-4" />
+              <Video className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>2. Shoppable Product Videos & Reels ({videos.length})</span>
             </button>
           </div>
@@ -1460,12 +1460,12 @@ export default function AdminReviewsPage() {
               TAB 1: CUSTOMER REVIEWS
              ======================================================== */}
           {activeTab === "reviews" && (
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
 
           {/* KPI Analytics Cards */}
           {/* KPI Analytics Cards: 2 per row on mobile */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+            <div className="bg-white rounded-2xl p-3 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
               <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
                 Total Reviews
               </span>

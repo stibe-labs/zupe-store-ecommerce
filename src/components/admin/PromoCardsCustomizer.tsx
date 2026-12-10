@@ -246,7 +246,7 @@ export function PromoCardsCustomizer({
       {/* ========================================================
           TOP ACTION BAR & SYNC STATUS
          ======================================================== */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+      <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-base sm:text-lg font-bold text-slate-900 font-display flex items-center gap-2">

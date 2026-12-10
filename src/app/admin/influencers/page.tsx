@@ -535,33 +535,33 @@ export default function AdminInfluencersPage() {
           isRefreshing={refreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
           {/* TOP BAR / TITLE */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
             <div>
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-purple-50 rounded-xl text-purple-600 border border-purple-100 shadow-2xs">
-                  <Share2 className="w-5 h-5" />
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="p-1.5 sm:p-2 bg-purple-50 rounded-xl text-purple-600 border border-purple-100 shadow-2xs shrink-0">
+                  <Share2 className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
                   Influencer Orders
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
                   Affiliate
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5 sm:mt-1">
                 Track clicks and orders from creator bio/story links and settle pending commissions with 1-click payouts.
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
               <button
                 onClick={() => setShowGuideModal(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-2xs cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 text-[11px] sm:text-sm font-semibold rounded-xl transition-all shadow-2xs cursor-pointer"
                 title="System guide & calculation rules"
               >
-                <BookOpen className="w-4 h-4 text-purple-600" />
+                <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-600" />
                 <span>Guide</span>
               </button>
 
@@ -571,9 +571,9 @@ export default function AdminInfluencersPage() {
                   fetchCatalogProducts();
                 }}
                 disabled={refreshing || loading}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-2xs disabled:opacity-60 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] sm:text-sm font-semibold rounded-xl transition-all shadow-2xs disabled:opacity-60 cursor-pointer"
               >
-                <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin text-[#FF7A00]" : ""}`} />
+                <RefreshCw className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${refreshing ? "animate-spin text-[#FF7A00]" : ""}`} />
                 <span>Refresh</span>
               </button>
 
@@ -582,9 +582,9 @@ export default function AdminInfluencersPage() {
                   if (!showCreateForm) fetchCatalogProducts();
                   setShowCreateForm(!showCreateForm);
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-orange-500/25 cursor-pointer"
+                className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white text-[11px] sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-orange-500/25 cursor-pointer"
               >
-                <Plus className="w-4 h-4 stroke-[2.5]" />
+                <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
                 <span>{showCreateForm ? "Close Form" : "Add Influencer"}</span>
               </button>
             </div>

@@ -738,28 +738,28 @@ export default function WebsiteContentPage() {
         />
 
         {/* Scrollable Container */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden min-w-0 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
           {/* Top Title Bar */}
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4 bg-white p-3.5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs">
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="p-2 rounded-xl bg-orange-50 text-[#FF7A00]">
-                  <Palette className="w-5 h-5" />
+                <span className="p-1.5 sm:p-2 rounded-xl bg-orange-50 text-[#FF7A00] shrink-0">
+                  <Palette className="w-4 h-4 sm:w-5 sm:h-5" />
                 </span>
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 font-display">
+                <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 font-display">
                   Website Content & Store Customizer
                 </h1>
               </div>
-              <p className="text-xs sm:text-sm text-slate-500">
+              <p className="text-[11px] sm:text-sm text-slate-500">
                 Super Admin portal to manage hero promotional banners and categories across mobile & web in real-time.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 shrink-0">
               <Link
                 href="/"
                 target="_blank"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition-colors shadow-2xs whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-slate-200 text-[11px] sm:text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition-colors shadow-2xs whitespace-nowrap shrink-0"
               >
                 <Eye className="w-3.5 h-3.5 shrink-0" />
                 <span>View Live Site</span>
@@ -770,7 +770,7 @@ export default function WebsiteContentPage() {
                 type="button"
                 onClick={handleResetDefaults}
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-slate-200 text-[11px] sm:text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 title="Restore default banners & categories"
               >
                 <RotateCcw className="w-3.5 h-3.5 shrink-0" />

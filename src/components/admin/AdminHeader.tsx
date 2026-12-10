@@ -115,12 +115,12 @@ export default function AdminHeader({
   ];
 
   return (
-    <header className="h-16 bg-white border-b border-slate-200/80 sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6">
+    <header className="h-14 sm:h-16 bg-white border-b border-slate-200/80 sticky top-0 z-30 flex items-center justify-between px-3 sm:px-6">
       {/* Left: Mobile hamburger & Global Search */}
-      <div className="flex items-center gap-3 flex-1 max-w-xl">
+      <div className="flex items-center gap-2 sm:gap-3 flex-1 max-w-xl">
         <button
           onClick={onOpenMobile}
-          className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+          className="lg:hidden p-1.5 sm:p-2 rounded-lg text-slate-600 hover:bg-slate-100"
           aria-label="Open sidebar"
         >
           <Menu className="w-5 h-5" />
@@ -149,12 +149,12 @@ export default function AdminHeader({
       </div>
 
       {/* Right Controls: Date Picker, Notifications, User Profile */}
-      <div className="flex items-center gap-2.5 sm:gap-4">
+      <div className="flex items-center gap-1.5 sm:gap-4">
         {onRefresh && (
           <button
             onClick={onRefresh}
             disabled={isRefreshing}
-            className="p-2 text-slate-500 hover:text-[#FF7A00] hover:bg-orange-50 rounded-xl transition-all"
+            className="p-1.5 sm:p-2 text-slate-500 hover:text-[#FF7A00] hover:bg-orange-50 rounded-xl transition-all"
             title="Refresh ERP Data"
           >
             <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin text-[#FF7A00]" : ""}`} />
@@ -199,11 +199,11 @@ export default function AdminHeader({
         <div className="relative" ref={rangeRef}>
           <button
             onClick={() => setShowRangeDropdown(!showRangeDropdown)}
-            className="flex items-center gap-2 px-3 py-1.5 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 transition-all"
+            className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 bg-slate-50 border border-slate-200 hover:bg-slate-100 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 transition-all"
           >
-            <Calendar className="w-4 h-4 text-slate-500" />
+            <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500" />
             <span className="hidden sm:inline">{selectedRange}</span>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            <ChevronDown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400" />
           </button>
 
           {showRangeDropdown && (

@@ -340,19 +340,19 @@ export default function AdminDashboardPage() {
           onRangeChange={handleHeaderRangeChange}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
           {/* Top Banner & Quick Sync */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm">
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
                   Operations & Profit Command Center
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-50 text-[#FF7A00] border border-orange-200">
+                <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-orange-50 text-[#FF7A00] border border-orange-200">
                   Live Edge Sync
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5 sm:mt-1">
                 Live Zupestore orders, Shiprocket logistics tracking, COD remittance &amp; double-entry supplier credit ledger.
               </p>
               {syncStatus && (
@@ -363,10 +363,10 @@ export default function AdminDashboardPage() {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
               <button
                 onClick={triggerShiprocketSync}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 border text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm ${
+                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 border text-[11px] sm:text-sm font-semibold rounded-xl transition-all shadow-sm ${
                   walletInfo.isLow
                     ? "bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-800"
                     : "bg-white hover:bg-slate-50 border-slate-200 text-slate-700"
@@ -389,7 +389,7 @@ export default function AdminDashboardPage() {
 
               <Link
                 href="/admin/rto-refund-balance"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-orange-500/25"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white text-[11px] sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-orange-500/25"
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
                 <span>
@@ -423,7 +423,7 @@ export default function AdminDashboardPage() {
                 <button
                   key={p.id}
                   onClick={() => setTimeframe(p.id as any)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                  className={`px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all ${
                     timeframe === p.id
                       ? "bg-[#FF7A00] text-white shadow-sm shadow-orange-500/20"
                       : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"

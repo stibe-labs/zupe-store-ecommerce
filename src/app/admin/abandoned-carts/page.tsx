@@ -334,7 +334,7 @@ export default function AbandonedCartsAdminPage() {
           isRefreshing={refreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
           {/* Toast Notification */}
           {toastMessage && (
             <div
@@ -354,36 +354,36 @@ export default function AbandonedCartsAdminPage() {
           )}
 
           {/* Page Title & Actions Row */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-orange-100 text-[#FF7A00] flex items-center justify-center shadow-xs border border-orange-200/80">
-                <ShoppingCart className="w-6 h-6 stroke-[2.2]" />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+            <div className="flex items-center gap-2.5 sm:gap-3.5">
+              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-orange-100 text-[#FF7A00] flex items-center justify-center shadow-xs border border-orange-200/80 shrink-0">
+                <ShoppingCart className="w-4 h-4 sm:w-6 sm:h-6 stroke-[2.2]" />
               </div>
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
+                <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight flex flex-wrap items-center gap-1.5 sm:gap-2.5">
                   Abandoned Carts &amp; Back-Out Recovery
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
+                  <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
                     Live Real-Time
                   </span>
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5">
                   Auto-captures customer mobile numbers on checkout exit &amp; dispatches automated WhatsApp recovery links.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
               {/* Broadcast Reminders to All */}
               <button
                 onClick={handleSendAllReminders}
                 disabled={broadcasting || stats.abandonedCount === 0}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#FF7A00] hover:bg-[#E66E00] disabled:opacity-50 text-white text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-orange-500/25 cursor-pointer"
+                className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-[#FF7A00] hover:bg-[#E66E00] disabled:opacity-50 text-white text-[11px] sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-orange-500/25 cursor-pointer"
                 title="Send recovery WhatsApp reminders to all unrecovered abandoned carts"
               >
                 {broadcasting ? (
-                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <RefreshCw className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin" />
                 ) : (
-                  <BellRing className="w-4 h-4 stroke-[2.2]" />
+                  <BellRing className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />
                 )}
                 <span>{broadcasting ? "Sending Reminders..." : "Send Reminders to All"}</span>
               </button>
@@ -392,7 +392,7 @@ export default function AbandonedCartsAdminPage() {
               <button
                 onClick={() => fetchAbandonedCheckouts(true)}
                 disabled={refreshing}
-                className="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] sm:text-sm font-semibold rounded-xl transition-all shadow-xs cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-[#FF7A00]" : ""}`} />
                 <span>{refreshing ? "Syncing..." : "Refresh"}</span>
@@ -401,7 +401,7 @@ export default function AbandonedCartsAdminPage() {
           </div>
 
           {/* 4 KPI Summary Cards (2 per row on mobile) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-5">
             {/* Card 1: Potential Recoverable Revenue */}
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex items-center justify-between hover:border-slate-300 transition-all">
               <div className="min-w-0">

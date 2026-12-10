@@ -563,25 +563,25 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
       <div className="lg:pl-64 flex flex-col min-h-screen">
         <AdminHeader onOpenMobile={() => setMobileSidebarOpen(true)} />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1500px] w-full mx-auto space-y-6">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1500px] w-full mx-auto space-y-4 sm:space-y-6">
           {/* Studio Header Banner */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-950 via-[#132238] to-[#1c2d47] text-white p-6 sm:p-8 shadow-xl border border-slate-800">
+          <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-slate-950 via-[#132238] to-[#1c2d47] text-white p-4 sm:p-8 shadow-xl border border-slate-800">
             <div className="absolute right-0 top-0 -mt-10 -mr-10 w-80 h-80 rounded-full bg-[#FF7A00]/10 blur-3xl pointer-events-none" />
-            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="text-xs font-black tracking-widest uppercase text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-md border border-amber-400/20">
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+              <div className="space-y-1.5 sm:space-y-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[10px] sm:text-xs font-black tracking-widest uppercase text-amber-400 bg-amber-400/10 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md border border-amber-400/20">
                     ZUPESTORE
                   </span>
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-[#FF7A00]/20 text-orange-300 border border-[#FF7A00]/40 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#FF7A00]" />
+                  <span className="text-[10px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md bg-[#FF7A00]/20 text-orange-300 border border-[#FF7A00]/40 flex items-center gap-1.5">
+                    <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FF7A00]" />
                     Realized Accounting Engine
                   </span>
                 </div>
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+                <h1 className="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
                   Profit & Cash Flow Studio
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+                <p className="text-[11px] sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
                   Know your true bottom-line profit, bank cash movement, and wholesale supplier credit — batch by batch with instant recalculation.
                 </p>
               </div>
@@ -622,7 +622,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
           </div>
 
           {/* Operational Guidance Notice */}
-          <div className="bg-amber-50/90 border border-amber-200/80 rounded-2xl p-4 sm:p-5 text-amber-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+          <div className="bg-amber-50/90 border border-amber-200/80 rounded-2xl p-3 sm:p-5 text-amber-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 shadow-xs">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-300 text-amber-800 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
                 <Info className="w-5 h-5" />

@@ -425,19 +425,19 @@ export default function AdminPromoCodesPage() {
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
           {/* Header Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-slate-200/80">
             <div>
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600 shadow-sm">
-                  <Tag className="w-5 h-5" />
+              <div className="flex items-center gap-2 sm:gap-2.5">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600 shadow-sm shrink-0">
+                  <Tag className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
-                  <h1 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
+                  <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
                     Promo Codes & Discounts
                   </h1>
-                  <p className="text-xs md:text-sm text-slate-500 mt-0.5">
+                  <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5">
                     Configure promotional coupons, expiration limits, and product-specific deals.
                   </p>
                 </div>
@@ -446,54 +446,54 @@ export default function AdminPromoCodesPage() {
 
             <button
               onClick={handleOpenCreateModal}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-medium text-sm shadow-lg shadow-orange-500/20 hover:shadow-orange-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-medium text-xs sm:text-sm shadow-lg shadow-orange-500/20 hover:shadow-orange-500/30 transition-all hover:scale-[1.02] active:scale-[0.98] self-start sm:self-auto"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>Create Promo Code</span>
             </button>
           </div>
 
           {/* KPI Stat Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm transition-all hover:shadow-md">
-              <div className="flex items-center justify-between text-slate-500 mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider">Total Coupons</span>
-                <Tag className="w-4 h-4 text-slate-400" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+            <div className="bg-white rounded-2xl p-3 sm:p-5 border border-slate-200/90 shadow-sm transition-all hover:shadow-md">
+              <div className="flex items-center justify-between text-slate-500 mb-1 sm:mb-2">
+                <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider truncate">Total Coupons</span>
+                <Tag className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 shrink-0" />
               </div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">{kpis.total}</div>
-              <p className="text-xs text-slate-500 mt-1">Configured in store</p>
+              <div className="text-lg sm:text-3xl font-extrabold text-slate-900">{kpis.total}</div>
+              <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 truncate">Configured in store</p>
             </div>
 
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm transition-all hover:shadow-md">
-              <div className="flex items-center justify-between text-emerald-600 mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Codes</span>
-                <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <div className="bg-white rounded-2xl p-3 sm:p-5 border border-slate-200/90 shadow-sm transition-all hover:shadow-md">
+              <div className="flex items-center justify-between text-emerald-600 mb-1 sm:mb-2">
+                <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 truncate">Active Codes</span>
+                <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
               </div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600">{kpis.active}</div>
-              <p className="text-xs text-slate-500 mt-1">Ready for checkout</p>
+              <div className="text-lg sm:text-3xl font-extrabold text-emerald-600">{kpis.active}</div>
+              <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 truncate">Ready for checkout</p>
             </div>
 
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm transition-all hover:shadow-md">
-              <div className="flex items-center justify-between text-rose-600 mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Expired Codes</span>
-                <Clock className="w-4 h-4 text-rose-500" />
+            <div className="bg-white rounded-2xl p-3 sm:p-5 border border-slate-200/90 shadow-sm transition-all hover:shadow-md">
+              <div className="flex items-center justify-between text-rose-600 mb-1 sm:mb-2">
+                <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 truncate">Expired Codes</span>
+                <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-500 shrink-0" />
               </div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-rose-600">{kpis.expired}</div>
-              <p className="text-xs text-slate-500 mt-1">Past validity window</p>
+              <div className="text-lg sm:text-3xl font-extrabold text-rose-600">{kpis.expired}</div>
+              <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 truncate">Past validity window</p>
             </div>
 
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm transition-all hover:shadow-md">
-              <div className="flex items-center justify-between text-amber-600 mb-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Uses</span>
-                <Sparkles className="w-4 h-4 text-amber-500" />
+            <div className="bg-white rounded-2xl p-3 sm:p-5 border border-slate-200/90 shadow-sm transition-all hover:shadow-md">
+              <div className="flex items-center justify-between text-amber-600 mb-1 sm:mb-2">
+                <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-slate-500 truncate">Total Uses</span>
+                <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
               </div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-amber-600">{kpis.totalUses}</div>
-              <p className="text-xs text-slate-500 mt-1">Redeemed by customers</p>
+              <div className="text-lg sm:text-3xl font-extrabold text-amber-600">{kpis.totalUses}</div>
+              <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 sm:mt-1 truncate">Redeemed by customers</p>
             </div>
           </div>
 
           {/* Filter Bar */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/90 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-3">
             {/* Search */}
             <div className="relative flex-1 max-w-md w-full">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />

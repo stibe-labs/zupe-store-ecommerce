@@ -366,13 +366,13 @@ export default function AdminShipmentsPage() {
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
                 Shiprocket Logistics & Consignments
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+              <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5">
                 Real-time tracking of packages across Delhivery, Bluedart, Xpressbees, Shadowfax, and India Post.
               </p>
             </div>
@@ -380,10 +380,10 @@ export default function AdminShipmentsPage() {
               type="button"
               onClick={() => handleSyncShiprocket(false)}
               disabled={isSyncingShiprocket}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-50 self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 rounded-xl text-[11px] sm:text-sm font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-50 self-start sm:self-auto"
               title="Sync live tracking statuses, AWBs, and courier freight fees from Shiprocket"
             >
-              <RefreshCw className={`w-4 h-4 text-[#FF7A00] ${isSyncingShiprocket ? "animate-spin" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FF7A00] ${isSyncingShiprocket ? "animate-spin" : ""}`} />
               <span>{isSyncingShiprocket ? "Syncing Shiprocket..." : "Sync Shiprocket"}</span>
             </button>
           </div>
@@ -416,7 +416,7 @@ export default function AdminShipmentsPage() {
             </div>
           )}
 
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-2 sm:gap-3">
             <div className="relative w-full md:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -438,11 +438,11 @@ export default function AdminShipmentsPage() {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full md:w-auto">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] focus:outline-none"
+                className="w-full sm:w-auto px-2.5 sm:px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] sm:text-sm text-slate-700 focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] focus:outline-none"
               >
                 <option value="all">All Delivery Statuses</option>
                 <option value="NDR">⚠️ NDR Shipments</option>
@@ -456,7 +456,7 @@ export default function AdminShipmentsPage() {
               <select
                 value={courierFilter}
                 onChange={(e) => setCourierFilter(e.target.value)}
-                className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] focus:outline-none"
+                className="w-full sm:w-auto px-2.5 sm:px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] sm:text-sm text-slate-700 focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] focus:outline-none"
               >
                 <option value="all">All Courier Partners</option>
                 {COURIER_PARTNERS.map((partner) => (
@@ -470,7 +470,7 @@ export default function AdminShipmentsPage() {
                 type="button"
                 onClick={handleResetFilters}
                 disabled={!isFiltered}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                className={`col-span-2 sm:col-span-1 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all ${
                   isFiltered
                     ? "bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer shadow-xs"
                     : "bg-slate-100 text-slate-400 border border-slate-200/60 cursor-not-allowed opacity-60"
