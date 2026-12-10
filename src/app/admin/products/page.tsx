@@ -1781,8 +1781,8 @@ export default function AdminProductsPage() {
           </div>
 
           {/* Search & Category Filter Toolbar */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col lg:flex-row gap-3 items-center justify-between">
-            <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full lg:w-auto">
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col gap-3">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 w-full">
               <div className="relative w-full sm:w-72">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -1829,7 +1829,7 @@ export default function AdminProductsPage() {
               </button>
             </div>
 
-            <div className="flex items-center gap-2 w-full lg:w-auto overflow-x-auto pb-1 sm:pb-0">
+            <div className="flex flex-wrap items-center gap-2 w-full pt-2.5 border-t border-slate-100">
               <button
                 onClick={() => setCategoryFilter("all")}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
