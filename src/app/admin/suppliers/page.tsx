@@ -198,15 +198,15 @@ export default function AdminSuppliersPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader onOpenMobile={() => setMobileSidebarOpen(true)} />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           {/* Top Title & Actions */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                   Suppliers & Credit Balances
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 text-[#061B2B] border border-orange-200">
@@ -385,7 +385,7 @@ export default function AdminSuppliersPage() {
               {filteredSuppliers.map((sup) => (
                 <div
                   key={sup.id}
-                  className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:border-orange-300 transition-all space-y-4"
+                  className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm hover:border-orange-300 transition-all space-y-4"
                 >
                   <div className="flex items-start justify-between">
                     <div>

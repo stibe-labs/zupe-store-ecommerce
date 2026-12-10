@@ -167,17 +167,17 @@ export default function AdminCustomersPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={fetchCustomers}
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                 Customer Intelligence & LTV
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -247,7 +247,7 @@ export default function AdminCustomersPage() {
           </div>
 
           {/* Filters & Search */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
             <div className="relative w-full md:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -305,13 +305,13 @@ export default function AdminCustomersPage() {
               <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                 <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                   <tr>
-                    <th className="py-3.5 px-5">Customer</th>
-                    <th className="py-3.5 px-4">Contact</th>
-                    <th className="py-3.5 px-4">Location</th>
-                    <th className="py-3.5 px-4">Total Orders</th>
-                    <th className="py-3.5 px-4">Lifetime Spend</th>
-                    <th className="py-3.5 px-4">Delivery Track Record</th>
-                    <th className="py-3.5 px-4 text-right">Actions</th>
+                    <th className="py-2.5 px-3">Customer</th>
+                    <th className="py-2.5 px-3">Contact</th>
+                    <th className="py-2.5 px-3">Location</th>
+                    <th className="py-2.5 px-3">Total Orders</th>
+                    <th className="py-2.5 px-3">Lifetime Spend</th>
+                    <th className="py-2.5 px-3">Delivery Track Record</th>
+                    <th className="py-2.5 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">
@@ -342,23 +342,23 @@ export default function AdminCustomersPage() {
                   ) : (
                     filtered.map((c) => (
                       <tr key={c.id} className="hover:bg-slate-50/70">
-                        <td className="py-3.5 px-5 font-bold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
                           {c.name}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-3 whitespace-nowrap">
                           <p className="font-semibold text-[#061B2B]">{c.phone || "No phone"}</p>
                           <p className="text-[11px] text-slate-400">{c.email || "No email"}</p>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">
                           {c.city}
                         </td>
-                        <td className="py-3.5 px-4 font-semibold text-slate-800 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">
                           {c.ordersCount} orders
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
                           ₹{c.totalSpend.toLocaleString("en-IN")}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-3 whitespace-nowrap">
                           <span
                             className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                               c.rtoCount === 0
@@ -381,7 +381,7 @@ export default function AdminCustomersPage() {
                             )}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-right whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => setSelectedCustomer(c)}

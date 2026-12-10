@@ -308,8 +308,8 @@ export default function AbandonedCartsAdminPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      {/* Main Container with lg:pl-64 to clear fixed sidebar */}
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      {/* Main Container with lg:pl-56 to clear fixed sidebar */}
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         {/* Header */}
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
@@ -317,7 +317,7 @@ export default function AbandonedCartsAdminPage() {
           isRefreshing={refreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           {/* Toast Notification */}
           {toastMessage && (
             <div
@@ -343,7 +343,7 @@ export default function AbandonedCartsAdminPage() {
                 <ShoppingCart className="w-6 h-6 stroke-[2.2]" />
               </div>
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
                   Abandoned Carts &amp; Back-Out Recovery
                   <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
                     Live Real-Time
@@ -459,7 +459,7 @@ export default function AbandonedCartsAdminPage() {
           </div>
 
           {/* Filter Bar & Search */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
             {/* Search Input (Matching Orders page search) */}
             <div className="relative w-full md:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -549,7 +549,7 @@ export default function AbandonedCartsAdminPage() {
                 </div>
               ) : filteredCheckouts.length === 0 ? (
                 <div className="py-20 px-4 text-center">
-                  <div className="w-16 h-16 rounded-3xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 mx-auto mb-4">
+                  <div className="w-16 h-16 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 mx-auto mb-4">
                     <ShoppingBag className="w-8 h-8 opacity-40" />
                   </div>
                   <h3 className="text-base font-bold text-slate-900 mb-1">No Abandoned Carts Found</h3>
@@ -563,13 +563,13 @@ export default function AbandonedCartsAdminPage() {
                 <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                   <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     <tr>
-                      <th className="py-3.5 px-4 sm:px-6">Customer</th>
-                      <th className="py-3.5 px-4">Products &amp; Cart</th>
-                      <th className="py-3.5 px-4">Value</th>
-                      <th className="py-3.5 px-4">Abandoned</th>
-                      <th className="py-3.5 px-4">Status</th>
-                      <th className="py-3.5 px-4">WhatsApp Messages</th>
-                      <th className="py-3.5 px-4 text-right">Actions</th>
+                      <th className="py-2.5 px-3 sm:px-6">Customer</th>
+                      <th className="py-2.5 px-3">Products &amp; Cart</th>
+                      <th className="py-2.5 px-3">Value</th>
+                      <th className="py-2.5 px-3">Abandoned</th>
+                      <th className="py-2.5 px-3">Status</th>
+                      <th className="py-2.5 px-3">WhatsApp Messages</th>
+                      <th className="py-2.5 px-3 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 font-medium">
@@ -592,7 +592,7 @@ export default function AbandonedCartsAdminPage() {
                           onClick={() => setSelectedCheckout(c)}
                         >
                           {/* Customer Column */}
-                          <td className="py-3.5 px-4 sm:px-6">
+                          <td className="py-2.5 px-3 sm:px-6">
                             <div className="flex items-center gap-2">
                               <span className="font-bold text-slate-900">
                                 {c.customer_name || "Guest Customer"}
@@ -664,14 +664,14 @@ export default function AbandonedCartsAdminPage() {
                           </td>
 
                           {/* Value Column */}
-                          <td className="py-3.5 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             <span className="font-extrabold text-slate-900 text-sm">
                               ₹{c.total_amount.toLocaleString("en-IN")}
                             </span>
                           </td>
 
                           {/* Abandoned Time */}
-                          <td className="py-3.5 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             <span className="text-slate-800 font-semibold block text-xs">
                               {formatRelativeTime(c.created_at)}
                             </span>
@@ -684,7 +684,7 @@ export default function AbandonedCartsAdminPage() {
                           </td>
 
                           {/* Status Badge */}
-                          <td className="py-3.5 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             {isRecovered ? (
                               <div>
                                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -711,7 +711,7 @@ export default function AbandonedCartsAdminPage() {
                           </td>
 
                           {/* WhatsApp Messages Sent */}
-                          <td className="py-3.5 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             {c.whatsapp_sent_count > 0 ? (
                               <div>
                                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -731,7 +731,7 @@ export default function AbandonedCartsAdminPage() {
 
                           {/* Action Buttons */}
                           <td
-                            className="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap"
+                            className="py-2.5 px-3 sm:px-6 text-right whitespace-nowrap"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <div className="flex items-center justify-end gap-1.5">
@@ -809,7 +809,7 @@ export default function AbandonedCartsAdminPage() {
               onClick={() => setSelectedCheckout(null)}
             >
               <div
-                className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl relative text-slate-800"
+                className="bg-white border border-slate-200 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-3.5 sm:space-y-4 shadow-2xl relative text-slate-800"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between pb-4 border-b border-slate-200">
@@ -831,7 +831,7 @@ export default function AbandonedCartsAdminPage() {
                 </div>
 
                 {/* Customer Information Box */}
-                <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-2.5">
+                <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-slate-500 flex items-center gap-1.5">
                       <User className="w-3.5 h-3.5" /> Customer Name:

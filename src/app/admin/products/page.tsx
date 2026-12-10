@@ -1260,18 +1260,18 @@ export default function AdminProductsPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={fetchProducts}
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           {/* Header & Add Button */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                 Products & Multi-Angle Catalog
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -1341,7 +1341,7 @@ export default function AdminProductsPage() {
           </div>
 
           {/* Search & Category Filter Toolbar */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col lg:flex-row gap-3 items-center justify-between">
+          <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm flex flex-col lg:flex-row gap-3 items-center justify-between">
             <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full lg:w-auto">
               <div className="relative w-full sm:w-72">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1422,13 +1422,13 @@ export default function AdminProductsPage() {
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead>
                   <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px] sm:text-[11px] tracking-wider">
-                    <th className="py-3.5 px-4">Product & Visuals</th>
-                    <th className="py-3.5 px-4">Colors & Angles</th>
-                    <th className="py-3.5 px-4">Price & MRP</th>
-                    <th className="py-3.5 px-4">Supplier Cost</th>
-                    <th className="py-3.5 px-4">Margin</th>
-                    <th className="py-3.5 px-4">Stock Status (Toggle)</th>
-                    <th className="py-3.5 px-4 text-right">Actions</th>
+                    <th className="py-2.5 px-3">Product & Visuals</th>
+                    <th className="py-2.5 px-3">Colors & Angles</th>
+                    <th className="py-2.5 px-3">Price & MRP</th>
+                    <th className="py-2.5 px-3">Supplier Cost</th>
+                    <th className="py-2.5 px-3">Margin</th>
+                    <th className="py-2.5 px-3">Stock Status (Toggle)</th>
+                    <th className="py-2.5 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -1475,7 +1475,7 @@ export default function AdminProductsPage() {
                       return (
                         <tr key={prod.id} className="hover:bg-slate-50/50 transition-colors">
                           {/* Product & Visuals */}
-                          <td className="py-3.5 px-4">
+                          <td className="py-2.5 px-3">
                             <div className="flex items-center gap-3">
                               {prod.poster_image ? (
                                 <img
@@ -1517,7 +1517,7 @@ export default function AdminProductsPage() {
                           </td>
 
                           {/* Colors & Angles */}
-                          <td className="py-3.5 px-4">
+                          <td className="py-2.5 px-3">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               {prod.has_colors !== false && prod.colors && prod.colors.length > 0 ? (
                                 <>
@@ -1545,7 +1545,7 @@ export default function AdminProductsPage() {
                           </td>
 
                           {/* Price & MRP */}
-                          <td className="py-3.5 px-4 font-semibold text-slate-900">
+                          <td className="py-2.5 px-3 font-semibold text-slate-900">
                             <div>₹{prod.price.toLocaleString("en-IN")}</div>
                             {prod.mrp && prod.mrp > prod.price && (
                               <div className="text-[10px] text-slate-400 line-through">
@@ -1555,19 +1555,19 @@ export default function AdminProductsPage() {
                           </td>
 
                           {/* Supplier Cost */}
-                          <td className="py-3.5 px-4 font-medium text-amber-700">
+                          <td className="py-2.5 px-3 font-medium text-amber-700">
                             ₹{cost.toLocaleString("en-IN")}
                           </td>
 
                           {/* Margin */}
-                          <td className="py-3.5 px-4">
+                          <td className="py-2.5 px-3">
                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                               +{marginPercent}% (₹{marginAmount})
                             </span>
                           </td>
 
                           {/* Modern Toggle Switch for Stock Status */}
-                          <td className="py-3.5 px-4">
+                          <td className="py-2.5 px-3">
                             <div className="flex items-center gap-2.5">
                               <button
                                 type="button"
@@ -1598,7 +1598,7 @@ export default function AdminProductsPage() {
                           </td>
 
                           {/* Actions */}
-                          <td className="py-3.5 px-4 text-right">
+                          <td className="py-2.5 px-3 text-right">
                             <div className="flex items-center justify-end gap-1">
                               <a
                                 href={`/products/${prod.slug || prod.id}`}
@@ -1871,7 +1871,7 @@ export default function AdminProductsPage() {
                 WebkitOverflowScrolling: "touch",
                 touchAction: "pan-y",
               }}
-              className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-5 text-xs sm:text-sm"
+              className="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-4 space-y-5 text-xs sm:text-sm"
             >
               {/* ========================================================
                   TAB 1: BASIC INFO
@@ -3562,7 +3562,7 @@ export default function AdminProductsPage() {
                           </span>
                         </div>
 
-                        <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200/80 shadow-2xs space-y-5">
+                        <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200/80 shadow-2xs space-y-5">
                           {formOverviewBlocks.map((block, idx) => (
                             <div key={idx} className="space-y-2.5">
                               {block.heading && (
@@ -3601,7 +3601,7 @@ export default function AdminProductsPage() {
                   TAB 6: SPECS & BOX (FULLY EDITABLE & DELETABLE INDIVIDUAL ROWS)
                  ======================================================== */}
               {activeTab === "specs" && (
-                <div className="space-y-6">
+                <div className="space-y-3.5 sm:space-y-4">
                   {/* General Specs */}
                   <div>
                     <h4 className="font-bold text-slate-800 text-xs sm:text-sm mb-2">
@@ -3801,7 +3801,7 @@ export default function AdminProductsPage() {
                   TAB 8: HOW TO USE (STEP-BY-STEP REUSABLE BUILDER)
                  ======================================================== */}
               {activeTab === "how_to_use" && (
-                <div className="space-y-6">
+                <div className="space-y-3.5 sm:space-y-4">
                   {/* 1. Header & Enable/Disable Toggle */}
                   <div className="p-4 sm:p-5 rounded-2xl bg-orange-50/60 border border-orange-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="space-y-1">
@@ -3883,7 +3883,7 @@ export default function AdminProductsPage() {
                           {[
                             { id: "rounded-xl", label: "Standard (Rounded)" },
                             { id: "rounded-2xl", label: "Smooth (Recommended)" },
-                            { id: "rounded-3xl", label: "Pill / Maximum" },
+                            { id: "rounded-2xl", label: "Pill / Maximum" },
                           ].map((rad) => (
                             <button
                               key={rad.id}
@@ -4229,7 +4229,7 @@ export default function AdminProductsPage() {
                         <div
                           className={`w-full transition-all duration-300 ${
                             howToUsePreviewMode === "mobile"
-                              ? "max-w-[390px] bg-white rounded-3xl shadow-lg border border-slate-200/90 overflow-hidden"
+                              ? "max-w-[390px] bg-white rounded-2xl shadow-lg border border-slate-200/90 overflow-hidden"
                               : "max-w-4xl bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden"
                           }`}
                         >
@@ -4263,7 +4263,7 @@ export default function AdminProductsPage() {
                   TAB 8: ACTION VIDEOS (SEE IT IN ACTION)
                  ======================================================== */}
               {activeTab === "action_videos" && (
-                <div className="space-y-6">
+                <div className="space-y-3.5 sm:space-y-4">
                   {/* 1. Header Card */}
                   <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-orange-50/70 via-amber-50/40 to-white border border-orange-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1">
@@ -4780,7 +4780,7 @@ export default function AdminProductsPage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-slate-900 rounded-3xl w-full max-w-xs overflow-hidden shadow-2xl border border-slate-700 flex flex-col cursor-default"
+            className="bg-slate-900 rounded-2xl w-full max-w-xs overflow-hidden shadow-2xl border border-slate-700 flex flex-col cursor-default"
           >
             <div className="p-3.5 border-b border-slate-800 flex items-center justify-between text-white bg-slate-900">
               <span className="font-bold text-xs truncate max-w-[220px]">

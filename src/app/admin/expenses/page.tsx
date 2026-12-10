@@ -184,18 +184,18 @@ export default function AdminExpensesPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={() => fetchExpenses(true)}
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                   Operating Expenses & Ad Spend
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 text-[#061B2B] border border-orange-200">
@@ -313,14 +313,14 @@ export default function AdminExpensesPage() {
               <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                 <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                   <tr>
-                    <th className="py-3.5 px-4 sm:px-6">Date</th>
-                    <th className="py-3.5 px-4">Category</th>
-                    <th className="py-3.5 px-4">Amount (₹)</th>
-                    <th className="py-3.5 px-4">Vendor / Payee</th>
-                    <th className="py-3.5 px-4">Invoice / Ref #</th>
-                    <th className="py-3.5 px-4">Notes</th>
-                    <th className="py-3.5 px-4">Logged By</th>
-                    <th className="py-3.5 px-4 text-right">Actions</th>
+                    <th className="py-2.5 px-3 sm:px-6">Date</th>
+                    <th className="py-2.5 px-3">Category</th>
+                    <th className="py-2.5 px-3">Amount (₹)</th>
+                    <th className="py-2.5 px-3">Vendor / Payee</th>
+                    <th className="py-2.5 px-3">Invoice / Ref #</th>
+                    <th className="py-2.5 px-3">Notes</th>
+                    <th className="py-2.5 px-3">Logged By</th>
+                    <th className="py-2.5 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">
@@ -340,30 +340,30 @@ export default function AdminExpensesPage() {
                   ) : (
                     filteredExpenses.map((exp) => (
                       <tr key={exp.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="py-3.5 px-4 sm:px-6 whitespace-nowrap text-slate-600 font-mono">
+                        <td className="py-2.5 px-3 sm:px-6 whitespace-nowrap text-slate-600 font-mono">
                           {exp.date}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-3 whitespace-nowrap">
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
                             {exp.category}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
                           ₹{exp.amount.toLocaleString("en-IN")}
                         </td>
-                        <td className="py-3.5 px-4 font-semibold text-slate-800 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">
                           {exp.vendor || "-"}
                         </td>
-                        <td className="py-3.5 px-4 font-mono text-[#061B2B] whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-mono text-[#061B2B] whitespace-nowrap">
                           {exp.reference_no || "-"}
                         </td>
-                        <td className="py-3.5 px-4 text-slate-600 max-w-xs truncate">
+                        <td className="py-2.5 px-3 text-slate-600 max-w-xs truncate">
                           {exp.notes || "-"}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap text-slate-400">
+                        <td className="py-2.5 px-3 whitespace-nowrap text-slate-400">
                           {exp.created_by || "Admin"}
                         </td>
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-right whitespace-nowrap">
                           <button
                             onClick={() => setExpenseToDelete(exp)}
                             title="Delete this expense"

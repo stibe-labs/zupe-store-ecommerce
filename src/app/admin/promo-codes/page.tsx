@@ -418,14 +418,14 @@ export default function AdminPromoCodesPage() {
       <AdminSidebar mobileOpen={mobileSidebarOpen} onCloseMobile={() => setMobileSidebarOpen(false)} />
 
       {/* Main Container */}
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={() => fetchCoupons(true)}
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           {/* Header Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
             <div>
@@ -455,45 +455,45 @@ export default function AdminPromoCodesPage() {
 
           {/* KPI Stat Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm transition-all hover:shadow-md">
+            <div className="bg-white rounded-xl p-3 sm:p-5 border border-slate-200/90 shadow-sm transition-all hover:shadow-md">
               <div className="flex items-center justify-between text-slate-500 mb-2">
                 <span className="text-xs font-semibold uppercase tracking-wider">Total Coupons</span>
                 <Tag className="w-4 h-4 text-slate-400" />
               </div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">{kpis.total}</div>
+              <div className="text-lg sm:text-xl font-extrabold text-slate-900">{kpis.total}</div>
               <p className="text-xs text-slate-500 mt-1">Configured in store</p>
             </div>
 
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm transition-all hover:shadow-md">
+            <div className="bg-white rounded-xl p-3 sm:p-5 border border-slate-200/90 shadow-sm transition-all hover:shadow-md">
               <div className="flex items-center justify-between text-emerald-600 mb-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Codes</span>
                 <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               </div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600">{kpis.active}</div>
+              <div className="text-lg sm:text-xl font-extrabold text-emerald-600">{kpis.active}</div>
               <p className="text-xs text-slate-500 mt-1">Ready for checkout</p>
             </div>
 
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm transition-all hover:shadow-md">
+            <div className="bg-white rounded-xl p-3 sm:p-5 border border-slate-200/90 shadow-sm transition-all hover:shadow-md">
               <div className="flex items-center justify-between text-rose-600 mb-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Expired Codes</span>
                 <Clock className="w-4 h-4 text-rose-500" />
               </div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-rose-600">{kpis.expired}</div>
+              <div className="text-lg sm:text-xl font-extrabold text-rose-600">{kpis.expired}</div>
               <p className="text-xs text-slate-500 mt-1">Past validity window</p>
             </div>
 
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm transition-all hover:shadow-md">
+            <div className="bg-white rounded-xl p-3 sm:p-5 border border-slate-200/90 shadow-sm transition-all hover:shadow-md">
               <div className="flex items-center justify-between text-amber-600 mb-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Uses</span>
                 <Sparkles className="w-4 h-4 text-amber-500" />
               </div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-amber-600">{kpis.totalUses}</div>
+              <div className="text-lg sm:text-xl font-extrabold text-amber-600">{kpis.totalUses}</div>
               <p className="text-xs text-slate-500 mt-1">Redeemed by customers</p>
             </div>
           </div>
 
           {/* Filter Bar */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             {/* Search */}
             <div className="relative flex-1 max-w-md w-full">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
@@ -600,13 +600,13 @@ export default function AdminPromoCodesPage() {
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-200/80 bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
-                      <th className="py-3.5 px-4">Promo Code</th>
-                      <th className="py-3.5 px-4">Discount</th>
-                      <th className="py-3.5 px-4">Applicable Products</th>
-                      <th className="py-3.5 px-4">Expiration / Status</th>
-                      <th className="py-3.5 px-4">Min Order & Usage</th>
-                      <th className="py-3.5 px-4 text-center">Status</th>
-                      <th className="py-3.5 px-4 text-right">Actions</th>
+                      <th className="py-2.5 px-3">Promo Code</th>
+                      <th className="py-2.5 px-3">Discount</th>
+                      <th className="py-2.5 px-3">Applicable Products</th>
+                      <th className="py-2.5 px-3">Expiration / Status</th>
+                      <th className="py-2.5 px-3">Min Order & Usage</th>
+                      <th className="py-2.5 px-3 text-center">Status</th>
+                      <th className="py-2.5 px-3 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">

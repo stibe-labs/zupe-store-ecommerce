@@ -91,7 +91,7 @@ export default function AdminHeader({
   ];
 
   return (
-    <header className="h-16 bg-white border-b border-slate-200/80 sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6">
+    <header className="h-14 bg-white border-b border-slate-200/80 sticky top-0 z-30 flex items-center justify-between px-2.5 sm:px-3.5">
       {/* Left: Mobile hamburger & Global Search */}
       <div className="flex items-center gap-3 flex-1 max-w-xl">
         <button

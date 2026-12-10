@@ -153,26 +153,26 @@ export default function AdminSidebar({
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-[#061B2B] text-slate-300 flex flex-col justify-between overflow-y-auto overscroll-contain transition-transform duration-300 ease-in-out lg:translate-x-0 border-r border-white/10 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 w-56 bg-[#061B2B] text-slate-300 flex flex-col justify-between overflow-y-auto overscroll-contain transition-transform duration-300 ease-in-out lg:translate-x-0 border-r border-white/10 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Brand / Logo */}
         <div>
-          <div className="h-16 flex items-center justify-between px-6 border-b border-white/10">
-            <Link href="/admin" className="flex items-center gap-3 group">
-              <div className="relative h-10 w-32 flex items-center justify-start group-hover:scale-105 transition-transform overflow-hidden flex-shrink-0">
+          <div className="h-14 flex items-center justify-between px-4 border-b border-white/10">
+            <Link href="/admin" className="flex items-center gap-2 group">
+              <div className="relative h-8 w-28 flex items-center justify-start group-hover:scale-105 transition-transform overflow-hidden flex-shrink-0">
                 <Image
                   src="/vittal-digital-logo-white.png"
                   alt="Vittal Digital"
-                  width={128}
-                  height={40}
-                  className="object-contain w-auto h-9"
+                  width={112}
+                  height={32}
+                  className="object-contain w-auto h-7"
                   priority
                 />
               </div>
               <div className="flex flex-col justify-center">
-                <span className="text-[10px] uppercase tracking-widest text-[#5CC9FF] font-bold">
+                <span className="text-[9px] uppercase tracking-wider text-[#5CC9FF] font-bold">
                   Admin ERP
                 </span>
               </div>
@@ -188,7 +188,7 @@ export default function AdminSidebar({
           </div>
 
           {/* Navigation Links */}
-          <nav className="p-3 space-y-1 overflow-y-auto max-h-[calc(100vh-230px)]">
+          <nav className="p-2.5 space-y-0.5 overflow-y-auto max-h-[calc(100vh-195px)]">
             {navigation.map((item) => {
               const isActive =
                 item.href === "/admin"
@@ -200,24 +200,24 @@ export default function AdminSidebar({
                   key={item.name}
                   href={item.href}
                   onClick={onCloseMobile}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all group ${
+                  className={`flex items-center justify-between px-3 py-2 rounded-lg text-[13px] font-medium transition-all group ${
                     isActive
                       ? "bg-[#171C24] text-white border-l-4 border-[#27AAE1] shadow-md shadow-black/30 font-bold"
                       : "text-slate-400 hover:text-white hover:bg-white/[0.06]"
                   }`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <item.icon
-                      className={`w-4 h-4 transition-transform group-hover:scale-110 ${
+                      className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
                         isActive ? "text-white" : "text-slate-400 group-hover:text-slate-200"
                       }`}
                     />
-                    <span>{item.name}</span>
+                    <span className="truncate">{item.name}</span>
                   </div>
 
                   {item.badge && (
                     <span
-                      className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
+                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold shrink-0 ${
                         item.badgeColor
                           ? item.badgeColor
                           : isActive
@@ -235,8 +235,8 @@ export default function AdminSidebar({
         </div>
 
         {/* Bottom Orders Sparkline Card & Brand Footnote */}
-        <div className="p-4 space-y-3 border-t border-white/10">
-          <div className="p-3 rounded-xl bg-[#171C24] border border-white/10 flex items-center justify-between shadow-inner">
+        <div className="p-3 space-y-2 border-t border-white/10">
+          <div className="p-2.5 rounded-xl bg-[#171C24] border border-white/10 flex items-center justify-between shadow-inner">
             <div>
               <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
                 Total Live Orders

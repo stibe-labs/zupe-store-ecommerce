@@ -1078,14 +1078,14 @@ export default function AdminReviewsPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={refreshAll}
           isRefreshing={isRefreshing || loadingVideos}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           {/* Top Title & Action Buttons */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -1093,7 +1093,7 @@ export default function AdminReviewsPage() {
                 <span className="p-1.5 rounded-lg bg-orange-100 text-[#061B2B]">
                   <Sparkles className="w-5 h-5 fill-current" />
                 </span>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                   Social Proof Hub
                 </h1>
               </div>
@@ -1178,7 +1178,7 @@ export default function AdminReviewsPage() {
               TAB 1: CUSTOMER REVIEWS
              ======================================================== */}
           {activeTab === "reviews" && (
-            <div className="space-y-6">
+            <div className="space-y-3.5 sm:space-y-4">
 
           {/* KPI Analytics Cards */}
           {/* KPI Analytics Cards: 2 per row on mobile */}
@@ -1254,7 +1254,7 @@ export default function AdminReviewsPage() {
           </div>
 
           {/* Search & Filter Toolbar */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
             <div className="relative flex-1 min-w-[240px]">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -1356,13 +1356,13 @@ export default function AdminReviewsPage() {
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="bg-slate-50/80 border-b border-slate-200/70 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
-                      <th className="py-3.5 px-4">Product</th>
-                      <th className="py-3.5 px-4">Reviewer</th>
-                      <th className="py-3.5 px-4">Rating</th>
-                      <th className="py-3.5 px-4">Review & Comment</th>
-                      <th className="py-3.5 px-4">Source</th>
-                      <th className="py-3.5 px-4">Date</th>
-                      <th className="py-3.5 px-4 text-right">Actions</th>
+                      <th className="py-2.5 px-3">Product</th>
+                      <th className="py-2.5 px-3">Reviewer</th>
+                      <th className="py-2.5 px-3">Rating</th>
+                      <th className="py-2.5 px-3">Review & Comment</th>
+                      <th className="py-2.5 px-3">Source</th>
+                      <th className="py-2.5 px-3">Date</th>
+                      <th className="py-2.5 px-3 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -1507,9 +1507,9 @@ export default function AdminReviewsPage() {
               TAB 2: SHOPPABLE PRODUCT VIDEOS & REELS MANAGEMENT
              ======================================================== */}
           {activeTab === "videos" && (
-            <div className="space-y-6">
+            <div className="space-y-3.5 sm:space-y-4">
               {/* Home Page Video Selector Banner */}
-              <div className="bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/5 border border-amber-500/30 rounded-3xl p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div className="bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/5 border border-amber-500/30 rounded-2xl p-3.5 sm:p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5">
                 <div className="space-y-1.5 max-w-2xl">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-900 border border-amber-500/30 text-xs font-black uppercase tracking-wider">
@@ -1543,12 +1543,12 @@ export default function AdminReviewsPage() {
 
               {/* Video KPIs */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs">
+                <div className="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-xs">
                   <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Total Videos Attached
                   </span>
                   <div className="flex items-baseline justify-between mt-2">
-                    <p className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                    <p className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                       {videos.length}
                     </p>
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">
@@ -1560,12 +1560,12 @@ export default function AdminReviewsPage() {
                   </span>
                 </div>
 
-                <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs">
+                <div className="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-xs">
                   <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Selected for Home Page
                   </span>
                   <div className="flex items-baseline justify-between mt-2">
-                    <p className="text-2xl sm:text-3xl font-bold text-amber-600 tracking-tight">
+                    <p className="text-lg sm:text-xl font-bold text-amber-600 tracking-tight">
                       {homeVideoIds.length}
                     </p>
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
@@ -1577,12 +1577,12 @@ export default function AdminReviewsPage() {
                   </span>
                 </div>
 
-                <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs">
+                <div className="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-xs">
                   <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Active on Storefront
                   </span>
                   <div className="flex items-baseline justify-between mt-2">
-                    <p className="text-2xl sm:text-3xl font-bold text-emerald-600 tracking-tight">
+                    <p className="text-lg sm:text-xl font-bold text-emerald-600 tracking-tight">
                       {videos.filter((v) => v.active !== false).length}
                     </p>
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
@@ -1594,12 +1594,12 @@ export default function AdminReviewsPage() {
                   </span>
                 </div>
 
-                <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs">
+                <div className="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-xs">
                   <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Products Covered
                   </span>
                   <div className="flex items-baseline justify-between mt-2">
-                    <p className="text-2xl sm:text-3xl font-bold text-blue-600 tracking-tight">
+                    <p className="text-lg sm:text-xl font-bold text-blue-600 tracking-tight">
                       {new Set(videos.map((v) => v.productId)).size}
                     </p>
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">
@@ -1613,7 +1613,7 @@ export default function AdminReviewsPage() {
               </div>
 
               {/* Video Filters & Search */}
-              <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5 flex-1">
                   {/* Search */}
                   <div className="relative min-w-[200px] flex-1 max-w-sm">
@@ -1678,7 +1678,7 @@ export default function AdminReviewsPage() {
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-3.5 sm:gap-4">
                   {filteredVideos.map((vid) => {
                     const prod = getProductInfo(vid.productId);
                     const poster =
@@ -1850,7 +1850,7 @@ export default function AdminReviewsPage() {
           }}
         >
           <div
-            className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative my-8 animate-scaleIn max-h-[90vh] flex flex-col"
+            className="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl relative my-8 animate-scaleIn max-h-[90vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -1918,7 +1918,7 @@ export default function AdminReviewsPage() {
               {/* Upload Dropzone */}
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-slate-300 hover:border-[#FF7A00] rounded-2xl p-6 text-center cursor-pointer transition-colors bg-slate-50/50 hover:bg-orange-50/20"
+                className="border-2 border-dashed border-slate-300 hover:border-[#FF7A00] rounded-xl p-4 text-center cursor-pointer transition-colors bg-slate-50/50 hover:bg-orange-50/20"
               >
                 <input
                   type="file"
@@ -2068,7 +2068,7 @@ export default function AdminReviewsPage() {
           }}
         >
           <div
-            className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative my-8 animate-scaleIn"
+            className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl relative my-8 animate-scaleIn"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -2253,7 +2253,7 @@ export default function AdminReviewsPage() {
           onClick={() => setVideoModalOpen(false)}
         >
           <div
-            className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative my-8 animate-scaleIn max-h-[90vh] flex flex-col"
+            className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative my-8 animate-scaleIn max-h-[90vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -2751,7 +2751,7 @@ export default function AdminReviewsPage() {
           onClick={() => setPreviewModalVideo(null)}
         >
           <div
-            className="relative w-full max-w-sm aspect-[9/16] bg-black rounded-3xl overflow-hidden shadow-2xl flex flex-col justify-between"
+            className="relative w-full max-w-sm aspect-[9/16] bg-black rounded-2xl overflow-hidden shadow-2xl flex flex-col justify-between"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -2823,7 +2823,7 @@ export default function AdminReviewsPage() {
           }}
         >
           <div
-            className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl relative my-8 animate-scaleIn max-h-[90vh] flex flex-col"
+            className="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl relative my-8 animate-scaleIn max-h-[90vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <button

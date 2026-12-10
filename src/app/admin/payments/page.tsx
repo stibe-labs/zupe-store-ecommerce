@@ -122,17 +122,17 @@ export default function AdminPaymentsPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={fetchRemittances}
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                 Payments & Settlement Ledger
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -256,45 +256,45 @@ export default function AdminPaymentsPage() {
                   <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                     <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                       <tr>
-                        <th className="py-3.5 px-4 sm:px-6">Remittance Date</th>
-                        <th className="py-3.5 px-4">CRN ID</th>
-                        <th className="py-3.5 px-4">Courier Partner</th>
-                        <th className="py-3.5 px-4">Orders</th>
-                        <th className="py-3.5 px-4">COD Collected</th>
-                        <th className="py-3.5 px-4">Deductions</th>
-                        <th className="py-3.5 px-4">Net Deposited</th>
-                        <th className="py-3.5 px-4">Bank UTR Ref</th>
-                        <th className="py-3.5 px-4 text-right">Status</th>
+                        <th className="py-2.5 px-3 sm:px-6">Remittance Date</th>
+                        <th className="py-2.5 px-3">CRN ID</th>
+                        <th className="py-2.5 px-3">Courier Partner</th>
+                        <th className="py-2.5 px-3">Orders</th>
+                        <th className="py-2.5 px-3">COD Collected</th>
+                        <th className="py-2.5 px-3">Deductions</th>
+                        <th className="py-2.5 px-3">Net Deposited</th>
+                        <th className="py-2.5 px-3">Bank UTR Ref</th>
+                        <th className="py-2.5 px-3 text-right">Status</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 font-medium">
                       {remittances.map((rem) => (
                         <tr key={rem.id} className="hover:bg-slate-50/70">
-                          <td className="py-3.5 px-4 sm:px-6 font-mono text-slate-600 whitespace-nowrap">
+                          <td className="py-2.5 px-3 sm:px-6 font-mono text-slate-600 whitespace-nowrap">
                             {rem.remittance_date}
                           </td>
-                          <td className="py-3.5 px-4 font-mono font-bold text-[#061B2B] whitespace-nowrap">
+                          <td className="py-2.5 px-3 font-mono font-bold text-[#061B2B] whitespace-nowrap">
                             {rem.crn_id}
                           </td>
-                          <td className="py-3.5 px-4 font-semibold text-slate-800 whitespace-nowrap">
+                          <td className="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">
                             {rem.courier}
                           </td>
-                          <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
+                          <td className="py-2.5 px-3 text-slate-700 whitespace-nowrap">
                             {rem.orders_count} pkgs
                           </td>
-                          <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
+                          <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
                             ₹{rem.total_cod_collected.toLocaleString("en-IN")}
                           </td>
-                          <td className="py-3.5 px-4 text-rose-600 font-semibold whitespace-nowrap">
+                          <td className="py-2.5 px-3 text-rose-600 font-semibold whitespace-nowrap">
                             -₹{rem.courier_charges_deducted.toLocaleString("en-IN")}
                           </td>
-                          <td className="py-3.5 px-4 text-emerald-600 font-bold whitespace-nowrap">
+                          <td className="py-2.5 px-3 text-emerald-600 font-bold whitespace-nowrap">
                             ₹{rem.net_remitted_amount.toLocaleString("en-IN")}
                           </td>
-                          <td className="py-3.5 px-4 font-mono text-slate-500 whitespace-nowrap">
+                          <td className="py-2.5 px-3 font-mono text-slate-500 whitespace-nowrap">
                             {rem.bank_utr || "-"}
                           </td>
-                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <td className="py-2.5 px-3 text-right whitespace-nowrap">
                             <span
                               className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                                 rem.status === "Remitted"
@@ -366,14 +366,14 @@ export default function AdminPaymentsPage() {
                   <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                     <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                       <tr>
-                        <th className="py-3.5 px-4 sm:px-6">Order ID</th>
-                        <th className="py-3.5 px-4">Payment Date</th>
-                        <th className="py-3.5 px-4">Customer</th>
-                        <th className="py-3.5 px-4">Gateway</th>
-                        <th className="py-3.5 px-4">Amount</th>
-                        <th className="py-3.5 px-4">Payment Status</th>
-                        <th className="py-3.5 px-4">Delivery Status</th>
-                        <th className="py-3.5 px-4 text-right">Settlement</th>
+                        <th className="py-2.5 px-3 sm:px-6">Order ID</th>
+                        <th className="py-2.5 px-3">Payment Date</th>
+                        <th className="py-2.5 px-3">Customer</th>
+                        <th className="py-2.5 px-3">Gateway</th>
+                        <th className="py-2.5 px-3">Amount</th>
+                        <th className="py-2.5 px-3">Payment Status</th>
+                        <th className="py-2.5 px-3">Delivery Status</th>
+                        <th className="py-2.5 px-3 text-right">Settlement</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 font-medium">
@@ -386,36 +386,36 @@ export default function AdminPaymentsPage() {
                       ) : (
                         prepaidOrders.map((ord) => (
                           <tr key={ord.id} className="hover:bg-slate-50/70">
-                            <td className="py-3.5 px-4 sm:px-6 font-bold text-[#061B2B] whitespace-nowrap">
+                            <td className="py-2.5 px-3 sm:px-6 font-bold text-[#061B2B] whitespace-nowrap">
                               {ord.shopify_order_id || ord.id}
                             </td>
-                            <td className="py-3.5 px-4 font-mono text-slate-600 whitespace-nowrap">
+                            <td className="py-2.5 px-3 font-mono text-slate-600 whitespace-nowrap">
                               {ord.created_at?.split(" ")[0] || "Today"}
                             </td>
-                            <td className="py-3.5 px-4 whitespace-nowrap">
+                            <td className="py-2.5 px-3 whitespace-nowrap">
                               <p className="font-semibold text-slate-900">{ord.customer_name}</p>
                               <p className="text-[11px] text-slate-400">{ord.customer_phone}</p>
                             </td>
-                            <td className="py-3.5 px-4 whitespace-nowrap">
+                            <td className="py-2.5 px-3 whitespace-nowrap">
                               <span className="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
                                 {ord.payment_method || "Razorpay / UPI"}
                               </span>
                             </td>
-                            <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
+                            <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
                               ₹{Number(ord.total_amount).toLocaleString("en-IN")}
                             </td>
-                            <td className="py-3.5 px-4 whitespace-nowrap">
+                            <td className="py-2.5 px-3 whitespace-nowrap">
                               <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
                                 <CheckCircle2 className="w-3.5 h-3.5" />
                                 {ord.payment_status || "Completed"}
                               </span>
                             </td>
-                            <td className="py-3.5 px-4 whitespace-nowrap">
+                            <td className="py-2.5 px-3 whitespace-nowrap">
                               <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
                                 {ord.delivery_status || "In Transit"}
                               </span>
                             </td>
-                            <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                            <td className="py-2.5 px-3 text-right whitespace-nowrap">
                               <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 <FileCheck className="w-3.5 h-3.5" />
                                 Settled

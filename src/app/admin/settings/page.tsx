@@ -252,14 +252,14 @@ export default function AdminSettingsPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader onOpenMobile={() => setMobileSidebarOpen(true)} />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                   Integrations & API Settings
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
@@ -324,9 +324,9 @@ export default function AdminSettingsPage() {
               <p className="text-sm font-semibold text-slate-600">Loading stored integration credentials...</p>
             </div>
           ) : (
-            <form onSubmit={handleSave} className="space-y-6 text-xs sm:text-sm">
+            <form onSubmit={handleSave} className="space-y-3.5 sm:space-y-4 text-xs sm:text-sm">
               {/* 1. General Store Profile */}
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
+              <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm space-y-4">
                 <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
                   <div className="w-8 h-8 rounded-lg bg-orange-50 text-[#061B2B] flex items-center justify-center">
                     <Store className="w-4 h-4 stroke-[2.2]" />
@@ -415,7 +415,7 @@ export default function AdminSettingsPage() {
               </div>
 
               {/* 2. Shopify Integration Box */}
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
+              <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
@@ -518,7 +518,7 @@ export default function AdminSettingsPage() {
               </div>
 
               {/* 3. Shiprocket Logistics Box */}
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
+              <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-lg bg-orange-100 text-[#061B2B] flex items-center justify-center">
@@ -629,7 +629,7 @@ export default function AdminSettingsPage() {
               </div>
 
               {/* 4. Meta Ads Box */}
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
+              <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center">
@@ -696,7 +696,7 @@ export default function AdminSettingsPage() {
               </div>
 
               {/* 5. Automated Order Confirmation Emails Box */}
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
+              <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-lg bg-orange-100 text-[#061B2B] flex items-center justify-center">

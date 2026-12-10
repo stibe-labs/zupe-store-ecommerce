@@ -886,15 +886,15 @@ export default function AdminReportsPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader onOpenMobile={() => setMobileSidebarOpen(true)} />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           {/* Top Title & Actions Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                   Business Intelligence & Reports
                 </h1>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
@@ -1233,15 +1233,15 @@ export default function AdminReportsPage() {
                     <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                       <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                         <tr>
-                          <th className="py-3.5 px-5">Accounting Period</th>
-                          <th className="py-3.5 px-4 text-right">Gross Sales</th>
-                          <th className="py-3.5 px-4 text-right">COGS</th>
-                          <th className="py-3.5 px-4 text-right">Shipping</th>
-                          <th className="py-3.5 px-4 text-right">RTO Charges</th>
-                          <th className="py-3.5 px-4 text-right">Ad Spend</th>
-                          <th className="py-3.5 px-4 text-right">Overhead</th>
-                          <th className="py-3.5 px-4 text-right">Net Profit</th>
-                          <th className="py-3.5 px-5 text-right">Net Margin</th>
+                          <th className="py-2.5 px-3">Accounting Period</th>
+                          <th className="py-2.5 px-3 text-right">Gross Sales</th>
+                          <th className="py-2.5 px-3 text-right">COGS</th>
+                          <th className="py-2.5 px-3 text-right">Shipping</th>
+                          <th className="py-2.5 px-3 text-right">RTO Charges</th>
+                          <th className="py-2.5 px-3 text-right">Ad Spend</th>
+                          <th className="py-2.5 px-3 text-right">Overhead</th>
+                          <th className="py-2.5 px-3 text-right">Net Profit</th>
+                          <th className="py-2.5 px-3 text-right">Net Margin</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 font-medium">
@@ -1263,36 +1263,36 @@ export default function AdminReportsPage() {
                                     : "hover:bg-slate-50/70"
                                 }`}
                               >
-                                <td className="py-3.5 px-5 font-bold text-slate-900 whitespace-nowrap">
+                                <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
                                   <div className="flex items-center gap-2">
                                     <Calendar className={`w-4 h-4 ${isCurrentFilteredRow ? "text-[#061B2B]" : "text-slate-400"}`} />
                                     <span>{row.period}</span>
                                   </div>
                                 </td>
-                                <td className="py-3.5 px-4 font-bold text-slate-900 text-right whitespace-nowrap">
+                                <td className="py-2.5 px-3 font-bold text-slate-900 text-right whitespace-nowrap">
                                   ₹{row.grossSales.toLocaleString("en-IN")}
                                 </td>
-                                <td className="py-3.5 px-4 text-slate-600 text-right whitespace-nowrap">
+                                <td className="py-2.5 px-3 text-slate-600 text-right whitespace-nowrap">
                                   ₹{row.cogs.toLocaleString("en-IN")}
                                 </td>
-                                <td className="py-3.5 px-4 text-slate-600 text-right whitespace-nowrap">
+                                <td className="py-2.5 px-3 text-slate-600 text-right whitespace-nowrap">
                                   ₹{row.shipping.toLocaleString("en-IN")}
                                 </td>
-                                <td className="py-3.5 px-4 text-rose-600 text-right whitespace-nowrap">
+                                <td className="py-2.5 px-3 text-rose-600 text-right whitespace-nowrap">
                                   ₹{row.rtoCharges.toLocaleString("en-IN")}
                                 </td>
-                                <td className="py-3.5 px-4 text-purple-600 text-right whitespace-nowrap">
+                                <td className="py-2.5 px-3 text-purple-600 text-right whitespace-nowrap">
                                   ₹{row.adSpend.toLocaleString("en-IN")}
                                 </td>
-                                <td className="py-3.5 px-4 text-slate-500 text-right whitespace-nowrap">
+                                <td className="py-2.5 px-3 text-slate-500 text-right whitespace-nowrap">
                                   ₹{row.other.toLocaleString("en-IN")}
                                 </td>
-                                <td className={`py-3.5 px-4 font-black text-right whitespace-nowrap ${
+                                <td className={`py-2.5 px-3 font-black text-right whitespace-nowrap ${
                                   row.netProfit >= 0 ? "text-emerald-600" : "text-rose-600"
                                 }`}>
                                   ₹{row.netProfit.toLocaleString("en-IN")}
                                 </td>
-                                <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                                <td className="py-2.5 px-3 text-right whitespace-nowrap">
                                   <span className={`inline-block px-2 py-0.5 rounded-md font-bold text-xs ${
                                     parseFloat(row.margin) >= 20
                                       ? "bg-emerald-50 text-emerald-700"
@@ -1315,9 +1315,9 @@ export default function AdminReportsPage() {
 
               {/* TAB: Cash Flow & Supplier Credit Ledger */}
               {reportType === "cash_flow" && (
-                <div className="space-y-6">
+                <div className="space-y-3.5 sm:space-y-4">
                   {/* Top Header Card */}
-                  <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-2">
                         <h3 className="font-bold text-slate-900 text-base sm:text-lg flex items-center gap-2">
@@ -1381,7 +1381,7 @@ export default function AdminReportsPage() {
                   </div>
 
                   {/* Two-Column Statement: Cash Inflow vs Cash Outflow */}
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4">
                     {/* Column 1: Cash Inflow */}
                     <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col justify-between">
                       <div>
@@ -1519,7 +1519,7 @@ export default function AdminReportsPage() {
                   </div>
 
                   {/* Net Cash Position & Variance vs Profit Card */}
-                  <div className={`p-6 rounded-2xl border shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6 ${
+                  <div className={`p-6 rounded-2xl border shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-4 ${
                     summaryKPIs.netCashFlow >= 0 ? "bg-emerald-50/70 border-emerald-200" : "bg-rose-50/70 border-rose-200"
                   }`}>
                     <div className="space-y-1">
@@ -1700,10 +1700,10 @@ export default function AdminReportsPage() {
                             <td className="py-3 px-5 text-right text-xs text-slate-500">Additional reverse freight surcharge</td>
                           </tr>
                           <tr className="bg-emerald-50/60 font-bold">
-                            <td className="py-3.5 px-5 text-emerald-950 font-black">Cumulative Net Profit</td>
-                            <td className="py-3.5 px-5 text-center text-emerald-700 font-black text-base">₹650</td>
-                            <td className="py-3.5 px-5 text-center text-emerald-700 font-black text-base">₹{summaryKPIs.totalNetProfit.toLocaleString("en-IN")}</td>
-                            <td className="py-3.5 px-5 text-right text-xs text-emerald-800">₹5,600 - ₹3,500 - ₹1,300 - ₹150 (before ads/overheads)</td>
+                            <td className="py-2.5 px-3 text-emerald-950 font-black">Cumulative Net Profit</td>
+                            <td className="py-2.5 px-3 text-center text-emerald-700 font-black text-base">₹650</td>
+                            <td className="py-2.5 px-3 text-center text-emerald-700 font-black text-base">₹{summaryKPIs.totalNetProfit.toLocaleString("en-IN")}</td>
+                            <td className="py-2.5 px-3 text-right text-xs text-emerald-800">₹5,600 - ₹3,500 - ₹1,300 - ₹150 (before ads/overheads)</td>
                           </tr>
                           <tr className="bg-slate-50/70">
                             <td className="py-3 px-5 font-semibold text-slate-900">Actual Cash Inflow</td>
@@ -1718,12 +1718,12 @@ export default function AdminReportsPage() {
                             <td className="py-3 px-5 text-right text-xs text-slate-500">₹5,000 product + ₹1,300 shipping + ₹150 RTO</td>
                           </tr>
                           <tr className="bg-rose-50/60 font-bold">
-                            <td className="py-3.5 px-5 text-rose-950 font-black">Net Cash Flow</td>
-                            <td className="py-3.5 px-5 text-center text-rose-700 font-black text-base">-₹850</td>
-                            <td className="py-3.5 px-5 text-center text-rose-700 font-black text-base">
+                            <td className="py-2.5 px-3 text-rose-950 font-black">Net Cash Flow</td>
+                            <td className="py-2.5 px-3 text-center text-rose-700 font-black text-base">-₹850</td>
+                            <td className="py-2.5 px-3 text-center text-rose-700 font-black text-base">
                               {summaryKPIs.netCashFlow >= 0 ? "+" : ""}₹{summaryKPIs.netCashFlow.toLocaleString("en-IN")}
                             </td>
-                            <td className="py-3.5 px-5 text-right text-xs text-rose-800">Cash Inflow minus Cash Outflow (₹5,600 − ₹6,450)</td>
+                            <td className="py-2.5 px-3 text-right text-xs text-rose-800">Cash Inflow minus Cash Outflow (₹5,600 − ₹6,450)</td>
                           </tr>
                           <tr className="bg-indigo-50/40">
                             <td className="py-3 px-5 font-bold text-indigo-950">Supplier Credit Earned</td>
@@ -1784,17 +1784,17 @@ export default function AdminReportsPage() {
                     <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                       <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                         <tr>
-                          <th className="py-3.5 px-4 sm:px-6">Order ID & Date</th>
-                          <th className="py-3.5 px-4">Customer</th>
-                          <th className="py-3.5 px-4">Product Details</th>
-                          <th className="py-3.5 px-4 text-center">Payment</th>
-                          <th className="py-3.5 px-4 text-right">Selling Price</th>
-                          <th className="py-3.5 px-4 text-right">COGS</th>
-                          <th className="py-3.5 px-4 text-right">Shipping</th>
-                          <th className="py-3.5 px-4 text-right">RTO / Ad</th>
-                          <th className="py-3.5 px-4 text-right">Net Profit</th>
-                          <th className="py-3.5 px-4 text-right">Margin</th>
-                          <th className="py-3.5 px-4 sm:px-6 text-right">Status</th>
+                          <th className="py-2.5 px-3 sm:px-6">Order ID & Date</th>
+                          <th className="py-2.5 px-3">Customer</th>
+                          <th className="py-2.5 px-3">Product Details</th>
+                          <th className="py-2.5 px-3 text-center">Payment</th>
+                          <th className="py-2.5 px-3 text-right">Selling Price</th>
+                          <th className="py-2.5 px-3 text-right">COGS</th>
+                          <th className="py-2.5 px-3 text-right">Shipping</th>
+                          <th className="py-2.5 px-3 text-right">RTO / Ad</th>
+                          <th className="py-2.5 px-3 text-right">Net Profit</th>
+                          <th className="py-2.5 px-3 text-right">Margin</th>
+                          <th className="py-2.5 px-3 sm:px-6 text-right">Status</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 font-medium">
@@ -1807,19 +1807,19 @@ export default function AdminReportsPage() {
                         ) : (
                           searchedOrderWiseData.map((ord) => (
                             <tr key={ord.id} className="hover:bg-slate-50/70 transition-colors">
-                              <td className="py-3.5 px-4 sm:px-6 whitespace-nowrap">
+                              <td className="py-2.5 px-3 sm:px-6 whitespace-nowrap">
                                 <span className="font-bold text-[#061B2B] block">{ord.orderId}</span>
                                 <span className="text-[11px] text-slate-400 font-mono">{ord.date}</span>
                               </td>
-                              <td className="py-3.5 px-4 whitespace-nowrap">
+                              <td className="py-2.5 px-3 whitespace-nowrap">
                                 <p className="font-semibold text-slate-900">{ord.customer}</p>
                                 <p className="text-[11px] text-slate-400">{ord.customerPhone}</p>
                               </td>
-                              <td className="py-3.5 px-4 max-w-[200px] truncate">
+                              <td className="py-2.5 px-3 max-w-[200px] truncate">
                                 <span className="font-medium text-slate-800">{ord.product}</span>
                                 <span className="text-slate-400 text-xs block">Qty: {ord.quantity}</span>
                               </td>
-                              <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-center whitespace-nowrap">
                                 <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${
                                   ord.paymentMethod === "COD"
                                     ? "bg-amber-50 text-amber-700 border border-amber-200"
@@ -1828,25 +1828,25 @@ export default function AdminReportsPage() {
                                   {ord.paymentMethod}
                                 </span>
                               </td>
-                              <td className="py-3.5 px-4 font-bold text-slate-900 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-bold text-slate-900 text-right whitespace-nowrap">
                                 ₹{ord.sellingPrice.toLocaleString("en-IN")}
                               </td>
-                              <td className="py-3.5 px-4 text-slate-600 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-slate-600 text-right whitespace-nowrap">
                                 ₹{ord.cogs.toLocaleString("en-IN")}
                               </td>
-                              <td className="py-3.5 px-4 text-slate-600 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-slate-600 text-right whitespace-nowrap">
                                 ₹{ord.shipping.toLocaleString("en-IN")}
                               </td>
-                              <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-right whitespace-nowrap">
                                 <span className="text-rose-600 block text-xs">RTO: ₹{ord.rtoShipping}</span>
                                 <span className="text-purple-600 block text-xs">Ad: ₹{ord.adSpend}</span>
                               </td>
-                              <td className={`py-3.5 px-4 font-bold text-right whitespace-nowrap ${
+                              <td className={`py-2.5 px-3 font-bold text-right whitespace-nowrap ${
                                 ord.netProfit >= 0 ? "text-emerald-600" : "text-rose-600"
                               }`}>
                                 ₹{ord.netProfit.toLocaleString("en-IN")}
                               </td>
-                              <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-right whitespace-nowrap">
                                 <span className={`inline-block px-2 py-0.5 rounded-md font-bold text-xs ${
                                   parseFloat(ord.margin) >= 20
                                     ? "bg-emerald-50 text-emerald-700"
@@ -1857,7 +1857,7 @@ export default function AdminReportsPage() {
                                   {ord.margin}
                                 </span>
                               </td>
-                              <td className="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 sm:px-6 text-right whitespace-nowrap">
                                 <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${
                                   ord.deliveryStatus === "Delivered"
                                     ? "bg-emerald-100 text-emerald-700"
@@ -1912,16 +1912,16 @@ export default function AdminReportsPage() {
                     <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                       <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                         <tr>
-                          <th className="py-3.5 px-5">Date</th>
-                          <th className="py-3.5 px-4">Campaign Target / Notes</th>
-                          <th className="py-3.5 px-4 text-right">Ad Spend</th>
-                          <th className="py-3.5 px-4 text-center">Orders</th>
-                          <th className="py-3.5 px-4 text-center">Delivered</th>
-                          <th className="py-3.5 px-4 text-right">Gross Sales</th>
-                          <th className="py-3.5 px-4 text-right">Delivered Rev</th>
-                          <th className="py-3.5 px-4 text-center">ROAS</th>
-                          <th className="py-3.5 px-4 text-right">CPA</th>
-                          <th className="py-3.5 px-5 text-right">Net Profit</th>
+                          <th className="py-2.5 px-3">Date</th>
+                          <th className="py-2.5 px-3">Campaign Target / Notes</th>
+                          <th className="py-2.5 px-3 text-right">Ad Spend</th>
+                          <th className="py-2.5 px-3 text-center">Orders</th>
+                          <th className="py-2.5 px-3 text-center">Delivered</th>
+                          <th className="py-2.5 px-3 text-right">Gross Sales</th>
+                          <th className="py-2.5 px-3 text-right">Delivered Rev</th>
+                          <th className="py-2.5 px-3 text-center">ROAS</th>
+                          <th className="py-2.5 px-3 text-right">CPA</th>
+                          <th className="py-2.5 px-3 text-right">Net Profit</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 font-medium">
@@ -1934,28 +1934,28 @@ export default function AdminReportsPage() {
                         ) : (
                           displayAdSpendData.map((row) => (
                             <tr key={row.date} className="hover:bg-slate-50/70 transition-colors">
-                              <td className="py-3.5 px-5 font-mono font-bold text-slate-900 whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-mono font-bold text-slate-900 whitespace-nowrap">
                                 {row.date}
                               </td>
-                              <td className="py-3.5 px-4 max-w-[240px] truncate text-slate-700">
+                              <td className="py-2.5 px-3 max-w-[240px] truncate text-slate-700">
                                 {row.campaign}
                               </td>
-                              <td className="py-3.5 px-4 font-bold text-purple-700 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-bold text-purple-700 text-right whitespace-nowrap">
                                 ₹{row.spend.toLocaleString("en-IN")}
                               </td>
-                              <td className="py-3.5 px-4 text-center font-bold text-slate-800 whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-center font-bold text-slate-800 whitespace-nowrap">
                                 {row.ordersCount}
                               </td>
-                              <td className="py-3.5 px-4 text-center font-semibold text-emerald-600 whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-center font-semibold text-emerald-600 whitespace-nowrap">
                                 {row.deliveredCount}
                               </td>
-                              <td className="py-3.5 px-4 font-bold text-slate-900 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-bold text-slate-900 text-right whitespace-nowrap">
                                 ₹{row.revenue.toLocaleString("en-IN")}
                               </td>
-                              <td className="py-3.5 px-4 text-emerald-700 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-emerald-700 text-right whitespace-nowrap">
                                 ₹{row.deliveredRevenue.toLocaleString("en-IN")}
                               </td>
-                              <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-center whitespace-nowrap">
                                 <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                   row.roas.includes("x") && parseFloat(row.roas) >= 4
                                     ? "bg-emerald-100 text-emerald-800"
@@ -1966,10 +1966,10 @@ export default function AdminReportsPage() {
                                   {row.roas}
                                 </span>
                               </td>
-                              <td className="py-3.5 px-4 text-slate-600 text-right whitespace-nowrap font-mono text-xs">
+                              <td className="py-2.5 px-3 text-slate-600 text-right whitespace-nowrap font-mono text-xs">
                                 ₹{row.cpa}
                               </td>
-                              <td className={`py-3.5 px-5 font-bold text-right whitespace-nowrap ${
+                              <td className={`py-2.5 px-3 font-bold text-right whitespace-nowrap ${
                                 row.netProfit >= 0 ? "text-emerald-600" : "text-rose-600"
                               }`}>
                                 ₹{row.netProfit.toLocaleString("en-IN")}
@@ -2016,13 +2016,13 @@ export default function AdminReportsPage() {
                     <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                       <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                         <tr>
-                          <th className="py-3.5 px-5">Product Name</th>
-                          <th className="py-3.5 px-4">SKU</th>
-                          <th className="py-3.5 px-4 text-center">Orders Sold</th>
-                          <th className="py-3.5 px-4 text-right">Gross Revenue</th>
-                          <th className="py-3.5 px-4 text-right">Supplier Cost (COGS)</th>
-                          <th className="py-3.5 px-4 text-right">Est. Net Profit</th>
-                          <th className="py-3.5 px-5 text-right">RTO Rate</th>
+                          <th className="py-2.5 px-3">Product Name</th>
+                          <th className="py-2.5 px-3">SKU</th>
+                          <th className="py-2.5 px-3 text-center">Orders Sold</th>
+                          <th className="py-2.5 px-3 text-right">Gross Revenue</th>
+                          <th className="py-2.5 px-3 text-right">Supplier Cost (COGS)</th>
+                          <th className="py-2.5 px-3 text-right">Est. Net Profit</th>
+                          <th className="py-2.5 px-3 text-right">RTO Rate</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 font-medium">
@@ -2035,25 +2035,25 @@ export default function AdminReportsPage() {
                         ) : (
                           displayProductData.map((p) => (
                             <tr key={p.sku} className="hover:bg-slate-50/70 transition-colors">
-                              <td className="py-3.5 px-5 font-bold text-slate-900 whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
                                 {p.name}
                               </td>
-                              <td className="py-3.5 px-4 font-mono text-slate-500 text-xs whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-mono text-slate-500 text-xs whitespace-nowrap">
                                 {p.sku}
                               </td>
-                              <td className="py-3.5 px-4 text-center text-slate-800 whitespace-nowrap font-bold">
+                              <td className="py-2.5 px-3 text-center text-slate-800 whitespace-nowrap font-bold">
                                 {p.orders}
                               </td>
-                              <td className="py-3.5 px-4 font-bold text-slate-900 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-bold text-slate-900 text-right whitespace-nowrap">
                                 ₹{p.revenue.toLocaleString("en-IN")}
                               </td>
-                              <td className="py-3.5 px-4 text-slate-600 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-slate-600 text-right whitespace-nowrap">
                                 ₹{p.cogs.toLocaleString("en-IN")}
                               </td>
-                              <td className="py-3.5 px-4 font-bold text-emerald-600 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-bold text-emerald-600 text-right whitespace-nowrap">
                                 ₹{p.netProfit.toLocaleString("en-IN")}
                               </td>
-                              <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-right whitespace-nowrap">
                                 <span
                                   className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                     parseFloat(p.rtoRate) <= 5
@@ -2077,7 +2077,7 @@ export default function AdminReportsPage() {
 
               {/* TAB 5: RTO Diagnostics & Couriers */}
               {reportType === "rto" && (
-                <div className="space-y-6">
+                <div className="space-y-3.5 sm:space-y-4">
                   {/* Top Insight Cards: 2 per row on mobile */}
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4">
                     <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm space-y-1.5 sm:space-y-2 flex flex-col justify-between">
@@ -2155,12 +2155,12 @@ export default function AdminReportsPage() {
                       <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                         <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                           <tr>
-                            <th className="py-3.5 px-5">Courier Partner</th>
-                            <th className="py-3.5 px-4 text-center">Total Dispatched</th>
-                            <th className="py-3.5 px-4 text-center">Delivered</th>
-                            <th className="py-3.5 px-4 text-center">RTO Returns</th>
-                            <th className="py-3.5 px-4 text-center">Delivery Success Rate</th>
-                            <th className="py-3.5 px-5 text-right">Route Health</th>
+                            <th className="py-2.5 px-3">Courier Partner</th>
+                            <th className="py-2.5 px-3 text-center">Total Dispatched</th>
+                            <th className="py-2.5 px-3 text-center">Delivered</th>
+                            <th className="py-2.5 px-3 text-center">RTO Returns</th>
+                            <th className="py-2.5 px-3 text-center">Delivery Success Rate</th>
+                            <th className="py-2.5 px-3 text-right">Route Health</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 font-medium">
@@ -2169,20 +2169,20 @@ export default function AdminReportsPage() {
                               const successRateNum = parseFloat(c.rate) || 0;
                               return (
                                 <tr key={c.courier} className="hover:bg-slate-50/70">
-                                  <td className="py-3.5 px-5 font-bold text-slate-900 flex items-center gap-2">
+                                  <td className="py-2.5 px-3 font-bold text-slate-900 flex items-center gap-2">
                                     <Truck className="w-4 h-4 text-[#061B2B]" />
                                     <span>{c.courier}</span>
                                   </td>
-                                  <td className="py-3.5 px-4 text-center font-bold text-slate-800">
+                                  <td className="py-2.5 px-3 text-center font-bold text-slate-800">
                                     {c.total}
                                   </td>
-                                  <td className="py-3.5 px-4 text-center font-semibold text-emerald-600">
+                                  <td className="py-2.5 px-3 text-center font-semibold text-emerald-600">
                                     {c.delivered}
                                   </td>
-                                  <td className="py-3.5 px-4 text-center font-semibold text-rose-600">
+                                  <td className="py-2.5 px-3 text-center font-semibold text-rose-600">
                                     {c.rto}
                                   </td>
-                                  <td className="py-3.5 px-4 text-center">
+                                  <td className="py-2.5 px-3 text-center">
                                     <div className="flex items-center justify-center gap-2">
                                       <div className="w-24 bg-slate-100 h-2 rounded-full overflow-hidden">
                                         <div
@@ -2195,7 +2195,7 @@ export default function AdminReportsPage() {
                                       <span className="font-bold text-slate-900">{c.rate}</span>
                                     </div>
                                   </td>
-                                  <td className="py-3.5 px-5 text-right">
+                                  <td className="py-2.5 px-3 text-right">
                                     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${
                                       successRateNum >= 80
                                         ? "bg-emerald-100 text-emerald-800"
@@ -2221,7 +2221,7 @@ export default function AdminReportsPage() {
 
                   {/* Return Reasons Distribution */}
                   {displayRtoDiagnostics.reasonsList && displayRtoDiagnostics.reasonsList.length > 0 && (
-                    <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm space-y-4">
+                    <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm space-y-4">
                       <h4 className="font-bold text-slate-900 text-sm">
                         NDR & Doorstep Rejection Breakdown
                       </h4>
@@ -2253,7 +2253,7 @@ export default function AdminReportsPage() {
       {/* CLIENT CALCULATION GUIDE MODAL */}
       {showGuideModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-4xl w-full my-8 shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-2xl max-w-4xl w-full my-8 shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             {/* Modal Header */}
             <div className="p-6 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
               <div className="flex items-center gap-3">
@@ -2306,7 +2306,7 @@ export default function AdminReportsPage() {
             </div>
 
             {/* Modal Body Content */}
-            <div className="p-6 sm:p-8 space-y-6 max-h-[65vh] overflow-y-auto text-slate-700 text-xs sm:text-sm leading-relaxed">
+            <div className="p-4 sm:p-5 space-y-3.5 sm:space-y-4 max-h-[65vh] overflow-y-auto text-slate-700 text-xs sm:text-sm leading-relaxed">
               {/* SECTION 1: PROFIT CALCULATION */}
               {guideTab === "pl" && (
                 <div className="space-y-5">
