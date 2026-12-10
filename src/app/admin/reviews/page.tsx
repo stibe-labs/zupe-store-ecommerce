@@ -1058,7 +1058,7 @@ export default function AdminReviewsPage() {
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/10 text-purple-700 border border-purple-500/20">
             <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-            Shopify Import
+            CSV Import
           </span>
         );
       default:
@@ -1870,7 +1870,7 @@ export default function AdminReviewsPage() {
                   Bulk Import Product Reviews
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Upload CSV spreadsheet from Amazon, Flipkart, or Shopify (Judge.me / Loox format).
+                  Upload CSV spreadsheet from Amazon, Flipkart, or Judge.me / Loox format.
                 </p>
               </div>
             </div>
@@ -1908,8 +1908,8 @@ export default function AdminReviewsPage() {
                     <option value="amazon">Amazon India</option>
                     <option value="flipkart">Flipkart</option>
                     <option value="meesho">Meesho</option>
-                    <option value="judge.me">Shopify (Judge.me)</option>
-                    <option value="loox">Shopify (Loox)</option>
+                    <option value="judge.me">Judge.me CSV</option>
+                    <option value="loox">Loox CSV</option>
                     <option value="storefront">Turkiye Jam Storefront</option>
                   </select>
                 </div>

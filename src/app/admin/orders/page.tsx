@@ -93,7 +93,6 @@ function AdminOrdersContent() {
   const [creatingOrder, setCreatingOrder] = useState(false);
   const [isSavingOrder, setIsSavingOrder] = useState<boolean>(false);
   const [isCreditingSupplier, setIsCreditingSupplier] = useState<boolean>(false);
-  const [isPushingToShopify, setIsPushingToShopify] = useState<boolean>(false);
   const [isGeneratingAWB, setIsGeneratingAWB] = useState<boolean>(false);
   const [orderModalMsg, setOrderModalMsg] = useState<{ text: string; type: "success" | "error" } | null>(null);
   const [toastMessage, setToastMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
@@ -226,43 +225,6 @@ function AdminOrdersContent() {
       showToast("error", errMsg);
     } finally {
       setIsSavingOrder(false);
-    }
-  };
-
-  const handlePushToShopify = async () => {
-    if (!selectedOrder) return;
-    setIsPushingToShopify(true);
-    setOrderModalMsg(null);
-    try {
-      const res = await fetch("/api/admin/sync/shopify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "push_order",
-          order_id: selectedOrder.id,
-        }),
-      });
-      const data = await res.json();
-      if (data.success && data.shopifyOrderId) {
-        const updated = { ...selectedOrder, shopify_order_id: data.shopifyOrderId };
-        setSelectedOrder(updated);
-        setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
-        showToast("success", `Pushed order to Shopify! Assigned Order ID: ${data.shopifyOrderId}`);
-        setOrderModalMsg({
-          text: `Successfully synced with Shopify! Assigned Order: ${data.shopifyOrderId}`,
-          type: "success",
-        });
-      } else {
-        const errMsg = data.error || data.message || "Failed to push order to Shopify";
-        setOrderModalMsg({ text: errMsg, type: "error" });
-        showToast("error", errMsg);
-      }
-    } catch (err: any) {
-      const errMsg = err.message || "Network error while pushing to Shopify";
-      setOrderModalMsg({ text: errMsg, type: "error" });
-      showToast("error", errMsg);
-    } finally {
-      setIsPushingToShopify(false);
     }
   };
 

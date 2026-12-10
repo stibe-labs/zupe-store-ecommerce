@@ -216,16 +216,20 @@ export default function AdminDashboardPage() {
     };
   }, [timeframe, customStartDate, customEndDate]);
 
-  const triggerShopifySync = async () => {
-    setSyncStatus("Syncing Shopify orders...");
+  const triggerRazorpaySync = async () => {
+    setSyncStatus("Syncing Razorpay payments & settlements...");
     try {
-      const res = await fetch("/api/admin/sync/shopify");
+      const res = await fetch("/api/admin/sync/razorpay", { method: "POST" });
       const data = await res.json();
-      setSyncStatus(data.message || "Shopify synced!");
+      setSyncStatus(
+        data.success
+          ? `Synced ${data.paymentsCount || 0} Razorpay payments & ${data.settlementsCount || 0} settlements!`
+          : data.error || "Razorpay sync failed"
+      );
       setTimeout(() => setSyncStatus(null), 4000);
       loadDashboardData();
     } catch (err) {
-      setSyncStatus("Shopify sync failed");
+      setSyncStatus("Razorpay sync failed");
       setTimeout(() => setSyncStatus(null), 3000);
     }
   };
@@ -297,11 +301,11 @@ export default function AdminDashboardPage() {
 
             <div className="flex flex-wrap items-center gap-2">
               <button
-                onClick={triggerShopifySync}
+                onClick={triggerRazorpaySync}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all shadow-sm"
               >
-                <RefreshCw className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Sync Shopify</span>
+                <CreditCard className="w-3.5 h-3.5 text-sky-600" />
+                <span>Sync Razorpay</span>
               </button>
 
               <button
@@ -922,7 +926,7 @@ export default function AdminDashboardPage() {
                   Live Operations & Order Flow
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Synced in real time across Shopify, Shiprocket & Cloudflare D1
+                  Synced in real time across Vittal Digital Storefront, Shiprocket, Razorpay &amp; Cloudflare D1
                 </p>
               </div>
 

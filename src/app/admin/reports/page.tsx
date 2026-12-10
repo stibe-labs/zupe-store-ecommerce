@@ -1547,7 +1547,7 @@ export default function AdminReportsPage() {
                           <div className="flex items-center justify-between pt-3">
                             <div>
                               <p className="font-semibold text-slate-800 text-xs sm:text-sm">Operating Overheads & Software</p>
-                              <p className="text-[11px] text-slate-400">Packaging, Shopify apps, domain & support expenses</p>
+                              <p className="text-[11px] text-slate-400">Packaging, software subscriptions, domain &amp; support expenses</p>
                             </div>
                             <span className="font-bold text-rose-600 text-xs sm:text-sm">
                               -₹{summaryKPIs.totalOtherExpenses.toLocaleString("en-IN")}
@@ -2409,7 +2409,7 @@ export default function AdminReportsPage() {
                     <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
                       <p className="font-bold text-slate-900">Operating Overheads</p>
                       <p className="text-xs text-slate-500 mt-1">
-                        Packaging materials, software subscriptions (Shopify, domain, APIs), and general business administrative overheads.
+                        Packaging materials, software subscriptions (Cloudflare, domain, APIs), and general business administrative overheads.
                       </p>
                     </div>
                   </div>
