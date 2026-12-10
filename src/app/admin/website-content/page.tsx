@@ -738,7 +738,7 @@ export default function WebsiteContentPage() {
         />
 
         {/* Scrollable Container */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
           {/* Top Title Bar */}
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs">
             <div className="space-y-1 min-w-0">
@@ -798,10 +798,10 @@ export default function WebsiteContentPage() {
           )}
 
           {/* Tabs Selector */}
-          <div className="flex border-b border-slate-200 gap-4">
+          <div className="flex border-b border-slate-200 gap-4 overflow-x-auto">
             <button
               onClick={() => setActiveTab("banners")}
-              className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+              className={`pb-3 px-2 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === "banners"
                   ? "border-[#FF7A00] text-[#FF7A00]"
                   : "border-transparent text-slate-500 hover:text-slate-800"
@@ -816,7 +816,7 @@ export default function WebsiteContentPage() {
 
             <button
               onClick={() => setActiveTab("promo_cards")}
-              className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+              className={`pb-3 px-2 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === "promo_cards"
                   ? "border-[#FF7A00] text-[#FF7A00]"
                   : "border-transparent text-slate-500 hover:text-slate-800"
@@ -831,7 +831,7 @@ export default function WebsiteContentPage() {
 
             <button
               onClick={() => setActiveTab("categories")}
-              className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+              className={`pb-3 px-2 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === "categories"
                   ? "border-[#FF7A00] text-[#FF7A00]"
                   : "border-transparent text-slate-500 hover:text-slate-800"
@@ -846,7 +846,7 @@ export default function WebsiteContentPage() {
 
             <button
               onClick={() => setActiveTab("showcase")}
-              className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+              className={`pb-3 px-2 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === "showcase"
                   ? "border-[#FF7A00] text-[#FF7A00]"
                   : "border-transparent text-slate-500 hover:text-slate-800"

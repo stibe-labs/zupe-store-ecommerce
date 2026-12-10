@@ -242,7 +242,7 @@ export function PromoCardsCustomizer({
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0 w-full">
       {/* ========================================================
           TOP ACTION BAR & SYNC STATUS
          ======================================================== */}
@@ -321,7 +321,7 @@ export function PromoCardsCustomizer({
       {/* ========================================================
           LIVE STOREFRONT PREVIEW (DESKTOP VS MOBILE SIMULATOR)
          ======================================================== */}
-      <div className="bg-slate-900 rounded-3xl p-4 sm:p-6 text-white border border-slate-800 shadow-xl overflow-hidden">
+      <div className="bg-slate-900 rounded-3xl p-4 sm:p-6 text-white border border-slate-800 shadow-xl overflow-hidden min-w-0 w-full">
         {/* Preview Header & View Mode Switcher */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800">
           <div>
