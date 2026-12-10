@@ -428,7 +428,7 @@ export default function AccountPage() {
     return (
       <div className="min-h-screen bg-[#F4F7FA] text-slate-900 flex flex-col justify-between font-sans">
         <Navbar />
-        <div className="max-w-md mx-auto px-4 pt-32 pb-24 text-center">
+        <div className="max-w-md mx-auto px-4 pt-12 sm:pt-16 pb-16 text-center">
           <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm">
             <div className="w-16 h-16 rounded-2xl bg-blue-50 text-[#061B2B] border border-blue-100 flex items-center justify-center mx-auto mb-4 shadow-xs">
               <User className="w-8 h-8" />
@@ -464,9 +464,9 @@ export default function AccountPage() {
     <div className="min-h-screen bg-[#F4F7FA] text-slate-900 flex flex-col justify-between pb-24 sm:pb-0 font-sans">
       <Navbar />
 
-      <main className="flex-1 max-w-[1400px] mx-auto w-full px-4 sm:px-6 pt-24 sm:pt-28 pb-16">
+      <main className="flex-1 max-w-[1400px] mx-auto w-full px-4 sm:px-6 pt-5 sm:pt-6 pb-12">
         {/* Profile Header Banner in Vittal Digital Luxury Navy Theme */}
-        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#061B2B] via-[#061B2B] to-[#171C24] text-white p-5 sm:p-7 shadow-lg border border-[#171C24]/40 mb-6 sm:mb-8">
+        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#061B2B] via-[#061B2B] to-[#171C24] text-white p-5 sm:p-7 shadow-lg border border-[#171C24]/40 mb-4 sm:mb-5">
           <div className="absolute -top-16 -right-16 w-64 h-64 bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-16 -left-16 w-64 h-64 bg-sky-400/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -566,14 +566,14 @@ export default function AccountPage() {
 
         {/* Global Toast Notice */}
         {addressNotice && (
-          <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center gap-2 shadow-xs">
+          <div className="mb-4 p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center gap-2 shadow-xs">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
             <span>{addressNotice}</span>
           </div>
         )}
 
         {/* Core Navigation Cards: 2 cols on mobile (compact 2x2 grid), 4 cols on desktop in 1 row (Reduced Height) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-4 sm:mb-5">
           {/* 1. My Orders */}
           <Link
             href="/orders"
@@ -678,7 +678,7 @@ export default function AccountPage() {
         </div>
 
         {/* ─── Delivery Addresses Management Section ─── */}
-        <div className="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200/90 shadow-xs mb-6 sm:mb-8">
+        <div className="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200/90 shadow-xs mb-4 sm:mb-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
             <div>
               <div className="flex items-center gap-3">
@@ -734,7 +734,7 @@ export default function AccountPage() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {addresses.map((addr) => (
                   <div
                     key={addr.id}
@@ -830,7 +830,7 @@ export default function AccountPage() {
         </div>
 
         {/* Dedicated Support Banner in Vittal Digital Luxury Theme */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#061B2B] via-[#061B2B] to-[#171C24] text-white p-5 sm:p-6 shadow-md border border-[#171C24]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#061B2B] via-[#061B2B] to-[#171C24] text-white p-5 sm:p-6 shadow-md border border-[#171C24]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
           <div>
             <div className="flex items-center gap-2 text-amber-300 mb-1">
               <Sparkles className="w-4 h-4" />
