@@ -458,7 +458,14 @@ export default function AccountPage() {
     );
   }
 
-  const initial = user.name ? user.name.charAt(0).toUpperCase() : "U";
+  const phoneLast4 = user.phone ? user.phone.replace(/\D/g, "").slice(-4) : "";
+  const displayName =
+    !user.name || user.name === "Customer"
+      ? phoneLast4
+        ? `User${phoneLast4}`
+        : "User"
+      : user.name.replace(/^Customer\s+(\d{4})$/i, "User$1");
+  const initial = displayName ? displayName.charAt(0).toUpperCase() : "U";
 
   return (
     <div className="min-h-screen bg-[#F4F7FA] text-slate-900 flex flex-col justify-between pb-24 sm:pb-0 font-sans">
@@ -478,7 +485,7 @@ export default function AccountPage() {
               <div className="min-w-0">
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <h1 className="text-lg sm:text-2xl font-bold text-white tracking-tight truncate font-sans">
-                    {user.name}
+                    {displayName}
                   </h1>
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold tracking-wide uppercase border border-emerald-400/30">
                     <ShieldCheck className="w-3 h-3" />

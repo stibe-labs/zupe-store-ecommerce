@@ -129,9 +129,17 @@ export async function findOrCreateWhatsAppUserAsync({
 
   const existing = await findUserByPhoneAsync(phone);
   if (existing) {
+    const isPlaceholderName =
+      !existing.name ||
+      existing.name === "Customer" ||
+      /^Customer\s+\d{4}$/i.test(existing.name);
+
     // If name was provided and user has default or placeholder name, update it
-    if (name && name.trim() && (!existing.name || existing.name === "Customer")) {
+    if (name && name.trim() && (isPlaceholderName || /^User\d{4}$/i.test(existing.name))) {
       existing.name = name.trim();
+      await saveUser(existing);
+    } else if (isPlaceholderName) {
+      existing.name = `User${display.slice(-4)}`;
       await saveUser(existing);
     }
     return { user: existing, isNew: false };
@@ -141,7 +149,7 @@ export async function findOrCreateWhatsAppUserAsync({
   const newUserId = `usr_wa_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   const newUser: UserRecord = {
     id: newUserId,
-    name: name && name.trim() ? name.trim() : `Customer ${display.slice(-4)}`,
+    name: name && name.trim() ? name.trim() : `User${display.slice(-4)}`,
     email: siteConfig.generateSyntheticEmail(digits),
     password_hash: "",
     phone: display,
