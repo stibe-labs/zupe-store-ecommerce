@@ -4,12 +4,25 @@ import {
   generateShiprocketAWB,
   processShiprocketWebhook,
   syncShiprocketTrackingForActiveOrders,
+  getShiprocketWalletBalance,
+  syncShiprocketPassbookAndRemittances,
 } from "@/lib/shiprocketService";
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
+    const action = searchParams.get("action");
     const orderId = searchParams.get("order_id");
+
+    if (action === "wallet") {
+      const wallet = await getShiprocketWalletBalance();
+      return NextResponse.json(wallet);
+    }
+
+    if (action === "passbook") {
+      const pb = await syncShiprocketPassbookAndRemittances();
+      return NextResponse.json(pb);
+    }
 
     if (orderId) {
       const orders = await getERPOrders();
@@ -29,9 +42,13 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(result);
     }
 
-    // Run active tracking batch synchronization
-    const syncResult = await syncShiprocketTrackingForActiveOrders();
-    return NextResponse.json(syncResult);
+    // Run active tracking + passbook + wallet balance sync
+    const [syncResult, passbookResult, wallet] = await Promise.all([
+      syncShiprocketTrackingForActiveOrders(),
+      syncShiprocketPassbookAndRemittances().catch(() => null),
+      getShiprocketWalletBalance().catch(() => null),
+    ]);
+    return NextResponse.json({ ...syncResult, passbookResult, wallet });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }

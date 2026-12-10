@@ -35,6 +35,12 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(testRes);
       }
 
+      if (provider === "razorpay") {
+        const { testRazorpayConnection } = await import("@/lib/razorpayService");
+        const testRes = await testRazorpayConnection();
+        return NextResponse.json(testRes);
+      }
+
       if (provider === "meta") {
         const accountId = body.accountId || "";
         const token = body.token || "";

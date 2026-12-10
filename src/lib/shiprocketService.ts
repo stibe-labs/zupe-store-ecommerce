@@ -937,9 +937,178 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
     updatedCount,
     rtoCreditsTriggered,
     message: `Shiprocket sync check finished. ${activeOrders.length} active shipments checked, ${updatedCount} updated.${
-      rtoCreditsTriggered > 0 ? ` ${rtoCreditsTriggered} RTO supplier credits created.` : ""
+      rtoCreditsTriggered > 0 ? ` ${rtoCreditsTriggered} RTO credits recorded.` : ""
     }`,
     details,
   };
+}
+
+/**
+ * Fetches live Shiprocket wallet balance (for low-balance alert).
+ */
+export async function getShiprocketWalletBalance(): Promise<{
+  success: boolean;
+  balance: number | null;
+  lowBalance: boolean;
+  threshold: number;
+  error?: string;
+}> {
+  try {
+    const [token, settings] = await Promise.all([getShiprocketToken(), getSettings()]);
+    const threshold = Number(settings.charges?.shiprocketLowWalletThreshold ?? 300);
+    if (!token) {
+      return { success: false, balance: null, lowBalance: false, threshold, error: "Shiprocket token unavailable" };
+    }
+
+    const res = await fetch("https://apiv2.shiprocket.in/v1/external/account/details/wallet-balance", {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(8000),
+    });
+
+    if (!res.ok) {
+      return { success: false, balance: null, lowBalance: false, threshold, error: `HTTP ${res.status}` };
+    }
+
+    const data = (await res.json()) as any;
+    const rawBal =
+      data?.data?.balance_amount ??
+      data?.data?.balance ??
+      data?.balance_amount ??
+      data?.balance ??
+      null;
+    const balance = rawBal !== null && rawBal !== undefined ? Number(rawBal) : null;
+    return {
+      success: balance !== null && !isNaN(balance),
+      balance: balance !== null && !isNaN(balance) ? balance : null,
+      lowBalance: balance !== null && !isNaN(balance) && balance < threshold,
+      threshold,
+    };
+  } catch (err: any) {
+    return { success: false, balance: null, lowBalance: false, threshold: 300, error: err?.message };
+  }
+}
+
+/**
+ * Syncs Shiprocket wallet passbook lines (freight, COD charge, COD reversal, RTO charge)
+ * and COD remittance batches per AWB / CRF.
+ */
+export async function syncShiprocketPassbookAndRemittances(): Promise<{
+  success: boolean;
+  passbookSynced: number;
+  remittancesSynced: number;
+  error?: string;
+}> {
+  try {
+    const token = await getShiprocketToken();
+    if (!token) {
+      return { success: false, passbookSynced: 0, remittancesSynced: 0, error: "Shiprocket token unavailable" };
+    }
+
+    const { ensureExtendedERPSchema, getERPOrders, addRemittance } = await import("@/lib/erpStore");
+    await ensureExtendedERPSchema();
+    const orders = await getERPOrders();
+
+    let passbookSynced = 0;
+    let remittancesSynced = 0;
+
+    // 1. Wallet statement / passbook lines
+    try {
+      const stmtRes = await fetch("https://apiv2.shiprocket.in/v1/external/account/details/statement?per_page=100", {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(9000),
+      });
+      if (stmtRes.ok) {
+        const stmtData = (await stmtRes.json()) as any;
+        const rows = Array.isArray(stmtData?.data) ? stmtData.data : Array.isArray(stmtData?.data?.data) ? stmtData.data.data : [];
+        for (const row of rows) {
+          const awb = String(row.awb_code || row.awb || "").trim();
+          const desc = String(row.description || row.remarks || row.type || "").trim();
+          const amt = Math.abs(Number(row.amount || row.debit || row.credit || 0));
+          const txDate = String(row.date || row.created_at || new Date().toISOString().split("T")[0]);
+          const txId = String(row.id || `sr_pb_${awb}_${txDate}_${amt}`);
+          const lower = desc.toLowerCase();
+
+          let txType = "other";
+          if (lower.includes("cod") && lower.includes("revers")) txType = "cod_reversed";
+          else if (lower.includes("rto")) txType = "rto_charge";
+          else if (lower.includes("cod")) txType = "cod_charge";
+          else if (lower.includes("freight") || lower.includes("forward") || lower.includes("ship")) txType = "forward_freight";
+
+          const matched = awb ? orders.find((o) => o.shiprocket_awb === awb || o.tracking_number === awb) : undefined;
+          try {
+            await executeD1Query(
+              `INSERT INTO shiprocket_passbook (id, awb, order_id, tx_type, amount, description, tx_date)
+               VALUES (?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(id) DO NOTHING`,
+              [txId, awb, matched?.id || null, txType, amt, desc, txDate]
+            );
+            passbookSynced++;
+          } catch {
+            // ignore
+          }
+
+          if (matched && amt > 0) {
+            try {
+              if (txType === "forward_freight") {
+                await executeD1Query("UPDATE orders SET shipping_cost = ? WHERE id = ?", [amt, matched.id]);
+              } else if (txType === "rto_charge") {
+                await executeD1Query("UPDATE orders SET rto_shipping_charge = ? WHERE id = ?", [amt, matched.id]);
+              } else if (txType === "cod_charge") {
+                await executeD1Query("UPDATE orders SET cod_remittance_fee = ? WHERE id = ?", [amt, matched.id]);
+              } else if (txType === "cod_reversed") {
+                await executeD1Query("UPDATE orders SET cod_remittance_fee = MAX(0, COALESCE(cod_remittance_fee, 0) - ?) WHERE id = ?", [amt, matched.id]);
+              }
+            } catch {
+              // ignore
+            }
+          }
+        }
+      }
+    } catch (stmtErr) {
+      console.warn("[Shiprocket Passbook] sync warning:", stmtErr);
+    }
+
+    // 2. COD Remittances (CRF / UTR)
+    try {
+      const remRes = await fetch("https://apiv2.shiprocket.in/v1/external/cod/remittances?per_page=50", {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(9000),
+      });
+      if (remRes.ok) {
+        const remData = (await remRes.json()) as any;
+        const rows = Array.isArray(remData?.data) ? remData.data : Array.isArray(remData?.data?.data) ? remData.data.data : [];
+        for (const r of rows) {
+          const crf = String(r.crf_id || r.id || "").trim();
+          if (!crf) continue;
+          const totalCod = Number(r.cod_available || r.total_cod || r.remittance_amount || 0);
+          const netRemitted = Number(r.remitted_amount || r.net_payable || totalCod);
+          const deductions = Math.max(0, Number(r.deductions || r.cod_remittance_charges || totalCod - netRemitted));
+          const remDate = String(r.remittance_date || r.updated_at || new Date().toISOString().split("T")[0]).split("T")[0];
+          const utr = String(r.utr || r.bank_utr || "");
+          try {
+            await addRemittance({
+              crn_id: `CRF-${crf}`,
+              courier: "Shiprocket",
+              total_cod_collected: totalCod,
+              courier_charges_deducted: deductions,
+              remittance_date: remDate,
+              bank_utr: utr,
+              status: "Remitted",
+              orders_count: Number(r.orders_count || 1),
+            });
+            remittancesSynced++;
+          } catch {
+            // CRF already recorded
+          }
+        }
+      }
+    } catch (remErr) {
+      console.warn("[Shiprocket Remittances] sync warning:", remErr);
+    }
+
+    return { success: true, passbookSynced, remittancesSynced };
+  } catch (err: any) {
+    return { success: false, passbookSynced: 0, remittancesSynced: 0, error: err?.message };
+  }
 }
 

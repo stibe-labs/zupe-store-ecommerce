@@ -26,6 +26,7 @@ import {
   XCircle,
   MoreVertical,
   Tag,
+  Package,
 } from "lucide-react";
 import { ERPOrder } from "@/lib/erpStore";
 
@@ -64,6 +65,32 @@ function AdminOrdersContent() {
   const [editAWB, setEditAWB] = useState<string>("");
   const [editPaymentStatus, setEditPaymentStatus] = useState<string>("Completed");
   const [editRemittance, setEditRemittance] = useState<string>("Pending");
+  const [editPayoutOwner, setEditPayoutOwner] = useState<string>("Shiprocket");
+  const [editOrderSource, setEditOrderSource] = useState<string>("Website");
+  const [editAdvanceAmount, setEditAdvanceAmount] = useState<string>("0");
+  const [editAdvanceMethod, setEditAdvanceMethod] = useState<string>("UPI to bank");
+  const [editAdvanceUtr, setEditAdvanceUtr] = useState<string>("");
+  const [editExtraCost, setEditExtraCost] = useState<string>("0");
+  const [sendingAdvLink, setSendingAdvLink] = useState<boolean>(false);
+  const [advPaymentLinkUrl, setAdvPaymentLinkUrl] = useState<string | null>(null);
+
+  // Split order group linking
+  const [linkSourceOrder, setLinkSourceOrder] = useState<ERPOrder | null>(null);
+  const [linkTargetOrderId, setLinkTargetOrderId] = useState<string>("");
+
+  // Create Manual / WhatsApp Order Modal
+  const [showCreateOrderModal, setShowCreateOrderModal] = useState<boolean>(false);
+  const [newOrdName, setNewOrdName] = useState("");
+  const [newOrdPhone, setNewOrdPhone] = useState("");
+  const [newOrdAddress, setNewOrdAddress] = useState("");
+  const [newOrdProduct, setNewOrdProduct] = useState("");
+  const [newOrdTotal, setNewOrdTotal] = useState("");
+  const [newOrdPayMethod, setNewOrdPayMethod] = useState("COD");
+  const [newOrdSource, setNewOrdSource] = useState("WhatsApp");
+  const [newOrdAdvance, setNewOrdAdvance] = useState("");
+  const [newOrdAdvanceMethod, setNewOrdAdvanceMethod] = useState("UPI to bank");
+  const [newOrdAdvanceUtr, setNewOrdAdvanceUtr] = useState("");
+  const [creatingOrder, setCreatingOrder] = useState(false);
   const [isSavingOrder, setIsSavingOrder] = useState<boolean>(false);
   const [isCreditingSupplier, setIsCreditingSupplier] = useState<boolean>(false);
   const [isPushingToShopify, setIsPushingToShopify] = useState<boolean>(false);
@@ -130,6 +157,13 @@ function AdminOrdersContent() {
       setEditAWB(selectedOrder.shiprocket_awb || "");
       setEditPaymentStatus(selectedOrder.payment_status || "Pending");
       setEditRemittance(selectedOrder.remittance_status || "Pending");
+      setEditPayoutOwner(selectedOrder.payout_owner || (selectedOrder.payment_method === "COD" ? "Shiprocket" : "Razorpay"));
+      setEditOrderSource(selectedOrder.order_source || "Website");
+      setEditAdvanceAmount(String(selectedOrder.advance_amount || 0));
+      setEditAdvanceMethod(selectedOrder.advance_method || "UPI to bank");
+      setEditAdvanceUtr(selectedOrder.advance_utr || "");
+      setEditExtraCost(String(selectedOrder.extra_cost || 0));
+      setAdvPaymentLinkUrl(null);
       setOrderModalMsg(null);
 
       document.body.classList.add("modal-open");
@@ -150,6 +184,11 @@ function AdminOrdersContent() {
     setOrderModalMsg(null);
     const orderDisplayId = selectedOrder.shopify_order_id || selectedOrder.id;
     try {
+      const advNum = Number(editAdvanceAmount) || 0;
+      const expectedPay =
+        selectedOrder.payment_method === "COD"
+          ? Math.max(0, (Number(selectedOrder.total_amount) || 0) - advNum)
+          : Number(selectedOrder.total_amount) || 0;
       const res = await fetch("/api/admin/orders", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -160,6 +199,13 @@ function AdminOrdersContent() {
           shiprocket_awb: editAWB,
           payment_status: editPaymentStatus,
           remittance_status: editRemittance,
+          payout_owner: editPayoutOwner,
+          order_source: editOrderSource,
+          advance_amount: advNum,
+          advance_method: advNum > 0 ? editAdvanceMethod : undefined,
+          advance_utr: advNum > 0 ? editAdvanceUtr : undefined,
+          extra_cost: Number(editExtraCost) || 0,
+          expected_payout: expectedPay,
         }),
       });
       const data = await res.json();
@@ -578,7 +624,14 @@ function AdminOrdersContent() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowCreateOrderModal(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm"
+              >
+                <span>+ Create Order</span>
+              </button>
               <button
                 onClick={handleExportCSV}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm"
@@ -677,7 +730,7 @@ function AdminOrdersContent() {
               <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                 <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                   <tr>
-                    <th className="py-2.5 px-3 sm:px-6">Shopify ID</th>
+                    <th className="py-2.5 px-3 sm:px-6">Order ID</th>
                     <th className="py-2.5 px-3">Date</th>
                     <th className="py-2.5 px-3">Customer</th>
                     <th className="py-2.5 px-3">Payment</th>
@@ -982,7 +1035,24 @@ function AdminOrdersContent() {
 
                                   {hasActionButtons && <div className="my-1 border-t border-slate-100" />}
 
-                                  {/* 4. Details Option */}
+                                  {/* 4. Link to split order */}
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenMenuOrderId(null);
+                                      setLinkSourceOrder(ord);
+                                      setLinkTargetOrderId("");
+                                    }}
+                                    className="w-full px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 flex items-center gap-2.5 transition-colors cursor-pointer text-left"
+                                  >
+                                    <Package className="w-4 h-4 text-indigo-600 shrink-0" />
+                                    <div>
+                                      <p className="font-bold text-slate-800">Link to Order</p>
+                                      <p className="text-[10px] text-slate-400 font-normal">Group split shipment</p>
+                                    </div>
+                                  </button>
+
+                                  {/* 5. Details Option */}
                                   <button
                                     type="button"
                                     onClick={() => {
@@ -1290,9 +1360,13 @@ function AdminOrdersContent() {
                           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-200 text-rose-900">
                             Order Cancelled
                           </span>
-                        ) : (
+                        ) : selectedOrder.whatsapp_confirm_status === "confirmed" ? (
                           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-200 text-emerald-900">
-                            Verified & Confirmed
+                            WhatsApp Confirmed
+                          </span>
+                        ) : (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-800">
+                            Verified (WhatsApp Not Sent)
                           </span>
                         )}
                       </div>
@@ -1301,7 +1375,9 @@ function AdminOrdersContent() {
                           ? `Interactive message with Confirm & Cancel buttons was sent to ${selectedOrder.customer_phone || "customer"}. Awaiting customer button tap.`
                           : (selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled")
                           ? "Order is cancelled. Customer received standard cancellation notice."
-                          : "Order verified and confirmed. Standard confirmation template dispatched to customer WhatsApp."}
+                          : selectedOrder.whatsapp_confirm_status === "confirmed"
+                          ? "Customer confirmed via WhatsApp. Confirmation template delivered."
+                          : "Order verified in ERP. WhatsApp confirmation message was not dispatched."}
                       </p>
                     </div>
                   </div>
@@ -1403,34 +1479,24 @@ function AdminOrdersContent() {
                 })()}
               </div>
 
-              {/* Shopify Sync Card */}
-              <div className="bg-emerald-50/60 p-3.5 rounded-xl border border-emerald-200/80 flex items-center justify-between gap-3">
+              {/* Order Reference Card */}
+              <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-slate-200/70 text-[#061B2B] flex items-center justify-center shrink-0">
                     <ShoppingBag className="w-4 h-4 stroke-[2.2]" />
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Shopify Order:</span>
-                      <span className="font-mono font-bold text-xs text-emerald-800">
-                        {selectedOrder.shopify_order_id || "Unsynced"}
+                      <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Store Order ID:</span>
+                      <span className="font-mono font-bold text-xs text-[#061B2B]">
+                        {selectedOrder.shopify_order_id || selectedOrder.id}
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-500">
-                      Syncs order with Shopify Admin API for fulfillment app routing
+                      Source: {selectedOrder.order_source || "Website"} · Payout Owner: {selectedOrder.payout_owner || (selectedOrder.payment_method === "COD" ? "Shiprocket" : "Razorpay")}
                     </p>
                   </div>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={handlePushToShopify}
-                  disabled={isPushingToShopify}
-                  className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50 shrink-0"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isPushingToShopify ? "animate-spin" : ""}`} />
-                  <span>{isPushingToShopify ? "Syncing..." : "Push to Shopify"}</span>
-                </button>
               </div>
 
               {/* Editable Operational Controls */}
@@ -1531,22 +1597,161 @@ function AdminOrdersContent() {
                     </select>
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      Payment Status
-                    </label>
-                    <select
-                      value={editPaymentStatus}
-                      onChange={(e) => setEditPaymentStatus(e.target.value)}
-                      className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
-                    >
-                      <option value="Pending">Pending</option>
-                      <option value="Completed">Completed / Paid</option>
-                      <option value="Refunded">Refunded (Razorpay / Instant)</option>
-                      <option value="Failed">Failed</option>
-                    </select>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Payment Status
+                      </label>
+                      <select
+                        value={editPaymentStatus}
+                        onChange={(e) => setEditPaymentStatus(e.target.value)}
+                        className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
+                      >
+                        <option value="Pending">Pending</option>
+                        <option value="Completed">Completed / Paid</option>
+                        <option value="Settled">Settled</option>
+                        <option value="Refunded">Refunded (Razorpay / Instant)</option>
+                        <option value="Failed">Failed</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Payout Owner
+                      </label>
+                      <select
+                        value={editPayoutOwner}
+                        onChange={(e) => setEditPayoutOwner(e.target.value)}
+                        className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800"
+                      >
+                        <option value="Shiprocket">Shiprocket</option>
+                        <option value="Razorpay">Razorpay</option>
+                        <option value="Direct to me">Direct to me (UPI)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Order Source
+                      </label>
+                      <select
+                        value={editOrderSource}
+                        onChange={(e) => setEditOrderSource(e.target.value)}
+                        className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800"
+                      >
+                        <option value="Website">Website</option>
+                        <option value="WhatsApp">WhatsApp</option>
+                        <option value="Instagram">Instagram</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Advance Received (₹)
+                      </label>
+                      <input
+                        type="number"
+                        value={editAdvanceAmount}
+                        onChange={(e) => setEditAdvanceAmount(e.target.value)}
+                        className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Advance Method &amp; UTR
+                      </label>
+                      <div className="flex gap-1.5">
+                        <select
+                          value={editAdvanceMethod}
+                          onChange={(e) => setEditAdvanceMethod(e.target.value)}
+                          className="px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-[11px] font-semibold"
+                        >
+                          <option value="UPI to bank">UPI to bank</option>
+                          <option value="Razorpay link">Razorpay link</option>
+                          <option value="Cash">Cash</option>
+                        </select>
+                        <input
+                          type="text"
+                          value={editAdvanceUtr}
+                          onChange={(e) => setEditAdvanceUtr(e.target.value)}
+                          placeholder="UTR / Ref"
+                          className="flex-1 min-w-0 px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Extra Cost (₹)
+                      </label>
+                      <input
+                        type="number"
+                        value={editExtraCost}
+                        onChange={(e) => setEditExtraCost(e.target.value)}
+                        className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Expected Payout / Received
+                      </label>
+                      <div className="px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-[11px] font-semibold text-slate-700">
+                        Expected: ₹
+                        {(selectedOrder.payment_method === "COD"
+                          ? Math.max(0, (Number(selectedOrder.total_amount) || 0) - (Number(editAdvanceAmount) || 0))
+                          : Number(selectedOrder.total_amount) || 0
+                        ).toLocaleString("en-IN")}
+                        {selectedOrder.received_utr ? ` · Recd UTR: ${selectedOrder.received_utr}` : ""}
+                      </div>
+                    </div>
                   </div>
-                </div>
+
+                  {/* Send Razorpay Payment Link for Advance */}
+                  <div className="pt-2 border-t border-orange-100 flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      disabled={sendingAdvLink || !(Number(editAdvanceAmount) > 0)}
+                      onClick={async () => {
+                        setSendingAdvLink(true);
+                        try {
+                          const res = await fetch("/api/razorpay/payment-link", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              order_id: selectedOrder.id,
+                              amount: Number(editAdvanceAmount),
+                              customer_name: selectedOrder.customer_name,
+                              customer_phone: selectedOrder.customer_phone,
+                            }),
+                          });
+                          const d = await res.json();
+                          if (d.success && d.short_url) {
+                            setAdvPaymentLinkUrl(d.short_url);
+                            showToast("success", "Razorpay advance payment link generated!");
+                          } else {
+                            showToast("error", d.error || "Failed to generate payment link");
+                          }
+                        } finally {
+                          setSendingAdvLink(false);
+                        }
+                      }}
+                      className="px-3 py-1.5 bg-[#061B2B] hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold disabled:opacity-40"
+                    >
+                      {sendingAdvLink ? "Creating Link..." : "Send Razorpay Payment Link (Advance)"}
+                    </button>
+                    {advPaymentLinkUrl && (
+                      <a
+                        href={advPaymentLinkUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[11px] font-mono text-sky-700 underline truncate max-w-xs"
+                      >
+                        {advPaymentLinkUrl}
+                      </a>
+                    )}
+                  </div>
 
                 {/* RTO Supplier Credit Button */}
                 {(editDeliveryStatus === "RTO Delivered" || selectedOrder.status === "Returned") && (
@@ -1795,6 +2000,262 @@ function AdminOrdersContent() {
                 )}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Link Split Order Modal */}
+      {linkSourceOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3 text-xs">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+              <h3 className="font-bold text-slate-900 text-sm">
+                Link Split Order ({linkSourceOrder.shopify_order_id || linkSourceOrder.id})
+              </h3>
+              <button onClick={() => setLinkSourceOrder(null)} className="text-slate-400">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-slate-600">
+              Select another order from the same customer purchase to group them (shared advance, counted as 1 purchase in Customers &amp; Reports).
+            </p>
+            <select
+              value={linkTargetOrderId}
+              onChange={(e) => setLinkTargetOrderId(e.target.value)}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+            >
+              <option value="">Choose order to link...</option>
+              {orders
+                .filter((o) => o.id !== linkSourceOrder.id)
+                .map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.shopify_order_id || o.id} — {o.customer_name} (₹{o.total_amount})
+                  </option>
+                ))}
+            </select>
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setLinkSourceOrder(null)}
+                className="px-3.5 py-1.5 rounded-xl border border-slate-200 font-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={!linkTargetOrderId}
+                onClick={async () => {
+                  const res = await fetch("/api/admin/orders", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      action: "link_order",
+                      order_id: linkSourceOrder.id,
+                      target_order_id: linkTargetOrderId,
+                    }),
+                  });
+                  const d = await res.json();
+                  if (d.success) {
+                    showToast("success", d.message || "Orders linked!");
+                    setLinkSourceOrder(null);
+                    fetchOrders();
+                  } else {
+                    showToast("error", d.error || "Failed to link orders");
+                  }
+                }}
+                className="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-bold disabled:opacity-40"
+              >
+                Link Orders
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create Manual / WhatsApp Order Modal */}
+      {showCreateOrderModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto text-xs space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+              <h3 className="font-bold text-slate-900 text-base">Create Order (WhatsApp / Manual)</h3>
+              <button onClick={() => setShowCreateOrderModal(false)} className="text-slate-400">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setCreatingOrder(true);
+                try {
+                  const adv = Number(newOrdAdvance) || 0;
+                  const res = await fetch("/api/admin/orders", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      customer_name: newOrdName,
+                      customer_phone: newOrdPhone,
+                      shipping_address: newOrdAddress,
+                      total_amount: Number(newOrdTotal) || 0,
+                      payment_method: newOrdPayMethod,
+                      order_source: newOrdSource,
+                      advance_amount: adv,
+                      advance_method: adv > 0 ? newOrdAdvanceMethod : undefined,
+                      advance_utr: adv > 0 ? newOrdAdvanceUtr : undefined,
+                      items: newOrdProduct
+                        ? [{ product_name: newOrdProduct, quantity: 1, unit_price: Number(newOrdTotal) || 0 }]
+                        : [],
+                    }),
+                  });
+                  const d = await res.json();
+                  if (d.success) {
+                    showToast("success", `Order ${d.order?.shopify_order_id || ""} created!`);
+                    setShowCreateOrderModal(false);
+                    setNewOrdName("");
+                    setNewOrdPhone("");
+                    setNewOrdAddress("");
+                    setNewOrdProduct("");
+                    setNewOrdTotal("");
+                    setNewOrdAdvance("");
+                    setNewOrdAdvanceUtr("");
+                    fetchOrders();
+                  } else {
+                    showToast("error", d.error || "Failed to create order");
+                  }
+                } finally {
+                  setCreatingOrder(false);
+                }
+              }}
+              className="space-y-3"
+            >
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Customer Name *</label>
+                  <input
+                    required
+                    value={newOrdName}
+                    onChange={(e) => setNewOrdName(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Phone *</label>
+                  <input
+                    required
+                    value={newOrdPhone}
+                    onChange={(e) => setNewOrdPhone(e.target.value)}
+                    placeholder="+91 9876543210"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Shipping Address</label>
+                <input
+                  value={newOrdAddress}
+                  onChange={(e) => setNewOrdAddress(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Product Name</label>
+                  <input
+                    value={newOrdProduct}
+                    onChange={(e) => setNewOrdProduct(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Total Amount (₹) *</label>
+                  <input
+                    type="number"
+                    required
+                    value={newOrdTotal}
+                    onChange={(e) => setNewOrdTotal(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Order Source</label>
+                  <select
+                    value={newOrdSource}
+                    onChange={(e) => setNewOrdSource(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                  >
+                    <option value="WhatsApp">WhatsApp</option>
+                    <option value="Instagram">Instagram</option>
+                    <option value="Website">Website</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Payment Method</label>
+                  <select
+                    value={newOrdPayMethod}
+                    onChange={(e) => setNewOrdPayMethod(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                  >
+                    <option value="COD">COD</option>
+                    <option value="Prepaid">Prepaid</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Advance (₹)</label>
+                  <input
+                    type="number"
+                    placeholder="0"
+                    value={newOrdAdvance}
+                    onChange={(e) => setNewOrdAdvance(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Advance Via</label>
+                  <select
+                    value={newOrdAdvanceMethod}
+                    onChange={(e) => setNewOrdAdvanceMethod(e.target.value)}
+                    className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                  >
+                    <option value="UPI to bank">UPI to bank</option>
+                    <option value="Razorpay link">Razorpay link</option>
+                    <option value="Cash">Cash</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">UTR / Ref</label>
+                  <input
+                    value={newOrdAdvanceUtr}
+                    onChange={(e) => setNewOrdAdvanceUtr(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateOrderModal(false)}
+                  className="px-4 py-2 border border-slate-200 rounded-xl font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creatingOrder}
+                  className="px-5 py-2 bg-[#27AAE1] text-white rounded-xl font-bold"
+                >
+                  {creatingOrder ? "Creating..." : "Create Order"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

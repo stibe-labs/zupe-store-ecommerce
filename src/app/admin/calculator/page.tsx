@@ -98,26 +98,38 @@ export default function ProfitCalculatorPage() {
     selected: "Default Supplier",
   });
 
-  // Load from localStorage & fetch live suppliers/products on mount
+  // Load from server D1 (with localStorage fallback) & fetch live suppliers/products on mount
   useEffect(() => {
-    try {
-      const saved =
-        localStorage.getItem("tjSupplierLedgerV2") ||
-        localStorage.getItem("zupeSupplierLedgerV2");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.suppliers && Object.keys(parsed.suppliers).length > 0) {
-          setDb(parsed);
-          const sel = parsed.selected || Object.keys(parsed.suppliers)[0];
-          setOpening(parsed.suppliers[sel]?.opening || 0);
+    fetch("/api/admin/calculator")
+      .then((r) => r.json())
+      .then((res) => {
+        if (res?.success && res?.data?.suppliers && Object.keys(res.data.suppliers).length > 0) {
+          setDb(res.data);
+          const sel = res.data.selected || Object.keys(res.data.suppliers)[0];
+          setOpening(res.data.suppliers[sel]?.opening || 0);
+          return;
         }
-      }
-    } catch (e) {
-      console.warn("Could not read local supplier ledger:", e);
-    }
+        try {
+          const saved =
+            localStorage.getItem("vdSupplierLedgerV2") ||
+            localStorage.getItem("tjSupplierLedgerV2") ||
+            localStorage.getItem("zupeSupplierLedgerV2");
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed.suppliers && Object.keys(parsed.suppliers).length > 0) {
+              setDb(parsed);
+              const sel = parsed.selected || Object.keys(parsed.suppliers)[0];
+              setOpening(parsed.suppliers[sel]?.opening || 0);
+            }
+          }
+        } catch (e) {
+          console.warn("Could not read local ledger:", e);
+        }
+      })
+      .catch(() => {});
 
-    // Fetch live suppliers from Zupe Store ERP
-    fetch("/api/admin/suppliers")
+    // Fetch live RTO ledger balance from ERP
+    fetch("/api/admin/rto-ledger")
       .then((res) => res.json())
       .then((data) => {
         if (data.success && Array.isArray(data.suppliers) && data.suppliers.length > 0) {
@@ -148,14 +160,19 @@ export default function ProfitCalculatorPage() {
       .catch(() => {});
   }, []);
 
-  // Save to localStorage whenever db changes
+  // Save to server D1 & localStorage whenever db changes
   const persistDB = (newDb: StoredDB) => {
     setDb(newDb);
     try {
-      localStorage.setItem("tjSupplierLedgerV2", JSON.stringify(newDb));
+      localStorage.setItem("vdSupplierLedgerV2", JSON.stringify(newDb));
     } catch (e) {
-      console.warn("Could not persist supplier ledger:", e);
+      console.warn("Could not persist local ledger:", e);
     }
+    fetch("/api/admin/calculator", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newDb),
+    }).catch(() => {});
   };
 
   // Change selected supplier
@@ -1125,7 +1142,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                     <span>Supplier Credit Tracker</span>
                   </h2>
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                    Saved on this device & ERP sync
+                    Synced to D1 Server &amp; ERP
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-1">

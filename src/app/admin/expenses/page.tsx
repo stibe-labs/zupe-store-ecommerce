@@ -20,7 +20,18 @@ import {
   AlertCircle,
   RotateCcw,
 } from "lucide-react";
-import { ExpenseRecord } from "@/lib/erpStore";
+import { ExpenseRecord, isExpenseExcludedFromPL } from "@/lib/erpStore";
+
+const STANDARD_VENDORS = [
+  "In-House Inventory",
+  "Shiprocket",
+  "Meta Ads",
+  "Razorpay",
+  "Owner",
+  "Software / SaaS",
+  "Packaging & Logistics",
+  "Other",
+];
 
 export default function AdminExpensesPage() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -37,9 +48,12 @@ export default function AdminExpensesPage() {
   const [category, setCategory] = useState<ExpenseRecord["category"]>("Meta Ads");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
-  const [vendor, setVendor] = useState("");
+  const [vendor, setVendor] = useState("Meta Ads");
+  const [customVendor, setCustomVendor] = useState("");
   const [referenceNo, setReferenceNo] = useState("");
   const [notes, setNotes] = useState("");
+  const [productId, setProductId] = useState("");
+  const [productsList, setProductsList] = useState<{ id: string; name: string; sku?: string }[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
   // Delete Expense Confirmation Modal
@@ -73,6 +87,16 @@ export default function AdminExpensesPage() {
     fetchExpenses();
   }, [categoryFilter]);
 
+  useEffect(() => {
+    fetch("/api/products")
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d?.products)) setProductsList(d.products);
+        else if (Array.isArray(d)) setProductsList(d);
+      })
+      .catch(() => {});
+  }, []);
+
   // Lock background scroll when modals are open
   useEffect(() => {
     if (showAddModal || Boolean(expenseToDelete)) {
@@ -92,6 +116,8 @@ export default function AdminExpensesPage() {
     e.preventDefault();
     if (!amount || !date) return;
 
+    const resolvedVendor = vendor === "Other" && customVendor.trim() ? customVendor.trim() : vendor.trim();
+
     setSubmitting(true);
     try {
       const res = await fetch("/api/admin/expenses", {
@@ -101,18 +127,20 @@ export default function AdminExpensesPage() {
           category,
           amount: Number(amount),
           date,
-          vendor: vendor.trim(),
+          vendor: resolvedVendor,
           reference_no: referenceNo.trim(),
           notes: notes.trim(),
+          product_id: category === "Meta Ads" && productId ? productId : undefined,
         }),
       });
       const data = await res.json();
       if (data.success) {
         setShowAddModal(false);
         setAmount("");
-        setVendor("");
+        setCustomVendor("");
         setReferenceNo("");
         setNotes("");
+        setProductId("");
         fetchExpenses();
       }
     } catch (err) {
@@ -236,35 +264,50 @@ export default function AdminExpensesPage() {
           </div>
 
           {/* Category Metric Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
             {[
-              { cat: "Meta Ads", color: "text-purple-600", bg: "bg-purple-50" },
-              { cat: "Shiprocket/shipping", color: "text-[#061B2B]", bg: "bg-orange-50" },
-              { cat: "Product cost", color: "text-emerald-600", bg: "bg-emerald-50" },
-              { cat: "RTO charges", color: "text-rose-600", bg: "bg-rose-50" },
-              { cat: "Software/subscriptions", color: "text-amber-600", bg: "bg-amber-50" },
-              { cat: "Other", color: "text-slate-600", bg: "bg-slate-100" },
-            ].map((item) => (
-              <div
-                key={item.cat}
-                onClick={() => setCategoryFilter(categoryFilter === item.cat ? "all" : item.cat)}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer ${
-                  categoryFilter === item.cat
-                    ? "border-[#FF7A00] bg-white ring-2 ring-[#FF7A00]/20 shadow-md"
-                    : "border-slate-200/90 bg-white hover:border-slate-300 shadow-sm"
-                }`}
-              >
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block truncate">
-                  {item.cat}
-                </span>
-                <p className={`text-lg sm:text-xl font-bold mt-1 ${item.color}`}>
-                  ₹{(categoryTotals[item.cat] || 0).toLocaleString("en-IN")}
-                </p>
-                <span className="text-[10px] text-slate-400 mt-1 block">
-                  {categoryFilter === item.cat ? "Active Filter (click to reset)" : "Click to filter"}
-                </span>
-              </div>
-            ))}
+              { cat: "Meta Ads", label: "Meta Ads", color: "text-purple-600", cashOnly: false },
+              { cat: "Shiprocket/shipping", label: "Shipping Extra", color: "text-[#061B2B]", cashOnly: false },
+              { cat: "RTO charges", label: "RTO Charges", color: "text-rose-600", cashOnly: false },
+              { cat: "Software/subscriptions", label: "Software", color: "text-amber-600", cashOnly: false },
+              { cat: "Other", label: "Other Overhead", color: "text-slate-600", cashOnly: false },
+              { cat: "Inventory Purchase", label: "Inventory Buy", color: "text-emerald-600", cashOnly: true },
+              { cat: "Transfer (Wallet / Ad-Account Top-Up)", label: "Wallet Top-Up", color: "text-sky-600", cashOnly: true },
+              { cat: "Owner withdrawal", label: "Owner Draw", color: "text-indigo-600", cashOnly: true },
+            ].map((item) => {
+              const totalVal =
+                item.cat === "Inventory Purchase"
+                  ? (categoryTotals["Inventory Purchase"] || 0) + (categoryTotals["Product cost"] || 0)
+                  : categoryTotals[item.cat] || 0;
+              return (
+                <div
+                  key={item.cat}
+                  onClick={() => setCategoryFilter(categoryFilter === item.cat ? "all" : item.cat)}
+                  className={`p-3 rounded-xl border transition-all cursor-pointer ${
+                    categoryFilter === item.cat
+                      ? "border-[#27AAE1] bg-white ring-2 ring-[#27AAE1]/20 shadow-md"
+                      : "border-slate-200/90 bg-white hover:border-slate-300 shadow-sm"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider truncate">
+                      {item.label}
+                    </span>
+                    {item.cashOnly && (
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 shrink-0">
+                        Cash
+                      </span>
+                    )}
+                  </div>
+                  <p className={`text-base sm:text-lg font-bold mt-0.5 ${item.color}`}>
+                    ₹{totalVal.toLocaleString("en-IN")}
+                  </p>
+                  <span className="text-[10px] text-slate-400 mt-0.5 block truncate">
+                    {categoryFilter === item.cat ? "Active filter" : item.cashOnly ? "Excluded from P&L" : "Click to filter"}
+                  </span>
+                </div>
+              );
+            })}
           </div>
 
           {/* Search Filter Bar */}
@@ -344,9 +387,19 @@ export default function AdminExpensesPage() {
                           {exp.date}
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
-                            {exp.category}
-                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
+                              {exp.category === "Product cost" ? "Inventory Purchase" : exp.category}
+                            </span>
+                            {isExpenseExcludedFromPL(exp.category) && (
+                              <span
+                                title="Excluded from Monthly P&L (counted in Cash Flow only)"
+                                className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-50 text-sky-700 border border-sky-200"
+                              >
+                                Cash Only
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
                           ₹{exp.amount.toLocaleString("en-IN")}
@@ -408,14 +461,41 @@ export default function AdminExpensesPage() {
                   onChange={(e) => setCategory(e.target.value as any)}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
                 >
-                  <option value="Meta Ads">Meta Ads</option>
-                  <option value="Shiprocket/shipping">Shiprocket/shipping</option>
-                  <option value="Product cost">Product cost</option>
-                  <option value="RTO charges">RTO charges</option>
-                  <option value="Software/subscriptions">Software/subscriptions</option>
-                  <option value="Other">Other expenses</option>
+                  <option value="Meta Ads">Meta Ads (P&L Ad Spend)</option>
+                  <option value="Shiprocket/shipping">Shiprocket / Shipping Extra (P&L)</option>
+                  <option value="RTO charges">RTO Charges (P&L)</option>
+                  <option value="Software/subscriptions">Software / Subscriptions (P&L)</option>
+                  <option value="Other">Other Operating Overhead (P&L)</option>
+                  <option value="Inventory Purchase">Inventory Purchase (Cash Flow Only - Not P&L)</option>
+                  <option value="Transfer (Wallet / Ad-Account Top-Up)">Transfer: Wallet / Ad Top-Up (Cash Flow Only - Not P&L)</option>
+                  <option value="Owner withdrawal">Owner Withdrawal (Bank Match Only - Not P&L)</option>
                 </select>
+                {isExpenseExcludedFromPL(category) && (
+                  <p className="mt-1 text-[11px] text-sky-700 font-medium">
+                    Cash movement only — excluded from P&L so order COGS / freight / ad spend are never double-counted.
+                  </p>
+                )}
               </div>
+
+              {category === "Meta Ads" && productsList.length > 0 && (
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Attributed Product (Optional)
+                  </label>
+                  <select
+                    value={productId}
+                    onChange={(e) => setProductId(e.target.value)}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
+                  >
+                    <option value="">All Products / Storewide Campaign</option>
+                    {productsList.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -451,13 +531,26 @@ export default function AdminExpensesPage() {
                   <label className="block font-semibold text-slate-700 mb-1">
                     Vendor / Payee
                   </label>
-                  <input
-                    type="text"
-                    placeholder="Meta Platforms"
-                    value={vendor}
+                  <select
+                    value={STANDARD_VENDORS.includes(vendor) ? vendor : "Other"}
                     onChange={(e) => setVendor(e.target.value)}
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
-                  />
+                  >
+                    {STANDARD_VENDORS.map((v) => (
+                      <option key={v} value={v}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                  {vendor === "Other" && (
+                    <input
+                      type="text"
+                      placeholder="Custom vendor name"
+                      value={customVendor}
+                      onChange={(e) => setCustomVendor(e.target.value)}
+                      className="mt-1.5 w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
+                    />
+                  )}
                 </div>
 
                 <div>

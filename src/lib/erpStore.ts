@@ -34,14 +34,67 @@ export interface RTOLedgerEntry {
   created_at?: string;
 }
 
+export type ExpenseCategory =
+  | "Meta Ads"
+  | "Inventory Purchase"
+  | "Product cost"
+  | "Transfer (Wallet / Ad-Account Top-Up)"
+  | "Owner withdrawal"
+  | "Shiprocket/shipping"
+  | "RTO charges"
+  | "Software/subscriptions"
+  | "Other";
+
+const NON_PL_EXPENSE_CATEGORIES = new Set<string>([
+  "Product cost",
+  "Inventory Purchase",
+  "Transfer (Wallet / Ad-Account Top-Up)",
+  "Owner withdrawal",
+]);
+
+/** Returns true for cash movements / inventory buys that belong in Cash Flow only, never P&L. */
+export function isExpenseExcludedFromPL(category?: string): boolean {
+  return NON_PL_EXPENSE_CATEGORIES.has((category || "").trim());
+}
+
+/** Normalizes payment_method variations ("COD", "Cash on Delivery") uniformly. */
+export function isCODOrder(paymentMethod?: string): boolean {
+  const pm = (paymentMethod || "").trim().toLowerCase();
+  return pm === "cod" || pm === "cash on delivery" || pm.includes("cash on delivery");
+}
+
+/** Groups courier service sub-variants (e.g. "Delhivery Surface") under one partner. */
+export function normalizeCourierPartner(raw?: string): string {
+  const c = (raw || "").trim();
+  if (!c) return "Unassigned";
+  const lower = c.toLowerCase();
+  if (lower.includes("delhivery")) return "Delhivery";
+  if (lower.includes("xpressbees")) return "Xpressbees";
+  if (lower.includes("shadowfax")) return "Shadowfax";
+  if (lower.includes("bluedart") || lower.includes("blue dart")) return "Blue Dart";
+  if (lower.includes("dtdc")) return "DTDC";
+  if (lower.includes("ecom")) return "Ecom Express";
+  if (lower.includes("india post")) return "India Post";
+  return c;
+}
+
+/** Sums total unit quantity across all line items of an order. */
+export function getOrderTotalQuantity(order: { items?: { quantity?: number }[]; quantity?: number }): number {
+  if (Array.isArray(order.items) && order.items.length > 0) {
+    return order.items.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+  }
+  return Number(order.quantity) || 1;
+}
+
 export interface ExpenseRecord {
   id: string;
-  category: "Meta Ads" | "Product cost" | "Shiprocket/shipping" | "RTO charges" | "Software/subscriptions" | "Other";
+  category: ExpenseCategory;
   amount: number;
   date: string;
   vendor?: string;
   reference_no?: string;
   notes?: string;
+  product_id?: string;
   created_by?: string;
   created_at?: string;
 }
@@ -87,6 +140,22 @@ export interface ERPOrder {
   rto_status: string;
   remittance_status: "Pending" | "Remitted" | "Settled" | "N/A";
   supplier_id?: string;
+  payout_owner?: "Razorpay" | "Shiprocket" | "Direct to me" | string;
+  order_source?: "Website" | "WhatsApp" | "Instagram" | "Other" | string;
+  advance_amount?: number;
+  advance_method?: "UPI to bank" | "Razorpay link" | "Cash" | string;
+  advance_utr?: string;
+  extra_cost?: number;
+  expected_payout?: number;
+  received_amount?: number;
+  received_date?: string;
+  received_utr?: string;
+  remittance_batch_id?: string;
+  payment_gateway_fee?: number;
+  payment_fee_estimated?: boolean;
+  cod_remittance_fee?: number;
+  order_group_id?: string;
+  is_test?: boolean;
   whatsapp_confirm_status?: string;
   whatsapp_confirm_token?: string;
   whatsapp_token_used?: boolean;
@@ -480,6 +549,7 @@ export async function addExpense(payload: {
   vendor?: string;
   reference_no?: string;
   notes?: string;
+  product_id?: string;
 }): Promise<ExpenseRecord> {
   const newExp: ExpenseRecord = {
     id: `exp-${Date.now()}`,
@@ -489,6 +559,7 @@ export async function addExpense(payload: {
     vendor: payload.vendor || "",
     reference_no: payload.reference_no || "",
     notes: payload.notes || "",
+    product_id: payload.product_id || "",
     created_by: "Admin",
     created_at: new Date().toISOString(),
   };
@@ -497,8 +568,8 @@ export async function addExpense(payload: {
 
   try {
     await executeD1Query(
-      `INSERT INTO expenses (id, category, amount, date, vendor, reference_no, notes, created_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO expenses (id, category, amount, date, vendor, reference_no, notes, product_id, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         newExp.id,
         newExp.category,
@@ -507,11 +578,30 @@ export async function addExpense(payload: {
         newExp.vendor,
         newExp.reference_no,
         newExp.notes,
+        newExp.product_id,
         newExp.created_by,
       ]
     );
   } catch (err) {
-    console.warn("D1 addExpense error:", err);
+    // Fallback insert if product_id column doesn't exist yet on older schemas
+    try {
+      await executeD1Query(
+        `INSERT INTO expenses (id, category, amount, date, vendor, reference_no, notes, created_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          newExp.id,
+          newExp.category,
+          newExp.amount,
+          newExp.date,
+          newExp.vendor,
+          newExp.reference_no,
+          newExp.notes,
+          newExp.created_by,
+        ]
+      );
+    } catch (innerErr) {
+      console.warn("D1 addExpense error:", innerErr, err);
+    }
   }
 
   return newExp;
@@ -889,17 +979,35 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     ? Number(orderData.shipping_cost)
     : 75;
   const rtoCharge = Number(orderData.rto_shipping_charge || 0);
+  const extraCost = Number(orderData.extra_cost || 0);
+  const advanceAmount = Number(orderData.advance_amount || 0);
   const adSpend = orderData.ad_spend_attributed !== undefined
     ? Number(orderData.ad_spend_attributed)
-    : Math.round(total * 0.15);
-  const netProfit = total - prodCost - shipCost - rtoCharge - adSpend;
+    : 0;
   const paymentMethod = orderData.payment_method || "COD";
+  const isCod = isCODOrder(paymentMethod);
+  const payoutOwner = orderData.payout_owner || (isCod ? "Shiprocket" : "Razorpay");
+  const expectedPayout =
+    orderData.expected_payout !== undefined
+      ? Number(orderData.expected_payout)
+      : isCod
+      ? Math.max(0, total - advanceAmount)
+      : total;
+  const gatewayFee =
+    orderData.payment_gateway_fee !== undefined
+      ? Number(orderData.payment_gateway_fee)
+      : !isCod
+      ? Number((total * 0.0236).toFixed(2))
+      : advanceAmount > 0 && orderData.advance_method === "Razorpay link"
+      ? Number((advanceAmount * 0.0236).toFixed(2))
+      : 0;
+  const netProfit = total - prodCost - shipCost - rtoCharge - extraCost - gatewayFee - adSpend;
 
   const newOrder: ERPOrder = {
     id: orderData.id || `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-    shopify_order_id: orderData.shopify_order_id || `#${1059 + count}`,
+    shopify_order_id: orderData.shopify_order_id || `#VD-${Date.now().toString().slice(-4)}`,
     customer_name: orderData.customer_name,
-    customer_phone: orderData.customer_phone || "+91 98000 00000",
+    customer_phone: orderData.customer_phone || "",
     guest_email: orderData.guest_email || "",
     total_amount: total,
     product_cost: prodCost,
@@ -909,15 +1017,25 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     net_profit: netProfit,
     status: orderData.status || "Processing",
     payment_method: paymentMethod,
-    payment_status: orderData.payment_status || (paymentMethod === "COD" ? "Pending" : "Completed"),
+    payment_status: orderData.payment_status || (isCod ? "Pending" : "Completed"),
     shipping_address: orderData.shipping_address || "India",
     shiprocket_awb: orderData.shiprocket_awb || "",
     courier_partner: orderData.courier_partner || "",
     delivery_status: (orderData.delivery_status as any) || "Processing",
     ndr_status: orderData.ndr_status || "None",
     rto_status: orderData.rto_status || "None",
-    remittance_status: (orderData.remittance_status as any) || (paymentMethod === "COD" ? "Pending" : "Settled"),
+    remittance_status: (orderData.remittance_status as any) || (isCod ? "Pending" : "Settled"),
     supplier_id: orderData.supplier_id || "sup-a",
+    payout_owner: payoutOwner,
+    order_source: orderData.order_source || "Website",
+    advance_amount: advanceAmount,
+    advance_method: orderData.advance_method,
+    advance_utr: orderData.advance_utr,
+    extra_cost: extraCost,
+    expected_payout: expectedPayout,
+    payment_gateway_fee: gatewayFee,
+    payment_fee_estimated: true,
+    order_group_id: orderData.order_group_id,
     whatsapp_confirm_status: orderData.whatsapp_confirm_status || "pending_whatsapp",
     whatsapp_confirm_token: orderData.whatsapp_confirm_token || "",
     whatsapp_token_used: orderData.whatsapp_token_used || false,
@@ -930,6 +1048,7 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
   inMemoryERPOrders.unshift(newOrder);
 
   try {
+    await ensureExtendedERPSchema();
     await executeD1Query(
       `INSERT OR REPLACE INTO orders (
         id, shopify_order_id, guest_email, customer_name, customer_phone,
@@ -938,8 +1057,10 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
         courier_partner, delivery_status, ndr_status, rto_status, remittance_status,
         supplier_id, product_cost, rto_shipping_charge, ad_spend_attributed, net_profit, created_at, items,
         whatsapp_confirm_status, whatsapp_confirm_token, whatsapp_token_used,
-        razorpay_payment_id, razorpay_order_id
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        razorpay_payment_id, razorpay_order_id,
+        payout_owner, order_source, advance_amount, advance_method, advance_utr,
+        extra_cost, expected_payout, payment_gateway_fee, payment_fee_estimated, order_group_id
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         newOrder.id,
         newOrder.shopify_order_id,
@@ -972,6 +1093,16 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
         newOrder.whatsapp_token_used ? 1 : 0,
         newOrder.razorpay_payment_id || null,
         newOrder.razorpay_order_id || null,
+        newOrder.payout_owner || "Shiprocket",
+        newOrder.order_source || "Website",
+        newOrder.advance_amount || 0,
+        newOrder.advance_method || null,
+        newOrder.advance_utr || null,
+        newOrder.extra_cost || 0,
+        newOrder.expected_payout || 0,
+        newOrder.payment_gateway_fee || 0,
+        1,
+        newOrder.order_group_id || null,
       ]
     );
   } catch (err) {
@@ -993,12 +1124,15 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     }
   }
 
-  // Outbound push to Shopify Admin API (asynchronously, non-blocking)
+  // Only push to Shopify if explicitly enabled in Settings
   try {
-    const { pushOrderToShopify } = await import("@/lib/shopifyOutbound");
-    pushOrderToShopify(newOrder).catch((e) =>
-      console.warn("Asynchronous Shopify order push warning:", e)
-    );
+    const settings = await getSettings();
+    if (settings.shopify?.isActive && settings.shopify?.autoPushOrders) {
+      const { pushOrderToShopify } = await import("@/lib/shopifyOutbound");
+      pushOrderToShopify(newOrder).catch((e) =>
+        console.warn("Asynchronous Shopify order push warning:", e)
+      );
+    }
   } catch (pushErr) {
     console.warn("Shopify push loader warning:", pushErr);
   }
@@ -1162,6 +1296,38 @@ export async function updateERPOrder(
     if (updates.ndr_status !== undefined) {
       fieldsToUpdate.push("ndr_status = ?");
       values.push(updates.ndr_status);
+    }
+    if (updates.payout_owner !== undefined) {
+      fieldsToUpdate.push("payout_owner = ?");
+      values.push(updates.payout_owner);
+    }
+    if (updates.order_source !== undefined) {
+      fieldsToUpdate.push("order_source = ?");
+      values.push(updates.order_source);
+    }
+    if (updates.advance_amount !== undefined) {
+      fieldsToUpdate.push("advance_amount = ?");
+      values.push(updates.advance_amount);
+    }
+    if (updates.advance_method !== undefined) {
+      fieldsToUpdate.push("advance_method = ?");
+      values.push(updates.advance_method);
+    }
+    if (updates.advance_utr !== undefined) {
+      fieldsToUpdate.push("advance_utr = ?");
+      values.push(updates.advance_utr);
+    }
+    if (updates.extra_cost !== undefined) {
+      fieldsToUpdate.push("extra_cost = ?");
+      values.push(updates.extra_cost);
+    }
+    if (updates.expected_payout !== undefined) {
+      fieldsToUpdate.push("expected_payout = ?");
+      values.push(updates.expected_payout);
+    }
+    if (updates.order_group_id !== undefined) {
+      fieldsToUpdate.push("order_group_id = ?");
+      values.push(updates.order_group_id);
     }
     if (updates.rto_status !== undefined) {
       fieldsToUpdate.push("rto_status = ?");
@@ -1357,39 +1523,60 @@ export async function getDashboardKPIs(
   // Delivered-Only Realized Profit Formula:
   // Revenue = Delivered orders only (RTO earned ₹0)
   const totalSales = deliveredOrdList.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
-  // COGS = Delivered orders only (RTO product cost recovered via supplier credit)
+  // COGS = Delivered orders only (from order-level product_cost)
   const productCosts = deliveredOrdList.reduce((sum, o) => sum + (Number(o.product_cost) || 0), 0);
   // Shipping = ALL dispatched orders (forward freight paid for all)
   const shippingCosts = orders.filter(isOrderDispatched).reduce((sum, o) => sum + (Number(o.shipping_cost) || 0), 0);
   const rtoCharges = orders.reduce((sum, o) => sum + (Number(o.rto_shipping_charge) || 0), 0);
+  const paymentCharges = orders.reduce(
+    (sum, o) => sum + (Number(o.payment_gateway_fee) || 0) + (Number(o.cod_remittance_fee) || 0),
+    0
+  );
+  const extraCosts = orders.reduce((sum, o) => sum + (Number(o.extra_cost) || 0), 0);
+
   const adSpend = expenses.filter((e) => e.category === "Meta Ads").reduce((sum, e) => sum + Number(e.amount), 0);
-  const otherExpenses = expenses.filter((e) => e.category !== "Meta Ads").reduce((sum, e) => sum + Number(e.amount), 0);
+  // Exclude inventory purchases, wallet/ad transfers, and owner withdrawals from P&L overhead
+  const otherExpenses = expenses
+    .filter((e) => e.category !== "Meta Ads" && !isExpenseExcludedFromPL(e.category))
+    .reduce((sum, e) => sum + Number(e.amount), 0);
+  const cashOnlyExpenses = expenses
+    .filter((e) => isExpenseExcludedFromPL(e.category))
+    .reduce((sum, e) => sum + Number(e.amount), 0);
 
   const grossProfit = totalSales - productCosts;
-  const netProfit = grossProfit - shippingCosts - rtoCharges - adSpend - otherExpenses;
+  const netProfit = grossProfit - shippingCosts - rtoCharges - paymentCharges - extraCosts - adSpend - otherExpenses;
   const profitMargin = totalSales > 0 ? (netProfit / totalSales) * 100 : 0;
   const rtoPercentage = totalOrders > 0 ? (rtoOrders / totalOrders) * 100 : 0;
 
   // Cash Flow Calculations
   const prepaidSettled = deliveredOrdList
-    .filter((o) => (o.payment_method || "") !== "COD" && ((o.payment_status) === "Completed" || (o.payment_status) === "Settled"))
-    .reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+    .filter((o) => !isCODOrder(o.payment_method) && (o.payment_status === "Completed" || o.payment_status === "Settled"))
+    .reduce((s, o) => s + (Number(o.received_amount) || Number(o.total_amount) || 0), 0);
   const codRemitted = deliveredOrdList
-    .filter((o) => (o.payment_method || "") === "COD" && ((o.remittance_status) === "Remitted" || (o.remittance_status) === "Settled"))
-    .reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+    .filter((o) => isCODOrder(o.payment_method) && (o.remittance_status === "Remitted" || o.remittance_status === "Settled"))
+    .reduce((s, o) => s + (Number(o.received_amount) || Number(o.total_amount) || 0), 0);
   const cashInflow = prepaidSettled + codRemitted;
   const totalProductInvoice = orders.reduce((s, o) => s + (Number(o.product_cost) || 0), 0);
-  const cashOutflow = totalProductInvoice + shippingCosts + rtoCharges + adSpend + otherExpenses;
+  const cashOutflow = totalProductInvoice + shippingCosts + rtoCharges + paymentCharges + extraCosts + adSpend + otherExpenses + cashOnlyExpenses;
   const netCashFlow = cashInflow - cashOutflow;
 
-  // Pending COD calculation: orders where payment_method is COD or Cash on Delivery, and remittance_status is Pending or not settled
-  const pendingCODRemittance = orders
+  // Receivable COD = Delivered COD orders awaiting remittance
+  const pendingCODRemittance = deliveredOrdList
     .filter(
       (o) =>
-        (o.payment_method === "COD" || (o.payment_method || "").toLowerCase().includes("cash")) &&
+        isCODOrder(o.payment_method) &&
         (o.remittance_status === "Pending" || !o.remittance_status)
     )
-    .reduce((sum, o) => sum + Number(o.total_amount), 0);
+    .reduce((sum, o) => sum + (Number(o.expected_payout) || Number(o.total_amount) || 0), 0);
+
+  // Expected COD = Shipped / In-transit COD orders not yet delivered
+  const expectedCODRemittance = orders
+    .filter(
+      (o) =>
+        isCODOrder(o.payment_method) &&
+        (o.delivery_status === "In Transit" || o.delivery_status === "Out for Delivery")
+    )
+    .reduce((sum, o) => sum + (Number(o.expected_payout) || Number(o.total_amount) || 0), 0);
 
   // Supplier RTO Balance total
   const totalRTOBalance = suppliers.reduce((sum, s) => sum + Number(s.available_rto_balance), 0);
@@ -1463,18 +1650,22 @@ export async function getDashboardKPIs(
       });
     }
   } else {
-    // "monthly" or "custom"
+    // "monthly" or "custom" — bucket across the current month's 5-day intervals
+    const now = new Date();
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const shortMonth = now.toLocaleDateString("en-US", { month: "short" });
+    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     const intervals = [
-      { label: "Oct 01 - 05", filter: (d: string) => d >= "2026-10-01" && d <= "2026-10-05" },
-      { label: "Oct 06 - 10", filter: (d: string) => d >= "2026-10-06" && d <= "2026-10-10" },
-      { label: "Oct 11 - 15", filter: (d: string) => d >= "2026-10-11" && d <= "2026-10-15" },
-      { label: "Oct 16 - 20", filter: (d: string) => d >= "2026-10-16" && d <= "2026-10-20" },
-      { label: "Oct 21 - 25", filter: (d: string) => d >= "2026-10-21" && d <= "2026-10-25" },
-      { label: "Oct 26 - 31", filter: (d: string) => d >= "2026-10-26" && d <= "2026-10-31" },
+      { label: `${shortMonth} 01 - 05`, filter: (d: string) => d >= `${ym}-01` && d <= `${ym}-05` },
+      { label: `${shortMonth} 06 - 10`, filter: (d: string) => d >= `${ym}-06` && d <= `${ym}-10` },
+      { label: `${shortMonth} 11 - 15`, filter: (d: string) => d >= `${ym}-11` && d <= `${ym}-15` },
+      { label: `${shortMonth} 16 - 20`, filter: (d: string) => d >= `${ym}-16` && d <= `${ym}-20` },
+      { label: `${shortMonth} 21 - 25`, filter: (d: string) => d >= `${ym}-21` && d <= `${ym}-25` },
+      { label: `${shortMonth} 26 - ${lastDay}`, filter: (d: string) => d >= `${ym}-26` && d <= `${ym}-${String(lastDay).padStart(2, "0")}` },
     ];
     for (const intv of intervals) {
       const intvOrders = orders.filter((o) => {
-        const dStr = (o.created_at || "").split(" ")[0] || "";
+        const dStr = (o.created_at || "").split("T")[0].split(" ")[0] || "";
         return intv.filter(dStr);
       });
       const intvSales = intvOrders.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
@@ -1489,24 +1680,117 @@ export async function getDashboardKPIs(
     }
   }
 
-  // Ensure bars have realistic proportion if orders are newly created
-  const hasSomeSales = chartPoints.some((p) => p.sales > 0);
-  if (!hasSomeSales && totalSales > 0) {
-    chartPoints[0].sales = Math.round(totalSales * 0.18);
-    chartPoints[0].netProfit = Math.round(netProfit * 0.18);
-    chartPoints[0].orders = Math.max(1, Math.round(totalOrders * 0.18));
-    chartPoints[0].margin = Number(profitMargin.toFixed(1));
-
-    chartPoints[1].sales = Math.round(totalSales * 0.32);
-    chartPoints[1].netProfit = Math.round(netProfit * 0.32);
-    chartPoints[1].orders = Math.max(1, Math.round(totalOrders * 0.32));
-    chartPoints[1].margin = Number(profitMargin.toFixed(1));
-
-    chartPoints[2].sales = Math.round(totalSales * 0.50);
-    chartPoints[2].netProfit = Math.round(netProfit * 0.50);
-    chartPoints[2].orders = Math.max(1, Math.round(totalOrders * 0.50));
-    chartPoints[2].margin = Number(profitMargin.toFixed(1));
+  // Product-wise Profitability (for Dashboard "By Product" view)
+  const productAdSpendMap = new Map<string, number>();
+  for (const exp of expenses) {
+    if (exp.category === "Meta Ads" && exp.product_id) {
+      const k = exp.product_id.toLowerCase().trim();
+      productAdSpendMap.set(k, (productAdSpendMap.get(k) || 0) + (Number(exp.amount) || 0));
+    }
   }
+  try {
+    const metaSpendRows = await executeD1Query<{ campaign_name: string; spend: number }>(
+      "SELECT campaign_name, spend FROM meta_ad_spend"
+    );
+    if (Array.isArray(metaSpendRows)) {
+      for (const mr of metaSpendRows) {
+        const cn = (mr.campaign_name || "").toLowerCase();
+        // Match campaigns formatted like "SKU | Product Name"
+        const skuPart = cn.split("|")[0]?.trim();
+        if (skuPart) {
+          productAdSpendMap.set(skuPart, (productAdSpendMap.get(skuPart) || 0) + (Number(mr.spend) || 0));
+        }
+      }
+    }
+  } catch {
+    // Non-fatal if meta_ad_spend table not present
+  }
+
+  const prodStatsMap = new Map<
+    string,
+    {
+      name: string;
+      productId: string;
+      deliveredOrders: number;
+      revenue: number;
+      cogs: number;
+      shipping: number;
+      extraCosts: number;
+      paymentCharges: number;
+      adSpend: number;
+      netProfit: number;
+      rtoCount: number;
+    }
+  >();
+
+  for (const ord of orders) {
+    const isDel = ord.delivery_status === "Delivered";
+    const isRto =
+      ord.delivery_status === "RTO Delivered" ||
+      ord.delivery_status === "RTO Initiated" ||
+      ord.delivery_status === "RTO In Transit" ||
+      ord.status === "Returned";
+    const isDispatched = ord.status !== "Cancelled";
+    const items =
+      ord.items && ord.items.length > 0
+        ? ord.items
+        : [{ product_name: "Store Item", quantity: 1, unit_price: ord.total_amount }];
+    const orderTotal = items.reduce(
+      (s: number, it: any) => s + (Number(it.unit_price) || 0) * (Number(it.quantity) || 1),
+      0
+    );
+    const ordPayFee = (Number(ord.payment_gateway_fee) || 0) + (Number(ord.cod_remittance_fee) || 0);
+    const ordExtra = Number(ord.extra_cost) || 0;
+
+    for (const it of items) {
+      const pName = it.product_name || "Store Item";
+      const pKey = pName.toLowerCase().trim();
+      const pid = (it.product_id || "").toLowerCase().trim();
+      const qty = Number(it.quantity) || 1;
+      const rev = (Number(it.unit_price) || 0) * qty;
+      const share = orderTotal > 0 ? rev / orderTotal : 1 / items.length;
+      const cogsShare = Math.round((Number(ord.product_cost) || 0) * share);
+      const shipShare = Math.round((Number(ord.shipping_cost) || 0) * share);
+      const rtoShare = Math.round((Number(ord.rto_shipping_charge) || 0) * share);
+      const feeShare = Number((ordPayFee * share).toFixed(2));
+      const extraShare = Number((ordExtra * share).toFixed(2));
+
+      if (!prodStatsMap.has(pKey)) {
+        const matchedAdSpend =
+          (pid && productAdSpendMap.get(pid)) ||
+          Array.from(productAdSpendMap.entries()).find(([k]) => pKey.includes(k) || k.includes(pKey.slice(0, 8)))?.[1] ||
+          0;
+        prodStatsMap.set(pKey, {
+          name: pName,
+          productId: it.product_id || pKey,
+          deliveredOrders: 0,
+          revenue: 0,
+          cogs: 0,
+          shipping: 0,
+          extraCosts: 0,
+          paymentCharges: 0,
+          adSpend: matchedAdSpend,
+          netProfit: 0 - matchedAdSpend,
+          rtoCount: 0,
+        });
+      }
+      const st = prodStatsMap.get(pKey)!;
+      if (isDispatched) st.shipping += shipShare;
+      st.paymentCharges = Number((st.paymentCharges + feeShare).toFixed(2));
+      st.extraCosts = Number((st.extraCosts + extraShare).toFixed(2));
+      if (isDel) {
+        st.deliveredOrders += qty;
+        st.revenue += rev;
+        st.cogs += cogsShare;
+        st.netProfit += rev - cogsShare - shipShare - feeShare - extraShare;
+      } else if (isRto) {
+        st.rtoCount += 1;
+        st.netProfit -= shipShare + rtoShare + feeShare + extraShare;
+      }
+    }
+  }
+
+  const productBreakdown = Array.from(prodStatsMap.values()).sort((a, b) => b.revenue - a.revenue);
 
   return {
     totalOrders,
@@ -1519,6 +1803,8 @@ export async function getDashboardKPIs(
     productCosts,
     shippingCosts,
     rtoCharges,
+    paymentCharges,
+    extraCosts,
     adSpend,
     otherExpenses,
     grossProfit,
@@ -1526,6 +1812,7 @@ export async function getDashboardKPIs(
     profitMargin: Number(profitMargin.toFixed(1)),
     rtoPercentage: Number(rtoPercentage.toFixed(1)),
     pendingCODRemittance,
+    expectedCODRemittance,
     totalRTOBalance,
     cashInflow,
     cashOutflow,
@@ -1533,6 +1820,7 @@ export async function getDashboardKPIs(
     prepaidSettled,
     codRemitted,
     chartData: chartPoints,
+    productBreakdown,
   };
 }
 
@@ -1562,10 +1850,25 @@ export interface ERPIntegrationsSettings {
     password?: string;
     token: string;
     pickup_location?: string;
+    pickupLocations?: string[];
     autoSync: boolean;
     preferredCourier: string;
     isActive: boolean;
     lastSyncedAt?: string;
+  };
+  razorpay?: {
+    isActive: boolean;
+    webhookSecret?: string;
+    lastSyncedAt?: string;
+  };
+  charges?: {
+    razorpayFeePercent: number;
+    razorpayGstPercent: number;
+    shiprocketCodRemittancePercent: number;
+    shiprocketCodMinFee: number;
+    shiprocketCodPercent: number;
+    shiprocketRtoEstimate: number;
+    shiprocketLowWalletThreshold: number;
   };
   meta: {
     accountId: string;
@@ -1574,6 +1877,81 @@ export interface ERPIntegrationsSettings {
     isActive: boolean;
     lastSyncedAt?: string;
   };
+}
+
+let extendedSchemaEnsured = false;
+export async function ensureExtendedERPSchema(): Promise<void> {
+  if (extendedSchemaEnsured) return;
+  extendedSchemaEnsured = true;
+  const alterOrders = [
+    "ALTER TABLE orders ADD COLUMN payout_owner TEXT DEFAULT 'Shiprocket'",
+    "ALTER TABLE orders ADD COLUMN order_source TEXT DEFAULT 'Website'",
+    "ALTER TABLE orders ADD COLUMN advance_amount REAL DEFAULT 0",
+    "ALTER TABLE orders ADD COLUMN advance_method TEXT",
+    "ALTER TABLE orders ADD COLUMN advance_utr TEXT",
+    "ALTER TABLE orders ADD COLUMN extra_cost REAL DEFAULT 0",
+    "ALTER TABLE orders ADD COLUMN expected_payout REAL DEFAULT 0",
+    "ALTER TABLE orders ADD COLUMN received_amount REAL DEFAULT 0",
+    "ALTER TABLE orders ADD COLUMN received_date TEXT",
+    "ALTER TABLE orders ADD COLUMN received_utr TEXT",
+    "ALTER TABLE orders ADD COLUMN remittance_batch_id TEXT",
+    "ALTER TABLE orders ADD COLUMN payment_gateway_fee REAL DEFAULT 0",
+    "ALTER TABLE orders ADD COLUMN payment_fee_estimated INTEGER DEFAULT 1",
+    "ALTER TABLE orders ADD COLUMN cod_remittance_fee REAL DEFAULT 0",
+    "ALTER TABLE orders ADD COLUMN order_group_id TEXT",
+    "ALTER TABLE orders ADD COLUMN is_test INTEGER DEFAULT 0",
+    "ALTER TABLE expenses ADD COLUMN product_id TEXT",
+  ];
+  for (const sql of alterOrders) {
+    try {
+      await executeD1Query(sql);
+    } catch {
+      // Column already exists
+    }
+  }
+  const createTables = [
+    `CREATE TABLE IF NOT EXISTS razorpay_settlements (
+      id TEXT PRIMARY KEY,
+      settlement_id TEXT UNIQUE,
+      amount REAL NOT NULL DEFAULT 0,
+      fees REAL NOT NULL DEFAULT 0,
+      tax REAL NOT NULL DEFAULT 0,
+      utr TEXT,
+      status TEXT,
+      settled_at TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )`,
+    `CREATE TABLE IF NOT EXISTS shiprocket_passbook (
+      id TEXT PRIMARY KEY,
+      awb TEXT,
+      order_id TEXT,
+      tx_type TEXT,
+      amount REAL NOT NULL DEFAULT 0,
+      description TEXT,
+      tx_date TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )`,
+    `CREATE TABLE IF NOT EXISTS month_close_records (
+      id TEXT PRIMARY KEY,
+      period TEXT NOT NULL,
+      opening_balance REAL NOT NULL DEFAULT 0,
+      money_received REAL NOT NULL DEFAULT 0,
+      money_paid REAL NOT NULL DEFAULT 0,
+      expected_closing REAL NOT NULL DEFAULT 0,
+      actual_closing REAL NOT NULL DEFAULT 0,
+      difference REAL NOT NULL DEFAULT 0,
+      notes TEXT,
+      closed_at TEXT,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )`,
+  ];
+  for (const sql of createTables) {
+    try {
+      await executeD1Query(sql);
+    } catch {
+      // Ignore
+    }
+  }
 }
 
 let inMemorySettings: ERPIntegrationsSettings = {
@@ -1586,23 +1964,38 @@ let inMemorySettings: ERPIntegrationsSettings = {
     standardShippingFee: 49,
   },
   shopify: {
-    domain: "vittaldigital.myshopify.com",
-    token: "shpat_live_98a76d54f32e10cba",
-    webhookSecret: "whsec_9871122334455",
-    autoPushOrders: true,
+    domain: "",
+    token: "",
+    webhookSecret: "",
+    autoPushOrders: false,
     apiVersion: "2024-01",
-    isActive: true,
+    isActive: false,
     lastSyncedAt: new Date().toISOString(),
   },
   shiprocket: {
     email: "support@vittaldigital.com",
     password: "",
     token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    pickup_location: "Primary",
+    pickup_location: "work",
+    pickupLocations: ["work"],
     autoSync: true,
     preferredCourier: "Delhivery Priority",
     isActive: true,
     lastSyncedAt: new Date().toISOString(),
+  },
+  razorpay: {
+    isActive: true,
+    webhookSecret: "",
+    lastSyncedAt: new Date().toISOString(),
+  },
+  charges: {
+    razorpayFeePercent: 2,
+    razorpayGstPercent: 18,
+    shiprocketCodRemittancePercent: 0.99,
+    shiprocketCodMinFee: 47,
+    shiprocketCodPercent: 1.9,
+    shiprocketRtoEstimate: 52,
+    shiprocketLowWalletThreshold: 300,
   },
   meta: {
     accountId: "act_109283746552",
@@ -1630,6 +2023,10 @@ export async function getSettings(): Promise<ERPIntegrationsSettings> {
             inMemorySettings.meta = { ...inMemorySettings.meta, ...parsed, isActive: Boolean(row.is_active) };
           } else if (row.provider === "storeProfile") {
             inMemorySettings.storeProfile = { ...inMemorySettings.storeProfile, ...parsed };
+          } else if (row.provider === "razorpay") {
+            inMemorySettings.razorpay = { ...inMemorySettings.razorpay, ...parsed, isActive: Boolean(row.is_active) };
+          } else if (row.provider === "charges") {
+            inMemorySettings.charges = { ...inMemorySettings.charges, ...parsed };
           }
         } catch (e) {
           // ignore parsing error
@@ -1655,10 +2052,23 @@ export async function saveSettings(updates: Partial<ERPIntegrationsSettings>): P
   if (updates.meta) {
     inMemorySettings.meta = { ...inMemorySettings.meta, ...updates.meta };
   }
+  if (updates.razorpay) {
+    inMemorySettings.razorpay = { ...inMemorySettings.razorpay, ...updates.razorpay };
+  }
+  if (updates.charges) {
+    inMemorySettings.charges = { ...inMemorySettings.charges, ...updates.charges };
+  }
 
   // Persist to D1
   try {
-    const providers: (keyof ERPIntegrationsSettings)[] = ["storeProfile", "shopify", "shiprocket", "meta"];
+    const providers: (keyof ERPIntegrationsSettings)[] = [
+      "storeProfile",
+      "shopify",
+      "shiprocket",
+      "razorpay",
+      "charges",
+      "meta",
+    ];
     for (const p of providers) {
       if (updates[p]) {
         const configData = JSON.stringify(inMemorySettings[p]);

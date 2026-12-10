@@ -577,7 +577,7 @@ export async function POST(req: NextRequest) {
       }
 
       try {
-        const url = `https://graph.facebook.com/v21.0/act_${accountId}/insights?level=campaign&fields=campaign_name,spend,impressions,clicks,cpc,ctr,actions,action_values,date_start,date_stop&date_preset=maximum&access_token=${encodeURIComponent(token)}`;
+        const url = `https://graph.facebook.com/v21.0/act_${accountId}/insights?level=campaign&time_increment=1&fields=campaign_name,spend,impressions,clicks,cpc,ctr,actions,action_values,date_start,date_stop&date_preset=maximum&access_token=${encodeURIComponent(token)}`;
         const res = await fetch(url);
         const data = await res.json();
 

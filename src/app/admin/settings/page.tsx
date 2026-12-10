@@ -21,6 +21,8 @@ import {
   Activity,
   Layers,
   Mail,
+  CreditCard,
+  Percent,
 } from "lucide-react";
 import { ERPIntegrationsSettings } from "@/lib/erpStore";
 
@@ -53,10 +55,21 @@ export default function AdminSettingsPage() {
   const [shiprocketEmail, setShiprocketEmail] = useState("support@vittaldigital.com");
   const [shiprocketPassword, setShiprocketPassword] = useState("");
   const [shiprocketToken, setShiprocketToken] = useState("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...");
-  const [shiprocketPickupLocation, setShiprocketPickupLocation] = useState("Primary");
+  const [shiprocketPickupLocation, setShiprocketPickupLocation] = useState("work");
+  const [shiprocketPickupLocations, setShiprocketPickupLocations] = useState("work");
   const [shiprocketAutoSync, setShiprocketAutoSync] = useState(true);
   const [preferredCourier, setPreferredCourier] = useState("Delhivery Priority");
   const [shiprocketActive, setShiprocketActive] = useState(true);
+
+  // Razorpay & Charges
+  const [razorpayActive, setRazorpayActive] = useState(true);
+  const [razorpayFeePercent, setRazorpayFeePercent] = useState("2");
+  const [razorpayGstPercent, setRazorpayGstPercent] = useState("18");
+  const [shiprocketCodRemittancePercent, setShiprocketCodRemittancePercent] = useState("0.99");
+  const [shiprocketCodMinFee, setShiprocketCodMinFee] = useState("47");
+  const [shiprocketCodPercent, setShiprocketCodPercent] = useState("1.9");
+  const [shiprocketRtoEstimate, setShiprocketRtoEstimate] = useState("52");
+  const [shiprocketLowWalletThreshold, setShiprocketLowWalletThreshold] = useState("300");
 
   // Meta
   const [metaAccountId, setMetaAccountId] = useState("act_109283746552");
@@ -90,10 +103,24 @@ export default function AdminSettingsPage() {
           setShiprocketEmail(s.shiprocket.email || "");
           setShiprocketPassword((s.shiprocket as any).password || "");
           setShiprocketToken(s.shiprocket.token || "");
-          setShiprocketPickupLocation((s.shiprocket as any).pickup_location || "Primary");
+          setShiprocketPickupLocation((s.shiprocket as any).pickup_location || "work");
+          const locs = (s.shiprocket as any).pickupLocations;
+          setShiprocketPickupLocations(Array.isArray(locs) && locs.length > 0 ? locs.join(", ") : (s.shiprocket as any).pickup_location || "work");
           setShiprocketAutoSync(s.shiprocket.autoSync !== false);
           setPreferredCourier(s.shiprocket.preferredCourier || "Delhivery Priority");
           setShiprocketActive(s.shiprocket.isActive !== false);
+        }
+        if (s.razorpay) {
+          setRazorpayActive(s.razorpay.isActive !== false);
+        }
+        if (s.charges) {
+          setRazorpayFeePercent(String(s.charges.razorpayFeePercent ?? 2));
+          setRazorpayGstPercent(String(s.charges.razorpayGstPercent ?? 18));
+          setShiprocketCodRemittancePercent(String(s.charges.shiprocketCodRemittancePercent ?? 0.99));
+          setShiprocketCodMinFee(String(s.charges.shiprocketCodMinFee ?? 47));
+          setShiprocketCodPercent(String(s.charges.shiprocketCodPercent ?? 1.9));
+          setShiprocketRtoEstimate(String(s.charges.shiprocketRtoEstimate ?? 52));
+          setShiprocketLowWalletThreshold(String(s.charges.shiprocketLowWalletThreshold ?? 300));
         }
         if (s.meta) {
           setMetaAccountId(s.meta.accountId || "");
@@ -139,10 +166,26 @@ export default function AdminSettingsPage() {
         email: shiprocketEmail.trim(),
         password: shiprocketPassword.trim(),
         token: shiprocketToken.trim(),
-        pickup_location: shiprocketPickupLocation.trim() || "Primary",
+        pickup_location: shiprocketPickupLocation.trim() || "work",
+        pickupLocations: shiprocketPickupLocations
+          .split(",")
+          .map((x) => x.trim())
+          .filter(Boolean),
         autoSync: shiprocketAutoSync,
         preferredCourier,
         isActive: shiprocketActive,
+      },
+      razorpay: {
+        isActive: razorpayActive,
+      },
+      charges: {
+        razorpayFeePercent: Number(razorpayFeePercent) || 2,
+        razorpayGstPercent: Number(razorpayGstPercent) || 18,
+        shiprocketCodRemittancePercent: Number(shiprocketCodRemittancePercent) || 0.99,
+        shiprocketCodMinFee: Number(shiprocketCodMinFee) || 47,
+        shiprocketCodPercent: Number(shiprocketCodPercent) || 1.9,
+        shiprocketRtoEstimate: Number(shiprocketRtoEstimate) || 52,
+        shiprocketLowWalletThreshold: Number(shiprocketLowWalletThreshold) || 300,
       },
       meta: {
         accountId: metaAccountId.trim(),
@@ -170,7 +213,7 @@ export default function AdminSettingsPage() {
     }
   };
 
-  const handleTestConnection = async (provider: "shopify" | "shiprocket" | "meta" | "email") => {
+  const handleTestConnection = async (provider: "shopify" | "shiprocket" | "meta" | "email" | "razorpay") => {
     setTestingProvider(provider);
     setTestResult(null);
 
@@ -574,13 +617,26 @@ export default function AdminSettingsPage() {
 
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1">
-                      Pickup Location Name
+                      Default Pickup Location
                     </label>
                     <input
                       type="text"
                       value={shiprocketPickupLocation}
                       onChange={(e) => setShiprocketPickupLocation(e.target.value)}
-                      placeholder="Primary"
+                      placeholder="work"
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      All Warehouse Pickup Locations <span className="text-[10px] text-slate-400 font-normal">(comma-separated)</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={shiprocketPickupLocations}
+                      onChange={(e) => setShiprocketPickupLocations(e.target.value)}
+                      placeholder="work, warehouse-2"
                       className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
                     />
                   </div>
@@ -625,6 +681,128 @@ export default function AdminSettingsPage() {
                     value={siteConfig.getAbsoluteUrl("/api/admin/sync/shiprocket")}
                     className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl font-mono text-xs text-slate-600 cursor-not-allowed"
                   />
+                </div>
+              </div>
+
+              {/* 3B. Razorpay & Payment/Courier Charges Box */}
+              <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm space-y-4">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-sky-100 text-[#061B2B] flex items-center justify-center">
+                      <CreditCard className="w-4 h-4 stroke-[2.2]" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-900 text-base">Razorpay &amp; Payment / Courier Charges</h3>
+                      <p className="text-xs text-slate-500">
+                        Live Razorpay connection + editable fee estimates (auto-replaced when real Razorpay / Shiprocket figures sync)
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleTestConnection("razorpay")}
+                      disabled={testingProvider === "razorpay"}
+                      className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50"
+                    >
+                      {testingProvider === "razorpay" ? "Testing..." : "Test Razorpay API"}
+                    </button>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Live Keys Set
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">Razorpay Fee %</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={razorpayFeePercent}
+                      onChange={(e) => setRazorpayFeePercent(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">GST on Fee %</label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={razorpayGstPercent}
+                      onChange={(e) => setRazorpayGstPercent(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">Effective RZP %</label>
+                    <input
+                      type="text"
+                      readOnly
+                      value={`${((Number(razorpayFeePercent) || 0) * (1 + (Number(razorpayGstPercent) || 0) / 100)).toFixed(2)}%`}
+                      className="w-full px-2.5 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-xs font-bold text-[#061B2B]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">COD Remit Fee %</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={shiprocketCodRemittancePercent}
+                      onChange={(e) => setShiprocketCodRemittancePercent(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">COD Min Fee (₹)</label>
+                    <input
+                      type="number"
+                      value={shiprocketCodMinFee}
+                      onChange={(e) => setShiprocketCodMinFee(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">COD Charge %</label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={shiprocketCodPercent}
+                      onChange={(e) => setShiprocketCodPercent(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">Wallet Alert (₹)</label>
+                    <input
+                      type="number"
+                      value={shiprocketLowWalletThreshold}
+                      onChange={(e) => setShiprocketLowWalletThreshold(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">RTO Charge Estimate (₹)</label>
+                    <input
+                      type="number"
+                      value={shiprocketRtoEstimate}
+                      onChange={(e) => setShiprocketRtoEstimate(e.target.value)}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Razorpay Webhook Endpoint</label>
+                    <input
+                      type="text"
+                      readOnly
+                      value={siteConfig.getAbsoluteUrl("/api/razorpay/verify-payment")}
+                      className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl font-mono text-xs text-slate-600 cursor-not-allowed"
+                    />
+                  </div>
                 </div>
               </div>
 

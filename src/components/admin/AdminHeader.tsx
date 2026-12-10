@@ -53,6 +53,39 @@ export default function AdminHeader({
 
   const [alerts, setAlerts] = useState<AdminAlert[]>([]);
 
+  useEffect(() => {
+    fetch("/api/admin/notifications")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && Array.isArray(d.alerts)) {
+          setAlerts(
+            d.alerts.map((a: any) => ({
+              id: a.id,
+              title: a.title,
+              description: a.description,
+              time: a.time || "Live",
+              href: a.href || "/admin",
+              icon:
+                a.type === "wallet"
+                  ? AlertTriangle
+                  : a.type === "ndr"
+                  ? Truck
+                  : a.type === "whatsapp"
+                  ? ShoppingBag
+                  : CheckCircle2,
+              iconColor:
+                a.type === "wallet"
+                  ? "bg-rose-50 text-rose-600"
+                  : a.type === "ndr"
+                  ? "bg-amber-50 text-amber-600"
+                  : "bg-sky-50 text-[#061B2B]",
+            }))
+          );
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const notifRef = useRef<HTMLDivElement>(null);
   const userRef = useRef<HTMLDivElement>(null);
   const rangeRef = useRef<HTMLDivElement>(null);

@@ -38,17 +38,46 @@ export async function GET(req: NextRequest) {
       console.warn("D1 users query warning:", err);
     }
 
-    // Map customers by normalized email or phone
-    const customerMap = new Map<string, CustomerProfile>();
+    const normalizePhone10 = (raw?: string): string => {
+      const digits = (raw || "").replace(/\D/g, "");
+      return digits.length >= 10 ? digits.slice(-10) : "";
+    };
+
+    const formatPhoneDisplay = (raw?: string): string => {
+      const p10 = normalizePhone10(raw);
+      return p10 ? `+91 ${p10}` : (raw || "").trim();
+    };
+
+    const isTestRecord = (name?: string, email?: string, phone?: string, isTest?: boolean): boolean => {
+      if (isTest) return true;
+      const n = (name || "").toLowerCase();
+      const e = (email || "").toLowerCase();
+      const p10 = normalizePhone10(phone);
+      if (e.endsWith("@example.com") || e.includes(".test@")) return true;
+      if (p10 === "9999999999" || p10 === "9876543210") return true;
+      if (/\btest\b/.test(n) && !n.includes("latest")) return true;
+      return false;
+    };
+
+    // Map customers by normalized 10-digit phone first, falling back to email
+    const customerMap = new Map<string, CustomerProfile & { _purchaseKeys: Set<string> }>();
 
     for (const ord of orders) {
-      const key = (ord.guest_email || ord.customer_phone || ord.customer_name).toLowerCase().trim();
+      if (isTestRecord(ord.customer_name, ord.guest_email, ord.customer_phone, ord.is_test)) {
+        continue;
+      }
+
+      const p10 = normalizePhone10(ord.customer_phone);
+      const cleanEmail = (ord.guest_email || "").toLowerCase().trim();
+      const isSynthetic = cleanEmail.includes("@customer.");
+      const key = p10 ? `ph_${p10}` : cleanEmail || (ord.customer_name || "").toLowerCase().trim();
       if (!key) continue;
 
       let profile = customerMap.get(key);
       const isRTO =
         ord.delivery_status === "RTO Delivered" ||
         ord.delivery_status === "RTO Initiated" ||
+        ord.delivery_status === "RTO In Transit" ||
         ord.status === "Returned";
 
       // Attempt to extract city from address
@@ -66,8 +95,8 @@ export async function GET(req: NextRequest) {
         profile = {
           id: `cust_${key.replace(/[^a-z0-9]/g, "")}`,
           name: ord.customer_name,
-          email: ord.guest_email || "",
-          phone: ord.customer_phone || "",
+          email: isSynthetic ? "" : ord.guest_email || "",
+          phone: formatPhoneDisplay(ord.customer_phone),
           city: city,
           shipping_address: ord.shipping_address || "",
           ordersCount: 0,
@@ -76,11 +105,24 @@ export async function GET(req: NextRequest) {
           rtoRate: 0,
           lastOrderDate: ord.created_at,
           recentOrders: [],
+          _purchaseKeys: new Set<string>(),
         };
         customerMap.set(key, profile);
+      } else {
+        if ((!profile.email || profile.email.includes("@customer.")) && cleanEmail && !isSynthetic) {
+          profile.email = ord.guest_email || "";
+        }
+        if ((!profile.name || /^User\d{4}$|^Customer/i.test(profile.name)) && ord.customer_name) {
+          profile.name = ord.customer_name;
+        }
       }
 
-      profile.ordersCount += 1;
+      // Linked split orders share order_group_id and count as one purchase
+      const purchaseKey = ord.order_group_id ? `grp_${ord.order_group_id}` : ord.id;
+      if (!profile._purchaseKeys.has(purchaseKey)) {
+        profile._purchaseKeys.add(purchaseKey);
+        profile.ordersCount += 1;
+      }
       profile.totalSpend += Number(ord.total_amount) || 0;
       if (isRTO) {
         profile.rtoCount += 1;
@@ -101,15 +143,18 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // Include registered users who haven't ordered yet
+    // Include registered users who haven't ordered yet (deduplicated by normalized phone)
     for (const u of registeredUsers) {
-      const key = (u.email || u.phone || u.name || "").toLowerCase().trim();
+      if (isTestRecord(u.name, u.email, u.phone)) continue;
+      const p10 = normalizePhone10(u.phone);
+      const cleanEmail = (u.email || "").toLowerCase().trim();
+      const key = p10 ? `ph_${p10}` : cleanEmail || (u.name || "").toLowerCase().trim();
       if (key && !customerMap.has(key)) {
         customerMap.set(key, {
           id: u.id || `cust_${key.replace(/[^a-z0-9]/g, "")}`,
-          name: u.name || "Customer",
-          email: u.email || "",
-          phone: u.phone || "",
+          name: u.name || (p10 ? `User${p10.slice(-4)}` : "User"),
+          email: cleanEmail.includes("@customer.") ? "" : u.email || "",
+          phone: formatPhoneDisplay(u.phone),
           city: "Registered User",
           shipping_address: "",
           ordersCount: 0,
@@ -118,11 +163,12 @@ export async function GET(req: NextRequest) {
           rtoRate: 0,
           lastOrderDate: u.created_at || "New",
           recentOrders: [],
+          _purchaseKeys: new Set<string>(),
         });
       }
     }
 
-    const customers = Array.from(customerMap.values()).map((c) => ({
+    const customers = Array.from(customerMap.values()).map(({ _purchaseKeys, ...c }) => ({
       ...c,
       rtoRate: c.ordersCount > 0 ? Math.round((c.rtoCount / c.ordersCount) * 100) : 0,
     }));

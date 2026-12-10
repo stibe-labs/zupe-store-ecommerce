@@ -28,6 +28,8 @@ interface ChatSidebarProps {
   onClearAllChats?: () => void;
   filter: string;
   onFilterChange: (f: string) => void;
+  showOtpChats?: boolean;
+  onToggleOtpChats?: () => void;
   search: string;
   onSearchChange: (q: string) => void;
   onTogglePin: (id: string) => void;
@@ -51,6 +53,8 @@ export default function ChatSidebar({
   onClearAllChats,
   filter,
   onFilterChange,
+  showOtpChats = false,
+  onToggleOtpChats,
   search,
   onSearchChange,
   onTogglePin,
@@ -203,6 +207,20 @@ export default function ChatSidebar({
               </button>
             );
           })}
+          {onToggleOtpChats && (
+            <button
+              type="button"
+              onClick={onToggleOtpChats}
+              title={showOtpChats ? "Hide OTP-only verification chats" : "Show OTP-only verification chats"}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                showOtpChats
+                  ? "bg-amber-500 text-white shadow-xs"
+                  : "bg-[#f0f2f5] dark:bg-[#202c33] text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10"
+              }`}
+            >
+              {showOtpChats ? "OTP: Shown" : "OTP: Hidden"}
+            </button>
+          )}
         </div>
       </div>
 

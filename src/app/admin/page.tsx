@@ -106,9 +106,10 @@ export default function AdminDashboardPage() {
     new Date().toISOString().split("T")[0]
   );
   const [loading, setLoading] = useState(true);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
-  const [chartViewMode, setChartViewMode] = useState<"dual" | "margin">("dual");
+  const [chartViewMode, setChartViewMode] = useState<"dual" | "margin" | "product">("dual");
   const [hoveredPoint, setHoveredPoint] = useState<ChartPoint | null>(null);
 
   const [kpis, setKpis] = useState<{
@@ -130,30 +131,45 @@ export default function AdminDashboardPage() {
     rtoPercentage: number;
     pendingCODRemittance: number;
     totalRTOBalance: number;
+    cashInflow?: number;
     chartData?: ChartPoint[];
+    productBreakdown?: {
+      name: string;
+      productId: string;
+      deliveredOrders: number;
+      revenue: number;
+      cogs: number;
+      shipping: number;
+      extraCosts: number;
+      paymentCharges: number;
+      adSpend: number;
+      netProfit: number;
+      rtoCount: number;
+    }[];
   }>({
-    totalOrders: 29,
-    confirmedOrders: 25,
-    shippedOrders: 4,
-    deliveredOrders: 6,
-    ndrOrders: 1,
-    rtoOrders: 3,
-    totalSales: 33512,
-    productCosts: 13974,
-    shippingCosts: 2260,
-    rtoCharges: 125,
-    adSpend: 4500,
-    otherExpenses: 9169,
-    grossProfit: 19538,
-    netProfit: 3484,
-    profitMargin: 10.4,
-    rtoPercentage: 10.3,
-    pendingCODRemittance: 7794,
-    totalRTOBalance: 8320,
+    totalOrders: 0,
+    confirmedOrders: 0,
+    shippedOrders: 0,
+    deliveredOrders: 0,
+    ndrOrders: 0,
+    rtoOrders: 0,
+    totalSales: 0,
+    productCosts: 0,
+    shippingCosts: 0,
+    rtoCharges: 0,
+    adSpend: 0,
+    otherExpenses: 0,
+    grossProfit: 0,
+    netProfit: 0,
+    profitMargin: 0,
+    rtoPercentage: 0,
+    pendingCODRemittance: 0,
+    totalRTOBalance: 0,
     chartData: [],
   });
 
   const [recentOrders, setRecentOrders] = useState<ERPOrder[]>([]);
+  const [walletStatus, setWalletStatus] = useState<{ balance: number | null; lowBalance: boolean; threshold: number } | null>(null);
 
   const loadDashboardData = async () => {
     setIsRefreshing(true);
@@ -162,12 +178,14 @@ export default function AdminDashboardPage() {
       if (timeframe === "custom") {
         statsUrl += `&startDate=${customStartDate}&endDate=${customEndDate}`;
       }
-      const [statsRes, ordersRes] = await Promise.all([
+      const [statsRes, ordersRes, notifRes] = await Promise.all([
         fetch(statsUrl, { cache: "no-store" }),
         fetch("/api/admin/orders", { cache: "no-store" }),
+        fetch("/api/admin/notifications", { cache: "no-store" }),
       ]);
       const statsData = await statsRes.json();
       const ordersData = await ordersRes.json();
+      const notifData = await notifRes.json().catch(() => null);
 
       if (statsData.success && statsData.kpis) {
         setKpis(statsData.kpis);
@@ -175,10 +193,14 @@ export default function AdminDashboardPage() {
       if (ordersData.success && Array.isArray(ordersData.orders)) {
         setRecentOrders(ordersData.orders.slice(0, 6));
       }
+      if (notifData?.wallet) {
+        setWalletStatus(notifData.wallet);
+      }
     } catch (err) {
       console.warn("Error loading dashboard data:", err);
     } finally {
       setLoading(false);
+      setHasLoadedOnce(true);
       setIsRefreshing(false);
     }
   };
@@ -263,7 +285,7 @@ export default function AdminDashboardPage() {
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                Real-time Shopify orders, Shiprocket logistics tracking, COD remittance & double-entry supplier credit ledger.
+                Real-time store orders, Shiprocket logistics tracking, COD &amp; Razorpay reconciliation, and net profit ledger.
               </p>
               {syncStatus && (
                 <div className="mt-2 text-xs font-semibold text-[#061B2B] flex items-center gap-1.5 animate-pulse">
@@ -288,6 +310,14 @@ export default function AdminDashboardPage() {
               >
                 <Truck className="w-3.5 h-3.5 text-orange-500" />
                 <span>Sync Shiprocket</span>
+                {walletStatus?.lowBalance && walletStatus.balance !== null && (
+                  <span
+                    title={`Shiprocket wallet balance ₹${walletStatus.balance.toFixed(0)} is below ₹${walletStatus.threshold}`}
+                    className="ml-0.5 px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold border border-rose-200"
+                  >
+                    Low ₹{Math.round(walletStatus.balance)}
+                  </span>
+                )}
               </button>
 
               <Link
@@ -297,7 +327,11 @@ export default function AdminDashboardPage() {
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>
                   RTO Balance (
-                  <AnimatedCounter isCurrency value={kpis.totalRTOBalance} prefix="₹" />
+                  {!hasLoadedOnce && loading ? (
+                    "..."
+                  ) : (
+                    <AnimatedCounter isCurrency value={kpis.totalRTOBalance} prefix="₹" />
+                  )}
                   )
                 </span>
               </Link>
@@ -613,12 +647,78 @@ export default function AdminDashboardPage() {
                     >
                       Margin %
                     </button>
+                    <button
+                      onClick={() => setChartViewMode("product")}
+                      className={`px-2.5 py-0.5 rounded-md transition-all ${
+                        chartViewMode === "product"
+                          ? "bg-white text-slate-900 shadow-sm"
+                          : "text-slate-500 hover:text-slate-900"
+                      }`}
+                    >
+                      By Product
+                    </button>
                   </div>
                 </div>
               </div>
 
-              {/* The Compact Visual Bar Chart Container */}
-              <div className="relative pt-3 pb-1">
+              {/* The Compact Visual Bar Chart Container OR By Product Table */}
+              {chartViewMode === "product" ? (
+                <div className="overflow-x-auto max-h-56 border border-slate-100 rounded-xl">
+                  <table className="w-full text-left text-[11px] text-slate-700">
+                    <thead className="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase sticky top-0">
+                      <tr>
+                        <th className="py-2 px-2.5">Product</th>
+                        <th className="py-2 px-2 text-right">Deliv.</th>
+                        <th className="py-2 px-2 text-right">Revenue</th>
+                        <th className="py-2 px-2 text-right">Cost+Ship</th>
+                        <th className="py-2 px-2 text-right">Fees</th>
+                        <th className="py-2 px-2 text-right">Ads</th>
+                        <th className="py-2 px-2 text-right">RTO</th>
+                        <th className="py-2 px-2.5 text-right">Real Profit</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {!kpis.productBreakdown || kpis.productBreakdown.length === 0 ? (
+                        <tr>
+                          <td colSpan={8} className="py-6 text-center text-slate-400">
+                            No product sales data for this period.
+                          </td>
+                        </tr>
+                      ) : (
+                        kpis.productBreakdown.map((p) => (
+                          <tr key={p.productId} className="hover:bg-slate-50/70">
+                            <td className="py-1.5 px-2.5 font-semibold text-slate-900 max-w-[160px] truncate">
+                              {p.name}
+                            </td>
+                            <td className="py-1.5 px-2 text-right">{p.deliveredOrders}</td>
+                            <td className="py-1.5 px-2 text-right font-semibold">
+                              ₹{p.revenue.toLocaleString("en-IN")}
+                            </td>
+                            <td className="py-1.5 px-2 text-right text-slate-500">
+                              ₹{(p.cogs + p.shipping + p.extraCosts).toLocaleString("en-IN")}
+                            </td>
+                            <td className="py-1.5 px-2 text-right text-slate-500">
+                              ₹{p.paymentCharges.toLocaleString("en-IN")}
+                            </td>
+                            <td className="py-1.5 px-2 text-right text-purple-600">
+                              ₹{p.adSpend.toLocaleString("en-IN")}
+                            </td>
+                            <td className="py-1.5 px-2 text-right text-rose-600">{p.rtoCount}</td>
+                            <td
+                              className={`py-1.5 px-2.5 text-right font-bold ${
+                                p.netProfit >= 0 ? "text-emerald-600" : "text-rose-600"
+                              }`}
+                            >
+                              ₹{Math.round(p.netProfit).toLocaleString("en-IN")}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="relative pt-3 pb-1">
                 {/* Background Horizontal Grid Lines */}
                 <div className="absolute inset-x-0 top-3 bottom-7 flex flex-col justify-between pointer-events-none opacity-40">
                   <div className="border-b border-dashed border-slate-200 w-full flex justify-end">
@@ -738,6 +838,7 @@ export default function AdminDashboardPage() {
                   })}
                 </div>
               </div>
+              )}
 
               {/* Compact Quick Executive Insights Footer */}
               <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-[11px]">

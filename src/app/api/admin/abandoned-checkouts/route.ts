@@ -15,6 +15,40 @@ export async function GET(req: NextRequest) {
       console.warn("Overdue cart auto-processor warning:", e);
     }
 
+    // Auto-mark abandoned checkouts as recovered when the same phone placed an order
+    try {
+      const orderPhones = (await executeD1Query<{ customer_phone?: string; id: string; created_at?: string }>(
+        "SELECT id, customer_phone, created_at FROM orders WHERE status != 'Cancelled'"
+      )) || [];
+      const orderPhoneMap = new Map<string, { id: string; createdMs: number }>();
+      for (const op of orderPhones) {
+        const p10 = (op.customer_phone || "").replace(/\D/g, "").slice(-10);
+        if (!p10) continue;
+        const ms = op.created_at ? new Date(op.created_at.replace(" ", "T")).getTime() : 0;
+        const prev = orderPhoneMap.get(p10);
+        if (!prev || ms > prev.createdMs) {
+          orderPhoneMap.set(p10, { id: op.id, createdMs: ms });
+        }
+      }
+      const openCarts = (await executeD1Query<{ id: string; customer_phone?: string; created_at?: string }>(
+        "SELECT id, customer_phone, created_at FROM abandoned_checkouts WHERE status = 'abandoned'"
+      )) || [];
+      for (const c of openCarts) {
+        const p10 = (c.customer_phone || "").replace(/\D/g, "").slice(-10);
+        if (!p10) continue;
+        const match = orderPhoneMap.get(p10);
+        const cartMs = c.created_at ? new Date(c.created_at.replace(" ", "T")).getTime() : 0;
+        if (match && (!match.createdMs || !cartMs || match.createdMs >= cartMs - 5 * 60 * 1000)) {
+          await executeD1Query(
+            "UPDATE abandoned_checkouts SET status = 'recovered', recovered_order_id = ? WHERE id = ?",
+            [match.id, c.id]
+          );
+        }
+      }
+    } catch (reconcileErr) {
+      console.warn("Abandoned checkout auto-reconcile warning:", reconcileErr);
+    }
+
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status") || "all";
 
@@ -28,18 +62,41 @@ export async function GET(req: NextRequest) {
 
     const rows = (await executeD1Query<any>(query, params)) || [];
 
-    const parsed = rows.map((r: any) => {
+    const toUtcIso = (val?: string): string | undefined => {
+      if (!val) return undefined;
+      const clean = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(clean)) {
+        return clean.replace(" ", "T") + "Z";
+      }
+      return clean;
+    };
+
+    const dedupMap = new Map<string, any>();
+    for (const r of rows) {
+      const p10 = (r.customer_phone || "").replace(/\D/g, "").slice(-10);
+      const nameLower = (r.customer_name || "").toLowerCase();
+      // Exclude test carts
+      if (p10 === "9999999999" || p10 === "9876543210" || /\btest\b/.test(nameLower)) continue;
+
       let items = r.items;
       if (typeof items === "string") {
         try { items = JSON.parse(items); } catch { items = []; }
       }
-      return {
+      const normalized = {
         ...r,
+        created_at: toUtcIso(r.created_at),
+        last_whatsapp_sent_at: toUtcIso(r.last_whatsapp_sent_at),
         items: Array.isArray(items) ? items : [],
         total_amount: Number(r.total_amount) || 0,
         recovery_url: siteConfig.getRecoveryUrl(r.recovery_token),
       };
-    });
+      const dedupKey = p10 ? `${p10}_${r.status}` : r.id;
+      if (!dedupMap.has(dedupKey)) {
+        dedupMap.set(dedupKey, normalized);
+      }
+    }
+
+    const parsed = Array.from(dedupMap.values());
 
     // Summary stats
     const totalCount = parsed.length;

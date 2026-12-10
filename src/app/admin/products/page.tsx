@@ -1462,7 +1462,9 @@ export default function AdminProductsPage() {
                         prod.cost_price !== undefined
                           ? prod.cost_price
                           : Math.round(prod.price * 0.42);
-                      const marginAmount = prod.price - cost;
+                      const estShipping = 65;
+                      const estPaymentFee = Math.round(prod.price * 0.0236);
+                      const marginAmount = prod.price - cost - estShipping - estPaymentFee;
                       const marginPercent =
                         prod.price > 0 ? ((marginAmount / prod.price) * 100).toFixed(0) : "0";
 
@@ -1559,10 +1561,18 @@ export default function AdminProductsPage() {
                             ₹{cost.toLocaleString("en-IN")}
                           </td>
 
-                          {/* Margin */}
+                          {/* Margin (after avg shipping + fee) */}
                           <td className="py-2.5 px-3">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              +{marginPercent}% (₹{marginAmount})
+                            <span
+                              title={`Price ₹${prod.price} - Cost ₹${cost} - Est. Ship ₹${estShipping} - Est. Fee ₹${estPaymentFee}`}
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold border ${
+                                marginAmount >= 0
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                  : "bg-rose-50 text-rose-700 border-rose-200"
+                              }`}
+                            >
+                              {marginAmount >= 0 ? "+" : ""}
+                              {marginPercent}% (₹{marginAmount})
                             </span>
                           </td>
 

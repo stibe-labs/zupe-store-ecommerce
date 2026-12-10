@@ -41,20 +41,22 @@ export default function AdminSidebar({
 
   const [ordersCount, setOrdersCount] = useState<number>(0);
   const [ndrCount, setNdrCount] = useState<number>(0);
-  const [totalOrders, setTotalOrders] = useState<number>(0);
-  const [profitMargin, setProfitMargin] = useState<number>(28.4);
+  const [totalOrders, setTotalOrders] = useState<number | null>(null);
+  const [monthlyMargin, setMonthlyMargin] = useState<number | null>(null);
 
   useEffect(() => {
     const fetchSidebarBadges = async () => {
       try {
-        const res = await fetch("/api/admin/dashboard/stats?timeframe=all");
+        const res = await fetch("/api/admin/dashboard/stats?timeframe=monthly");
         const data = await res.json();
         if (data.success && data.kpis) {
           setOrdersCount(data.kpis.totalOrders || 0);
           setNdrCount(data.kpis.ndrOrders || 0);
           setTotalOrders(data.kpis.totalOrders || 0);
-          if (data.kpis.profitMargin !== undefined) {
-            setProfitMargin(data.kpis.profitMargin);
+          if (data.kpis.totalSales > 0 && data.kpis.profitMargin !== undefined) {
+            setMonthlyMargin(data.kpis.profitMargin);
+          } else {
+            setMonthlyMargin(null);
           }
         }
       } catch (err) {
@@ -241,11 +243,21 @@ export default function AdminSidebar({
               </p>
               <div className="flex items-center gap-2 mt-0.5">
                 <span className="text-base font-bold text-white">
-                  {totalOrders.toLocaleString()}
+                  {totalOrders === null ? "..." : totalOrders.toLocaleString()}
                 </span>
-                <span className="text-xs text-emerald-400 font-medium flex items-center">
-                  <TrendingUp className="w-3 h-3 mr-0.5" /> {profitMargin}% margin
-                </span>
+                {monthlyMargin !== null ? (
+                  <span
+                    className={`text-xs font-medium flex items-center ${
+                      monthlyMargin >= 0 ? "text-emerald-400" : "text-rose-400"
+                    }`}
+                  >
+                    <TrendingUp className="w-3 h-3 mr-0.5" /> {monthlyMargin}% this month
+                  </span>
+                ) : (
+                  <span className="text-[11px] text-slate-400">
+                    {totalOrders === null ? "Loading..." : "This month"}
+                  </span>
+                )}
               </div>
             </div>
             {/* Mini Sparkline Bar Chart Icon */}

@@ -99,6 +99,8 @@ export default function WebsiteContentPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [showResetModal, setShowResetModal] = useState(false);
+  const [resetConfirmText, setResetConfirmText] = useState("");
 
   // Category Modal state
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
@@ -484,8 +486,14 @@ export default function WebsiteContentPage() {
     }
   };
 
-  const handleResetDefaults = async () => {
-    if (!confirm("Reset store categories to official default templates?")) return;
+  const handleResetDefaults = () => {
+    setResetConfirmText("");
+    setShowResetModal(true);
+  };
+
+  const confirmResetDefaults = async () => {
+    if (resetConfirmText.trim().toUpperCase() !== "RESET") return;
+    setShowResetModal(false);
     setSaving(true);
     try {
       const res = await fetch("/api/content/categories", {
@@ -626,7 +634,7 @@ export default function WebsiteContentPage() {
               <Tag className="w-4 h-4" />
               <span>Store Categories</span>
               <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-600 font-extrabold">
-                {categories.length}
+                {loading ? "..." : categories.length}
               </span>
             </button>
 
@@ -1562,6 +1570,45 @@ export default function WebsiteContentPage() {
                 className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700"
               >
                 Delete Now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {showResetModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl">
+            <div className="flex items-center gap-2 text-rose-600">
+              <AlertTriangle className="w-5 h-5" />
+              <h3 className="text-base font-bold text-slate-900">Confirm Reset Defaults</h3>
+            </div>
+            <p className="text-xs text-slate-600">
+              This will restore all store categories to default templates. Type{" "}
+              <strong className="font-mono text-rose-600">RESET</strong> below to continue.
+            </p>
+            <input
+              type="text"
+              value={resetConfirmText}
+              onChange={(e) => setResetConfirmText(e.target.value)}
+              placeholder="Type RESET"
+              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/30 font-mono"
+              autoFocus
+            />
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowResetModal(false)}
+                className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={resetConfirmText.trim().toUpperCase() !== "RESET"}
+                onClick={confirmResetDefaults}
+                className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-40"
+              >
+                Reset Categories
               </button>
             </div>
           </div>

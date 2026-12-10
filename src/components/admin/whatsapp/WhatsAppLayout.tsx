@@ -27,6 +27,7 @@ export default function WhatsAppLayout() {
 
   // Filters & Search
   const [filter, setFilter] = useState("all");
+  const [showOtpChats, setShowOtpChats] = useState(false);
   const [search, setSearch] = useState("");
 
   // Modals & Panels
@@ -43,7 +44,17 @@ export default function WhatsAppLayout() {
       const res = await fetch(`/api/admin/whatsapp?action=conversations&filter=${filter}&search=${encodeURIComponent(search)}`);
       const data = await res.json();
       if (data.success && Array.isArray(data.conversations)) {
-        const nextConvs: WhatsAppConversation[] = data.conversations.map((c: WhatsAppConversation) => {
+        const isOtpOnlyChat = (c: WhatsAppConversation) => {
+          const txt = (c.lastMessage?.text || "").toLowerCase();
+          return (
+            !c.orderId &&
+            (txt.includes("verification code") || txt.includes("your login otp") || txt.includes("one-time password"))
+          );
+        };
+        const visibleConvs = showOtpChats
+          ? data.conversations
+          : data.conversations.filter((c: WhatsAppConversation) => !isOtpOnlyChat(c));
+        const nextConvs: WhatsAppConversation[] = visibleConvs.map((c: WhatsAppConversation) => {
           // If conversation is currently active, ensure its unreadCount stays 0 locally to prevent badge flashing
           if (c.id === activeConversationId) {
             return { ...c, unreadCount: 0 };
@@ -93,7 +104,7 @@ export default function WhatsAppLayout() {
     } finally {
       setLoading(false);
     }
-  }, [filter, search, activeConversationId, initialChatId]);
+  }, [filter, showOtpChats, search, activeConversationId, initialChatId]);
 
   // Fetch messages for active conversation
   const fetchMessages = useCallback(async (convId: string) => {
@@ -425,6 +436,8 @@ export default function WhatsAppLayout() {
         onClearAllChats={handleClearAllChats}
         filter={filter}
         onFilterChange={setFilter}
+        showOtpChats={showOtpChats}
+        onToggleOtpChats={() => setShowOtpChats((prev) => !prev)}
         search={search}
         onSearchChange={setSearch}
         onTogglePin={handleTogglePin}

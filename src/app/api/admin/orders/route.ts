@@ -69,6 +69,35 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
 
     // ========================================================
+    // ACTION: LINK SPLIT ORDERS INTO ONE ORDER GROUP
+    // ========================================================
+    if (body.action === "link_order") {
+      const { order_id, target_order_id } = body;
+      if (!order_id || !target_order_id || order_id === target_order_id) {
+        return NextResponse.json(
+          { success: false, error: "Provide two distinct orders to link" },
+          { status: 400 }
+        );
+      }
+      const orders = await getERPOrders();
+      const first = orders.find((o) => o.id === order_id || o.shopify_order_id === order_id);
+      const second = orders.find((o) => o.id === target_order_id || o.shopify_order_id === target_order_id);
+      if (!first || !second) {
+        return NextResponse.json({ success: false, error: "One or both orders not found" }, { status: 404 });
+      }
+      const groupId = first.order_group_id || second.order_group_id || `grp_${Date.now()}`;
+      await Promise.all([
+        updateERPOrder(first.id, { order_group_id: groupId }),
+        updateERPOrder(second.id, { order_group_id: groupId }),
+      ]);
+      return NextResponse.json({
+        success: true,
+        order_group_id: groupId,
+        message: `Linked ${first.shopify_order_id || first.id} and ${second.shopify_order_id || second.id} into group ${groupId}.`,
+      });
+    }
+
+    // ========================================================
     // ACTION: GENERATE SHIPROCKET AWB ON-DEMAND
     // ========================================================
     if (body.action === "generate_awb") {
@@ -657,6 +686,13 @@ export async function POST(req: NextRequest) {
       customer_phone,
       guest_email,
       items,
+      order_source,
+      advance_amount,
+      advance_method,
+      advance_utr,
+      extra_cost,
+      payout_owner,
+      order_group_id,
     } = body;
 
     if (!customer_name || total_amount === undefined) {
@@ -674,6 +710,13 @@ export async function POST(req: NextRequest) {
       customer_phone: customer_phone || "",
       guest_email: guest_email || "",
       items: items || [],
+      order_source: order_source || "Website",
+      advance_amount: Number(advance_amount || 0),
+      advance_method,
+      advance_utr,
+      extra_cost: Number(extra_cost || 0),
+      payout_owner,
+      order_group_id,
     });
 
     return NextResponse.json({ success: true, order: newOrder });

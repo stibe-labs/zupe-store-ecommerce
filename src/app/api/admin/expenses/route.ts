@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getExpenses, addExpense, deleteExpense, ExpenseRecord } from "@/lib/erpStore";
+import { getExpenses, addExpense, deleteExpense, isExpenseExcludedFromPL } from "@/lib/erpStore";
 
 export async function GET(req: NextRequest) {
   try {
@@ -8,6 +8,12 @@ export async function GET(req: NextRequest) {
     const expenses = await getExpenses(category);
 
     const totalExpense = expenses.reduce((sum, e) => sum + Number(e.amount), 0);
+    const plOverheadTotal = expenses
+      .filter((e) => !isExpenseExcludedFromPL(e.category))
+      .reduce((sum, e) => sum + Number(e.amount), 0);
+    const cashFlowOnlyTotal = expenses
+      .filter((e) => isExpenseExcludedFromPL(e.category))
+      .reduce((sum, e) => sum + Number(e.amount), 0);
     const categoryTotals: Record<string, number> = {};
     expenses.forEach((e) => {
       categoryTotals[e.category] = (categoryTotals[e.category] || 0) + Number(e.amount);
@@ -17,6 +23,8 @@ export async function GET(req: NextRequest) {
       success: true,
       expenses,
       totalExpense,
+      plOverheadTotal,
+      cashFlowOnlyTotal,
       categoryTotals,
     });
   } catch (err: any) {
@@ -27,7 +35,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { category, amount, date, vendor, reference_no, notes } = body;
+    const { category, amount, date, vendor, reference_no, notes, product_id } = body;
 
     if (!category || !amount || !date) {
       return NextResponse.json(
@@ -43,6 +51,7 @@ export async function POST(req: NextRequest) {
       vendor,
       reference_no,
       notes,
+      product_id,
     });
 
     return NextResponse.json({ success: true, expense: newExpense });

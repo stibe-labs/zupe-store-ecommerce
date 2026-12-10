@@ -212,25 +212,52 @@ export default function ActiveChatArea({
 
       {/* 2. Messages Canvas */}
       <div className="flex-1 overflow-y-auto px-2 sm:px-6 py-4 z-10 space-y-1">
-        {/* Date chip */}
-        <div className="flex justify-center my-3 select-none">
-          <span className="bg-white/90 dark:bg-[#182229]/90 text-slate-600 dark:text-slate-300 text-[11px] px-3 py-1 rounded-lg shadow-2xs font-medium uppercase tracking-wider border border-black/5 dark:border-white/5">
-            Today
-          </span>
-        </div>
+        {(() => {
+          const getMessageDateLabel = (msg: WhatsAppMessage): string => {
+            const raw = (msg as any).createdAt || (msg as any).created_at || msg.timestamp;
+            if (!raw) return "Recent";
+            const parsed = new Date(String(raw).includes("T") || /^\d{4}-\d{2}-\d{2}/.test(String(raw)) ? String(raw).replace(" ", "T") : "");
+            if (isNaN(parsed.getTime())) {
+              return conversation.lastMessage?.timestamp || "Recent";
+            }
+            const istDate = new Date(parsed.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+            const nowIst = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+            const dayDiff = Math.floor(
+              (new Date(nowIst.getFullYear(), nowIst.getMonth(), nowIst.getDate()).getTime() -
+                new Date(istDate.getFullYear(), istDate.getMonth(), istDate.getDate()).getTime()) /
+                86400000
+            );
+            if (dayDiff === 0) return "Today";
+            if (dayDiff === 1) return "Yesterday";
+            return istDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+          };
 
-        {/* Messages */}
-        {filteredMessages.map((msg) => (
-          <MessageBubble
-            key={msg.id}
-            message={msg}
-            onReact={(msgId, emoji) => onReactToMessage(msgId, emoji)}
-            onReply={(m) => setReplyTarget(m)}
-            onDelete={(msgId) => onDeleteMessage(msgId)}
-            onUpdateOrderStatus={onUpdateOrderStatus}
-            onImageZoom={(url) => setZoomedImage(url)}
-          />
-        ))}
+          let lastDateLabel = "";
+          return filteredMessages.map((msg) => {
+            const dateLabel = getMessageDateLabel(msg);
+            const showDivider = dateLabel !== lastDateLabel;
+            lastDateLabel = dateLabel;
+            return (
+              <React.Fragment key={msg.id}>
+                {showDivider && (
+                  <div className="flex justify-center my-3 select-none">
+                    <span className="bg-white/90 dark:bg-[#182229]/90 text-slate-600 dark:text-slate-300 text-[11px] px-3 py-1 rounded-lg shadow-2xs font-medium uppercase tracking-wider border border-black/5 dark:border-white/5">
+                      {dateLabel}
+                    </span>
+                  </div>
+                )}
+                <MessageBubble
+                  message={msg}
+                  onReact={(msgId, emoji) => onReactToMessage(msgId, emoji)}
+                  onReply={(m) => setReplyTarget(m)}
+                  onDelete={(msgId) => onDeleteMessage(msgId)}
+                  onUpdateOrderStatus={onUpdateOrderStatus}
+                  onImageZoom={(url) => setZoomedImage(url)}
+                />
+              </React.Fragment>
+            );
+          });
+        })()}
 
         {/* Live Typing Indicator */}
         {isTyping && (
