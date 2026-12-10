@@ -281,7 +281,7 @@ export default function AdminSettingsPage() {
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                Configure live API tokens for Shopify orders, Shiprocket logistics, and Meta Conversion tracking.
+                Configure store profile, Shiprocket logistics, Razorpay payment charges, Meta CAPI, and email notifications.
               </p>
             </div>
 
