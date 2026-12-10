@@ -1581,10 +1581,10 @@ export default function AdminReportsPage() {
                       </div>
 
                       <a
-                        href="/admin/suppliers"
+                        href="/admin/rto-refund-balance"
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors self-start sm:self-auto"
                       >
-                        <span>Open Supplier RTO Ledger</span>
+                        <span>Open RTO Refund Ledger</span>
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     </div>
