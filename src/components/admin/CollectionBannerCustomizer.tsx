@@ -370,7 +370,7 @@ export function CollectionBannerCustomizer({
         <div className={`mx-auto ${previewDevice === "mobile" ? "max-w-[390px]" : "w-full"}`}>
           <div
             style={{ background: draftBanner.bgGradient }}
-            className={`w-full rounded-2xl overflow-hidden relative flex shadow-xl transition-opacity ${
+            className={`group w-full rounded-2xl overflow-hidden relative flex shadow-xl transition-opacity ${
               previewDevice === "mobile"
                 ? "flex-col items-center p-5 text-center"
                 : "flex-col md:flex-row items-center justify-between p-6 sm:p-8"
@@ -430,7 +430,7 @@ export function CollectionBannerCustomizer({
             </div>
 
             <div
-              className={`relative z-10 flex items-center justify-center ${
+              className={`relative z-10 flex items-center justify-center transition-transform duration-300 ease-out group-hover:-translate-y-2.5 group-hover:scale-105 ${
                 previewDevice === "mobile"
                   ? "w-full h-44"
                   : "w-full md:w-1/2 h-48 sm:h-56 lg:h-64"

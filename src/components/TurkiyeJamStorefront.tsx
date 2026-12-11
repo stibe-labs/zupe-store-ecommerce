@@ -2018,7 +2018,7 @@ export function VittalDigitalStorefront({
                 collectionBanner.bgGradient ||
                 "linear-gradient(90deg, #061B2B 0%, #0B2A43 50%, #171C24 100%)",
             }}
-            className="w-full rounded-2xl overflow-hidden p-6 sm:p-8 lg:px-10 relative flex flex-col md:flex-row items-center justify-between shadow-xl"
+            className="group w-full rounded-2xl overflow-hidden p-6 sm:p-8 lg:px-10 relative flex flex-col md:flex-row items-center justify-between shadow-xl"
           >
             {/* Left Text Content */}
             <div className="max-w-xl z-10 text-center md:text-left mb-5 md:mb-0">
@@ -2074,7 +2074,7 @@ export function VittalDigitalStorefront({
 
             {/* Right Product Devices Graphic */}
             {collectionBanner.image && (
-              <div className="relative w-full md:w-1/2 h-48 sm:h-56 lg:h-64 z-10 flex items-center justify-center">
+              <div className="relative w-full md:w-1/2 h-48 sm:h-56 lg:h-64 z-10 flex items-center justify-center transition-transform duration-300 ease-out group-hover:-translate-y-2.5 group-hover:scale-105">
                 <Image
                   src={collectionBanner.image}
                   alt={collectionBanner.imageAlt || "Electronics Collection"}
@@ -2086,7 +2086,7 @@ export function VittalDigitalStorefront({
                         ? `scale(${collectionBanner.imageScale / 100})`
                         : undefined,
                   }}
-                  className="object-contain drop-shadow-[0_15px_30px_rgba(0,0,0,0.5)]"
+                  className="object-contain drop-shadow-[0_15px_30px_rgba(0,0,0,0.5)] group-hover:drop-shadow-[0_22px_38px_rgba(0,0,0,0.65)] transition-all duration-300"
                 />
               </div>
             )}
