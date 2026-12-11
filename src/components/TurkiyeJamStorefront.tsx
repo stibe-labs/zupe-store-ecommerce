@@ -1128,7 +1128,7 @@ export function VittalDigitalStorefront({
                 style={{
                   background: hasCustomBg ? (card.bgGradient || card.bgColor) : undefined,
                 }}
-                className={`relative rounded-2xl overflow-hidden ${!hasCustomBg ? card.bgGradient : ""} border border-slate-200/70 p-6 sm:p-7 flex flex-col justify-between min-h-[240px] shadow-sm hover:shadow-md transition-shadow`}
+                className={`group relative rounded-2xl overflow-hidden ${!hasCustomBg ? card.bgGradient : ""} border border-slate-200/70 p-6 sm:p-7 flex flex-col justify-between min-h-[240px] shadow-sm hover:shadow-lg transition-all duration-300`}
               >
                 <div className="z-10 max-w-[210px]">
                   <span
@@ -1170,13 +1170,13 @@ export function VittalDigitalStorefront({
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
-                <div className={`absolute right-3 bottom-2 ${card.imageClass} z-0`}>
+                <div className={`absolute right-3 bottom-2 ${card.imageClass} z-0 transition-transform duration-300 ease-out group-hover:-translate-y-2.5 group-hover:scale-105`}>
                   <Image
                     src={card.image}
                     alt={card.imageAlt || card.titleLine1 || "Promo product"}
                     fill
                     style={{ transform: card.imageScale ? `scale(${card.imageScale / 100})` : undefined }}
-                    className="object-contain object-bottom-right drop-shadow-md"
+                    className="object-contain object-bottom-right drop-shadow-md group-hover:drop-shadow-xl transition-all duration-300"
                   />
                 </div>
               </div>
