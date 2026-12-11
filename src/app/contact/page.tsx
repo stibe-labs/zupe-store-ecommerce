@@ -63,7 +63,7 @@ export default function ContactPage() {
     <div className="min-h-screen bg-[#F4F7FA] text-slate-900 flex flex-col justify-between selection:bg-[#061B2B] selection:text-white font-sans">
       <Navbar />
 
-      <main className="flex-1 max-w-[1680px] mx-auto px-3 sm:px-5 lg:px-6 pt-4 sm:pt-5 pb-8 w-full">
+      <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-5 pb-8 w-full">
         {/* Navigation Breadcrumb */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 mb-3">
           <Link href="/" className="hover:text-[#061B2B] transition-colors">
