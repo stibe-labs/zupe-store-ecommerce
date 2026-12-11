@@ -29,6 +29,23 @@ export interface ProductOverviewBlock {
   media_caption?: string;
 }
 
+export interface ProductHighlightItem {
+  icon?: string;
+  label: string;
+}
+
+export interface ProductSpotlightData {
+  title?: string;
+  highlight?: string;
+  desc?: string;
+  pills?: ProductHighlightItem[];
+}
+
+export interface ProductFaqItem {
+  q: string;
+  a: string;
+}
+
 export type HowToUseMediaType = "image" | "gif" | "video";
 export type HowToUseMediaFit = "contain" | "cover";
 export type HowToUseSectionBg = "white" | "soft_gray" | "light_orange";
@@ -59,6 +76,7 @@ export interface Product {
   id: string;
   slug: string;
   name: string;
+  brand?: string;
   subtitle?: string;
   category: "Decor" | "Accessories" | "Essentials" | "Modern Living" | "Lifestyle" | string;
   subcategory?: string;
@@ -84,6 +102,9 @@ export interface Product {
   colors?: ProductColorVariant[];
   overview_blocks?: ProductOverviewBlock[];
   features?: string[];
+  key_highlights?: ProductHighlightItem[];
+  spotlight_data?: ProductSpotlightData;
+  faqs?: ProductFaqItem[];
   specifications?: Record<string, string>;
   whats_in_box?: string[];
   bundle_tiers?: BuyMoreSaveMoreConfig;
@@ -113,6 +134,7 @@ export interface AdminProductFormData {
   id?: string;
   slug?: string;
   name: string;
+  brand?: string;
   subtitle?: string;
   category: string;
   subcategory?: string;
@@ -136,6 +158,9 @@ export interface AdminProductFormData {
   review_count?: number;
   sold_count?: string;
   features?: string[];
+  key_highlights?: ProductHighlightItem[];
+  spotlight_data?: ProductSpotlightData;
+  faqs?: ProductFaqItem[];
   specifications?: Record<string, string>;
   whats_in_box?: string[];
   bundle_tiers?: BuyMoreSaveMoreConfig;

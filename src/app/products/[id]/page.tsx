@@ -59,6 +59,12 @@ import { useAuth } from "@/context/AuthContext";
 import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
 import { addRecentlyViewed } from "@/lib/recentlyViewed";
 import { trackMetaPixelEvent } from "@/components/MetaPixelTracker";
+import {
+  DEFAULT_PRODUCT_FAQS,
+  getDefaultHighlightsForCategory,
+  getDefaultSpotlightForCategory,
+  getHighlightIconComponent,
+} from "@/lib/productHighlightIcons";
 
 // ---------------------------------------------------------------------------
 // Helper: Resolve product synchronously for instant SSR & 0ms client hydration
@@ -294,31 +300,54 @@ export default function ProductDetailPage() {
     return `${fmt(addDays(now, 5))} – ${fmt(addDays(now, 7))}`;
   }, []);
 
+  const [liveCatalog, setLiveCatalog] = useState<Product[]>(DEFAULT_PRODUCTS);
+
+  useEffect(() => {
+    fetch(`/api/products?_t=${Date.now()}`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.success && Array.isArray(data.products) && data.products.length > 0) {
+          setLiveCatalog(data.products);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const activeProduct = product || DEFAULT_PRODUCTS[0];
+  const isOutOfStock = activeProduct.in_stock === 0 || (activeProduct.stock_count ?? 0) <= 0;
   const syncedReviewCount = liveReviewStats ? liveReviewStats.totalReviews : (activeProduct.review_count ?? 0);
   const syncedRating = liveReviewStats
     ? (liveReviewStats.totalReviews > 0 ? liveReviewStats.averageRating : 0)
     : (syncedReviewCount > 0 ? (activeProduct.rating ?? 0) : 0);
 
   // -------------------------------------------------------------------------
-  // Product Gallery (Dynamic per product)
+  // Product Gallery (Dynamic per product & color swatch)
   // -------------------------------------------------------------------------
   const galleryImages = useMemo(() => {
     if (!activeProduct) return [];
-    if (activeProduct.id === "airpods-pro-2") {
-      return [
-        "/vittal/products/airpods-pro-gallery-1.jpg",
-        "/vittal/products/airpods-pro-gallery-2.jpg",
-        "/vittal/products/airpods-pro-gallery-3.jpg",
-        "/vittal/products/airpods-pro-gallery-5.jpg",
-        "/vittal/products/airpods-pro.jpg",
-      ];
+    const baseGallery =
+      activeProduct.images && activeProduct.images.length > 0
+        ? activeProduct.images.filter(Boolean)
+        : [activeProduct.poster_image || "/vittal/products/airpods-pro-gallery-1.jpg"];
+
+    if (
+      activeProduct.has_colors !== false &&
+      activeProduct.colors &&
+      activeProduct.colors.length > 0
+    ) {
+      const matchedColor = activeProduct.colors.find(
+        (c) => c.name.toLowerCase() === selectedColor.toLowerCase()
+      );
+      if (matchedColor?.images && matchedColor.images.length > 0) {
+        return Array.from(new Set(matchedColor.images.filter(Boolean)));
+      }
+      if (matchedColor?.image) {
+        return Array.from(new Set([matchedColor.image, ...baseGallery]));
+      }
     }
-    if (activeProduct.images && activeProduct.images.length > 0) {
-      return activeProduct.images;
-    }
-    return [activeProduct.poster_image || "/vittal/products/airpods-pro-gallery-1.jpg"];
-  }, [activeProduct]);
+
+    return Array.from(new Set(baseGallery));
+  }, [activeProduct, selectedColor]);
 
   const currentDisplayImage = galleryImages[selectedImageIndex] || galleryImages[0];
 
@@ -523,149 +552,79 @@ export default function ProductDetailPage() {
       : 30;
 
   // -------------------------------------------------------------------------
-  // Dynamic Category Highlights based on actual product
+  // Dynamic Category Highlights & Spotlight (Synced with Admin or Smart Defaults)
   // -------------------------------------------------------------------------
   const categoryHighlights = useMemo(() => {
-    const cat = (activeProduct.category || "").toLowerCase();
-    const name = activeProduct.name.toLowerCase();
+    const custom = Array.isArray(activeProduct.key_highlights)
+      ? activeProduct.key_highlights.filter((h) => h && h.label?.trim())
+      : [];
+    const source =
+      custom.length > 0
+        ? custom
+        : getDefaultHighlightsForCategory(activeProduct.category, activeProduct.name);
 
-    if (cat.includes("laptop")) {
-      return [
-        { icon: Cpu, label: "High-Performance Multi-Core Processor" },
-        { icon: Zap, label: "Dedicated Ultra-Fast Graphics" },
-        { icon: HardDrive, label: "PCIe Gen4 NVMe High-Speed SSD" },
-        { icon: Tv, label: "144Hz IPS / OLED Vivid Display" },
-        { icon: BatteryCharging, label: "Rapid Charge Long-Life Battery" },
-      ];
-    }
-    if (cat.includes("smartwatch") || name.includes("watch")) {
-      return [
-        { icon: Watch, label: "Super AMOLED Always-On Display" },
-        { icon: Heart, label: "Advanced ECG & Heart Rate Sensor" },
-        { icon: BatteryCharging, label: "Multi-Day Fast Wireless Charging" },
-        { icon: Droplets, label: "5ATM + IP68 Water Resistance" },
-        { icon: Radio, label: "Bluetooth Calling & Dual-Band GPS" },
-      ];
-    }
-    if (cat.includes("smartphones") || name.includes("phone")) {
-      return [
-        { icon: Camera, label: "Pro-Grade High-Resolution Camera" },
-        { icon: Zap, label: "Next-Gen Flagship Processor" },
-        { icon: Tv, label: "120Hz ProXDR / Dynamic AMOLED" },
-        { icon: Radio, label: "5G Cellular with Dual SIM" },
-        { icon: BatteryCharging, label: "All-Day Battery with Fast Charge" },
-      ];
-    }
-    if (cat.includes("gaming") || name.includes("dualsense") || name.includes("controller")) {
-      return [
-        { icon: Gamepad2, label: "Immersive Haptic Feedback" },
-        { icon: Zap, label: "Dynamic Adaptive Force Triggers" },
-        { icon: Radio, label: "Ultra-Low Latency Wireless Connectivity" },
-        { icon: Check, label: "Ergonomic Textured Pro Grip" },
-        { icon: BatteryCharging, label: "Rechargeable USB-C Fast Battery" },
-      ];
-    }
-    if (cat.includes("speaker")) {
-      return [
-        { icon: Volume2, label: "High-Output Punchy 360° Stereo Bass" },
-        { icon: BatteryCharging, label: "Up to 20h Playback with Powerbank" },
-        { icon: Droplets, label: "IP67 Waterproof & Dustproof" },
-        { icon: Radio, label: "Wireless Multi-Speaker Pairing" },
-        { icon: CreditCard, label: "USB-C Fast Charging Interface" },
-      ];
-    }
-    // Default: Audio / Earbuds
-    return [
-      { icon: Volume2, label: "Active Noise Cancellation" },
-      { icon: Radio, label: "Personalized Spatial Audio" },
-      { icon: BatteryCharging, label: "Up to 6 hrs Listening Time (30 hrs with case)" },
-      { icon: CreditCard, label: "USB-C Fast Charging" },
-      { icon: Droplets, label: "IP54 Water & Sweat Resistant" },
-    ];
+    return source.map((item) => ({
+      icon: getHighlightIconComponent(item.icon),
+      label: item.label,
+    }));
   }, [activeProduct]);
 
-  // -------------------------------------------------------------------------
-  // Dynamic Spotlight Banner
-  // -------------------------------------------------------------------------
   const spotlightBanner = useMemo(() => {
-    const cat = (activeProduct.category || "").toLowerCase();
-    const name = activeProduct.name.toLowerCase();
+    const defaults = getDefaultSpotlightForCategory(activeProduct.category, activeProduct.name);
+    const custom = activeProduct.spotlight_data;
+    const rawPills =
+      custom?.pills && Array.isArray(custom.pills) && custom.pills.some((p) => p.label?.trim())
+        ? custom.pills.filter((p) => p.label?.trim())
+        : defaults.pills;
 
-    if (cat.includes("laptop")) {
-      return {
-        title: "Experience",
-        highlight: "Next-Level Performance",
-        desc: `${activeProduct.name} delivers breakthrough processing speed, thermal precision, and smooth visuals for intense multitasking, creation, and gaming.`,
-        pills: [
-          { icon: Cpu, label: "Next-Gen Processor" },
-          { icon: Zap, label: "Dedicated GPU Speed" },
-          { icon: BatteryCharging, label: "Rapid Fast Charge" },
-          { icon: Tv, label: "High-Refresh Screen" },
-        ],
-      };
-    }
-    if (cat.includes("smartwatch") || name.includes("watch")) {
-      return {
-        title: "Beauty & Power",
-        highlight: "On Your Wrist",
-        desc: `${activeProduct.name} pairs aerospace-grade materials with 24/7 health tracking, sleep coaching, and seamless smartphone notifications.`,
-        pills: [
-          { icon: Watch, label: "AMOLED Always-On" },
-          { icon: Heart, label: "ECG & Heart Rate" },
-          { icon: BatteryCharging, label: "Multi-Day Battery" },
-          { icon: Droplets, label: "Water & Dust Resistant" },
-        ],
-      };
-    }
-    if (cat.includes("smartphones") || name.includes("phone")) {
-      return {
-        title: "Experience",
-        highlight: "Flagship Innovation",
-        desc: `${activeProduct.name} sets the standard with pro-level optics, all-day power efficiency, and fluid 120Hz display clarity.`,
-        pills: [
-          { icon: Camera, label: "High-Res Optics" },
-          { icon: Zap, label: "Blazing Processor" },
-          { icon: BatteryCharging, label: "All-Day Power" },
-          { icon: Radio, label: "5G High Speed" },
-        ],
-      };
-    }
-    if (cat.includes("gaming") || name.includes("controller")) {
-      return {
-        title: "Bring Gaming",
-        highlight: "Worlds To Life",
-        desc: `${activeProduct.name} heightens your gaming senses with adaptive trigger resistance, haptic vibrations, and seamless wireless response.`,
-        pills: [
-          { icon: Gamepad2, label: "Haptic Feedback" },
-          { icon: Zap, label: "Adaptive Triggers" },
-          { icon: BatteryCharging, label: "Rechargeable Battery" },
-          { icon: Radio, label: "Ultra-Low Latency" },
-        ],
-      };
-    }
     return {
-      title: "Experience",
-      highlight: "Next-Level Sound",
-      desc: "Delivers deep acoustic clarity, active noise cancellation, adaptive transparency, personalized spatial audio, and all-day comfort.",
-      pills: [
-        { icon: Volume2, label: "Active Noise Cancellation" },
-        { icon: Radio, label: "Personalized Spatial Audio" },
-        { icon: BatteryCharging, label: "Up to 30h with Case" },
-        { icon: Droplets, label: "IP54 Water Resistant" },
-      ],
+      title: custom?.title?.trim() || defaults.title,
+      highlight: custom?.highlight?.trim() || defaults.highlight,
+      desc:
+        custom?.desc?.trim() ||
+        (activeProduct.description?.trim() && activeProduct.description.trim().length > 20
+          ? activeProduct.description.trim()
+          : defaults.desc),
+      pills: rawPills.map((p) => ({
+        icon: getHighlightIconComponent(p.icon),
+        label: p.label,
+      })),
     };
+  }, [activeProduct]);
+
+  const productFaqs = useMemo(() => {
+    const custom = Array.isArray(activeProduct.faqs)
+      ? activeProduct.faqs.filter((f) => f && f.q?.trim() && f.a?.trim())
+      : [];
+    return custom.length > 0 ? custom : DEFAULT_PRODUCT_FAQS;
+  }, [activeProduct]);
+
+  const mergedSpecifications = useMemo(() => {
+    const specs: Record<string, string> = {};
+    if (activeProduct.brand?.trim() && !activeProduct.specifications?.Brand) {
+      specs["Brand"] = activeProduct.brand.trim();
+    }
+    if (activeProduct.specifications && typeof activeProduct.specifications === "object") {
+      Object.entries(activeProduct.specifications).forEach(([k, v]) => {
+        if (k.trim() && String(v ?? "").trim()) {
+          specs[k] = String(v);
+        }
+      });
+    }
+    return specs;
   }, [activeProduct]);
 
   // -------------------------------------------------------------------------
   // Dynamic Related Products ("You May Also Like")
   // -------------------------------------------------------------------------
   const relatedProducts = useMemo(() => {
-    const list = DEFAULT_PRODUCTS.filter((p) => p.id !== activeProduct.id);
+    const sourceList = liveCatalog.length > 0 ? liveCatalog : DEFAULT_PRODUCTS;
+    const list = sourceList.filter((p) => p.id !== activeProduct.id);
     // Prioritize products in the same category
     const sameCat = list.filter((p) => p.category === activeProduct.category);
     const otherCat = list.filter((p) => p.category !== activeProduct.category);
     return [...sameCat, ...otherCat].slice(0, 6);
-  }, [activeProduct]);
+  }, [activeProduct, liveCatalog]);
 
   const deliveryAndHighlightsCards = (
     <>
@@ -892,11 +851,13 @@ export default function ProductDetailPage() {
             {/* MAIN STAGE IMAGE BOX - 100% FILLED IN THAT SQUARE             */}
             {/* ------------------------------------------------------------- */}
             <div className="relative flex-1 aspect-square rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white overflow-hidden select-none group shadow-sm">
-              {/* Bestseller Badge */}
-              <div className="absolute top-4 left-4 z-10 bg-[#27AAE1] text-white px-3 py-1 rounded-md text-xs font-black tracking-wide flex items-center gap-1.5 shadow-sm">
-                <span>👑</span>
-                <span>{activeProduct.badge || "Bestseller"}</span>
-              </div>
+              {/* Product Badge */}
+              {activeProduct.badge !== "none" && (
+                <div className="absolute top-4 left-4 z-10 bg-[#27AAE1] text-white px-3 py-1 rounded-md text-xs font-black tracking-wide flex items-center gap-1.5 shadow-sm">
+                  <span>👑</span>
+                  <span>{activeProduct.badge || "Bestseller"}</span>
+                </div>
+              )}
 
               {/* Fullscreen Zoom Button */}
               <button
@@ -957,7 +918,7 @@ export default function ProductDetailPage() {
           <div className="lg:col-span-4 flex flex-col">
             {/* Brand Header */}
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 tracking-wide uppercase mb-1">
-              <span>{activeProduct.specifications?.Brand || activeProduct.category || "Vittal Digital"}</span>
+              <span>{activeProduct.brand || activeProduct.specifications?.Brand || activeProduct.category || "Vittal Digital"}</span>
             </div>
 
             {/* Product Title */}
@@ -1024,7 +985,7 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Color Swatches */}
-            {activeProduct.colors && activeProduct.colors.length > 0 && (
+            {activeProduct.has_colors !== false && activeProduct.colors && activeProduct.colors.length > 0 && (
               <div className="mt-4">
                 <div className="text-xs font-semibold text-slate-700 mb-2">
                   Color: <span className="text-slate-900 font-bold">{selectedColor}</span>
@@ -1034,8 +995,11 @@ export default function ProductDetailPage() {
                     <button
                       key={c.name}
                       type="button"
-                      onClick={() => setSelectedColor(c.name)}
-                      className={`w-7 h-7 rounded-full border-2 transition-all flex items-center justify-center ${
+                      onClick={() => {
+                        setSelectedColor(c.name);
+                        setSelectedImageIndex(0);
+                      }}
+                      className={`w-7 h-7 rounded-full border-2 transition-all flex items-center justify-center cursor-pointer ${
                         selectedColor === c.name
                           ? "border-[#061B2B] ring-2 ring-blue-500/30 scale-105"
                           : "border-slate-300 hover:border-slate-500"
@@ -1076,12 +1040,22 @@ export default function ProductDetailPage() {
                 </div>
               </div>
 
-              {/* In Stock Badge (Compact, visible on tablet/mobile) */}
-              <div className="lg:hidden flex items-center gap-1.5 bg-emerald-50 border border-emerald-200/80 rounded-xl px-3 py-1.5 text-xs font-bold text-emerald-700">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              {/* Stock Badge (Compact, visible on tablet/mobile) */}
+              <div
+                className={`lg:hidden flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold border ${
+                  isOutOfStock
+                    ? "bg-rose-50 border-rose-200/80 text-rose-700"
+                    : "bg-emerald-50 border-emerald-200/80 text-emerald-700"
+                }`}
+              >
+                <CheckCircle2
+                  className={`w-4 h-4 shrink-0 ${isOutOfStock ? "text-rose-600" : "text-emerald-600"}`}
+                />
                 <div>
-                  <span className="block leading-none">In Stock</span>
-                  <span className="text-[10px] font-normal text-slate-500">Only {activeProduct.stock_count || 24} units left!</span>
+                  <span className="block leading-none">{isOutOfStock ? "Out of Stock" : "In Stock"}</span>
+                  <span className="text-[10px] font-normal text-slate-500">
+                    {isOutOfStock ? "Currently unavailable" : `Only ${activeProduct.stock_count} units left!`}
+                  </span>
                 </div>
               </div>
             </div>
@@ -1090,17 +1064,19 @@ export default function ProductDetailPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-5">
               <button
                 onClick={handleAddToCart}
-                className="w-full bg-[#061B2B] hover:bg-[#0B2942] active:scale-[0.98] text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all text-sm sm:text-base cursor-pointer"
+                disabled={isOutOfStock}
+                className="w-full bg-[#061B2B] hover:bg-[#0B2942] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all text-sm sm:text-base cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                <span>Add to Cart</span>
+                <span>{isOutOfStock ? "Out of Stock" : "Add to Cart"}</span>
               </button>
 
               <button
                 onClick={handleBuyNow}
-                className="btn-shimmer w-full bg-[#27AAE1] hover:bg-[#1D96CA] active:scale-[0.98] text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center shadow-md transition-all text-sm sm:text-base cursor-pointer"
+                disabled={isOutOfStock}
+                className="btn-shimmer w-full bg-[#27AAE1] hover:bg-[#1D96CA] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center shadow-md transition-all text-sm sm:text-base cursor-pointer"
               >
-                <span>Buy Now</span>
+                <span>{isOutOfStock ? "Unavailable" : "Buy Now"}</span>
               </button>
             </div>
 
@@ -1134,16 +1110,32 @@ export default function ProductDetailPage() {
           {/* COLUMN 3: DESKTOP SIDEBAR (IN-STOCK, DELIVERY, HIGHLIGHTS)      */}
           {/* --------------------------------------------------------------- */}
           <div className="hidden lg:flex lg:col-span-3 flex-col gap-4">
-            {/* In Stock Card */}
-            <div className="bg-emerald-50/70 border border-emerald-200/70 rounded-2xl p-4 flex items-center gap-3 shadow-xs">
-              <div className="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
-                <Check className="w-5 h-5 stroke-[2.5]" />
+            {/* Stock Card */}
+            <div
+              className={`rounded-2xl p-4 flex items-center gap-3 shadow-xs border ${
+                isOutOfStock
+                  ? "bg-rose-50/70 border-rose-200/70"
+                  : "bg-emerald-50/70 border-emerald-200/70"
+              }`}
+            >
+              <div
+                className={`w-9 h-9 rounded-full text-white flex items-center justify-center shrink-0 ${
+                  isOutOfStock ? "bg-rose-600" : "bg-emerald-600"
+                }`}
+              >
+                {isOutOfStock ? <X className="w-5 h-5 stroke-[2.5]" /> : <Check className="w-5 h-5 stroke-[2.5]" />}
               </div>
               <div>
-                <span className="block text-sm font-black text-emerald-800 leading-tight">
-                  In Stock
+                <span
+                  className={`block text-sm font-black leading-tight ${
+                    isOutOfStock ? "text-rose-800" : "text-emerald-800"
+                  }`}
+                >
+                  {isOutOfStock ? "Out of Stock" : "In Stock"}
                 </span>
-                <span className="text-xs text-emerald-700">Only {activeProduct.stock_count || 24} units left!</span>
+                <span className={`text-xs ${isOutOfStock ? "text-rose-700" : "text-emerald-700"}`}>
+                  {isOutOfStock ? "Restocking soon" : `Only ${activeProduct.stock_count} units left!`}
+                </span>
               </div>
             </div>
 
@@ -1312,14 +1304,20 @@ export default function ProductDetailPage() {
           <h3 className="text-lg sm:text-xl font-black text-slate-900 mb-3 sm:mb-4 flex items-center gap-2">
             <span>Technical Specifications</span>
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-            {Object.entries(activeProduct.specifications || {}).map(([key, value]) => (
-              <div key={key} className="flex justify-between items-center p-3.5 bg-slate-50 rounded-xl border border-slate-200/60 text-xs sm:text-sm">
-                <span className="font-semibold text-slate-600">{key}</span>
-                <span className="font-bold text-slate-900 text-right max-w-xs">{String(value)}</span>
-              </div>
-            ))}
-          </div>
+          {Object.keys(mergedSpecifications).length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+              {Object.entries(mergedSpecifications).map(([key, value]) => (
+                <div key={key} className="flex justify-between items-center p-3.5 bg-slate-50 rounded-xl border border-slate-200/60 text-xs sm:text-sm">
+                  <span className="font-semibold text-slate-600">{key}</span>
+                  <span className="font-bold text-slate-900 text-right max-w-xs">{String(value)}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/60 text-xs sm:text-sm text-slate-500">
+              Official manufacturer specifications included in retail packaging.
+            </div>
+          )}
         </section>
 
         {/* ================================================================= */}
@@ -1332,24 +1330,7 @@ export default function ProductDetailPage() {
             </h3>
           </div>
           <div className="space-y-3">
-            {[
-              {
-                q: "Is this 100% genuine sealed retail stock?",
-                a: "Yes, absolutely. All our items come directly from authorized brand distribution channels and arrive 100% brand new, sealed in original manufacturer packaging with valid serial numbers.",
-              },
-              {
-                q: "How does warranty service work across India?",
-                a: "You receive 1-year comprehensive international coverage honored across India. Additionally, Vittal Digital provides direct customer concierge support via WhatsApp for any technical or service assistance.",
-              },
-              {
-                q: "What is the delivery timeline to my address?",
-                a: "Orders are dispatched within 24 hours via express insured air courier. Most major cities across India receive doorstep delivery within 5 to 7 business days with real-time tracking updates.",
-              },
-              {
-                q: "What payment methods are supported?",
-                a: "We support all major payment options: UPI (Instant 5% discount via Google Pay, PhonePe, Paytm), Credit & Debit cards, Net Banking, and Fastrr 1-click secure checkout.",
-              },
-            ].map((item, idx) => {
+            {productFaqs.map((item, idx) => {
               const isOpen = openFaqIndex === idx;
               return (
                 <div
@@ -1533,16 +1514,18 @@ export default function ProductDetailPage() {
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={handleAddToCart}
-            className="bg-[#061B2B] hover:bg-[#0B2942] active:scale-[0.98] text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            disabled={isOutOfStock}
+            className="bg-[#061B2B] hover:bg-[#0B2942] active:scale-[0.98] disabled:opacity-50 text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
           >
             <ShoppingBag className="w-3.5 h-3.5 text-white" />
-            <span>Add</span>
+            <span>{isOutOfStock ? "Out" : "Add"}</span>
           </button>
           <button
             onClick={handleBuyNow}
-            className="btn-shimmer bg-[#27AAE1] hover:bg-[#1D96CA] active:scale-[0.98] text-white px-5 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center shadow-md transition-all cursor-pointer"
+            disabled={isOutOfStock}
+            className="btn-shimmer bg-[#27AAE1] hover:bg-[#1D96CA] active:scale-[0.98] disabled:opacity-50 text-white px-5 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center shadow-md transition-all cursor-pointer"
           >
-            <span>Buy Now</span>
+            <span>{isOutOfStock ? "Sold Out" : "Buy Now"}</span>
           </button>
         </div>
       </div>

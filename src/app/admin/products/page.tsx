@@ -4,16 +4,11 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
-import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 import {
   Box,
   Plus,
   Search,
-  Tag,
   DollarSign,
-  TrendingUp,
-  Package,
-  Layers,
   X,
   Edit2,
   Trash2,
@@ -32,36 +27,23 @@ import {
   Upload,
   ChevronLeft,
   ChevronRight,
-  FileText,
-  ArrowUp,
-  ArrowDown,
   GripVertical,
   Move,
-  Truck,
-  HelpCircle,
-  Eye,
-  Monitor,
-  Smartphone,
-  Video,
 } from "lucide-react";
 import {
   Product,
   ProductColorVariant,
-  BuyMoreSaveMoreConfig,
-  BuyMoreSaveMoreTier,
-  ProductOverviewBlock,
-  HowToUseStep,
-  HowToUseConfig,
-  HowToUseMediaType,
-  HowToUseMediaFit,
-  HowToUseSectionBg,
-  HowToUseCardRadius,
-  HowToUseCardBorder,
-  HowToUseCardShadow,
+  ProductFaqItem,
+  ProductHighlightItem,
 } from "@/types/product";
 import { DEFAULT_PRODUCTS, CATEGORY_SUBCATEGORIES_CONFIG, getSubcategoriesForCategory } from "@/data/zupeProducts";
-import { HowToUseSection } from "@/components/HowToUseSection";
-import { ProductVideo } from "@/lib/videoStore";
+import {
+  HIGHLIGHT_ICON_OPTIONS,
+  getHighlightIconComponent,
+  getDefaultHighlightsForCategory,
+  getDefaultSpotlightForCategory,
+  DEFAULT_PRODUCT_FAQS,
+} from "@/lib/productHighlightIcons";
 
 const PRODUCT_CATEGORIES_DATA = CATEGORY_SUBCATEGORIES_CONFIG.map((g) => ({
   main: g.mainCategory,
@@ -75,21 +57,23 @@ const FORM_TABS_LIST = [
   "colors",
   "overview",
   "specs",
-  "how_to_use",
-  "action_videos",
 ] as const;
 
 type FormTabKey = (typeof FORM_TABS_LIST)[number];
 
-const DEFAULT_BUNDLE_TIERS: BuyMoreSaveMoreConfig = {
-  enabled: true,
-  headerTitle: "Buy More Save More",
-  tiers: [
-    { qty: 1, badge: "BEST PRICE", discountPercent: 0, tagText: "", enabled: true },
-    { qty: 2, badge: "MOST POPULAR", discountPercent: 15, tagText: "Extra 15% OFF", enabled: true },
-    { qty: 3, badge: "BEST DEAL", discountPercent: 25, tagText: "Extra 25% OFF", enabled: true },
-  ],
-};
+const BADGE_PRESETS = ["Bestseller", "Featured", "New Arrival", "Trending", "Limited Stock", "Top Rated"];
+
+const COMMON_SPEC_PRESETS = [
+  "Processor",
+  "RAM / Memory",
+  "Storage",
+  "Display",
+  "Battery",
+  "Connectivity",
+  "Audio",
+  "Warranty",
+  "Weight",
+];
 
 export default function AdminProductsPage() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -137,15 +121,16 @@ export default function AdminProductsPage() {
   const [activeTab, setActiveTab] = useState<FormTabKey>("basic");
 
   // Form states:
-  // Tab 1: Basic
+  // Tab 1: Basic Info
   const [formName, setFormName] = useState("");
+  const [formBrand, setFormBrand] = useState("");
   const [formSubtitle, setFormSubtitle] = useState("");
   const [formSlug, setFormSlug] = useState("");
   const [formCategory, setFormCategory] = useState("Smartphones");
   const [formSubcategory, setFormSubcategory] = useState("");
-  const [formBadge, setFormBadge] = useState("");
+  const [formBadge, setFormBadge] = useState("Bestseller");
   const [formTagline, setFormTagline] = useState("");
-  const [formDescription, setFormDescription] = useState("");
+  const [formSoldCount, setFormSoldCount] = useState("1,250+ Sold");
 
   // Tab 2: Pricing & Stock
   const [formPrice, setFormPrice] = useState("");
@@ -153,129 +138,38 @@ export default function AdminProductsPage() {
   const [formCost, setFormCost] = useState("");
   const [formStock, setFormStock] = useState("50");
   const [formInStock, setFormInStock] = useState(true);
-  const [formBundleTiers, setFormBundleTiers] = useState<BuyMoreSaveMoreConfig>(DEFAULT_BUNDLE_TIERS);
 
-  // Buy More Save More helpers
-  const updateBundleTier = (idx: number, field: keyof BuyMoreSaveMoreTier, value: any) => {
-    setFormBundleTiers((prev) => ({
-      ...prev,
-      tiers: prev.tiers.map((t, i) => (i === idx ? { ...t, [field]: value } : t)),
-    }));
-  };
-
-  const addBundleTier = () => {
-    setFormBundleTiers((prev) => {
-      const currentTiers = prev.tiers || [];
-      const lastTier = currentTiers[currentTiers.length - 1];
-      const nextQty = (lastTier?.qty || currentTiers.length) + 1;
-      const nextDiscount = Math.min(50, (lastTier?.discountPercent || 25) + 5);
-      return {
-        ...prev,
-        tiers: [
-          ...currentTiers,
-          {
-            qty: nextQty,
-            badge: `BUY ${nextQty} VALUE`,
-            discountPercent: nextDiscount,
-            tagText: `Extra ${nextDiscount}% OFF`,
-            enabled: true,
-          },
-        ],
-      };
-    });
-  };
-
-  const removeBundleTier = (idx: number) => {
-    setFormBundleTiers((prev) => ({
-      ...prev,
-      tiers: prev.tiers.filter((_, i) => i !== idx),
-    }));
-  };
-
-  const [confirmResetTiers, setConfirmResetTiers] = useState(false);
-
-  const resetDefaultBundleTiers = () => {
-    setConfirmResetTiers(true);
-  };
-
-  const executeResetDefaultBundleTiers = () => {
-    setFormBundleTiers(JSON.parse(JSON.stringify(DEFAULT_BUNDLE_TIERS)));
-    setConfirmResetTiers(false);
-  };
-
-  // Tab 3: Colors & Multi-Angle Photos
-  const [formColors, setFormColors] = useState<ProductColorVariant[]>([]);
-  const [formHasColors, setFormHasColors] = useState<boolean>(true);
-
-  // Tab 4: Media
+  // Tab 3: Poster & Gallery
   const [formImage, setFormImage] = useState("");
   const [formGalleryImages, setFormGalleryImages] = useState<string[]>([]);
   const [newGalleryInput, setNewGalleryInput] = useState("");
   const [draggedGalleryIdx, setDraggedGalleryIdx] = useState<number | null>(null);
   const [dragOverGalleryIdx, setDragOverGalleryIdx] = useState<number | null>(null);
+
+  // Tab 4: Colors & Multi-Angle Photos
+  const [formColors, setFormColors] = useState<ProductColorVariant[]>([]);
+  const [formHasColors, setFormHasColors] = useState<boolean>(true);
   const [draggedAngleKey, setDraggedAngleKey] = useState<string | null>(null);
   const [dragOverAngleKey, setDragOverAngleKey] = useState<string | null>(null);
 
-  // Tab 5: Product Details & Overview (Dynamic Long-Form Visual Story Blocks)
-  const [formOverviewBlocks, setFormOverviewBlocks] = useState<ProductOverviewBlock[]>([]);
-
-  // Tab 6: Highlights ("Why You'll Love This ❤️")
+  // Tab 5: Overview & Highlights (Sidebar Key Highlights + Spotlight Banner + Key Features)
+  const [formKeyHighlights, setFormKeyHighlights] = useState<ProductHighlightItem[]>([]);
+  const [formSpotlightTitle, setFormSpotlightTitle] = useState("Experience");
+  const [formSpotlightHighlight, setFormSpotlightHighlight] = useState("Flagship Innovation");
+  const [formSpotlightDesc, setFormSpotlightDesc] = useState("");
+  const [formSpotlightPills, setFormSpotlightPills] = useState<ProductHighlightItem[]>([]);
   const [formFeatures, setFormFeatures] = useState<string[]>([]);
   const [newFeatureInput, setNewFeatureInput] = useState("");
 
-  // Tab 6: Specs & Box
+  // Tab 6: Technical Specifications & FAQs
   const [formVolume, setFormVolume] = useState("");
   const [formMaterial, setFormMaterial] = useState("");
   const [formSpecs, setFormSpecs] = useState<{ key: string; val: string }[]>([]);
   const [newSpecKey, setNewSpecKey] = useState("");
   const [newSpecVal, setNewSpecVal] = useState("");
-  const [formWhatsInBox, setFormWhatsInBox] = useState<string[]>([]);
-  const [newBoxInput, setNewBoxInput] = useState("");
-
-  // Tab 8: How to Use Configuration State
-  const [formHowToUseEnabled, setFormHowToUseEnabled] = useState<boolean>(true);
-  const [formHowToUseSectionBg, setFormHowToUseSectionBg] = useState<HowToUseSectionBg>("white");
-  const [formHowToUseCardRadius, setFormHowToUseCardRadius] = useState<HowToUseCardRadius>("rounded-2xl");
-  const [formHowToUseCardBorder, setFormHowToUseCardBorder] = useState<HowToUseCardBorder>("subtle");
-  const [formHowToUseCardShadow, setFormHowToUseCardShadow] = useState<HowToUseCardShadow>("sm");
-  const [formHowToUseSteps, setFormHowToUseSteps] = useState<HowToUseStep[]>([]);
-  const [howToUsePreviewMode, setHowToUsePreviewMode] = useState<"mobile" | "desktop">("mobile");
-  const [mediaLibraryModalOpen, setMediaLibraryModalOpen] = useState<boolean>(false);
-  const [mediaLibraryTargetStepId, setMediaLibraryTargetStepId] = useState<string | null>(null);
-  const [emptyStepWarningModal, setEmptyStepWarningModal] = useState<{
-    open: boolean;
-    stepIndex: number;
-    stepId: string;
-  } | null>(null);
-
-  // Tab 8: Action Videos (See It in Action)
-  const [formVideoIds, setFormVideoIds] = useState<string[]>([]);
-  const [availableVideos, setAvailableVideos] = useState<ProductVideo[]>([]);
-  const [loadingVideos, setLoadingVideos] = useState<boolean>(false);
-  const [videoSearchTerm, setVideoSearchTerm] = useState<string>("");
-  const [videoPreviewItem, setVideoPreviewItem] = useState<ProductVideo | null>(null);
-
-  const fetchAvailableVideos = async () => {
-    setLoadingVideos(true);
-    try {
-      const res = await fetch(`/api/admin/videos?_t=${Date.now()}`);
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success && Array.isArray(data.videos)) {
-          setAvailableVideos(data.videos);
-        }
-      }
-    } catch (err) {
-      console.warn("Failed to fetch available videos:", err);
-    } finally {
-      setLoadingVideos(false);
-    }
-  };
-
-  // Social Proof:
-  const [formRating, setFormRating] = useState("4.8");
-  const [formReviewCount, setFormReviewCount] = useState("120");
-  const [formSoldCount, setFormSoldCount] = useState("1,250+ verified orders");
+  const [formFaqs, setFormFaqs] = useState<ProductFaqItem[]>([]);
+  const [newFaqQ, setNewFaqQ] = useState("");
+  const [newFaqA, setNewFaqA] = useState("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [actionMessage, setActionMessage] = useState<{
@@ -352,7 +246,6 @@ export default function AdminProductsPage() {
 
   useEffect(() => {
     fetchProducts();
-    fetchAvailableVideos();
     fetch("/api/content/categories")
       .then((res) => res.json())
       .then((data) => {
@@ -367,30 +260,39 @@ export default function AdminProductsPage() {
       .catch((err) => console.warn("Failed to fetch dynamic categories in admin products:", err));
   }, []);
 
+  const applyCategoryOverviewPresets = (categoryName: string, productName?: string) => {
+    setFormKeyHighlights(getDefaultHighlightsForCategory(categoryName, productName));
+    const spotlightDefaults = getDefaultSpotlightForCategory(categoryName, productName);
+    setFormSpotlightTitle(spotlightDefaults.title);
+    setFormSpotlightHighlight(spotlightDefaults.highlight);
+    setFormSpotlightDesc(spotlightDefaults.desc);
+    setFormSpotlightPills(spotlightDefaults.pills);
+  };
+
   const openAddModal = () => {
     setEditingProduct(null);
     setActiveTab("basic");
     setFormName("");
+    setFormBrand("");
     setFormSubtitle("");
     setFormSlug("");
     setFormCategory("Smartphones");
     setFormSubcategory("Flagships");
-    setFormBadge("");
+    setFormBadge("Bestseller");
     setFormTagline("");
-    setFormDescription("");
+    setFormSoldCount("1,250+ Sold");
 
     setFormPrice("");
     setFormMrp("");
     setFormCost("");
     setFormStock("50");
     setFormInStock(true);
-    setFormBundleTiers(JSON.parse(JSON.stringify(DEFAULT_BUNDLE_TIERS)));
 
     setFormHasColors(true);
     setFormColors([
       {
-        name: "Standard",
-        colorHex: "#3B82F6",
+        name: "Black",
+        colorHex: "#0F172A",
         image: "",
         images: [],
       },
@@ -399,52 +301,19 @@ export default function AdminProductsPage() {
     setFormImage("");
     setFormGalleryImages([]);
     setNewGalleryInput("");
-    setFormOverviewBlocks([]);
 
-    setFormFeatures([
-      "100% Authentic Turkish Botanical Formula",
-      "Traditional Themra Epimedium Recipe",
-      "Tamper-Proof Discreet Packaging",
-      "Verified Authentic Original Import",
-    ]);
+    applyCategoryOverviewPresets("Smartphones", "");
+    setFormFeatures([]);
     setNewFeatureInput("");
 
     setFormVolume("");
     setFormMaterial("");
-    setFormSpecs([]);
+    setFormSpecs([{ key: "Warranty", val: "1 Year Official Coverage" }]);
     setNewSpecKey("");
     setNewSpecVal("");
-
-    setFormWhatsInBox([
-      "1 × Main Product Unit",
-      "1 × Official User Manual & Operating Guide",
-      "1 × Turkiye Jam Quality Verification & Warranty Seal",
-    ]);
-    setNewBoxInput("");
-
-    setFormRating("4.8");
-    setFormReviewCount("120");
-    setFormSoldCount("1,250+ verified orders");
-
-    setFormHowToUseEnabled(true);
-    setFormHowToUseSectionBg("white");
-    setFormHowToUseCardRadius("rounded-2xl");
-    setFormHowToUseCardBorder("subtle");
-    setFormHowToUseCardShadow("sm");
-    setFormHowToUseSteps([
-      {
-        id: `step-1-${Date.now()}`,
-        media_type: "image",
-        media_url: "",
-        media_fit: "contain",
-        title: "",
-        description: "",
-      },
-    ]);
-    setEmptyStepWarningModal(null);
-    setFormVideoIds([]);
-    setVideoSearchTerm("");
-    fetchAvailableVideos();
+    setFormFaqs(DEFAULT_PRODUCT_FAQS.map((f) => ({ ...f })));
+    setNewFaqQ("");
+    setNewFaqA("");
 
     setActionMessage(null);
     setShowModal(true);
@@ -453,35 +322,27 @@ export default function AdminProductsPage() {
   const openEditModal = (prod: Product) => {
     const cost =
       prod.cost_price !== undefined ? prod.cost_price : Math.round(prod.price * 0.42);
+    const resolvedCategory = resolveCategoryLabel(prod.category);
 
     setEditingProduct(prod);
     setActiveTab("basic");
 
     setFormName(prod.name || "");
+    setFormBrand(prod.brand || prod.specifications?.Brand || "");
     setFormSubtitle(prod.subtitle || "");
     setFormSlug(prod.slug || "");
-    setFormCategory(resolveCategoryLabel(prod.category));
+    setFormCategory(resolvedCategory);
     setFormSubcategory(prod.subcategory || "");
     setFormBadge(prod.badge || "");
     setFormTagline(prod.tagline || "");
-    setFormDescription(prod.description || "");
+    setFormSoldCount(prod.sold_count || "1,250+ Sold");
 
     setFormPrice(String(prod.price || ""));
     setFormMrp(String(prod.mrp || prod.price || ""));
     setFormCost(String(cost));
-    setFormStock(String(prod.stock_count || 0));
+    setFormStock(String(prod.stock_count ?? 0));
     setFormInStock(prod.in_stock === 1);
-    if (prod.bundle_tiers && Array.isArray(prod.bundle_tiers.tiers) && prod.bundle_tiers.tiers.length > 0) {
-      setFormBundleTiers({
-        enabled: prod.bundle_tiers.enabled !== false,
-        headerTitle: prod.bundle_tiers.headerTitle || "Buy More Save More",
-        tiers: JSON.parse(JSON.stringify(prod.bundle_tiers.tiers)),
-      });
-    } else {
-      setFormBundleTiers(JSON.parse(JSON.stringify(DEFAULT_BUNDLE_TIERS)));
-    }
 
-    // Deep clone colors and evaluate whether colors are active
     const hasColorsConfigured =
       prod.has_colors !== undefined
         ? Boolean(prod.has_colors)
@@ -497,33 +358,24 @@ export default function AdminProductsPage() {
           );
     setFormHasColors(hasColorsConfigured);
 
-    const isIron = prod.id === "mini-portable-steam-iron" || prod.slug?.includes("iron");
     const posterImg = prod.poster_image?.trim() || "";
-    const cleanGalleryImages = (Array.isArray(prod.images) ? prod.images : []).filter((img) => {
-      if (!isIron && typeof img === "string" && (img.includes("steam-iron") || img.includes("/products/iron/"))) {
-        return false;
-      }
-      return Boolean(img);
-    });
+    const cleanGalleryImages = (Array.isArray(prod.images) ? prod.images : []).filter(Boolean);
 
     setFormColors(
       prod.colors && Array.isArray(prod.colors) && prod.colors.length > 0
-        ? JSON.parse(JSON.stringify(prod.colors)).map((c: any) => {
-            if (!isIron && c && typeof c === "object") {
-              const cImgs = Array.isArray(c.images)
-                ? c.images.filter((img: string) => typeof img === "string" && !img.includes("steam-iron") && !img.includes("/products/iron/"))
-                : [];
-              return {
-                ...c,
-                images: cImgs.length > 0 ? cImgs : (posterImg ? [posterImg] : []),
-              };
-            }
-            return c;
-          })
+        ? JSON.parse(JSON.stringify(prod.colors)).map((c: any) => ({
+            ...c,
+            images:
+              Array.isArray(c.images) && c.images.length > 0
+                ? c.images.filter(Boolean)
+                : posterImg
+                ? [posterImg]
+                : [],
+          }))
         : [
             {
               name: prod.color || "Standard",
-              colorHex: "#3B82F6",
+              colorHex: "#0F172A",
               image: posterImg || "",
               images: posterImg ? [posterImg] : [],
             },
@@ -538,159 +390,94 @@ export default function AdminProductsPage() {
     setFormGalleryImages(initialGallery);
     setNewGalleryInput("");
 
-    if (prod.overview_blocks && Array.isArray(prod.overview_blocks) && prod.overview_blocks.length > 0) {
-      setFormOverviewBlocks(JSON.parse(JSON.stringify(prod.overview_blocks)));
-    } else if (prod.description && prod.description.trim()) {
-      setFormOverviewBlocks([
-        {
-          id: `block-${Date.now()}`,
-          heading: prod.name ? `${prod.name} – Overview` : "Product Details & Overview",
-          details: prod.description.trim(),
-          media_url: posterImg || "",
-        },
-      ]);
-    } else {
-      setFormOverviewBlocks([]);
-    }
+    // Sidebar Key Highlights
+    const existingHighlights = Array.isArray(prod.key_highlights)
+      ? prod.key_highlights.filter((h) => h && h.label?.trim())
+      : [];
+    setFormKeyHighlights(
+      existingHighlights.length > 0
+        ? JSON.parse(JSON.stringify(existingHighlights))
+        : getDefaultHighlightsForCategory(resolvedCategory, prod.name)
+    );
 
-    let initialFeatures: string[] = [];
-    if (prod.features && Array.isArray(prod.features) && prod.features.length > 0) {
-      initialFeatures = [...prod.features];
-    } else {
-      const idL = (prod.id || "").toLowerCase();
-      const slugL = (prod.slug || "").toLowerCase();
-      if (idL.includes("heating-pad") || slugL.includes("heating-pad")) {
-        initialFeatures = [
-          "3 Fast Heat Modes (45-65°C)",
-          "4 Vibration Massage Modes",
-          "Skin-Friendly Plush Velvet",
-          "Wireless USB Rechargeable",
-        ];
-      } else if (idL.includes("ripple") || slugL.includes("ripple")) {
-        initialFeatures = [
-          "Dynamic Water Wave Ripple",
-          "16 RGB Colors + Remote",
-          "Ambient Bedside Lighting",
-          "Touch & Wireless Control",
-        ];
-      } else if (idL.includes("iron") || slugL.includes("iron")) {
-        initialFeatures = [
-          "30s Rapid Heat-Up",
-          "Dual Wet & Dry Ironing",
-          "180° Foldable Travel Body",
-          "Anti-Burn Ceramic Plate",
-        ];
-      } else if (idL.includes("helicopter") || slugL.includes("helicopter")) {
-        initialFeatures = [
-          "Solar Auto-Rotating Propeller",
-          "360° All-Around Fragrance",
-          "Natural Plant Essential Oils",
-          "No Battery or Wire Needed",
-        ];
-      } else if (idL.includes("nebulizer") || slugL.includes("nebulizer")) {
-        initialFeatures = [
-          "Ultra-Fine <5µm Cool Mist",
-          "Silent <25dB Quiet Operation",
-          "Child & Adult Masks Included",
-          "Dual Battery / USB Power",
-        ];
-      } else if (idL.includes("washing") || slugL.includes("washer")) {
-        initialFeatures = [
-          "Forward/Reverse Sonic Wash",
-          "8L Capacity + Drain Basket",
-          "Collapsible Foldable Body",
-          "3 Smart Timer Programs",
-        ];
-      } else if (idL.includes("printer") || slugL.includes("printer")) {
-        initialFeatures = [
-          "Zero Ink Thermal Printing",
-          "Instant Bluetooth Mobile App",
-          "1000mAh Rechargeable Battery",
-          "Prints Labels, Notes & Photos",
-        ];
-      } else {
-        initialFeatures = [
-          prod.tagline || "100% Authentic Turkish Botanical Formula",
-          prod.volume || "Traditional Themra Epimedium Recipe",
-          "Tamper-Proof Discreet Packaging",
-          "Verified Authentic Original Import",
-        ];
-      }
-    }
-    setFormFeatures(initialFeatures);
+    // Overview Spotlight Banner
+    const spotlightDefaults = getDefaultSpotlightForCategory(resolvedCategory, prod.name);
+    const sp = prod.spotlight_data;
+    setFormSpotlightTitle(sp?.title?.trim() || spotlightDefaults.title);
+    setFormSpotlightHighlight(sp?.highlight?.trim() || spotlightDefaults.highlight);
+    setFormSpotlightDesc(
+      sp?.desc?.trim() ||
+        (prod.description?.trim() && prod.description.trim().length > 20
+          ? prod.description.trim()
+          : spotlightDefaults.desc)
+    );
+    setFormSpotlightPills(
+      sp?.pills && Array.isArray(sp.pills) && sp.pills.some((p) => p.label?.trim())
+        ? JSON.parse(JSON.stringify(sp.pills))
+        : spotlightDefaults.pills.map((p) => ({ ...p }))
+    );
+
+    // Overview Key Features & Benefits
+    setFormFeatures(Array.isArray(prod.features) ? [...prod.features] : []);
     setNewFeatureInput("");
 
+    // Specs & FAQs
     setFormVolume(prod.volume || "");
     setFormMaterial(prod.material || "");
     setFormSpecs(
       prod.specifications && typeof prod.specifications === "object"
-        ? Object.entries(prod.specifications).map(([key, val]) => ({
-            key,
-            val: String(val),
-          }))
+        ? Object.entries(prod.specifications)
+            .filter(([key]) => key.trim().toLowerCase() !== "brand")
+            .map(([key, val]) => ({
+              key,
+              val: String(val),
+            }))
         : []
     );
     setNewSpecKey("");
     setNewSpecVal("");
 
-    setFormWhatsInBox(
-      prod.whats_in_box && Array.isArray(prod.whats_in_box)
-        ? [...prod.whats_in_box]
-        : []
+    const existingFaqs = Array.isArray(prod.faqs)
+      ? prod.faqs.filter((f) => f && f.q?.trim() && f.a?.trim())
+      : [];
+    setFormFaqs(
+      existingFaqs.length > 0
+        ? JSON.parse(JSON.stringify(existingFaqs))
+        : DEFAULT_PRODUCT_FAQS.map((f) => ({ ...f }))
     );
-    setNewBoxInput("");
-
-    setFormRating(String(prod.rating ?? 4.8));
-    setFormReviewCount(String(prod.review_count ?? 120));
-    setFormSoldCount(prod.sold_count || "1,250+ verified orders");
-
-    if (prod.how_to_use) {
-      setFormHowToUseEnabled(prod.how_to_use.enabled !== false);
-      setFormHowToUseSectionBg(prod.how_to_use.section_bg || "white");
-      setFormHowToUseCardRadius(prod.how_to_use.card_radius || "rounded-2xl");
-      setFormHowToUseCardBorder(prod.how_to_use.card_border || "subtle");
-      setFormHowToUseCardShadow(prod.how_to_use.card_shadow || "sm");
-      setFormHowToUseSteps(
-        Array.isArray(prod.how_to_use.steps)
-          ? JSON.parse(JSON.stringify(prod.how_to_use.steps))
-          : []
-      );
-    } else {
-      setFormHowToUseEnabled(true);
-      setFormHowToUseSectionBg("white");
-      setFormHowToUseCardRadius("rounded-2xl");
-      setFormHowToUseCardBorder("subtle");
-      setFormHowToUseCardShadow("sm");
-      setFormHowToUseSteps([]);
-    }
-    setEmptyStepWarningModal(null);
-    if (prod.video_ids && Array.isArray(prod.video_ids)) {
-      setFormVideoIds([...prod.video_ids]);
-    } else {
-      const normId = (prod.id || "").toLowerCase().trim();
-      const normSlug = (prod.slug || "").toLowerCase().trim();
-      const matched = availableVideos
-        .filter((v) => {
-          const vPid = (v.productId || "").toLowerCase().trim();
-          return vPid && (vPid === normId || vPid === normSlug);
-        })
-        .map((v) => v.id);
-      setFormVideoIds(matched);
-    }
-    setVideoSearchTerm("");
-    fetchAvailableVideos();
+    setNewFaqQ("");
+    setNewFaqA("");
 
     setActionMessage(null);
     setShowModal(true);
   };
 
-  // Local File Upload Helper (converts to base64 Data URL or path)
-  const handleFileUpload = (
+  // File Upload Helper (uploads to R2 via /api/admin/upload, falls back to base64 Data URL)
+  const handleFileUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
-    onSuccess: (dataUrl: string) => void
+    onSuccess: (url: string) => void
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = "";
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("folder", "products");
+      const res = await fetch("/api/admin/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (data.success && data.url) {
+        onSuccess(data.url);
+        return;
+      }
+    } catch (err) {
+      console.warn("R2 upload fallback to Data URL:", err);
+    }
+
     const reader = new FileReader();
     reader.onload = (event) => {
       const dataUrl = event.target?.result as string;
@@ -699,7 +486,6 @@ export default function AdminProductsPage() {
       }
     };
     reader.readAsDataURL(file);
-    e.target.value = "";
   };
 
   // Color Variant Manipulation Helpers
@@ -708,48 +494,11 @@ export default function AdminProductsPage() {
       ...prev,
       {
         name: `Color ${prev.length + 1}`,
-        colorHex: "#10B981",
+        colorHex: "#27AAE1",
         image: formImage || "",
         images: formImage ? [formImage] : [],
       },
     ]);
-  };
-
-  // Tab 5: Overview Blocks manipulation helpers
-  const addOverviewBlock = (mediaOnly = false) => {
-    const newBlock: ProductOverviewBlock = {
-      id: `block-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      heading: mediaOnly ? "" : "",
-      details: mediaOnly ? "" : "",
-      media_url: "",
-      media_caption: "",
-    };
-    setFormOverviewBlocks((prev) => [...prev, newBlock]);
-  };
-
-  const updateOverviewBlock = (id: string, field: keyof ProductOverviewBlock, val: string) => {
-    setFormOverviewBlocks((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, [field]: val } : b))
-    );
-  };
-
-  const removeOverviewBlock = (id: string) => {
-    setFormOverviewBlocks((prev) => prev.filter((b) => b.id !== id));
-  };
-
-  const moveOverviewBlock = (id: string, direction: "up" | "down") => {
-    setFormOverviewBlocks((prev) => {
-      const idx = prev.findIndex((b) => b.id === id);
-      if (idx === -1) return prev;
-      if (direction === "up" && idx === 0) return prev;
-      if (direction === "down" && idx === prev.length - 1) return prev;
-      const targetIdx = direction === "up" ? idx - 1 : idx + 1;
-      const updated = [...prev];
-      const temp = updated[idx];
-      updated[idx] = updated[targetIdx];
-      updated[targetIdx] = temp;
-      return updated;
-    });
   };
 
   // Step-by-Step wizard navigation helpers
@@ -783,93 +532,11 @@ export default function AdminProductsPage() {
       setActiveTab("overview");
     } else if (activeTab === "overview") {
       setActiveTab("specs");
-    } else if (activeTab === "specs") {
-      setActiveTab("how_to_use");
     }
 
     if (modalScrollRef.current) {
       modalScrollRef.current.scrollTop = 0;
     }
-  };
-
-  // Tab 8: How to Use manipulation helpers
-  const handleStepMediaUpload = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-    stepId: string
-  ) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    let detectedType: HowToUseMediaType = "image";
-    if (file.type.startsWith("video/")) {
-      detectedType = "video";
-    } else if (file.type === "image/gif") {
-      detectedType = "gif";
-    }
-    updateHowToUseStep(stepId, "media_type", detectedType);
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const dataUrl = event.target?.result as string;
-      if (dataUrl) {
-        updateHowToUseStep(stepId, "media_url", dataUrl);
-      }
-    };
-    reader.readAsDataURL(file);
-
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("folder", detectedType === "video" ? "videos" : "images");
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json();
-      if (data.success && data.url) {
-        updateHowToUseStep(stepId, "media_url", data.url);
-      }
-    } catch (err) {
-      console.warn("Upload to R2 fallback to local dataURL:", err);
-    }
-    e.target.value = "";
-  };
-
-  const addHowToUseStep = () => {
-    const newStep: HowToUseStep = {
-      id: `step-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      media_type: "image",
-      media_url: "",
-      media_fit: "contain",
-      title: "",
-      description: "",
-    };
-    setFormHowToUseSteps((prev) => [...prev, newStep]);
-  };
-
-  const updateHowToUseStep = (id: string, field: keyof HowToUseStep, val: any) => {
-    setFormHowToUseSteps((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, [field]: val } : s))
-    );
-  };
-
-  const removeHowToUseStep = (id: string) => {
-    setFormHowToUseSteps((prev) => prev.filter((s) => s.id !== id));
-  };
-
-  const moveHowToUseStep = (id: string, direction: "up" | "down") => {
-    setFormHowToUseSteps((prev) => {
-      const idx = prev.findIndex((s) => s.id === id);
-      if (idx === -1) return prev;
-      if (direction === "up" && idx === 0) return prev;
-      if (direction === "down" && idx === prev.length - 1) return prev;
-      const targetIdx = direction === "up" ? idx - 1 : idx + 1;
-      const updated = [...prev];
-      const temp = updated[idx];
-      updated[idx] = updated[targetIdx];
-      updated[targetIdx] = temp;
-      return updated;
-    });
   };
 
   const handlePrevTab = (e?: React.MouseEvent) => {
@@ -924,29 +591,31 @@ export default function AdminProductsPage() {
     );
   };
 
-  // Feature (Highlights / 4 Key Points) manipulation helpers - Fully editable
+  // Key Highlights (Sidebar Card) helpers
+  const updateKeyHighlight = (idx: number, field: "icon" | "label", value: string) => {
+    setFormKeyHighlights((prev) =>
+      prev.map((h, i) => (i === idx ? { ...h, [field]: value } : h))
+    );
+  };
+
+  const addKeyHighlight = () => {
+    setFormKeyHighlights((prev) => [...prev, { icon: "check", label: "" }]);
+  };
+
+  const removeKeyHighlight = (idx: number) => {
+    setFormKeyHighlights((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  // Spotlight Pills helpers
+  const updateSpotlightPill = (idx: number, field: "icon" | "label", value: string) => {
+    setFormSpotlightPills((prev) =>
+      prev.map((p, i) => (i === idx ? { ...p, [field]: value } : p))
+    );
+  };
+
+  // Key Features & Benefits (Overview Section Checklist) helpers
   const updateFeature = (idx: number, val: string) => {
     setFormFeatures((prev) => prev.map((f, i) => (i === idx ? val : f)));
-  };
-
-  const updateFeatureSlot = (slotIdx: number, val: string) => {
-    setFormFeatures((prev) => {
-      const copy = [...prev];
-      while (copy.length <= slotIdx) {
-        copy.push("");
-      }
-      copy[slotIdx] = val;
-      return copy;
-    });
-  };
-
-  const applyPresetPoints = (pts: string[]) => {
-    setFormFeatures([...pts]);
-    setActionMessage({
-      type: "success",
-      text: "4 Key Highlight Points preset loaded successfully!",
-    });
-    setTimeout(() => setActionMessage(null), 3000);
   };
 
   const addFeature = () => {
@@ -972,9 +641,15 @@ export default function AdminProductsPage() {
     );
   };
 
-  const addSpec = () => {
-    if (!newSpecKey.trim() || !newSpecVal.trim()) return;
-    setFormSpecs((prev) => [...prev, { key: newSpecKey.trim(), val: newSpecVal.trim() }]);
+  const addSpec = (presetKey?: string) => {
+    const k = (presetKey ?? newSpecKey).trim();
+    const v = newSpecVal.trim();
+    if (presetKey) {
+      setFormSpecs((prev) => [...prev, { key: presetKey, val: "" }]);
+      return;
+    }
+    if (!k || !v) return;
+    setFormSpecs((prev) => [...prev, { key: k, val: v }]);
     setNewSpecKey("");
     setNewSpecVal("");
   };
@@ -983,19 +658,22 @@ export default function AdminProductsPage() {
     setFormSpecs((prev) => prev.filter((_, i) => i !== idx));
   };
 
-  // What's in the Box helpers - Fully editable
-  const updateBoxItem = (idx: number, val: string) => {
-    setFormWhatsInBox((prev) => prev.map((b, i) => (i === idx ? val : b)));
+  // FAQ manipulation helpers
+  const updateFaq = (idx: number, field: "q" | "a", value: string) => {
+    setFormFaqs((prev) =>
+      prev.map((item, i) => (i === idx ? { ...item, [field]: value } : item))
+    );
   };
 
-  const addBoxItem = () => {
-    if (!newBoxInput.trim()) return;
-    setFormWhatsInBox((prev) => [...prev, newBoxInput.trim()]);
-    setNewBoxInput("");
+  const addFaqItem = () => {
+    if (!newFaqQ.trim() || !newFaqA.trim()) return;
+    setFormFaqs((prev) => [...prev, { q: newFaqQ.trim(), a: newFaqA.trim() }]);
+    setNewFaqQ("");
+    setNewFaqA("");
   };
 
-  const removeBoxItem = (idx: number) => {
-    setFormWhatsInBox((prev) => prev.filter((_, i) => i !== idx));
+  const removeFaqItem = (idx: number) => {
+    setFormFaqs((prev) => prev.filter((_, i) => i !== idx));
   };
 
   // Gallery image helpers
@@ -1035,10 +713,7 @@ export default function AdminProductsPage() {
     );
   };
 
-  const handleSaveProduct = async (
-    e?: React.FormEvent | React.MouseEvent,
-    skipEmptyStepWarning = false
-  ) => {
+  const handleSaveProduct = async (e?: React.FormEvent | React.MouseEvent) => {
     if (e) {
       e.preventDefault();
       e.stopPropagation();
@@ -1064,8 +739,11 @@ export default function AdminProductsPage() {
     const stockNum = Number(formStock) || 0;
 
     const specsObj: Record<string, string> = {};
+    if (formBrand.trim()) {
+      specsObj["Brand"] = formBrand.trim();
+    }
     formSpecs.forEach((s) => {
-      if (s.key.trim()) {
+      if (s.key.trim() && s.val.trim()) {
         specsObj[s.key.trim()] = s.val.trim();
       }
     });
@@ -1085,18 +763,7 @@ export default function AdminProductsPage() {
       formColors[0]?.images?.[0] ||
       "";
 
-    const isIron =
-      editingProduct?.id === "mini-portable-steam-iron" ||
-      editingProduct?.slug?.includes("iron") ||
-      generatedSlug.includes("iron");
-
-    const cleanGallery = formGalleryImages.filter((img) => {
-      if (!isIron && typeof img === "string" && (img.includes("steam-iron") || img.includes("/products/iron/"))) {
-        return false;
-      }
-      return Boolean(img);
-    });
-
+    const cleanGallery = formGalleryImages.filter(Boolean);
     const galleryWithPoster =
       posterImg && !cleanGallery.includes(posterImg)
         ? [posterImg, ...cleanGallery]
@@ -1106,36 +773,39 @@ export default function AdminProductsPage() {
       galleryWithPoster.length > 0
         ? galleryWithPoster
         : !formHasColors
-        ? (posterImg ? [posterImg] : [])
+        ? posterImg
+          ? [posterImg]
+          : []
         : formColors[0]?.images && formColors[0].images.length > 0
-        ? formColors[0].images.filter((img: string) => (!isIron ? (!img.includes("steam-iron") && !img.includes("/products/iron/")) : true))
+        ? formColors[0].images.filter(Boolean)
         : posterImg
         ? [posterImg]
         : [];
 
-    const cleanColors = formColors.map((c: any) => {
-      if (!isIron && c && typeof c === "object") {
-        const cImgs = Array.isArray(c.images)
-          ? c.images.filter((img: string) => typeof img === "string" && !img.includes("steam-iron") && !img.includes("/products/iron/"))
-          : [];
-        return {
-          ...c,
-          images: cImgs.length > 0 ? cImgs : (posterImg ? [posterImg] : []),
-        };
-      }
-      return c;
-    });
+    const cleanColors = formColors.map((c: any) => ({
+      ...c,
+      images:
+        Array.isArray(c.images) && c.images.length > 0
+          ? c.images.filter(Boolean)
+          : c.image
+          ? [c.image]
+          : posterImg
+          ? [posterImg]
+          : [],
+    }));
 
     const payload = {
       ...(editingProduct ? { id: editingProduct.id } : {}),
       slug: generatedSlug,
       name: formName.trim(),
+      brand: formBrand.trim(),
       subtitle: formSubtitle.trim(),
       category: formCategory.trim(),
       subcategory: formSubcategory.trim(),
-      badge: formBadge,
+      badge: formBadge.trim(),
       tagline: formTagline.trim(),
-      description: formDescription.trim(),
+      description: formSpotlightDesc.trim(),
+      sold_count: formSoldCount.trim() || "1,250+ Sold",
       price: priceNum,
       mrp: mrpNum,
       offer_price: priceNum,
@@ -1145,42 +815,27 @@ export default function AdminProductsPage() {
       poster_image: posterImg,
       images: finalImages,
       has_colors: formHasColors,
-      color: formHasColors ? (formColors[0]?.name || "") : "",
+      color: formHasColors ? formColors[0]?.name || "" : "",
       colors: cleanColors,
-      overview_blocks: formOverviewBlocks.filter(
-        (b) => b.heading?.trim() || b.details?.trim() || b.media_url?.trim()
-      ),
       volume: formVolume.trim(),
       material: formMaterial.trim(),
-      features: formFeatures.filter(Boolean),
-      specifications: Object.keys(specsObj).length > 0 ? specsObj : undefined,
-      whats_in_box: formWhatsInBox.filter(Boolean),
-      bundle_tiers: formBundleTiers,
-      how_to_use: {
-        enabled: formHowToUseEnabled,
-        section_bg: formHowToUseSectionBg,
-        card_radius: formHowToUseCardRadius,
-        card_border: formHowToUseCardBorder,
-        card_shadow: formHowToUseCardShadow,
-        steps: formHowToUseSteps,
+      key_highlights: formKeyHighlights
+        .filter((h) => h.label.trim())
+        .map((h) => ({ icon: h.icon || "check", label: h.label.trim() })),
+      spotlight_data: {
+        title: formSpotlightTitle.trim(),
+        highlight: formSpotlightHighlight.trim(),
+        desc: formSpotlightDesc.trim(),
+        pills: formSpotlightPills
+          .filter((p) => p.label.trim())
+          .map((p) => ({ icon: p.icon || "sparkles", label: p.label.trim() })),
       },
-      video_ids: formVideoIds,
+      features: formFeatures.map((f) => f.trim()).filter(Boolean),
+      specifications: specsObj,
+      faqs: formFaqs
+        .filter((f) => f.q.trim() && f.a.trim())
+        .map((f) => ({ q: f.q.trim(), a: f.a.trim() })),
     };
-
-    // Pre-publish empty-step warning (Specification §10)
-    if (formHowToUseEnabled && formHowToUseSteps.length > 0 && !skipEmptyStepWarning) {
-      const emptyIdx = formHowToUseSteps.findIndex(
-        (s) => !s.media_url?.trim() && !s.title?.trim() && !s.description?.trim()
-      );
-      if (emptyIdx !== -1) {
-        setEmptyStepWarningModal({
-          open: true,
-          stepIndex: emptyIdx + 1,
-          stepId: formHowToUseSteps[emptyIdx].id,
-        });
-        return;
-      }
-    }
 
     try {
       const res = await fetch("/api/products", {
@@ -1198,7 +853,7 @@ export default function AdminProductsPage() {
           setProducts((prev) => [data.product, ...prev]);
         }
         setActionMessage({
-          text: `Product "${data.product.name}" successfully saved and synchronized to store!`,
+          text: `Product "${data.product.name}" successfully saved and synced to storefront!`,
           type: "success",
         });
         setTimeout(() => {
@@ -1775,7 +1430,7 @@ export default function AdminProductsPage() {
                 onClick={() => setActiveTab("basic")}
                 className={`py-3 px-3 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   activeTab === "basic"
-                    ? "border-[#FF7A00] text-[#061B2B]"
+                    ? "border-[#27AAE1] text-[#061B2B]"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -1788,7 +1443,7 @@ export default function AdminProductsPage() {
                 onClick={() => setActiveTab("pricing")}
                 className={`py-3 px-3 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   activeTab === "pricing"
-                    ? "border-[#FF7A00] text-[#061B2B]"
+                    ? "border-[#27AAE1] text-[#061B2B]"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -1801,7 +1456,7 @@ export default function AdminProductsPage() {
                 onClick={() => setActiveTab("media")}
                 className={`py-3 px-3 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   activeTab === "media"
-                    ? "border-[#FF7A00] text-[#061B2B]"
+                    ? "border-[#27AAE1] text-[#061B2B]"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -1814,7 +1469,7 @@ export default function AdminProductsPage() {
                 onClick={() => setActiveTab("colors")}
                 className={`py-3 px-3 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   activeTab === "colors"
-                    ? "border-[#FF7A00] text-[#061B2B]"
+                    ? "border-[#27AAE1] text-[#061B2B]"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -1827,12 +1482,12 @@ export default function AdminProductsPage() {
                 onClick={() => setActiveTab("overview")}
                 className={`py-3 px-3 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   activeTab === "overview"
-                    ? "border-[#FF7A00] text-[#061B2B]"
+                    ? "border-[#27AAE1] text-[#061B2B]"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
-                <FileText className="w-3.5 h-3.5" />
-                <span>5. Details & Overview ({formOverviewBlocks.length})</span>
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>5. Overview & Highlights</span>
               </button>
 
               <button
@@ -1840,38 +1495,12 @@ export default function AdminProductsPage() {
                 onClick={() => setActiveTab("specs")}
                 className={`py-3 px-3 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   activeTab === "specs"
-                    ? "border-[#FF7A00] text-[#061B2B]"
+                    ? "border-[#27AAE1] text-[#061B2B]"
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
                 <ListPlus className="w-3.5 h-3.5" />
-                <span>6. Specs & Box</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("how_to_use")}
-                className={`py-3 px-3 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                  activeTab === "how_to_use"
-                    ? "border-[#FF7A00] text-[#061B2B]"
-                    : "border-transparent text-slate-500 hover:text-slate-800"
-                }`}
-              >
-                <HelpCircle className="w-3.5 h-3.5" />
-                <span>7. How to Use {formHowToUseEnabled ? `(${formHowToUseSteps.length})` : "(Off)"}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("action_videos")}
-                className={`py-3 px-3 border-b-2 whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                  activeTab === "action_videos"
-                    ? "border-[#FF7A00] text-[#061B2B]"
-                    : "border-transparent text-slate-500 hover:text-slate-800"
-                }`}
-              >
-                <Video className="w-3.5 h-3.5" />
-                <span>8. Action Videos ({formVideoIds.length})</span>
+                <span>6. Specs & FAQs</span>
               </button>
             </div>
 
@@ -1912,31 +1541,46 @@ export default function AdminProductsPage() {
                  ======================================================== */}
               {activeTab === "basic" && (
                 <div className="space-y-4">
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      Product Name / Title *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formName}
-                      onChange={(e) => setFormName(e.target.value)}
-                      placeholder="e.g. Portable Menstrual Heating Pad"
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="sm:col-span-2">
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        Product Name / Title *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={formName}
+                        onChange={(e) => setFormName(e.target.value)}
+                        placeholder="e.g. PS5 DualSense Wireless Controller"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#27AAE1]/30 focus:border-[#27AAE1]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        Brand (Shown above Title)
+                      </label>
+                      <input
+                        type="text"
+                        value={formBrand}
+                        onChange={(e) => setFormBrand(e.target.value)}
+                        placeholder="e.g. Sony PlayStation, Apple, Samsung"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#27AAE1]/30 focus:border-[#27AAE1]"
+                      />
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                        Subtitle (Shown below Title)
+                        Subtitle (Shown below Title on Product Page)
                       </label>
                       <input
                         type="text"
                         value={formSubtitle}
                         onChange={(e) => setFormSubtitle(e.target.value)}
-                        placeholder="e.g. Cordless Waist Relief"
-                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
+                        placeholder="e.g. Haptic Feedback | Adaptive Triggers | USB-C Fast Charge"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#27AAE1]/30 focus:border-[#27AAE1]"
                       />
                     </div>
 
@@ -1948,8 +1592,8 @@ export default function AdminProductsPage() {
                         type="text"
                         value={formSlug}
                         onChange={(e) => setFormSlug(e.target.value)}
-                        placeholder="e.g. portable-menstrual-heating-pad"
-                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
+                        placeholder="e.g. dualsense-ps5"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono text-slate-600 focus:outline-none focus:ring-2 focus:ring-[#27AAE1]/30 focus:border-[#27AAE1]"
                       />
                       <p className="text-[10px] text-slate-400 mt-0.5">
                         Leave blank to auto-generate from Product Name.
@@ -1974,8 +1618,11 @@ export default function AdminProductsPage() {
                           } else {
                             setFormSubcategory("");
                           }
+                          if (!editingProduct) {
+                            applyCategoryOverviewPresets(newCat, formName);
+                          }
                         }}
-                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B] cursor-pointer"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#27AAE1]/30 focus:border-[#27AAE1] cursor-pointer"
                       >
                         <option value="" disabled>
                           Select Category...
@@ -1996,12 +1643,12 @@ export default function AdminProductsPage() {
 
                     <div>
                       <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                        Subcategory
+                        Subcategory (Breadcrumb)
                       </label>
                       <select
                         value={formSubcategory}
                         onChange={(e) => setFormSubcategory(e.target.value)}
-                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B] cursor-pointer"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#27AAE1]/30 focus:border-[#27AAE1] cursor-pointer"
                       >
                         <option value="">None / General</option>
                         {getSubcategoriesForCategory(formCategory, dynamicCategories).map((sub) => (
@@ -2013,154 +1660,76 @@ export default function AdminProductsPage() {
                     </div>
                   </div>
 
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        Image Badge (Top-Left Pill on Photo)
+                      </label>
+                      <div className="space-y-1.5">
+                        <input
+                          type="text"
+                          value={formBadge === "none" ? "" : formBadge}
+                          onChange={(e) => setFormBadge(e.target.value)}
+                          placeholder="e.g. Bestseller, Featured, New Arrival (or leave blank)"
+                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#27AAE1]/30 focus:border-[#27AAE1]"
+                        />
+                        <div className="flex flex-wrap gap-1">
+                          {BADGE_PRESETS.map((b) => (
+                            <button
+                              key={b}
+                              type="button"
+                              onClick={() => setFormBadge(b)}
+                              className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors cursor-pointer ${
+                                formBadge === b
+                                  ? "bg-[#061B2B] text-white border-[#061B2B]"
+                                  : "bg-white text-slate-600 border-slate-200 hover:border-[#27AAE1]"
+                              }`}
+                            >
+                              {b}
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() => setFormBadge("none")}
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors cursor-pointer ${
+                              formBadge === "none"
+                                ? "bg-rose-600 text-white border-rose-600"
+                                : "bg-white text-slate-500 border-slate-200 hover:border-rose-300"
+                            }`}
+                          >
+                            Hide Badge
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        Sold Count Label (Next to Star Rating)
+                      </label>
+                      <input
+                        type="text"
+                        value={formSoldCount}
+                        onChange={(e) => setFormSoldCount(e.target.value)}
+                        placeholder="e.g. 9,500+ Sold or 1,250+ verified orders"
+                        className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#27AAE1]/30 focus:border-[#27AAE1]"
+                      />
+                      <p className="text-[10px] text-slate-400 mt-1">
+                        Displayed next to the live synced review rating (e.g. ★ 0.0 (0 Reviews) | 🔥 {formSoldCount || "1,250+ Sold"}).
+                      </p>
+                    </div>
+                  </div>
+
                   <div>
                     <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      Short Tagline
+                      Short Tagline (Catalog & Spotlight Fallback)
                     </label>
                     <input
                       type="text"
                       value={formTagline}
                       onChange={(e) => setFormTagline(e.target.value)}
-                      placeholder="e.g. Soothing warmth & multi-frequency massage"
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
-                    />
-                  </div>
-
-                  {/* 4 Feature Points (Reviews ↔ Price 2x2 Grid) */}
-                  <div className="p-4 rounded-xl bg-orange-50/50 border border-orange-200/70 space-y-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="p-1 rounded-md bg-orange-100 text-[#061B2B]">
-                          <Check className="w-3.5 h-3.5 stroke-[3]" />
-                        </span>
-                        <div>
-                          <span className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
-                            4 Key Highlight Points (Between Reviews &amp; Price)
-                          </span>
-                          <span className="text-[10px] text-slate-500">
-                            Displayed on storefront in a 2x2 grid (2 points per row) on both mobile &amp; desktop.
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Quick Presets */}
-                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                        <span className="text-[10px] text-slate-400 font-medium mr-0.5">Presets:</span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            applyPresetPoints([
-                              "100% Authentic Turkish Botanical Formula",
-                              "Traditional Themra Epimedium Recipe",
-                              "Tamper-Proof Discreet Packaging",
-                              "Verified Authentic Original Import",
-                            ])
-                          }
-                          className="px-2 py-0.5 text-[10px] bg-orange-100/70 hover:bg-orange-100 text-[#061B2B] font-bold rounded-lg transition-colors cursor-pointer"
-                          title="Load Default 4 Points"
-                        >
-                          Defaults
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            applyPresetPoints([
-                              "Dynamic Water Wave Ripple",
-                              "16 RGB Colors + Remote",
-                              "Ambient Bedside Lighting",
-                              "Touch & Wireless Control",
-                            ])
-                          }
-                          className="px-2 py-0.5 text-[10px] bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold rounded-lg transition-colors cursor-pointer"
-                          title="Load Ripple Lamp Points"
-                        >
-                          Ripple Lamp
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            applyPresetPoints([
-                              "3 Fast Heat Modes (45-65°C)",
-                              "4 Vibration Massage Modes",
-                              "Skin-Friendly Plush Velvet",
-                              "Wireless USB Rechargeable",
-                            ])
-                          }
-                          className="px-2 py-0.5 text-[10px] bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold rounded-lg transition-colors cursor-pointer"
-                          title="Load Heating Pad Points"
-                        >
-                          Heating Pad
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            applyPresetPoints([
-                              "30s Rapid Heat-Up",
-                              "Dual Wet & Dry Ironing",
-                              "180° Foldable Travel Body",
-                              "Anti-Burn Ceramic Plate",
-                            ])
-                          }
-                          className="px-2 py-0.5 text-[10px] bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-semibold rounded-lg transition-colors cursor-pointer"
-                          title="Load Steam Iron Points"
-                        >
-                          Steam Iron
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                      {[0, 1, 2, 3].map((slotIdx) => (
-                        <div key={slotIdx} className="relative">
-                          <div className="flex items-center justify-between mb-1">
-                            <label className="text-[10px] font-bold text-slate-600">
-                              Point {slotIdx + 1} {slotIdx < 2 ? "(Row 1)" : "(Row 2)"}
-                            </label>
-                            {formFeatures[slotIdx] && (
-                              <button
-                                type="button"
-                                onClick={() => updateFeatureSlot(slotIdx, "")}
-                                className="text-[9px] text-rose-500 hover:text-rose-700 font-semibold cursor-pointer"
-                              >
-                                Clear
-                              </button>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 focus-within:ring-2 focus-within:ring-[#FF7A00]/20 focus-within:border-[#FF7A00] transition-all">
-                            <div className="w-3.5 h-3.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center shrink-0">
-                              <Check className="w-2.5 h-2.5 stroke-[3]" />
-                            </div>
-                            <input
-                              type="text"
-                              value={formFeatures[slotIdx] || ""}
-                              onChange={(e) => updateFeatureSlot(slotIdx, e.target.value)}
-                              placeholder={
-                                slotIdx === 0
-                                  ? "e.g. 3 Fast Heat Modes (45-65°C)"
-                                  : slotIdx === 1
-                                  ? "e.g. 4 Vibration Massage Modes"
-                                  : slotIdx === 2
-                                  ? "e.g. Skin-Friendly Plush Velvet"
-                                  : "e.g. Wireless USB Rechargeable"
-                              }
-                              className="w-full text-xs text-slate-800 bg-transparent focus:outline-none font-medium"
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      Overview Description (Product Details Accordion)
-                    </label>
-                    <textarea
-                      rows={4}
-                      value={formDescription}
-                      onChange={(e) => setFormDescription(e.target.value)}
-                      placeholder="Provide full details about the product, materials, operations, and benefits..."
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B] leading-relaxed"
+                      placeholder="e.g. Immerse yourself in next-gen console gaming precision"
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#27AAE1]/30 focus:border-[#27AAE1]"
                     />
                   </div>
                 </div>
@@ -2297,317 +1866,6 @@ export default function AdminProductsPage() {
                         </button>
                       </div>
                     </div>
-                  </div>
-
-                  {/* ========================================================
-                      BUY MORE SAVE MORE (TIERED QUANTITY BUNDLE DISCOUNTS)
-                     ======================================================== */}
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/90 space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 pb-3">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="p-1 rounded-md bg-orange-100 text-[#061B2B]">
-                            <Sparkles className="w-3.5 h-3.5" />
-                          </span>
-                          <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                            Buy More Save More Offers
-                          </span>
-                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-50 text-[#061B2B] border border-orange-200">
-                            Customizable Tiers
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-slate-500 mt-1">
-                          Configure multi-unit quantity discounts shown right below the Buy Now button on this product&apos;s page.
-                        </p>
-                      </div>
-
-                      {/* Master Enable/Disable Switch */}
-                      <div className="flex items-center gap-2 self-start sm:self-auto bg-white px-3 py-1.5 rounded-xl border border-slate-200">
-                        <span className="text-xs font-bold text-slate-700">
-                          {formBundleTiers.enabled ? "Bundle Offers Active" : "Offers Disabled"}
-                        </span>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={formBundleTiers.enabled}
-                          onClick={() =>
-                            setFormBundleTiers((prev) => ({
-                              ...prev,
-                              enabled: !prev.enabled,
-                            }))
-                          }
-                          className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                            formBundleTiers.enabled ? "bg-emerald-500" : "bg-slate-300"
-                          }`}
-                        >
-                          <span
-                            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
-                              formBundleTiers.enabled ? "translate-x-5" : "translate-x-0"
-                            }`}
-                          />
-                        </button>
-                      </div>
-                    </div>
-
-                    {formBundleTiers.enabled && (
-                      <div className="space-y-4">
-                        {/* Section Heading & Quick Actions */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
-                          <div>
-                            <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                              Storefront Section Heading
-                            </label>
-                            <input
-                              type="text"
-                              value={formBundleTiers.headerTitle || "Buy More Save More"}
-                              onChange={(e) =>
-                                setFormBundleTiers((prev) => ({
-                                  ...prev,
-                                  headerTitle: e.target.value,
-                                }))
-                              }
-                              placeholder="Buy More Save More"
-                              className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
-                            />
-                            <p className="text-[10px] text-slate-400 mt-1">
-                              Title displayed above the bundle cards on the product page.
-                            </p>
-                          </div>
-
-                          <div className="flex items-center gap-2 justify-end">
-                            <button
-                              type="button"
-                              onClick={resetDefaultBundleTiers}
-                              className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 transition-colors flex items-center gap-1.5"
-                            >
-                              <RefreshCw className="w-3 h-3 text-slate-500" />
-                              <span>Reset Standard (1x, 2x, 3x)</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={addBundleTier}
-                              className="px-3 py-2 rounded-xl text-xs font-semibold text-white bg-[#27AAE1] hover:bg-[#1D96CA] shadow-sm shadow-[#27AAE1]/20 transition-colors flex items-center gap-1.5"
-                            >
-                              <Plus className="w-3.5 h-3.5" />
-                              <span>Add Tier</span>
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Tier Cards List */}
-                        <div className="space-y-3">
-                          {formBundleTiers.tiers.map((tier, idx) => {
-                            const unitPriceNum = Number(formPrice) || 0;
-                            const regTotal = unitPriceNum * (tier.qty || 1);
-                            let customerTotal = regTotal;
-                            let savings = 0;
-                            const discPct = tier.discountPercent || 0;
-
-                            if (tier.customPrice && tier.customPrice > 0) {
-                              customerTotal = tier.customPrice;
-                              savings = Math.max(0, regTotal - customerTotal);
-                            } else if (discPct > 0) {
-                              savings = Math.round(regTotal * (discPct / 100));
-                              customerTotal = Math.max(0, regTotal - savings);
-                            }
-
-                            const effectivePerUnit = tier.qty > 0 ? Math.round(customerTotal / tier.qty) : 0;
-                            const costPriceNum = Number(formCost) || 0;
-                            const totalCost = costPriceNum * (tier.qty || 1);
-                            const totalProfit = customerTotal - totalCost;
-
-                            return (
-                              <div
-                                key={idx}
-                                className={`p-3.5 rounded-xl border transition-all ${
-                                  tier.enabled !== false
-                                    ? "bg-white border-slate-200/90 shadow-2xs"
-                                    : "bg-slate-100/70 border-slate-200 opacity-60"
-                                }`}
-                              >
-                                {/* Card Header */}
-                                <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">
-                                  <div className="flex items-center gap-2">
-                                    <span className="w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-black flex items-center justify-center">
-                                      {idx + 1}
-                                    </span>
-                                    <span className="text-xs font-bold text-slate-800">
-                                      Tier {idx + 1}: Buy {tier.qty} {tier.qty === 1 ? "Unit" : "Units"}
-                                    </span>
-                                    {tier.badge && (
-                                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 uppercase tracking-wider">
-                                        {tier.badge}
-                                      </span>
-                                    )}
-                                  </div>
-
-                                  <div className="flex items-center gap-2">
-                                    <label className="flex items-center gap-1.5 cursor-pointer text-[11px] font-semibold text-slate-600">
-                                      <input
-                                        type="checkbox"
-                                        checked={tier.enabled !== false}
-                                        onChange={(e) =>
-                                          updateBundleTier(idx, "enabled", e.target.checked)
-                                        }
-                                        className="rounded border-slate-300 text-[#061B2B] focus:ring-[#061B2B] w-3.5 h-3.5"
-                                      />
-                                      <span>Active</span>
-                                    </label>
-                                    {formBundleTiers.tiers.length > 1 && (
-                                      <button
-                                        type="button"
-                                        onClick={() => removeBundleTier(idx)}
-                                        title="Delete tier"
-                                        className="p-1 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors"
-                                      >
-                                        <Trash2 className="w-3.5 h-3.5" />
-                                      </button>
-                                    )}
-                                  </div>
-                                </div>
-
-                                {/* Inputs Grid */}
-                                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                                  {/* Quantity */}
-                                  <div>
-                                    <label className="block text-[10px] font-bold text-slate-600 mb-1">
-                                      Quantity (Qty) *
-                                    </label>
-                                    <input
-                                      type="number"
-                                      min={1}
-                                      value={tier.qty}
-                                      onChange={(e) =>
-                                        updateBundleTier(idx, "qty", Math.max(1, parseInt(e.target.value) || 1))
-                                      }
-                                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#061B2B] focus:border-[#061B2B]"
-                                    />
-                                  </div>
-
-                                  {/* Badge Text */}
-                                  <div>
-                                    <label className="block text-[10px] font-bold text-slate-600 mb-1">
-                                      Badge Label
-                                    </label>
-                                    <input
-                                      type="text"
-                                      value={tier.badge}
-                                      onChange={(e) =>
-                                        updateBundleTier(idx, "badge", e.target.value)
-                                      }
-                                      placeholder="e.g. BEST PRICE"
-                                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#061B2B] focus:border-[#061B2B]"
-                                    />
-                                  </div>
-
-                                  {/* Discount % */}
-                                  <div>
-                                    <label className="block text-[10px] font-bold text-slate-600 mb-1">
-                                      Discount %
-                                    </label>
-                                    <div className="relative">
-                                      <input
-                                        type="number"
-                                        min={0}
-                                        max={100}
-                                        value={tier.discountPercent}
-                                        onChange={(e) =>
-                                          updateBundleTier(idx, "discountPercent", parseInt(e.target.value) || 0)
-                                        }
-                                        placeholder="15"
-                                        className="w-full px-2.5 py-1.5 pr-6 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-[#061B2B] focus:border-[#061B2B]"
-                                      />
-                                      <span className="absolute right-2 top-1.5 text-xs text-slate-400 font-bold">
-                                        %
-                                      </span>
-                                    </div>
-                                  </div>
-
-                                  {/* Custom Fixed Price Override */}
-                                  <div>
-                                    <label className="block text-[10px] font-bold text-slate-600 mb-1">
-                                      Fixed Price (₹) <span className="text-slate-400 font-normal">opt</span>
-                                    </label>
-                                    <input
-                                      type="number"
-                                      min={0}
-                                      value={tier.customPrice !== undefined ? tier.customPrice : ""}
-                                      onChange={(e) =>
-                                        updateBundleTier(
-                                          idx,
-                                          "customPrice",
-                                          e.target.value ? parseFloat(e.target.value) : undefined
-                                        )
-                                      }
-                                      placeholder="Overrides %"
-                                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#061B2B] focus:border-[#061B2B]"
-                                    />
-                                  </div>
-
-                                  {/* Promo Tag */}
-                                  <div className="col-span-2 sm:col-span-1">
-                                    <label className="block text-[10px] font-bold text-slate-600 mb-1">
-                                      Promo Pill Tag
-                                    </label>
-                                    <input
-                                      type="text"
-                                      value={tier.tagText || ""}
-                                      onChange={(e) =>
-                                        updateBundleTier(idx, "tagText", e.target.value)
-                                      }
-                                      placeholder="Extra 15% OFF"
-                                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#061B2B] focus:border-[#061B2B]"
-                                    />
-                                  </div>
-                                </div>
-
-                                {/* Live Real-Time Calculation for Admin */}
-                                {unitPriceNum > 0 && (
-                                  <div className="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between text-[11px] gap-2 bg-slate-50/70 p-2 rounded-lg">
-                                    <div className="flex items-center gap-3 flex-wrap">
-                                      <span className="text-slate-600">
-                                        Cust. Total:{" "}
-                                        <strong className="text-slate-900 font-extrabold text-xs">
-                                          ₹{customerTotal.toLocaleString("en-IN")}
-                                        </strong>
-                                      </span>
-                                      {savings > 0 && (
-                                        <span className="text-slate-500">
-                                          Regular:{" "}
-                                          <span className="line-through">
-                                            ₹{regTotal.toLocaleString("en-IN")}
-                                          </span>
-                                        </span>
-                                      )}
-                                      {savings > 0 && (
-                                        <span className="text-emerald-700 font-bold">
-                                          Save: ₹{savings.toLocaleString("en-IN")}
-                                        </span>
-                                      )}
-                                      <span className="text-slate-500">
-                                        Per Unit:{" "}
-                                        <span className="font-semibold text-slate-700">
-                                          ₹{effectivePerUnit.toLocaleString("en-IN")}
-                                        </span>
-                                      </span>
-                                    </div>
-
-                                    {costPriceNum > 0 && (
-                                      <div className="text-amber-800 font-semibold">
-                                        Profit: ₹{totalProfit.toLocaleString("en-IN")}{" "}
-                                        <span className="text-slate-400">
-                                          ({customerTotal > 0 ? Math.round((totalProfit / customerTotal) * 100) : 0}% margin)
-                                        </span>
-                                      </div>
-                                    )}
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
                   </div>
                 </div>
               )}
@@ -2848,7 +2106,7 @@ export default function AdminProductsPage() {
                         type="text"
                         value={newGalleryInput}
                         onChange={(e) => setNewGalleryInput(e.target.value)}
-                        placeholder="Paste image URL (e.g. /products/washer/washer-green-1.jpg)"
+                        placeholder="Paste image URL (e.g. /vittal/products/airpods-pro-gallery-1.jpg)"
                         className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
@@ -3241,7 +2499,7 @@ export default function AdminProductsPage() {
                               <input
                                 type="text"
                                 id={`angle-input-${cIdx}`}
-                                placeholder="Paste image path / URL (e.g. /products/heating-pad/pad-pink-1.jpg)"
+                                placeholder="Paste image path / URL (e.g. /vittal/products/dualsense-white.jpg)"
                                 className="flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
                                 onKeyDown={(e) => {
                                   if (e.key === "Enter") {
@@ -3298,408 +2556,348 @@ export default function AdminProductsPage() {
 
 
               {/* ========================================================
-                  TAB 5: PRODUCT DETAILS & OVERVIEW (OPEN VISUAL STORY & GIF SHOWCASE)
+                  TAB 5: OVERVIEW & HIGHLIGHTS (SIDEBAR HIGHLIGHTS + SPOTLIGHT + KEY FEATURES)
                  ======================================================== */}
               {activeTab === "overview" && (
                 <div className="space-y-5">
-                  {/* Master Header Card */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="p-1 rounded-md bg-orange-100 text-[#061B2B]">
-                          <FileText className="w-3.5 h-3.5" />
-                        </span>
-                        <h4 className="font-bold text-slate-800 text-xs sm:text-sm">
-                          Product Details & Overview (Open Landing Story)
-                        </h4>
-                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-50 text-[#061B2B] border border-orange-200">
-                          {formOverviewBlocks.length} {formOverviewBlocks.length === 1 ? "Section" : "Sections"}
-                        </span>
+                  {/* 1. Sidebar Key Highlights Card (5 Items shown on Right Sidebar) */}
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-200/80 pb-3">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="p-1 rounded-md bg-sky-100 text-[#061B2B]">
+                            <Sparkles className="w-3.5 h-3.5 text-[#27AAE1]" />
+                          </span>
+                          <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
+                            Sidebar Key Highlights Card ({formKeyHighlights.length} points)
+                          </h4>
+                        </div>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          Displayed in the right-hand &ldquo;KEY HIGHLIGHTS&rdquo; card (and below Buy Now on mobile) with icons.
+                        </p>
                       </div>
-                      <p className="text-[11px] text-slate-500 mt-1 max-w-xl leading-relaxed">
-                        Create an open, high-converting product showcase. Add customized headings, detailed text copy, and demonstration photos or animated GIFs. You can also add standalone photos or GIFs without any headings or text.
-                      </p>
+
+                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => applyCategoryOverviewPresets(formCategory, formName)}
+                          className="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 text-[#061B2B] border border-slate-200 text-[11px] font-semibold transition-colors cursor-pointer"
+                        >
+                          Load {formCategory || "Category"} Preset
+                        </button>
+                        <button
+                          type="button"
+                          onClick={addKeyHighlight}
+                          className="px-2.5 py-1 rounded-lg bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" />
+                          <span>Add Highlight</span>
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => addOverviewBlock(false)}
-                        className="px-3 py-1.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-lg text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Add Story Section</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => addOverviewBlock(true)}
-                        className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors"
-                      >
-                        <ImageIcon className="w-3.5 h-3.5" />
-                        <span>Add Photo / GIF</span>
-                      </button>
+                    <div className="space-y-2">
+                      {formKeyHighlights.map((hl, idx) => {
+                        const IconComp = getHighlightIconComponent(hl.icon);
+                        return (
+                          <div
+                            key={idx}
+                            className="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs"
+                          >
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-[#061B2B] shrink-0">
+                                <IconComp className="w-4 h-4" />
+                              </span>
+                              <select
+                                value={hl.icon || "check"}
+                                onChange={(e) => updateKeyHighlight(idx, "icon", e.target.value)}
+                                className="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:border-[#27AAE1]"
+                              >
+                                {HIGHLIGHT_ICON_OPTIONS.map((opt) => (
+                                  <option key={opt.key} value={opt.key}>
+                                    {opt.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <input
+                              type="text"
+                              value={hl.label}
+                              onChange={(e) => updateKeyHighlight(idx, "label", e.target.value)}
+                              placeholder="e.g. Immersive Haptic Feedback"
+                              className="flex-1 px-2.5 py-1.5 bg-slate-50/70 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:bg-white focus:outline-none focus:border-[#27AAE1]"
+                            />
+
+                            <button
+                              type="button"
+                              onClick={() => removeKeyHighlight(idx)}
+                              className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors self-end sm:self-center shrink-0"
+                              title="Remove highlight"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 
-                  {/* Empty State */}
-                  {formOverviewBlocks.length === 0 ? (
-                    <div className="p-8 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
-                      <div className="w-12 h-12 rounded-full bg-orange-50 text-[#061B2B] flex items-center justify-center mx-auto mb-3 border border-orange-100">
-                        <FileText className="w-6 h-6" />
-                      </div>
-                      <h5 className="text-xs sm:text-sm font-bold text-slate-800">
-                        No Visual Story Sections Added Yet
-                      </h5>
-                      <p className="text-[11px] text-slate-500 max-w-md mx-auto mt-1 leading-relaxed">
-                        Engage shoppers with a long-form product presentation: customized headings, detailed product copy, and photos or animated GIFs in sequence.
+                  {/* 2. Overview Spotlight Banner (Shown at top of Overview Section) */}
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3.5">
+                    <div>
+                      <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
+                        Overview Spotlight Banner
+                      </h4>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Large feature spotlight heading, paragraph, and 4 icon pills displayed in the Product Overview section.
                       </p>
-                      <div className="flex items-center justify-center gap-2 mt-4 flex-wrap">
-                        <button
-                          type="button"
-                          onClick={() => addOverviewBlock(false)}
-                          className="px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors"
-                        >
-                          <Plus className="w-4 h-4" />
-                          <span>Add First Story Section</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => addOverviewBlock(true)}
-                          className="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
-                        >
-                          <ImageIcon className="w-4 h-4 text-slate-500" />
-                          <span>Add Standalone Photo / GIF</span>
-                        </button>
-                        {formDescription.trim() && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setFormOverviewBlocks([
-                                {
-                                  id: `block-${Date.now()}`,
-                                  heading: formName ? `${formName} – Overview` : "Product Overview",
-                                  details: formDescription.trim(),
-                                  media_url: formImage || "",
-                                },
-                              ]);
-                            }}
-                            className="px-3.5 py-2 bg-orange-50 hover:bg-orange-100 text-[#061B2B] rounded-xl text-xs font-semibold transition-colors"
-                          >
-                            Convert Basic Description to Story
-                          </button>
-                        )}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                          Headline Prefix
+                        </label>
+                        <input
+                          type="text"
+                          value={formSpotlightTitle}
+                          onChange={(e) => setFormSpotlightTitle(e.target.value)}
+                          placeholder="e.g. Experience or Bring Gaming"
+                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#27AAE1]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                          Highlighted Accent Text (Blue)
+                        </label>
+                        <input
+                          type="text"
+                          value={formSpotlightHighlight}
+                          onChange={(e) => setFormSpotlightHighlight(e.target.value)}
+                          placeholder="e.g. Worlds To Life"
+                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-[#27AAE1] focus:outline-none focus:border-[#27AAE1]"
+                        />
                       </div>
                     </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {formOverviewBlocks.map((block, idx) => (
-                        <div
-                          key={block.id || idx}
-                          className="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white shadow-2xs space-y-4"
-                        >
-                          {/* Card Top Header */}
-                          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                            <div className="flex items-center gap-2">
-                              <span className="w-6 h-6 rounded-lg bg-slate-900 text-white text-[11px] font-black flex items-center justify-center">
-                                {idx + 1}
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        Overview Spotlight Description
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={formSpotlightDesc}
+                        onChange={(e) => setFormSpotlightDesc(e.target.value)}
+                        placeholder="Provide a compelling overview of performance, build quality, and standout electronics capabilities..."
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#27AAE1] leading-relaxed"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-2">
+                        4 Spotlight Icon Pills (Below Overview Paragraph)
+                      </label>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {formSpotlightPills.map((pill, idx) => {
+                          const PillIcon = getHighlightIconComponent(pill.icon);
+                          return (
+                            <div
+                              key={idx}
+                              className="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-200"
+                            >
+                              <span className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-[#061B2B] shrink-0">
+                                <PillIcon className="w-4 h-4" />
                               </span>
-                              <span className="text-xs font-bold text-slate-800">
-                                Section #{idx + 1}
-                              </span>
-                              {block.heading && (
-                                <span className="text-[11px] font-semibold text-slate-500 truncate max-w-[200px] sm:max-w-xs">
-                                  — {block.heading}
-                                </span>
-                              )}
-                              {!block.heading && !block.details && block.media_url && (
-                                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200 uppercase">
-                                  Photo / GIF Only
-                                </span>
-                              )}
-                            </div>
-
-                            <div className="flex items-center gap-1">
-                              {/* Reorder Buttons */}
-                              <button
-                                type="button"
-                                disabled={idx === 0}
-                                onClick={() => moveOverviewBlock(block.id, "up")}
-                                title="Move section up"
-                                className="p-1.5 text-slate-400 hover:text-slate-700 disabled:opacity-30 rounded-lg hover:bg-slate-100 transition-colors"
+                              <select
+                                value={pill.icon || "zap"}
+                                onChange={(e) => updateSpotlightPill(idx, "icon", e.target.value)}
+                                className="px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-[11px] font-medium text-slate-700 focus:outline-none"
                               >
-                                <ArrowUp className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                disabled={idx === formOverviewBlocks.length - 1}
-                                onClick={() => moveOverviewBlock(block.id, "down")}
-                                title="Move section down"
-                                className="p-1.5 text-slate-400 hover:text-slate-700 disabled:opacity-30 rounded-lg hover:bg-slate-100 transition-colors"
-                              >
-                                <ArrowDown className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => removeOverviewBlock(block.id)}
-                                title="Delete this section"
-                                className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors ml-1"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-
-                          {/* 1. Customized Heading (Optional) */}
-                          <div>
-                            <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                              Customized Heading <span className="text-slate-400 font-normal">(Optional)</span>
-                            </label>
-                            <input
-                              type="text"
-                              value={block.heading || ""}
-                              onChange={(e) =>
-                                updateOverviewBlock(block.id, "heading", e.target.value)
-                              }
-                              placeholder="e.g. Double-Ended Spray Fan – Portable Mist Cooling Fan for Instant Refreshment"
-                              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
-                            />
-                            <p className="text-[10px] text-slate-400 mt-1">
-                              Bold title displayed prominently above the description details for this section.
-                            </p>
-                          </div>
-
-                          {/* 2. Details & Description (Optional) */}
-                          <div>
-                            <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                              Details & Description <span className="text-slate-400 font-normal">(Optional)</span>
-                            </label>
-                            <textarea
-                              rows={3}
-                              value={block.details || ""}
-                              onChange={(e) =>
-                                updateOverviewBlock(block.id, "details", e.target.value)
-                              }
-                              placeholder="Beat the heat with this versatile spray fan... or bullet points like:&#10;• Mist + Fan Combo – Double cooling effect&#10;• Adjustable Spray – Control mist intensity"
-                              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B] leading-relaxed"
-                            />
-                            <p className="text-[10px] text-slate-400 mt-0.5">
-                              Enter paragraphs or bullet points. Linebreaks and bullet points are preserved on the storefront.
-                            </p>
-                          </div>
-
-                          {/* 3. Photo or Animated GIF Showcase (Optional) */}
-                          <div>
-                            <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                              Photo or Animated GIF Showcase <span className="text-slate-400 font-normal">(Optional)</span>
-                            </label>
-                            <div className="flex items-center gap-2">
+                                {HIGHLIGHT_ICON_OPTIONS.map((opt) => (
+                                  <option key={opt.key} value={opt.key}>
+                                    {opt.label}
+                                  </option>
+                                ))}
+                              </select>
                               <input
                                 type="text"
-                                value={block.media_url || ""}
-                                onChange={(e) =>
-                                  updateOverviewBlock(block.id, "media_url", e.target.value)
-                                }
-                                placeholder="Paste image or GIF URL (e.g. https://... or /products/fan.gif)"
-                                className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
+                                value={pill.label}
+                                onChange={(e) => updateSpotlightPill(idx, "label", e.target.value)}
+                                placeholder={`Pill ${idx + 1} label`}
+                                className="flex-1 px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:bg-white focus:outline-none"
                               />
-                              <label
-                                className="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0"
-                                title="Upload Photo or GIF File from Computer"
-                              >
-                                <Upload className="w-3.5 h-3.5" />
-                                <span>Upload File</span>
-                                <input
-                                  type="file"
-                                  accept="image/*,video/*,.gif"
-                                  className="hidden"
-                                  onChange={(e) =>
-                                    handleFileUpload(e, (dataUrl) =>
-                                      updateOverviewBlock(block.id, "media_url", dataUrl)
-                                    )
-                                  }
-                                />
-                              </label>
                             </div>
-
-                            {/* Media Preview Thumbnail / Container */}
-                            {block.media_url && (
-                              <div className="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
-                                <div className="flex items-center gap-3 min-w-0">
-                                  <div className="w-16 h-16 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0 shadow-2xs">
-                                    <img
-                                      src={block.media_url}
-                                      alt="Preview"
-                                      className="w-full h-full object-cover"
-                                      onError={(e) => {
-                                        (e.target as any).src =
-                                          "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&auto=format&fit=crop";
-                                      }}
-                                    />
-                                  </div>
-                                  <div className="min-w-0">
-                                    <div className="flex items-center gap-1.5">
-                                      <span className="inline-block w-2 h-2 rounded-full bg-emerald-500" />
-                                      <span className="text-xs font-bold text-slate-800">
-                                        Photo / GIF Active
-                                      </span>
-                                    </div>
-                                    <p className="text-[10px] text-slate-400 truncate max-w-sm mt-0.5">
-                                      {block.media_url.substring(0, 60)}...
-                                    </p>
-                                  </div>
-                                </div>
-
-                                <button
-                                  type="button"
-                                  onClick={() => updateOverviewBlock(block.id, "media_url", "")}
-                                  className="px-2.5 py-1 text-xs text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors font-medium shrink-0"
-                                >
-                                  Remove Media
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-
-                      {/* Add Buttons Row */}
-                      <div className="flex items-center gap-2 pt-2">
-                        <button
-                          type="button"
-                          onClick={() => addOverviewBlock(false)}
-                          className="px-4 py-2 bg-orange-50 hover:bg-orange-100 text-[#061B2B] rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>+ Add Another Story Section</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => addOverviewBlock(true)}
-                          className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors"
-                        >
-                          <ImageIcon className="w-3.5 h-3.5" />
-                          <span>+ Add Additional Photo or GIF</span>
-                        </button>
-                      </div>
-
-                      {/* Live Storefront Preview Card */}
-                      <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-orange-50/20 border border-slate-200/90 space-y-4">
-                        <div className="flex items-center justify-between pb-2 border-b border-slate-200/80">
-                          <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-[#27AAE1] text-white animate-pulse" />
-                            <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                              Live Storefront Story Preview
-                            </span>
-                          </div>
-                          <span className="text-[10px] text-slate-400 font-medium">
-                            How customers will experience this on the product page
-                          </span>
-                        </div>
-
-                        <div className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200/80 shadow-2xs space-y-5">
-                          {formOverviewBlocks.map((block, idx) => (
-                            <div key={idx} className="space-y-2.5">
-                              {block.heading && (
-                                <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
-                                  {block.heading}
-                                </h3>
-                              )}
-                              {block.details && (
-                                <div className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">
-                                  {block.details}
-                                </div>
-                              )}
-                              {block.media_url && (
-                                <div className="rounded-xl overflow-hidden border border-slate-200/80 bg-slate-50">
-                                  <img
-                                    src={block.media_url}
-                                    alt={block.heading || "Section Media"}
-                                    className="w-full max-h-72 object-contain mx-auto"
-                                    onError={(e) => {
-                                      (e.target as any).src =
-                                        "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&auto=format&fit=crop";
-                                    }}
-                                  />
-                                </div>
-                              )}
-                            </div>
-                          ))}
-                        </div>
+                          );
+                        })}
                       </div>
                     </div>
-                  )}
+                  </div>
+
+                  {/* 3. Key Features & Benefits Checklist (2-Col Checklist under Overview) */}
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
+                          Key Features &amp; Benefits Checklist ({formFeatures.length} items)
+                        </h4>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          Shown as a 2-column green-checkmark list directly inside the Overview section on the product page.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFormFeatures(
+                            formKeyHighlights.map((h) => h.label).filter(Boolean)
+                          )
+                        }
+                        className="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 text-[#061B2B] border border-slate-200 text-[11px] font-semibold transition-colors cursor-pointer shrink-0"
+                      >
+                        Copy from Key Highlights
+                      </button>
+                    </div>
+
+                    {formFeatures.length > 0 && (
+                      <div className="space-y-2">
+                        {formFeatures.map((feat, fIdx) => (
+                          <div
+                            key={fIdx}
+                            className="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-200 shadow-2xs"
+                          >
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <input
+                              type="text"
+                              value={feat}
+                              onChange={(e) => updateFeature(fIdx, e.target.value)}
+                              placeholder="Enter key feature or benefit..."
+                              className="flex-1 px-2 py-1 bg-slate-50/70 border border-slate-200 rounded-lg text-xs text-slate-800 focus:bg-white focus:border-[#27AAE1] focus:outline-none"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeFeature(fIdx)}
+                              className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors shrink-0"
+                              title="Remove feature"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={newFeatureInput}
+                        onChange={(e) => setNewFeatureInput(e.target.value)}
+                        placeholder="e.g. Dual USB-C fast charging with pass-through audio"
+                        className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#27AAE1]"
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            addFeature();
+                          }
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={addFeature}
+                        className="px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs shrink-0 transition-colors cursor-pointer"
+                      >
+                        + Add Feature
+                      </button>
+                    </div>
+                  </div>
                 </div>
               )}
 
               {/* ========================================================
-                  TAB 6: SPECS & BOX (FULLY EDITABLE & DELETABLE INDIVIDUAL ROWS)
+                  TAB 6: TECHNICAL SPECIFICATIONS & FAQS
                  ======================================================== */}
               {activeTab === "specs" && (
-                <div className="space-y-3.5 sm:space-y-4">
-                  {/* General Specs */}
-                  <div>
-                    <h4 className="font-bold text-slate-800 text-xs sm:text-sm mb-2">
-                      General Specifications & Material
+                <div className="space-y-4">
+                  {/* General Electronics Metadata */}
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
+                      Model &amp; Build Details
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                          Size / Variant / Capacity
+                          Model / Capacity / Storage
                         </label>
                         <input
                           type="text"
                           value={formVolume}
                           onChange={(e) => setFormVolume(e.target.value)}
-                          placeholder="e.g. Adjustable Elastic Strap, 50ml Tank, 8L Capacity"
-                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
+                          placeholder="e.g. 256GB / USB-C Edition / 44mm"
+                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#27AAE1]"
                         />
                       </div>
 
                       <div>
                         <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                          Material
+                          Build Material
                         </label>
                         <input
                           type="text"
                           value={formMaterial}
                           onChange={(e) => setFormMaterial(e.target.value)}
-                          placeholder="e.g. Lycra + Plush Velvet, Ceramic + ABS"
-                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
+                          placeholder="e.g. Aerospace Aluminum, Matte Polycarbonate"
+                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#27AAE1]"
                         />
                       </div>
                     </div>
                   </div>
 
-                  {/* Custom Key-Value Specs - FULLY EDITABLE ROWS */}
-                  <div className="pt-3 border-t border-slate-200">
-                    <div className="flex items-center justify-between mb-1">
-                      <h4 className="font-bold text-slate-800 text-xs sm:text-sm">
-                        Custom Technical Specifications ({formSpecs.length} specs)
-                      </h4>
+                  {/* Technical Specifications (2-Col Spec Table on Product Page) */}
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
+                          Technical Specifications ({formSpecs.length} rows + Brand)
+                        </h4>
+                        <p className="text-[10px] text-slate-500">
+                          Shown in the 2-column &ldquo;Technical Specifications&rdquo; table on the product page. Brand from Basic Info syncs automatically.
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-[10px] text-slate-400 mb-3">
-                      Rendered in the Specifications Accordion table on the product page. You can edit any spec name or value directly.
-                    </p>
 
-                    <div className="space-y-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[10px] font-bold text-slate-500 mr-1">Quick Add Row:</span>
+                      {COMMON_SPEC_PRESETS.map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => addSpec(preset)}
+                          className="px-2 py-0.5 rounded-md bg-white hover:bg-sky-50 border border-slate-200 hover:border-[#27AAE1] text-[10px] font-semibold text-slate-700 transition-colors cursor-pointer"
+                        >
+                          + {preset}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="space-y-2">
                       {formSpecs.map((s, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-200 shadow-xs hover:border-slate-300 transition-colors"
+                          className="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-200 shadow-2xs"
                         >
                           <input
                             type="text"
                             value={s.key}
                             onChange={(e) => updateSpecKey(idx, e.target.value)}
-                            placeholder="Spec Name (e.g. Dimensions)"
-                            className="w-1/3 px-2 py-1 bg-slate-50/50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 focus:bg-white focus:border-[#061B2B] focus:outline-none"
+                            placeholder="Spec Name (e.g. Connectivity)"
+                            className="w-1/3 px-2.5 py-1.5 bg-slate-50/70 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 focus:bg-white focus:border-[#27AAE1] focus:outline-none"
                           />
                           <input
                             type="text"
                             value={s.val}
                             onChange={(e) => updateSpecVal(idx, e.target.value)}
-                            placeholder="Spec Value (e.g. 12 cm × 12 cm × 13 cm)"
-                            className="flex-1 px-2 py-1 bg-slate-50/50 border border-slate-200 rounded-lg text-xs text-slate-700 focus:bg-white focus:border-[#061B2B] focus:outline-none"
+                            placeholder="Spec Value (e.g. Bluetooth 5.3 & USB-C)"
+                            className="flex-1 px-2.5 py-1.5 bg-slate-50/70 border border-slate-200 rounded-lg text-xs text-slate-700 focus:bg-white focus:border-[#27AAE1] focus:outline-none"
                           />
                           <button
                             type="button"
@@ -3713,30 +2911,29 @@ export default function AdminProductsPage() {
                       ))}
                     </div>
 
-                    {/* Add Spec Row Form */}
-                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/90 space-y-2">
+                    <div className="p-3 rounded-xl bg-white border border-slate-200/90 space-y-2">
                       <span className="text-[11px] font-bold text-slate-700 block">
-                        + Add New Technical Specification Row
+                        + Add Custom Technical Specification
                       </span>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <input
                           type="text"
-                          placeholder="Spec Name (e.g. Battery Capacity)"
+                          placeholder="Spec Name (e.g. Battery Life)"
                           value={newSpecKey}
                           onChange={(e) => setNewSpecKey(e.target.value)}
-                          className="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
+                          className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-[#27AAE1]"
                         />
                         <input
                           type="text"
-                          placeholder="Spec Value (e.g. 1800mAh Rechargeable)"
+                          placeholder="Spec Value (e.g. Up to 20 Hours)"
                           value={newSpecVal}
                           onChange={(e) => setNewSpecVal(e.target.value)}
-                          className="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
+                          className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-[#27AAE1]"
                         />
                         <button
                           type="button"
-                          onClick={addSpec}
-                          className="px-3 py-1.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs font-semibold transition-colors shadow-sm shadow-[#27AAE1]/20 active:scale-[0.98]"
+                          onClick={() => addSpec()}
+                          className="px-3 py-1.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
                         >
                           + Add Spec Row
                         </button>
@@ -3744,824 +2941,120 @@ export default function AdminProductsPage() {
                     </div>
                   </div>
 
-                  {/* What's in the Box - FULLY EDITABLE ROWS */}
-                  <div className="pt-3 border-t border-slate-200">
-                    <h4 className="font-bold text-slate-800 text-xs sm:text-sm mb-1">
-                      What's in the Box Checklist ({formWhatsInBox.length} items)
-                    </h4>
-                    <p className="text-[10px] text-slate-400 mb-2">
-                      Rendered in the What's in the Box accordion. Edit any item text directly.
-                    </p>
+                  {/* Product FAQs (Questions & Answers Accordion on Product Page) */}
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
+                          Frequently Asked Questions ({formFaqs.length} items)
+                        </h4>
+                        <p className="text-[10px] text-slate-500">
+                          Rendered inside the Questions &amp; Answers accordion on the product page.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setFormFaqs(DEFAULT_PRODUCT_FAQS.map((f) => ({ ...f })))}
+                        className="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 text-[#061B2B] border border-slate-200 text-[11px] font-semibold transition-colors cursor-pointer shrink-0"
+                      >
+                        Reset to Vittal Defaults
+                      </button>
+                    </div>
 
-                    <div className="space-y-2 mb-3">
-                      {formWhatsInBox.map((boxItem, bIdx) => (
+                    <div className="space-y-2.5">
+                      {formFaqs.map((faq, fIdx) => (
                         <div
-                          key={bIdx}
-                          className="flex items-center gap-2 p-2 rounded-xl bg-white border border-slate-200 shadow-xs hover:border-slate-300 transition-colors"
+                          key={fIdx}
+                          className="p-3 rounded-xl bg-white border border-slate-200 space-y-2 shadow-2xs"
                         >
-                          <Check className="w-4 h-4 text-[#061B2B] shrink-0" />
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-bold text-[#27AAE1] uppercase tracking-wider">
+                              FAQ #{fIdx + 1}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => removeFaqItem(fIdx)}
+                              className="p-1 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors"
+                              title="Remove FAQ"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                           <input
                             type="text"
-                            value={boxItem}
-                            onChange={(e) => updateBoxItem(bIdx, e.target.value)}
-                            placeholder="Edit box item..."
-                            className="flex-1 px-2 py-1 bg-slate-50/50 border border-slate-200 rounded-lg text-xs text-slate-700 focus:bg-white focus:border-[#061B2B] focus:outline-none"
+                            value={faq.q}
+                            onChange={(e) => updateFaq(fIdx, "q", e.target.value)}
+                            placeholder="Question..."
+                            className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:border-[#27AAE1]"
                           />
-                          <button
-                            type="button"
-                            onClick={() => removeBoxItem(bIdx)}
-                            className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors shrink-0"
-                            title="Delete this box item"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <textarea
+                            rows={2}
+                            value={faq.a}
+                            onChange={(e) => updateFaq(fIdx, "a", e.target.value)}
+                            placeholder="Answer..."
+                            className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-600 focus:bg-white focus:outline-none focus:border-[#27AAE1]"
+                          />
                         </div>
                       ))}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="p-3 rounded-xl bg-white border border-slate-200/90 space-y-2">
+                      <span className="text-[11px] font-bold text-slate-700 block">
+                        + Add New FAQ Item
+                      </span>
                       <input
                         type="text"
-                        value={newBoxInput}
-                        onChange={(e) => setNewBoxInput(e.target.value)}
-                        placeholder="e.g. 1 × USB-C Charging Cable"
-                        className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.preventDefault();
-                            addBoxItem();
-                          }
-                        }}
+                        value={newFaqQ}
+                        onChange={(e) => setNewFaqQ(e.target.value)}
+                        placeholder="Question (e.g. Does this support fast charging?)"
+                        className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-[#27AAE1]"
                       />
-                      <button
-                        type="button"
-                        onClick={addBoxItem}
-                        className="px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs font-semibold shrink-0 transition-colors shadow-sm shadow-[#27AAE1]/20 active:scale-[0.98]"
-                      >
-                        + Add Box Item
-                      </button>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="text"
+                          value={newFaqA}
+                          onChange={(e) => setNewFaqA(e.target.value)}
+                          placeholder="Answer..."
+                          className="flex-1 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-[#27AAE1]"
+                        />
+                        <button
+                          type="button"
+                          onClick={addFaqItem}
+                          className="px-4 py-1.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs shrink-0 transition-colors cursor-pointer"
+                        >
+                          + Add FAQ
+                        </button>
+                      </div>
                     </div>
                   </div>
 
                   {/* Real Reviews & Social Proof Auto-Sync Notice */}
-                  <div className="pt-3 border-t border-slate-200">
-                    <div className="p-4 rounded-2xl bg-orange-50/70 border border-orange-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-orange-500/10 text-[#061B2B] flex items-center justify-center shrink-0">
-                          <Star className="w-5 h-5 fill-current" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-slate-800">
-                            Ratings & Reviews are Live & Auto-Synced
-                          </p>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
-                            Customer ratings and review counts are calculated dynamically from genuine orders and imported marketplace reviews (Amazon, Flipkart, etc.).
-                          </p>
-                        </div>
+                  <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-[#27AAE1]/15 text-[#061B2B] flex items-center justify-center shrink-0">
+                        <Star className="w-5 h-5 fill-amber-400 text-amber-400" />
                       </div>
-                      <Link
-                        href="/admin/reviews"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#FF7A00] text-xs font-bold text-slate-700 hover:text-[#061B2B] shrink-0 transition-colors shadow-xs"
-                      >
-                        <span>Manage Reviews</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* ========================================================
-                  TAB 8: HOW TO USE (STEP-BY-STEP REUSABLE BUILDER)
-                 ======================================================== */}
-              {activeTab === "how_to_use" && (
-                <div className="space-y-3.5 sm:space-y-4">
-                  {/* 1. Header & Enable/Disable Toggle */}
-                  <div className="p-4 sm:p-5 rounded-2xl bg-orange-50/60 border border-orange-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#27AAE1] text-white text-white">
-                          Customer-Facing Feature
-                        </span>
-                        <h4 className="text-sm sm:text-base font-bold text-slate-900">
-                          &ldquo;How to Use&rdquo; Interactive Section
-                        </h4>
+                      <div>
+                        <p className="text-xs font-bold text-slate-800">
+                          Ratings &amp; Reviews are Live &amp; Auto-Synced
+                        </p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          Product ratings &amp; review counts calculate automatically from verified reviews in Social Proof (showing 0.0 / 0 Reviews when none exist).
+                        </p>
                       </div>
-                      <p className="text-xs text-slate-600 leading-relaxed">
-                        Show a clean 3-card mobile carousel and 4-5 card desktop carousel walking customers step-by-step through using this product.
-                      </p>
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setFormHowToUseEnabled(!formHowToUseEnabled)}
-                      className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                        formHowToUseEnabled ? "bg-[#27AAE1] text-white" : "bg-slate-300"
-                      }`}
-                      role="switch"
-                      aria-checked={formHowToUseEnabled}
+                    <Link
+                      href="/admin/reviews"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#27AAE1] text-xs font-bold text-slate-700 hover:text-[#061B2B] shrink-0 transition-colors shadow-xs"
                     >
-                      <span
-                        className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
-                          formHowToUseEnabled ? "translate-x-6" : "translate-x-0"
-                        }`}
-                      />
-                    </button>
-                  </div>
-
-                  {/* 2. Product-Level Section & Card Styling Options */}
-                  <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                      <Palette className="w-3.5 h-3.5 text-[#061B2B]" />
-                      <span>Section & Card Styling (Product-Level)</span>
-                    </h5>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-                      {/* Section Background */}
-                      <div>
-                        <label className="block font-semibold text-slate-700 mb-1.5">
-                          Section Background
-                        </label>
-                        <div className="space-y-1.5">
-                          {[
-                            { id: "white", label: "Pure White (#FFF)", hex: "#FFFFFF" },
-                            { id: "soft_gray", label: "Soft Gray (#F3F4F6)", hex: "#F3F4F6" },
-                            { id: "light_orange", label: "Very Light Orange (#FFF3E8)", hex: "#FFF3E8" },
-                          ].map((bg) => (
-                            <button
-                              key={bg.id}
-                              type="button"
-                              onClick={() => setFormHowToUseSectionBg(bg.id as HowToUseSectionBg)}
-                              className={`w-full p-2 rounded-xl border flex items-center gap-2.5 text-left transition-all ${
-                                formHowToUseSectionBg === bg.id
-                                  ? "border-[#FF7A00] bg-orange-50/50 ring-1 ring-[#FF7A00]/20 font-bold text-slate-900"
-                                  : "border-slate-200 hover:border-slate-300 bg-white text-slate-700"
-                              }`}
-                            >
-                              <span
-                                className="w-4 h-4 rounded-full border border-slate-300 shrink-0 shadow-2xs"
-                                style={{ backgroundColor: bg.hex }}
-                              />
-                              <span className="truncate">{bg.label}</span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Card Corner Radius */}
-                      <div>
-                        <label className="block font-semibold text-slate-700 mb-1.5">
-                          Card Corner Radius
-                        </label>
-                        <div className="space-y-1.5">
-                          {[
-                            { id: "rounded-xl", label: "Standard (Rounded)" },
-                            { id: "rounded-2xl", label: "Smooth (Recommended)" },
-                            { id: "rounded-2xl", label: "Pill / Maximum" },
-                          ].map((rad) => (
-                            <button
-                              key={rad.id}
-                              type="button"
-                              onClick={() => setFormHowToUseCardRadius(rad.id as HowToUseCardRadius)}
-                              className={`w-full p-2 rounded-xl border text-left transition-all ${
-                                formHowToUseCardRadius === rad.id
-                                  ? "border-[#FF7A00] bg-orange-50/50 ring-1 ring-[#FF7A00]/20 font-bold text-slate-900"
-                                  : "border-slate-200 hover:border-slate-300 bg-white text-slate-700"
-                              }`}
-                            >
-                              {rad.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Card Border */}
-                      <div>
-                        <label className="block font-semibold text-slate-700 mb-1.5">
-                          Card Border Style
-                        </label>
-                        <div className="space-y-1.5">
-                          {[
-                            { id: "subtle", label: "Subtle Gray Border" },
-                            { id: "orange", label: "Restrained Orange Accent" },
-                            { id: "none", label: "Borderless Clean" },
-                          ].map((bor) => (
-                            <button
-                              key={bor.id}
-                              type="button"
-                              onClick={() => setFormHowToUseCardBorder(bor.id as HowToUseCardBorder)}
-                              className={`w-full p-2 rounded-xl border text-left transition-all ${
-                                formHowToUseCardBorder === bor.id
-                                  ? "border-[#FF7A00] bg-orange-50/50 ring-1 ring-[#FF7A00]/20 font-bold text-slate-900"
-                                  : "border-slate-200 hover:border-slate-300 bg-white text-slate-700"
-                              }`}
-                            >
-                              {bor.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Card Shadow */}
-                      <div>
-                        <label className="block font-semibold text-slate-700 mb-1.5">
-                          Card Shadow Depth
-                        </label>
-                        <div className="space-y-1.5">
-                          {[
-                            { id: "none", label: "Flat (No Shadow)" },
-                            { id: "sm", label: "Subtle Depth (Default)" },
-                            { id: "md", label: "Medium Shadow" },
-                            { id: "lg", label: "Elevated Shadow" },
-                          ].map((sha) => (
-                            <button
-                              key={sha.id}
-                              type="button"
-                              onClick={() => setFormHowToUseCardShadow(sha.id as HowToUseCardShadow)}
-                              className={`w-full p-2 rounded-xl border text-left transition-all ${
-                                formHowToUseCardShadow === sha.id
-                                  ? "border-[#FF7A00] bg-orange-50/50 ring-1 ring-[#FF7A00]/20 font-bold text-slate-900"
-                                  : "border-slate-200 hover:border-slate-300 bg-white text-slate-700"
-                              }`}
-                            >
-                              {sha.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 3. Steps List Builder */}
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h4 className="text-sm font-bold text-slate-900">
-                          Configured Steps ({formHowToUseSteps.length})
-                        </h4>
-                        <p className="text-xs text-slate-500">
-                          Step numbers are generated sequentially (STEP 01, STEP 02...). Media, title, and description are all optional.
-                        </p>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={addHowToUseStep}
-                        className="px-3.5 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 active:scale-95"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Add Step</span>
-                      </button>
-                    </div>
-
-                    {formHowToUseSteps.length === 0 ? (
-                      <div className="p-8 text-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50">
-                        <p className="text-xs font-medium text-slate-500">
-                          No steps added yet. Click &ldquo;Add Step&rdquo; above to create the first step.
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="space-y-3.5">
-                        {formHowToUseSteps.map((step, idx) => {
-                          const stepLabel = `STEP ${String(idx + 1).padStart(2, "0")}`;
-                          const isFirst = idx === 0;
-                          const isLast = idx === formHowToUseSteps.length - 1;
-
-                          return (
-                            <div
-                              key={step.id || `step-item-${idx}`}
-                              id={`step-card-${step.id}`}
-                              className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3 transition-all hover:border-slate-300"
-                            >
-                              {/* Step Top Bar */}
-                              <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                                <div className="flex items-center gap-2">
-                                  <span className="px-2.5 py-0.5 rounded-lg bg-orange-100 text-[#061B2B] text-xs font-black tracking-wider">
-                                    {stepLabel}
-                                  </span>
-                                  <span className="text-xs text-slate-400 font-medium">
-                                    {step.title ? `— ${step.title}` : "(No title set)"}
-                                  </span>
-                                </div>
-
-                                <div className="flex items-center gap-1">
-                                  <button
-                                    type="button"
-                                    onClick={() => moveHowToUseStep(step.id, "up")}
-                                    disabled={isFirst}
-                                    title="Move step up"
-                                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 transition-colors"
-                                  >
-                                    <ArrowUp className="w-3.5 h-3.5" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => moveHowToUseStep(step.id, "down")}
-                                    disabled={isLast}
-                                    title="Move step down"
-                                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 disabled:opacity-30 transition-colors"
-                                  >
-                                    <ArrowDown className="w-3.5 h-3.5" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => removeHowToUseStep(step.id)}
-                                    title="Delete step"
-                                    className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-700 transition-colors ml-1"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              </div>
-
-                              {/* Step Inputs */}
-                              <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
-                                {/* Left: Media Configuration (5 cols) */}
-                                <div className="md:col-span-5 space-y-2.5">
-                                  {/* Media Type & Media Fit Selectors */}
-                                  <div className="flex items-center gap-2">
-                                    <select
-                                      value={step.media_type || "image"}
-                                      onChange={(e) =>
-                                        updateHowToUseStep(step.id, "media_type", e.target.value as HowToUseMediaType)
-                                      }
-                                      className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#061B2B]"
-                                    >
-                                      <option value="image">Static Image</option>
-                                      <option value="gif">Animated GIF</option>
-                                      <option value="video">Short Video (&lt;10s)</option>
-                                    </select>
-
-                                    <select
-                                      value={step.media_fit || "contain"}
-                                      onChange={(e) =>
-                                        updateHowToUseStep(step.id, "media_fit", e.target.value as HowToUseMediaFit)
-                                      }
-                                      className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#061B2B]"
-                                    >
-                                      <option value="contain">Contain (Full view)</option>
-                                      <option value="cover">Cover (Crop)</option>
-                                    </select>
-                                  </div>
-
-                                  {/* Media Input Row */}
-                                  <div className="flex items-center gap-1.5">
-                                    <input
-                                      type="text"
-                                      value={step.media_url || ""}
-                                      onChange={(e) => updateHowToUseStep(step.id, "media_url", e.target.value)}
-                                      placeholder="https://... or upload"
-                                      className="flex-1 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-[#061B2B]"
-                                    />
-
-                                    <label
-                                      className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1 shrink-0"
-                                      title="Upload Image/Video"
-                                    >
-                                      <Upload className="w-3 h-3" />
-                                      <span>Upload</span>
-                                      <input
-                                        type="file"
-                                        accept="image/*,video/mp4,video/webm"
-                                        className="hidden"
-                                        onChange={(e) => handleStepMediaUpload(e, step.id)}
-                                      />
-                                    </label>
-
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setMediaLibraryTargetStepId(step.id);
-                                        setMediaLibraryModalOpen(true);
-                                      }}
-                                      className="px-2.5 py-1.5 bg-orange-50 hover:bg-orange-100 text-[#061B2B] rounded-lg text-xs font-bold transition-colors flex items-center gap-1 shrink-0"
-                                      title="Select from Media Library"
-                                    >
-                                      <ImageIcon className="w-3 h-3" />
-                                      <span>Library</span>
-                                    </button>
-                                  </div>
-
-                                  {/* Preview Thumbnail */}
-                                  {step.media_url ? (
-                                    <div className="relative w-24 h-24 rounded-xl overflow-hidden bg-[#FFF3E8] border border-orange-200 shrink-0">
-                                      {step.media_type === "video" || step.media_url.endsWith(".mp4") ? (
-                                        <video
-                                          src={step.media_url}
-                                          muted
-                                          loop
-                                          playsInline
-                                          className={`w-full h-full ${
-                                            step.media_fit === "cover" ? "object-cover" : "object-contain p-1"
-                                          }`}
-                                        />
-                                      ) : (
-                                        <img
-                                          src={step.media_url}
-                                          alt={step.title || stepLabel}
-                                          className={`w-full h-full ${
-                                            step.media_fit === "cover" ? "object-cover" : "object-contain p-1"
-                                          }`}
-                                        />
-                                      )}
-                                      <button
-                                        type="button"
-                                        onClick={() => updateHowToUseStep(step.id, "media_url", "")}
-                                        className="absolute top-1 right-1 p-0.5 rounded-full bg-slate-900/70 hover:bg-rose-600 text-white transition-colors"
-                                        title="Remove media"
-                                      >
-                                        <X className="w-3 h-3" />
-                                      </button>
-                                    </div>
-                                  ) : (
-                                    <div className="h-10 rounded-lg border border-dashed border-slate-200 bg-slate-50 flex items-center justify-center text-[11px] text-slate-400">
-                                      No media assigned (optional)
-                                    </div>
-                                  )}
-                                </div>
-
-                                {/* Right: Title & Description (7 cols) */}
-                                <div className="md:col-span-7 space-y-2.5">
-                                  <div>
-                                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                                      Step Title (Optional &bull; Max 1 line)
-                                    </label>
-                                    <input
-                                      type="text"
-                                      value={step.title || ""}
-                                      onChange={(e) => updateHowToUseStep(step.id, "title", e.target.value)}
-                                      placeholder="e.g. Plug & Power On"
-                                      maxLength={60}
-                                      className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold focus:outline-none focus:border-[#061B2B]"
-                                    />
-                                  </div>
-
-                                  <div>
-                                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                                      Short Description (Optional &bull; Max 2 lines)
-                                    </label>
-                                    <textarea
-                                      rows={2}
-                                      value={step.description || ""}
-                                      onChange={(e) => updateHowToUseStep(step.id, "description", e.target.value)}
-                                      placeholder="e.g. Connect the included USB cable to any 5V USB adapter, power bank, or laptop."
-                                      maxLength={140}
-                                      className="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-[#061B2B] resize-none"
-                                    />
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* 4. Live Storefront Interactive Preview */}
-                  {formHowToUseSteps.length > 0 && (
-                    <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 space-y-3.5">
-                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <div className="flex items-center gap-2">
-                          <Eye className="w-4 h-4 text-[#061B2B]" />
-                          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                            Live Storefront Preview
-                          </h4>
-                        </div>
-
-                        {/* Mobile vs Desktop Toggle */}
-                        <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl text-xs font-semibold">
-                          <button
-                            type="button"
-                            onClick={() => setHowToUsePreviewMode("mobile")}
-                            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all ${
-                              howToUsePreviewMode === "mobile"
-                                ? "bg-white text-slate-900 shadow-xs"
-                                : "text-slate-500 hover:text-slate-800"
-                            }`}
-                          >
-                            <Smartphone className="w-3.5 h-3.5" />
-                            <span>Mobile (3 Cards)</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setHowToUsePreviewMode("desktop")}
-                            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all ${
-                              howToUsePreviewMode === "desktop"
-                                ? "bg-white text-slate-900 shadow-xs"
-                                : "text-slate-500 hover:text-slate-800"
-                            }`}
-                          >
-                            <Monitor className="w-3.5 h-3.5" />
-                            <span>Desktop (4-5 Cards)</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Preview Container */}
-                      <div className="bg-slate-100/70 p-3 sm:p-5 rounded-2xl flex justify-center overflow-hidden">
-                        <div
-                          className={`w-full transition-all duration-300 ${
-                            howToUsePreviewMode === "mobile"
-                              ? "max-w-[390px] bg-white rounded-2xl shadow-lg border border-slate-200/90 overflow-hidden"
-                              : "max-w-4xl bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden"
-                          }`}
-                        >
-                          {/* Simulated Phone Top Speaker pill in mobile preview */}
-                          {howToUsePreviewMode === "mobile" && (
-                            <div className="pt-2.5 pb-1 flex justify-center items-center bg-white border-b border-slate-100">
-                              <div className="w-12 h-1 bg-slate-300 rounded-full" />
-                            </div>
-                          )}
-
-                          <HowToUseSection
-                            previewMode={howToUsePreviewMode}
-                            isPreview={true}
-                            config={{
-                              enabled: true,
-                              section_bg: formHowToUseSectionBg,
-                              card_radius: formHowToUseCardRadius,
-                              card_border: formHowToUseCardBorder,
-                              card_shadow: formHowToUseCardShadow,
-                              steps: formHowToUseSteps,
-                            }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* ========================================================
-                  TAB 8: ACTION VIDEOS (SEE IT IN ACTION)
-                 ======================================================== */}
-              {activeTab === "action_videos" && (
-                <div className="space-y-3.5 sm:space-y-4">
-                  {/* 1. Header Card */}
-                  <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-orange-50/70 via-amber-50/40 to-white border border-orange-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-xl bg-[#27AAE1] text-white text-white flex items-center justify-center shadow-xs">
-                          <Video className="w-4 h-4" />
-                        </div>
-                        <h4 className="font-bold text-slate-900 text-sm sm:text-base">
-                          SEE IT IN ACTION Videos
-                        </h4>
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#27AAE1] text-white/10 text-[#061B2B] border border-[#FF7A00]/20">
-                          {formVideoIds.length} Selected
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-600 leading-relaxed max-w-xl">
-                        Select which videos from your store&apos;s Social Proof library show in the &quot;SEE IT IN ACTION&quot; section on this product&apos;s page. Each product displays only its own selected videos.
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={fetchAvailableVideos}
-                        disabled={loadingVideos}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold shadow-2xs transition-colors"
-                        title="Refresh video list"
-                      >
-                        <RefreshCw className={`w-3.5 h-3.5 ${loadingVideos ? "animate-spin text-[#061B2B]" : "text-slate-500"}`} />
-                        <span>Refresh</span>
-                      </button>
-
-                      <a
-                        href="/admin/reviews?tab=videos"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold text-xs font-bold shadow-xs transition-colors"
-                      >
-                        <Video className="w-3.5 h-3.5" />
-                        <span>Manage All Videos in Social Proof</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    </div>
-                  </div>
-
-                  {/* 2. Filter & Bulk Selection Bar */}
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-200">
-                    <div className="relative flex-1 max-w-sm">
-                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="text"
-                        value={videoSearchTerm}
-                        onChange={(e) => setVideoSearchTerm(e.target.value)}
-                        placeholder="Search videos by title or badge..."
-                        className="w-full pl-9 pr-8 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#061B2B] focus:ring-1 focus:ring-[#061B2B]"
-                      />
-                      {videoSearchTerm && (
-                        <button
-                          type="button"
-                          onClick={() => setVideoSearchTerm("")}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-2 self-end sm:self-auto text-xs">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const filtered = availableVideos
-                            .filter((v) => {
-                              if (!videoSearchTerm.trim()) return true;
-                              const q = videoSearchTerm.toLowerCase();
-                              return (
-                                v.title?.toLowerCase().includes(q) ||
-                                v.badge?.toLowerCase().includes(q) ||
-                                v.productId?.toLowerCase().includes(q)
-                              );
-                            })
-                            .map((v) => v.id);
-                          setFormVideoIds(Array.from(new Set([...formVideoIds, ...filtered])));
-                        }}
-                        className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-700 font-semibold transition-colors"
-                      >
-                        Select All
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setFormVideoIds([])}
-                        className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-rose-300 hover:text-rose-600 text-slate-700 font-semibold transition-colors"
-                      >
-                        Clear Selection
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* 3. Videos Grid */}
-                  {loadingVideos ? (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
-                      {[1, 2, 3, 4].map((n) => (
-                        <div
-                          key={`vid-skel-${n}`}
-                          className="aspect-[9/16] rounded-2xl bg-slate-100 border border-slate-200 animate-pulse"
-                        />
-                      ))}
-                    </div>
-                  ) : availableVideos.length === 0 ? (
-                    <div className="text-center py-12 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-3">
-                      <div className="w-12 h-12 rounded-2xl bg-orange-100 text-[#061B2B] flex items-center justify-center mx-auto">
-                        <Video className="w-6 h-6" />
-                      </div>
-                      <div className="space-y-1">
-                        <h5 className="font-bold text-slate-900 text-sm">No videos found in library</h5>
-                        <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                          Videos are added and managed under Admin &gt; Social Proof &gt; Videos tab. Once you add videos there, they will automatically appear here so you can assign them to this product.
-                        </p>
-                      </div>
-                      <a
-                        href="/admin/reviews?tab=videos"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs font-bold transition-all shadow-xs"
-                      >
-                        <Plus className="w-4 h-4" />
-                        <span>Add Video in Social Proof</span>
-                      </a>
-                    </div>
-                  ) : (
-                    (() => {
-                      const filtered = availableVideos.filter((v) => {
-                        if (!videoSearchTerm.trim()) return true;
-                        const q = videoSearchTerm.toLowerCase();
-                        return (
-                          v.title?.toLowerCase().includes(q) ||
-                          v.badge?.toLowerCase().includes(q) ||
-                          v.productId?.toLowerCase().includes(q)
-                        );
-                      });
-
-                      if (filtered.length === 0) {
-                        return (
-                          <div className="text-center py-10 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                            <p className="text-xs font-semibold text-slate-600">
-                              No videos match &quot;{videoSearchTerm}&quot;
-                            </p>
-                            <button
-                              type="button"
-                              onClick={() => setVideoSearchTerm("")}
-                              className="text-xs font-bold text-[#061B2B] hover:underline"
-                            >
-                              Clear search
-                            </button>
-                          </div>
-                        );
-                      }
-
-                      return (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
-                          {filtered.map((v) => {
-                            const isSelected = formVideoIds.includes(v.id);
-                            const poster =
-                              v.posterUrl ||
-                              v.productImage ||
-                              "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=800";
-
-                            return (
-                              <div
-                                key={v.id}
-                                onClick={() => {
-                                  setFormVideoIds((prev) =>
-                                    prev.includes(v.id)
-                                      ? prev.filter((id) => id !== v.id)
-                                      : [...prev, v.id]
-                                  );
-                                }}
-                                className={`group relative aspect-[9/16] rounded-2xl overflow-hidden cursor-pointer select-none border-2 transition-all duration-200 ${
-                                  isSelected
-                                    ? "border-[#FF7A00] ring-3 ring-[#FF7A00]/25 shadow-lg shadow-orange-500/15"
-                                    : "border-slate-200 hover:border-slate-300 opacity-80 hover:opacity-100"
-                                }`}
-                              >
-                                {/* Background Image or Poster */}
-                                <img
-                                  src={poster}
-                                  alt={v.title}
-                                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                />
-
-                                {/* Top Gradient & Controls */}
-                                <div className="absolute inset-x-0 top-0 p-2.5 flex items-start justify-between z-10 bg-gradient-to-b from-black/60 to-transparent">
-                                  {v.badge ? (
-                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase bg-[#27AAE1] text-white text-white shadow-xs">
-                                      {v.badge}
-                                    </span>
-                                  ) : (
-                                    <span />
-                                  )}
-
-                                  {/* Selection Checkmark Bubble */}
-                                  <div
-                                    className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
-                                      isSelected
-                                        ? "bg-[#27AAE1] text-white text-white shadow-md scale-105"
-                                        : "bg-black/40 backdrop-blur-xs border-2 border-white/80 group-hover:border-white"
-                                    }`}
-                                  >
-                                    {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                                  </div>
-                                </div>
-
-                                {/* Preview Button */}
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setVideoPreviewItem(v);
-                                  }}
-                                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/50 hover:bg-black/80 backdrop-blur-sm text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                                  title="Preview video"
-                                >
-                                  <Eye className="w-4 h-4" />
-                                </button>
-
-                                {/* Bottom Info Gradient */}
-                                <div className="absolute inset-x-0 bottom-0 p-3 pt-8 bg-gradient-to-t from-black via-black/75 to-transparent z-10 text-white space-y-1">
-                                  <p className="text-xs font-bold leading-tight line-clamp-2 drop-shadow-xs">
-                                    {v.title}
-                                  </p>
-                                  <div className="flex items-center justify-between text-[10.5px] text-white/80 pt-0.5">
-                                    <span className="flex items-center gap-1">
-                                      <Eye className="w-3 h-3" />
-                                      {v.viewsText || "24.5k"}
-                                    </span>
-                                    {isSelected ? (
-                                      <span className="text-[10px] font-bold text-[#FF9E40] uppercase">
-                                        Selected
-                                      </span>
-                                    ) : (
-                                      <span className="text-[10px] text-white/60">Tap to select</span>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      );
-                    })()
-                  )}
-
-                  {/* 4. Helpful Guidance Note */}
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-start gap-2.5">
-                    <Info className="w-4 h-4 text-[#061B2B] shrink-0 mt-0.5" />
-                    <p className="leading-relaxed">
-                      <strong>How this works:</strong> Only the checked videos above will appear in the &quot;SEE IT IN ACTION&quot; section on this product&apos;s storefront page. If 0 videos are selected, the &quot;SEE IT IN ACTION&quot; section is automatically hidden on this product.
-                    </p>
+                      <span>Manage Reviews</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* 4. Pinned Sticky Footer (shrink-0) - ALWAYS VISIBLE! */}
             {/* 4. Pinned Sticky Footer (shrink-0) - Step Navigation & Create/Update */}
             <div className="p-4 border-t border-slate-200 bg-slate-50/95 flex items-center justify-between shrink-0 gap-3">
               <div className="flex items-center gap-2">
@@ -4597,15 +3090,13 @@ export default function AdminProductsPage() {
                   {activeTab === "pricing" && "Pricing & Stock"}
                   {activeTab === "media" && "Poster & Gallery"}
                   {activeTab === "colors" && "Colors & Multi-Angle Photos"}
-                  {activeTab === "overview" && "Product Details & Overview"}
-                  {activeTab === "specs" && "Specs & Box"}
-                  {activeTab === "how_to_use" && "How to Use"}
-                  {activeTab === "action_videos" && "Action Videos"}
+                  {activeTab === "overview" && "Overview & Highlights"}
+                  {activeTab === "specs" && "Specs & FAQs"}
                 </span>
               </div>
 
               <div className="flex items-center gap-2.5">
-                {editingProduct && activeTab !== "action_videos" && (
+                {editingProduct && activeTab !== "specs" && (
                   <button
                     key="btn-step-save-changes-early"
                     type="button"
@@ -4627,7 +3118,7 @@ export default function AdminProductsPage() {
                   </button>
                 )}
 
-                {activeTab !== "action_videos" ? (
+                {activeTab !== "specs" ? (
                   <button
                     key={`btn-step-${activeTab}`}
                     type="button"
@@ -4658,107 +3149,6 @@ export default function AdminProductsPage() {
               </div>
             </div>
           </form>
-        </div>
-      )}
-
-      {/* Media Library Picker Modal */}
-      {mediaLibraryModalOpen && (
-        <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[80vh] flex flex-col shadow-2xl overflow-hidden">
-            <div className="p-4 border-b border-slate-200 flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-sm text-slate-900">Reusable Media Library</h3>
-                <p className="text-xs text-slate-500">Pick any image or video previously uploaded to the store</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setMediaLibraryModalOpen(false);
-                  setMediaLibraryTargetStepId(null);
-                }}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-4 overflow-y-auto flex-1 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
-              {Array.from(
-                new Set(
-                  products
-                    .flatMap((p) => [
-                      p.poster_image,
-                      ...(p.images || []),
-                      ...(p.overview_blocks || []).map((b) => b.media_url),
-                      ...(p.how_to_use?.steps || []).map((s) => s.media_url),
-                    ])
-                    .filter((url): url is string => Boolean(url && typeof url === "string" && url.trim().length > 0))
-                )
-              ).map((url, i) => (
-                <button
-                  key={`med-lib-${i}`}
-                  type="button"
-                  onClick={() => {
-                    if (mediaLibraryTargetStepId) {
-                      updateHowToUseStep(mediaLibraryTargetStepId, "media_url", url);
-                    }
-                    setMediaLibraryModalOpen(false);
-                    setMediaLibraryTargetStepId(null);
-                  }}
-                  className="group relative aspect-square rounded-xl overflow-hidden border border-slate-200 hover:border-[#FF7A00] hover:ring-2 hover:ring-[#FF7A00]/20 bg-slate-50 transition-all cursor-pointer"
-                >
-                  <img src={url} alt={`Media ${i}`} className="w-full h-full object-cover" />
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Pre-Publish Empty Step Warning Modal (Specification §10) */}
-      {emptyStepWarningModal && (
-        <div className="fixed inset-0 z-[110] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4 border border-amber-200">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-5 h-5" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="font-bold text-sm text-slate-900">Empty Step Warning</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Step {String(emptyStepWarningModal.stepIndex).padStart(2, "0")} has no media, title, or description.
-                  This step will appear empty on the product page. Do you still want to publish?
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setEmptyStepWarningModal(null);
-                  setActiveTab("how_to_use");
-                  const cardEl = document.getElementById(`step-card-${emptyStepWarningModal.stepId}`);
-                  if (cardEl) {
-                    cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
-                  }
-                }}
-                className="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 transition-colors"
-              >
-                Review Step
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  setEmptyStepWarningModal(null);
-                  handleSaveProduct(e, true);
-                }}
-                className="px-4 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold text-xs font-bold transition-all shadow-xs"
-              >
-                Publish Anyway
-              </button>
-            </div>
-          </div>
         </div>
       )}
 
@@ -4805,51 +3195,6 @@ export default function AdminProductsPage() {
           </div>
         </div>
       )}
-      {/* Video Preview Modal */}
-      {videoPreviewItem && (
-        <div
-          data-lenis-prevent="true"
-          onClick={() => setVideoPreviewItem(null)}
-          className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-slate-900 rounded-2xl w-full max-w-xs overflow-hidden shadow-2xl border border-slate-700 flex flex-col cursor-default"
-          >
-            <div className="p-3.5 border-b border-slate-800 flex items-center justify-between text-white bg-slate-900">
-              <span className="font-bold text-xs truncate max-w-[220px]">
-                {videoPreviewItem.title}
-              </span>
-              <button
-                type="button"
-                onClick={() => setVideoPreviewItem(null)}
-                className="p-1 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="relative aspect-[9/16] bg-black flex items-center justify-center">
-              <video
-                src={videoPreviewItem.videoUrl}
-                poster={videoPreviewItem.posterUrl}
-                controls
-                autoPlay
-                playsInline
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
-        </div>
-      )}
-      <ConfirmActionModal
-        open={confirmResetTiers}
-        title="Reset Bundle Tiers?"
-        message="This will replace your custom quantity bundle tiers with the standard 1x, 2x, and 3x preset."
-        confirmLabel="Reset Tiers"
-        tone="warning"
-        onConfirm={executeResetDefaultBundleTiers}
-        onCancel={() => setConfirmResetTiers(false)}
-      />
     </div>
   );
 }

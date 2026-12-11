@@ -60,6 +60,9 @@ function formatDbProduct(
   const parsedColors = parseJsonSafe(p.colors, defaultFound?.colors || []);
   const parsedOverviewBlocks = parseJsonSafe(p.overview_blocks, defaultFound?.overview_blocks || undefined);
   const parsedFeatures = parseJsonSafe(p.features, defaultFound?.features || undefined);
+  const parsedKeyHighlights = parseJsonSafe(p.key_highlights, defaultFound?.key_highlights || undefined);
+  const parsedSpotlightData = parseJsonSafe(p.spotlight_data, defaultFound?.spotlight_data || undefined);
+  const parsedFaqs = parseJsonSafe(p.faqs, defaultFound?.faqs || undefined);
   const parsedSpecs = parseJsonSafe(p.specifications, defaultFound?.specifications || undefined);
   const parsedBox = parseJsonSafe(p.whats_in_box, defaultFound?.whats_in_box || undefined);
   const parsedTiers = parseJsonSafe(p.bundle_tiers, defaultFound?.bundle_tiers || undefined);
@@ -156,6 +159,7 @@ function formatDbProduct(
       id: p.id,
       slug: p.slug,
       name: p.name,
+      brand: p.brand ?? parsedSpecs?.Brand ?? defaultFound?.brand ?? "",
       subtitle: p.subtitle ?? defaultFound?.subtitle ?? "",
       category: storeCategories ? resolveProductCategoryName(p.category, storeCategories) : p.category,
       subcategory: p.subcategory ?? defaultFound?.subcategory ?? "",
@@ -180,6 +184,9 @@ function formatDbProduct(
     sold_count: p.sold_count ?? defaultFound?.sold_count ?? "1,250+ verified orders",
     overview_blocks: Array.isArray(parsedOverviewBlocks) ? parsedOverviewBlocks : undefined,
     features: parsedFeatures,
+    key_highlights: Array.isArray(parsedKeyHighlights) ? parsedKeyHighlights : undefined,
+    spotlight_data: parsedSpotlightData && typeof parsedSpotlightData === "object" ? parsedSpotlightData : undefined,
+    faqs: Array.isArray(parsedFaqs) ? parsedFaqs : undefined,
     specifications: parsedSpecs,
     whats_in_box: parsedBox,
     bundle_tiers: parsedTiers,
@@ -336,6 +343,7 @@ export async function POST(req: NextRequest) {
       id,
       slug,
       name,
+      brand,
       subtitle,
       category,
       subcategory,
@@ -360,6 +368,9 @@ export async function POST(req: NextRequest) {
       review_count,
       sold_count,
       features,
+      key_highlights,
+      spotlight_data,
+      faqs,
       specifications,
       whats_in_box,
       bundle_tiers,
@@ -483,6 +494,7 @@ export async function POST(req: NextRequest) {
       id: prodId,
       slug: prodSlug,
       name: name !== undefined ? name : existingProd?.name || "Product",
+      brand: brand !== undefined ? brand : existingProd?.brand || existingProd?.specifications?.Brand || "",
       subtitle: subtitle !== undefined ? subtitle : existingProd?.subtitle || "",
       category: resolvedCategory,
       subcategory: subcategory !== undefined ? subcategory : existingProd?.subcategory || "",
@@ -503,10 +515,13 @@ export async function POST(req: NextRequest) {
       material: material !== undefined ? material : existingProd?.material || "",
       badge: badge !== undefined ? badge : existingProd?.badge || "",
       in_stock: inStockNum,
-      rating: 5.0,
+      rating: 0,
       review_count: 0,
       sold_count: sold_count !== undefined ? sold_count : existingProd?.sold_count || "1,250+ verified orders",
       features: features !== undefined ? features : existingProd?.features || undefined,
+      key_highlights: key_highlights !== undefined ? key_highlights : existingProd?.key_highlights || undefined,
+      spotlight_data: spotlight_data !== undefined ? spotlight_data : existingProd?.spotlight_data || undefined,
+      faqs: faqs !== undefined ? faqs : existingProd?.faqs || undefined,
       specifications: specifications !== undefined ? specifications : existingProd?.specifications || undefined,
       whats_in_box: whats_in_box !== undefined ? whats_in_box : existingProd?.whats_in_box || undefined,
       bundle_tiers: bundle_tiers !== undefined ? bundle_tiers : existingProd?.bundle_tiers || undefined,
@@ -535,25 +550,47 @@ export async function POST(req: NextRequest) {
       const colorsJson = JSON.stringify(newProd.colors || []);
       const overviewBlocksJson = newProd.overview_blocks ? JSON.stringify(newProd.overview_blocks) : null;
       const featuresJson = newProd.features ? JSON.stringify(newProd.features) : null;
+      const keyHighlightsJson = newProd.key_highlights ? JSON.stringify(newProd.key_highlights) : null;
+      const spotlightDataJson = newProd.spotlight_data ? JSON.stringify(newProd.spotlight_data) : null;
+      const faqsJson = newProd.faqs ? JSON.stringify(newProd.faqs) : null;
       const specsJson = newProd.specifications ? JSON.stringify(newProd.specifications) : null;
       const boxJson = newProd.whats_in_box ? JSON.stringify(newProd.whats_in_box) : null;
       const tiersJson = newProd.bundle_tiers ? JSON.stringify(newProd.bundle_tiers) : null;
       const howToUseJson = newProd.how_to_use ? JSON.stringify(newProd.how_to_use) : null;
       const videoIdsJson = newProd.video_ids ? JSON.stringify(newProd.video_ids) : null;
 
+      // Auto-migrate any newly introduced product-page columns cleanly
+      try {
+        const colsInfo = await executeD1Query<{ name: string }>("PRAGMA table_info(products);");
+        const existingColNames = new Set((colsInfo || []).map((c) => c.name));
+        for (const col of ["brand", "key_highlights", "spotlight_data", "faqs", "video_ids", "how_to_use"]) {
+          if (!existingColNames.has(col)) {
+            try {
+              await executeD1Query(`ALTER TABLE products ADD COLUMN ${col} TEXT;`);
+            } catch (migErr) {
+              console.warn(`Could not add ${col} column:`, migErr);
+            }
+          }
+        }
+      } catch (pragmaErr) {
+        console.warn("Could not inspect products table columns:", pragmaErr);
+      }
+
       const runSaveQueries = async () => {
         if (existingRows && existingRows.length > 0) {
           await executeD1Query(
             `UPDATE products 
-             SET slug = ?, name = ?, subtitle = ?, category = ?, subcategory = ?, tagline = ?, description = ?,
+             SET slug = ?, name = ?, brand = ?, subtitle = ?, category = ?, subcategory = ?, tagline = ?, description = ?,
                  price = ?, mrp = ?, offer_price = ?, cost_price = ?, stock_count = ?, volume = ?,
                  poster_image = ?, images = ?, color = ?, colors = ?, has_colors = ?, overview_blocks = ?, material = ?, badge = ?,
                  in_stock = ?, rating = ?, review_count = ?, sold_count = ?, features = ?,
+                 key_highlights = ?, spotlight_data = ?, faqs = ?,
                  specifications = ?, whats_in_box = ?, bundle_tiers = ?, how_to_use = ?, video_ids = ?
              WHERE id = ?;`,
             [
               newProd.slug,
               newProd.name,
+              newProd.brand ?? null,
               newProd.subtitle ?? null,
               newProd.category,
               newProd.subcategory ?? null,
@@ -578,6 +615,9 @@ export async function POST(req: NextRequest) {
               newProd.review_count,
               newProd.sold_count,
               featuresJson,
+              keyHighlightsJson,
+              spotlightDataJson,
+              faqsJson,
               specsJson,
               boxJson,
               tiersJson,
@@ -589,17 +629,19 @@ export async function POST(req: NextRequest) {
         } else {
           await executeD1Query(
             `INSERT INTO products (
-               id, slug, name, subtitle, category, subcategory, tagline, description,
+               id, slug, name, brand, subtitle, category, subcategory, tagline, description,
                price, mrp, offer_price, cost_price, stock_count, volume,
                poster_image, images, color, colors, has_colors, overview_blocks, material, badge,
                in_stock, rating, review_count, sold_count, features,
+               key_highlights, spotlight_data, faqs,
                specifications, whats_in_box, bundle_tiers, how_to_use, video_ids
              )
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
             [
               newProd.id,
               newProd.slug,
               newProd.name,
+              newProd.brand ?? null,
               newProd.subtitle ?? null,
               newProd.category,
               newProd.subcategory ?? null,
@@ -624,6 +666,9 @@ export async function POST(req: NextRequest) {
               newProd.review_count,
               newProd.sold_count,
               featuresJson,
+              keyHighlightsJson,
+              spotlightDataJson,
+              faqsJson,
               specsJson,
               boxJson,
               tiersJson,
@@ -634,38 +679,7 @@ export async function POST(req: NextRequest) {
         }
       };
 
-      try {
-        await runSaveQueries();
-      } catch (initialErr: any) {
-        const errMsg = String(initialErr?.message || "").toLowerCase();
-        let migrated = false;
-        if (errMsg.includes("video_ids")) {
-          try {
-            await executeD1Query("ALTER TABLE products ADD COLUMN video_ids TEXT;");
-            migrated = true;
-          } catch (migErr) {
-            console.warn("Could not add video_ids column:", migErr);
-          }
-        }
-        if (errMsg.includes("how_to_use")) {
-          try {
-            await executeD1Query("ALTER TABLE products ADD COLUMN how_to_use TEXT;");
-            migrated = true;
-          } catch (migErr) {
-            console.warn("Could not add how_to_use column:", migErr);
-          }
-        }
-
-        if (migrated) {
-          try {
-            await runSaveQueries();
-          } catch (retryErr) {
-            console.warn("Retry after adding missing column(s) failed:", retryErr);
-          }
-        } else {
-          throw initialErr;
-        }
-      }
+      await runSaveQueries();
     } catch (d1Err) {
       console.error("Could not save to D1:", d1Err);
     }
