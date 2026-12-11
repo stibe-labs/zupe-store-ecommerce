@@ -57,7 +57,18 @@ export function Navbar() {
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
   const [searchInput, setSearchInput] = useState("");
   const [recentlyViewedOpen, setRecentlyViewedOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const { items: recentlyViewedItems, clear: clearRecentlyViewedItems } = useRecentlyViewed();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const y = window.scrollY;
+      setIsScrolled((prev) => (prev ? y > 10 : y > 40));
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const departmentRef = useRef<HTMLDivElement>(null);
   const categorySelectRef = useRef<HTMLDivElement>(null);
@@ -124,7 +135,13 @@ export function Navbar() {
       {/* =================================================================== */}
       {/* TIER 1: TOP ANNOUNCEMENT & TRUST BAR (White/Off-white)              */}
       {/* =================================================================== */}
-      <div className="bg-[#FFFFFF] text-slate-600 text-[10px] sm:text-[11px] py-1 px-4 sm:px-6 lg:px-8 border-b border-slate-200">
+      <div
+        className={`bg-[#FFFFFF] text-slate-600 text-[10px] sm:text-[11px] px-4 sm:px-6 lg:px-8 overflow-hidden transition-all duration-300 ease-in-out ${
+          isScrolled
+            ? "max-h-0 py-0 opacity-0 border-b-0"
+            : "max-h-12 py-1 opacity-100 border-b border-slate-200"
+        }`}
+      >
         <div className="max-w-[1680px] mx-auto flex items-center justify-between">
           {/* Left Trust Badges */}
           <div className="flex items-center gap-2 sm:gap-3">
