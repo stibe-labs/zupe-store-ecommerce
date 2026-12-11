@@ -51,6 +51,7 @@ import {
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ProductReviewsSection } from "@/components/ProductReviewsSection";
+import { CollectionBannerCard } from "@/components/CollectionBannerCard";
 import { Product } from "@/types/product";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -1484,39 +1485,10 @@ export default function ProductDetailPage() {
         </section>
 
         {/* ================================================================= */}
-        {/* BOTTOM PROMOTIONAL BANNER                                         */}
+        {/* BOTTOM PROMOTIONAL BANNER (Synced Homepage Collection Banner)     */}
         {/* ================================================================= */}
         <section className="mt-7 sm:mt-10 mb-4 sm:mb-6">
-          <div className="relative rounded-3xl bg-gradient-to-r from-[#061B2B] via-[#061B2B] to-[#27AAE1] p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between text-white overflow-hidden shadow-lg">
-            <div className="z-10 max-w-md text-center md:text-left mb-6 md:mb-0">
-              <span className="text-xs uppercase font-extrabold tracking-widest text-blue-200">
-                Explore More
-              </span>
-              <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#5CC9FF] leading-tight mt-1">
-                {activeProduct.category || "Audio & Electronics"}
-              </h3>
-              <p className="text-xs sm:text-sm text-blue-100/90 mt-2">
-                Discover world-class consumer electronics, 1-year comprehensive warranty, insured express delivery, and transparent pricing.
-              </p>
-              <Link
-                href={`/products?category=${encodeURIComponent(activeProduct.category || "All")}`}
-                className="inline-flex items-center gap-2 mt-5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-black px-6 py-3 rounded-xl text-xs sm:text-sm shadow-md transition-all hover:scale-105"
-              >
-                <span>Shop the Collection</span>
-                <span>→</span>
-              </Link>
-            </div>
-
-            {/* Collage of Premium Devices */}
-            <div className="relative z-10 w-full md:w-1/2 flex items-center justify-center">
-              <img
-                src="/vittal/products/bottom-banner-devices.jpg"
-                alt="Electronics devices collection"
-                className="max-h-56 sm:max-h-64 object-contain filter drop-shadow-2xl"
-                loading="lazy"
-              />
-            </div>
-          </div>
+          <CollectionBannerCard />
         </section>
 
         {/* ================================================================= */}

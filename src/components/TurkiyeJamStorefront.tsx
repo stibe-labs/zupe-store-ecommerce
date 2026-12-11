@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { Product } from "@/types/product";
 import type { ShowcaseCollectionsConfig, CollectionBannerConfig } from "@/lib/storeContent";
+import { CollectionBannerCard } from "@/components/CollectionBannerCard";
 import { addRecentlyViewed, useRecentlyViewed } from "@/lib/recentlyViewed";
 import {
   DEFAULT_PRODUCTS,
@@ -2012,85 +2013,7 @@ export function VittalDigitalStorefront({
       {/* ===================================================================== */}
       {collectionBanner.active !== false && (
         <section className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-5 sm:pt-4 sm:pb-6">
-          <div
-            style={{
-              background:
-                collectionBanner.bgGradient ||
-                "linear-gradient(90deg, #061B2B 0%, #0B2A43 50%, #171C24 100%)",
-            }}
-            className="group w-full rounded-2xl overflow-hidden p-6 sm:p-8 lg:px-10 relative flex flex-col md:flex-row items-center justify-between shadow-xl"
-          >
-            {/* Left Text Content */}
-            <div className="max-w-xl z-10 text-center md:text-left mb-5 md:mb-0">
-              {collectionBanner.showBadge !== false && collectionBanner.badgeText && (
-                <span
-                  style={{
-                    backgroundColor:
-                      collectionBanner.badgeBgColor || "rgba(39, 170, 225, 0.2)",
-                    color: collectionBanner.badgeTextColor || "#CFEAF9",
-                    borderColor:
-                      collectionBanner.badgeBorderColor || "rgba(39, 170, 225, 0.4)",
-                  }}
-                  className="text-[11px] font-bold tracking-widest uppercase px-3 py-0.5 rounded-full border inline-block mb-2"
-                >
-                  {collectionBanner.badgeText}
-                </span>
-              )}
-              <h2
-                style={{ color: collectionBanner.textColor || "#FFFFFF" }}
-                className="text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight mb-1.5"
-              >
-                {collectionBanner.titleLine1}
-                {collectionBanner.titleLine2 && (
-                  <>
-                    <br />
-                    {collectionBanner.titleLine2}
-                  </>
-                )}
-              </h2>
-              {collectionBanner.subtitle && (
-                <p
-                  style={{
-                    color:
-                      collectionBanner.subtitleColor || "rgba(207, 234, 249, 0.85)",
-                  }}
-                  className="text-xs sm:text-sm mb-4"
-                >
-                  {collectionBanner.subtitle}
-                </p>
-              )}
-              <Link
-                href={collectionBanner.ctaLink || "/products"}
-                style={{
-                  backgroundColor: collectionBanner.btnBgColor || "#27AAE1",
-                  color: collectionBanner.btnTextColor || "#FFFFFF",
-                }}
-                className="inline-flex items-center gap-2 font-bold text-xs sm:text-sm px-6 py-2.5 rounded-lg transition-opacity hover:opacity-90 shadow-lg"
-              >
-                <span>{collectionBanner.ctaText || "Shop the Collection"}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
-
-            {/* Right Product Devices Graphic */}
-            {collectionBanner.image && (
-              <div className="relative w-full md:w-1/2 h-48 sm:h-56 lg:h-64 z-10 flex items-center justify-center transition-transform duration-300 ease-out group-hover:-translate-y-2.5 group-hover:scale-105">
-                <Image
-                  src={collectionBanner.image}
-                  alt={collectionBanner.imageAlt || "Electronics Collection"}
-                  fill
-                  style={{
-                    transform:
-                      typeof collectionBanner.imageScale === "number" &&
-                      collectionBanner.imageScale !== 100
-                        ? `scale(${collectionBanner.imageScale / 100})`
-                        : undefined,
-                  }}
-                  className="object-contain drop-shadow-[0_15px_30px_rgba(0,0,0,0.5)] group-hover:drop-shadow-[0_22px_38px_rgba(0,0,0,0.65)] transition-all duration-300"
-                />
-              </div>
-            )}
-          </div>
+          <CollectionBannerCard banner={collectionBanner} />
         </section>
       )}
 
