@@ -62,9 +62,11 @@ export async function GET(req: NextRequest) {
         );
       }
 
+      const pmLower = (sfMatched.payment_method || "").trim().toLowerCase();
+      const isCodFlag = pmLower === "cod" || pmLower.includes("cash on delivery");
       const isAlreadyPaid =
         sfMatched.payment_status === "paid" ||
-        !sfMatched.payment_method?.toLowerCase().includes("cash on delivery");
+        !isCodFlag;
 
       if (isAlreadyPaid) {
         return NextResponse.json(
@@ -88,10 +90,10 @@ export async function GET(req: NextRequest) {
       );
 
       let originalTotal = Number(sfMatched.total_amount) || 0;
-      if (productSubtotal > 0 && originalTotal <= productSubtotal) {
+      if (originalTotal <= 0 && productSubtotal > 0) {
         originalTotal = productSubtotal + 49;
       }
-      const advancePaid = Number((sfMatched as any).advance_paid) || 10;
+      const advancePaid = Number((sfMatched as any).advance_paid ?? (sfMatched as any).advance_amount) || 0;
       const doorstepBalance = Math.max(0, originalTotal - advancePaid);
       const discountedAmount = Math.max(1, doorstepBalance - 49);
 
@@ -147,10 +149,10 @@ export async function GET(req: NextRequest) {
     );
 
     let originalTotal = Number(matched.total_amount) || 0;
-    if (productSubtotal > 0 && originalTotal <= productSubtotal) {
+    if (originalTotal <= 0 && productSubtotal > 0) {
       originalTotal = productSubtotal + 49;
     }
-    const advancePaid = Number((matched as any).advance_paid) || 10;
+    const advancePaid = Number((matched as any).advance_paid ?? matched.advance_amount) || 0;
     const doorstepBalance = Math.max(0, originalTotal - advancePaid);
     const discountedAmount = Math.max(1, doorstepBalance - 49);
 
@@ -225,12 +227,12 @@ export async function POST(req: NextRequest) {
       0
     );
 
-    if (productSubtotal > 0 && originalTotal <= productSubtotal) {
+    if (originalTotal <= 0 && productSubtotal > 0) {
       originalTotal = productSubtotal + 49;
     }
 
     // Doorstep balance was originalTotal - advancePaid
-    const advancePaid = Number((order as any)?.advance_paid) || 10;
+    const advancePaid = Number((order as any)?.advance_paid ?? (order as any)?.advance_amount) || 0;
     const doorstepBalance = Math.max(0, originalTotal - advancePaid);
     // Apply the Rs 49 discount from doorstep balance for switching to prepaid (removes shipping fee)
     const payableAmount = Math.max(1, doorstepBalance - 49);

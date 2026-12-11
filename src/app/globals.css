@@ -940,6 +940,7 @@ body[style*="overflow: hidden"] {
 /* Form Controls & Inputs */
 [data-admin-theme="dark"] :not(aside):not(aside *) input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
 [data-admin-theme="dark"] :not(aside):not(aside *) select,
+[data-admin-theme="dark"] :not(aside):not(aside *) select option,
 [data-admin-theme="dark"] :not(aside):not(aside *) textarea {
   background-color: #0F172A !important;
   border-color: rgba(255, 255, 255, 0.15) !important;
@@ -948,7 +949,7 @@ body[style*="overflow: hidden"] {
 
 [data-admin-theme="dark"] :not(aside):not(aside *) input::placeholder,
 [data-admin-theme="dark"] :not(aside):not(aside *) textarea::placeholder {
-  color: #64748B !important;
+  color: #94A3B8 !important;
 }
 
 /* Borders across Dark Admin */

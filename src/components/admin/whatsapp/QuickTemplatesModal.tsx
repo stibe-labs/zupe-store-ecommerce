@@ -29,8 +29,8 @@ export default function QuickTemplatesModal({
         ? conversation.shippingAddress.split(",").slice(0, 2).join(",")
         : "your delivery address"
     );
-    text = text.replace(/{{courier}}/g, "DTDC Express / BlueDart Air");
-    text = text.replace(/{{awb}}/g, "VD188920489IN");
+    text = text.replace(/{{courier}}/g, (conversation as any).courierPartner || "Express Courier");
+    text = text.replace(/{{awb}}/g, (conversation as any).shiprocketAwb || conversation.orderId || "TRACKING");
     return text;
   };
 

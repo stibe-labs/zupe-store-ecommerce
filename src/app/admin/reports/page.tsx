@@ -8,6 +8,9 @@ import {
   isCODOrder,
   normalizeCourierPartner,
   getOrderTotalQuantity,
+  getOrderCodDue,
+  isOrderActuallyRemitted,
+  recalculateOrderNetProfit,
 } from "@/lib/erpStore";
 import {
   BarChart2,
@@ -380,42 +383,49 @@ export default function AdminReportsPage() {
     const overallROAS = totalAdSpend > 0 ? (totalRev / totalAdSpend).toFixed(2) + "x" : "No spend data";
     const avgCPA = filteredOrders.length > 0 && totalAdSpend > 0 ? Math.round(totalAdSpend / filteredOrders.length) : 0;
 
-    // Cash Flow Calculation
-    // Cash Inflow: Only money actually received
-    const prepaidSettled = deliveredOrd
+    // Cash Flow Calculation (Single self-supplied store)
+    const cashInflowOrders = deliveredOrd.filter((o) => o.status !== "Cancelled");
+    const prepaidSettled = cashInflowOrders
       .filter(
         (o) =>
           !isCODOrder(o.payment_method || o.paymentMethod) &&
           (o.payment_status === "Completed" || o.payment_status === "Settled")
       )
       .reduce((s, o) => s + (Number(o.received_amount) || Number(o.total_amount || o.sellingPrice) || 0), 0);
-    const codRemitted = deliveredOrd
+    const codRemitted = cashInflowOrders
       .filter(
         (o) =>
           isCODOrder(o.payment_method || o.paymentMethod) &&
-          (o.remittance_status === "Remitted" || o.remittance_status === "Settled")
+          isOrderActuallyRemitted(o)
       )
-      .reduce((s, o) => s + (Number(o.received_amount) || Number(o.total_amount || o.sellingPrice) || 0), 0);
-    const codPendingRemittance = deliveredOrd
+      .reduce((s, o) => s + (Number(o.received_amount) || getOrderCodDue(o)), 0);
+    const codPendingRemittance = cashInflowOrders
       .filter(
         (o) =>
           isCODOrder(o.payment_method || o.paymentMethod) &&
-          (o.remittance_status === "Pending" || !o.remittance_status)
+          !isOrderActuallyRemitted(o)
       )
-      .reduce((s, o) => s + (Number(o.expected_payout) || Number(o.total_amount || o.sellingPrice) || 0), 0);
+      .reduce((s, o) => s + getOrderCodDue(o), 0);
     const totalCashInflow = prepaidSettled + codRemitted;
 
-    // Cash Outflow: Money paid out
-    const totalProductInvoice = filteredOrders.reduce((s, o) => s + (Number(o.product_cost || o.cogs) || 0), 0);
+    // Cash Outflow: Avoid double-counting COGS + Inventory Purchase or Cancelled orders
+    const activeNonCancelled = filteredOrders.filter((o) => o.status !== "Cancelled");
+    const totalProductInvoice = activeNonCancelled.reduce((s, o) => s + (Number(o.product_cost || o.cogs) || 0), 0);
+    const inventoryPurchaseExp = cashOnlyExp
+      .filter((e) => e.category === "Inventory Purchase" || e.category === "Product cost")
+      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const nonInventoryCashOnly = totalCashOnly - inventoryPurchaseExp;
+    const effectiveInventoryCashOut =
+      inventoryPurchaseExp > 0 ? inventoryPurchaseExp : totalProductInvoice;
     const totalCashOutflow =
-      totalProductInvoice +
+      effectiveInventoryCashOut +
       totalShipping +
       totalRtoCharges +
       totalPaymentCharges +
       totalExtraCosts +
       totalAdSpend +
       totalOther +
-      totalCashOnly;
+      nonInventoryCashOnly;
     const netCashFlow = totalCashInflow - totalCashOutflow;
 
     // Supplier Credit from RTO orders in this period
@@ -493,16 +503,18 @@ export default function AdminReportsPage() {
       const isDelivered = dStatus === "Delivered";
       const isCancelled = oStatus === "Cancelled";
 
-      let netProfit = 0;
-      if (isDelivered) {
-        netProfit = sellingPrice - cogs - shipping - adSpend;
-      } else if (isRTO) {
-        netProfit = 0 - shipping - rtoShipping - adSpend;
-      } else if (isCancelled) {
-        netProfit = 0;
-      } else {
-        netProfit = sellingPrice - cogs - shipping - adSpend;
-      }
+      const netProfit = recalculateOrderNetProfit({
+        total_amount: sellingPrice,
+        product_cost: cogs,
+        shipping_cost: shipping,
+        rto_shipping_charge: rtoShipping,
+        extra_cost: Number(ord.extra_cost) || 0,
+        payment_gateway_fee: Number(ord.payment_gateway_fee) || 0,
+        cod_remittance_fee: Number(ord.cod_remittance_fee) || 0,
+        ad_spend_attributed: adSpend,
+        delivery_status: dStatus,
+        status: oStatus,
+      });
 
       const margin = sellingPrice > 0 ? ((netProfit / sellingPrice) * 100).toFixed(1) + "%" : "0.0%";
 
@@ -1582,7 +1594,7 @@ export default function AdminReportsPage() {
                       </p>
                       <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
                         <strong>Why is Net Cash Flow different from Cumulative Net Profit (₹{summaryKPIs.totalNetProfit.toLocaleString("en-IN")})?</strong>
-                        {" "}You paid upfront for all product items from the supplier (₹{summaryKPIs.totalProductInvoice.toLocaleString("en-IN")}), but only collected money on delivered orders. The ₹{summaryKPIs.supplierCredit.newRTOCreditEarned.toLocaleString("en-IN")} product cost for RTOs is protected as Supplier Credit for future purchase orders, while ₹{summaryKPIs.codPendingRemittance.toLocaleString("en-IN")} in COD remittances is pending courier settlement.
+                        {" "}Inventory purchases and in-transit shipping are paid upfront (COGS value ₹{summaryKPIs.totalProductInvoice.toLocaleString("en-IN")}), while revenue only settles on delivered orders. Returned RTO inventory worth ₹{summaryKPIs.supplierCredit.newRTOCreditEarned.toLocaleString("en-IN")} returns to stock, and ₹{summaryKPIs.codPendingRemittance.toLocaleString("en-IN")} in COD remittances is awaiting courier settlement.
                       </p>
                     </div>
 
@@ -1606,21 +1618,21 @@ export default function AdminReportsPage() {
                     </div>
                   </div>
 
-                  {/* Supplier Credit Reconciliation Ledger */}
+                  {/* RTO Inventory Recovery & Adjustment Ledger */}
                   <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                       <div>
                         <div className="flex items-center gap-2">
                           <h4 className="font-bold text-slate-900 text-base flex items-center gap-2">
                             <Coins className="w-5 h-5 text-indigo-600" />
-                            Supplier Credit Balance Reconciliation
+                            RTO Inventory Recovery Ledger
                           </h4>
                           <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                            Wholesale Asset
+                            In-House Stock Recovery
                           </span>
                         </div>
                         <p className="text-xs text-slate-500 mt-0.5">
-                          Ending Supplier Credit = Opening Balance + New Eligible RTO Credit − Credit Applied Against New Orders
+                          Recovered Stock Value = Opening Balance + Eligible RTO Cost Recovered − Credits Used
                         </p>
                       </div>
 
@@ -2309,7 +2321,7 @@ export default function AdminReportsPage() {
                     BI & Financial Reports Calculation Guide
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-400">
-                    Transparent formula breakdowns and unit economics guide for Turkiye Jam administrators.
+                    Transparent formula breakdowns and unit economics guide for Vittal Digital administrators.
                   </p>
                 </div>
               </div>

@@ -24,6 +24,7 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 
 interface CollectionBannerCustomizerProps {
   categories: StoreCategory[];
@@ -125,6 +126,7 @@ export function CollectionBannerCustomizer({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
 
   useEffect(() => {
@@ -221,7 +223,8 @@ export function CollectionBannerCustomizer({
     }
   };
 
-  const handleResetDefaults = async () => {
+  const executeResetDefaults = async () => {
+    setShowResetConfirm(false);
     setSaving(true);
     try {
       const res = await fetch("/api/content/collection-banner", {
@@ -291,7 +294,7 @@ export function CollectionBannerCustomizer({
           </button>
 
           <button
-            onClick={handleResetDefaults}
+            onClick={() => setShowResetConfirm(true)}
             disabled={saving}
             className="px-3.5 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
@@ -789,6 +792,16 @@ export function CollectionBannerCustomizer({
           </div>
         </div>
       </div>
+      <ConfirmActionModal
+        open={showResetConfirm}
+        title="Reset Collection Banner?"
+        message="This will overwrite your custom Section 8 collection banner text, colors, and graphic with factory defaults."
+        confirmLabel="Reset Defaults"
+        tone="warning"
+        loading={saving}
+        onConfirm={executeResetDefaults}
+        onCancel={() => setShowResetConfirm(false)}
+      />
     </div>
   );
 }

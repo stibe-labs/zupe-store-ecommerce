@@ -376,7 +376,9 @@ export default function AdminShipmentsPage() {
                         {item.shopify_order_id}
                       </td>
                       <td className="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">
-                        {item.courier_partner || "Delhivery"}
+                        {item.courier_partner && item.courier_partner.trim() !== ""
+                          ? item.courier_partner
+                          : "Unassigned"}
                       </td>
                       <td className="py-2.5 px-3 whitespace-nowrap">
                         <p className="font-semibold text-slate-900">{item.customer_name}</p>
@@ -386,32 +388,31 @@ export default function AdminShipmentsPage() {
                         {item.shipping_address}
                       </td>
                       <td className="py-2.5 px-3 whitespace-nowrap">
-                        {item.delivery_status === "Delivered" && (
+                        {item.delivery_status === "Delivered" ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
                             <CheckCircle2 className="w-3.5 h-3.5" /> Delivered
                           </span>
-                        )}
-                        {item.delivery_status === "In Transit" && (
+                        ) : item.delivery_status === "In Transit" ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700">
                             <Truck className="w-3.5 h-3.5" /> In Transit
                           </span>
-                        )}
-                        {item.delivery_status === "NDR" && (
+                        ) : item.delivery_status === "NDR" ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">
                             <AlertTriangle className="w-3.5 h-3.5" /> NDR
                           </span>
-                        )}
-                        {item.delivery_status === "RTO Delivered" && (
+                        ) : item.delivery_status === "RTO Delivered" || item.delivery_status === "RTO In Transit" || item.delivery_status === "RTO Initiated" ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
-                            <RotateCcw className="w-3.5 h-3.5" /> RTO Delivered
+                            <RotateCcw className="w-3.5 h-3.5" /> {item.delivery_status}
                           </span>
-                        )}
-                        {item.delivery_status === "Out for Delivery" && (
+                        ) : item.delivery_status === "Out for Delivery" ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-700">
                             <Clock className="w-3.5 h-3.5" /> Out for Delivery
                           </span>
-                        )}
-                        {item.delivery_status === "Processing" && (
+                        ) : item.delivery_status === "Cancelled" || item.status === "Cancelled" ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
+                            <AlertTriangle className="w-3.5 h-3.5" /> Cancelled
+                          </span>
+                        ) : (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
                             <Clock className="w-3.5 h-3.5" /> Processing
                           </span>

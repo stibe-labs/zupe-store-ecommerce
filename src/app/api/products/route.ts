@@ -5,6 +5,23 @@ import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
 import { getProductReviewStatsMap, getProductReviewStats } from "@/lib/reviewStore";
 import { ADMIN_COOKIE_NAME, verifyAdminSessionToken } from "@/lib/adminAuth";
 import { getMemoryStockOverride, setMemoryStockOverride } from "@/lib/inventoryService";
+import { getCategories, StoreCategory } from "@/lib/storeContent";
+
+function resolveProductCategoryName(rawCategory: any, storeCategories: StoreCategory[]): string {
+  const val = String(rawCategory || "").trim();
+  if (!val) return "Accessories";
+  const lower = val.toLowerCase();
+  const matched = storeCategories.find(
+    (c) =>
+      c.id.toLowerCase() === lower ||
+      c.name.toLowerCase() === lower ||
+      (c.slug && c.slug.toLowerCase() === lower)
+  );
+  if (matched) return matched.name;
+  if (lower === "monitors") return "Computers & Laptops";
+  if (lower === "speakers") return "Audio & Headphones";
+  return val;
+}
 
 async function checkAdminAuth(req: NextRequest): Promise<boolean> {
   const token = req.cookies.get(ADMIN_COOKIE_NAME)?.value;
@@ -32,7 +49,11 @@ function parseJsonSafe<T>(val: any, fallback: T): T {
   return fallback;
 }
 
-function formatDbProduct(p: any, reviewStatsMap?: Map<string, { count: number; rating: number }>): Product {
+function formatDbProduct(
+  p: any,
+  reviewStatsMap?: Map<string, { count: number; rating: number }>,
+  storeCategories?: StoreCategory[]
+): Product {
   const defaultFound = DEFAULT_PRODUCTS.find((dp) => dp.id === p.id || dp.slug === p.slug);
 
   const parsedImages = parseJsonSafe(p.images, defaultFound?.images || []);
@@ -136,7 +157,7 @@ function formatDbProduct(p: any, reviewStatsMap?: Map<string, { count: number; r
       slug: p.slug,
       name: p.name,
       subtitle: p.subtitle ?? defaultFound?.subtitle ?? "",
-      category: p.category,
+      category: storeCategories ? resolveProductCategoryName(p.category, storeCategories) : p.category,
       subcategory: p.subcategory ?? defaultFound?.subcategory ?? "",
       tagline: p.tagline ?? defaultFound?.tagline ?? "",
       description: p.description ?? defaultFound?.description ?? "",
@@ -174,8 +195,11 @@ export async function GET(req: NextRequest) {
     const id = searchParams.get("id");
     const slug = searchParams.get("slug");
 
-    // Fetch live review stats map for perfect synchronization
-    const reviewStatsMap = await getProductReviewStatsMap();
+    // Fetch live review stats map and store categories for clean category name resolution
+    const [reviewStatsMap, storeCategories] = await Promise.all([
+      getProductReviewStatsMap(),
+      getCategories().catch(() => []),
+    ]);
 
     // Single product query by ID or Slug
     if (id || slug) {
@@ -210,7 +234,7 @@ export async function GET(req: NextRequest) {
       ]);
 
       if (d1Results && d1Results.length > 0) {
-        const formatted = formatDbProduct(d1Results[0], reviewStatsMap);
+        const formatted = formatDbProduct(d1Results[0], reviewStatsMap, storeCategories);
         return NextResponse.json(
           { success: true, product: formatted, source: "d1" },
           { headers: { "Cache-Control": "public, max-age=15, stale-while-revalidate=60" } }
@@ -241,7 +265,7 @@ export async function GET(req: NextRequest) {
         DEFAULT_PRODUCTS.find(matchesTarget);
 
       if (found) {
-        const formatted = formatDbProduct(found, reviewStatsMap);
+        const formatted = formatDbProduct(found, reviewStatsMap, storeCategories);
         return NextResponse.json(
           { success: true, product: formatted, source: "cache" },
           { headers: { "Cache-Control": "public, max-age=15, stale-while-revalidate=60" } }
@@ -254,7 +278,7 @@ export async function GET(req: NextRequest) {
     // Full catalog query
     const d1Results = await executeD1Query<Product>("SELECT * FROM products ORDER BY created_at DESC;");
     if (d1Results && Array.isArray(d1Results) && d1Results.length > 0) {
-      const formatted = d1Results.map((p: any) => formatDbProduct(p, reviewStatsMap));
+      const formatted = d1Results.map((p: any) => formatDbProduct(p, reviewStatsMap, storeCategories));
 
       // Sync memory cache
       serverProductsCache = formatted;
@@ -274,9 +298,12 @@ export async function GET(req: NextRequest) {
     console.warn("D1 products query error, serving catalog fallback:", err);
   }
 
-  const reviewStatsMap = await getProductReviewStatsMap();
+  const [reviewStatsMap, storeCategories] = await Promise.all([
+    getProductReviewStatsMap(),
+    getCategories().catch(() => []),
+  ]);
   const rawList = serverProductsCache.length > 0 ? serverProductsCache : DEFAULT_PRODUCTS;
-  const synchronizedList = rawList.map((p) => formatDbProduct(p, reviewStatsMap));
+  const synchronizedList = rawList.map((p) => formatDbProduct(p, reviewStatsMap, storeCategories));
 
   return NextResponse.json(
     {
@@ -445,13 +472,19 @@ export async function POST(req: NextRequest) {
         ? Boolean(existingProd.has_colors)
         : Array.isArray(colors) && colors.length > 0 && !(colors.length === 1 && colors[0].name?.toLowerCase() === "standard");
 
+    const storeCats = await getCategories().catch(() => []);
+    const resolvedCategory = resolveProductCategoryName(
+      category !== undefined ? category : existingProd?.category || "Accessories",
+      storeCats
+    );
+
     const newProd: Product = {
       ...(existingProd || {}),
       id: prodId,
       slug: prodSlug,
       name: name !== undefined ? name : existingProd?.name || "Product",
       subtitle: subtitle !== undefined ? subtitle : existingProd?.subtitle || "",
-      category: category !== undefined ? category : existingProd?.category || "Gadgets",
+      category: resolvedCategory,
       subcategory: subcategory !== undefined ? subcategory : existingProd?.subcategory || "",
       tagline: tagline !== undefined ? tagline : existingProd?.tagline || "",
       description: description !== undefined ? description : existingProd?.description || "",

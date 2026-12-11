@@ -6,6 +6,8 @@ import {
   getSettings,
   ensureExtendedERPSchema,
   isCODOrder,
+  getOrderCodDue,
+  isOrderActuallyRemitted,
 } from "@/lib/erpStore";
 import { executeD1Query } from "@/lib/d1";
 
@@ -20,9 +22,12 @@ export async function GET(req: NextRequest) {
       getSettings(),
     ]);
 
-    const rzpRate =
-      ((settings.charges?.razorpayFeePercent ?? 2) * (1 + (settings.charges?.razorpayGstPercent ?? 18) / 100)) / 100;
+    const rzpFeePct = settings.charges?.razorpayFeePercent ?? 2;
+    const rzpGstPct = settings.charges?.razorpayGstPercent ?? 18;
+    const rzpRate = (rzpFeePct * (1 + rzpGstPct / 100)) / 100;
     const codRemitRate = (settings.charges?.shiprocketCodRemittancePercent ?? 0.99) / 100;
+    const codServicePct = (settings.charges?.shiprocketCodPercent ?? 1.9) / 100;
+    const codMinFee = settings.charges?.shiprocketCodMinFee ?? 47;
 
     const now = new Date();
     const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
@@ -33,7 +38,7 @@ export async function GET(req: NextRequest) {
 
     const codOrders = orders.filter((o) => isCODOrder(o.payment_method) && o.status !== "Cancelled");
     const deliveredUnpaidCod = codOrders.filter(
-      (o) => o.delivery_status === "Delivered" && (o.remittance_status === "Pending" || !o.remittance_status)
+      (o) => o.delivery_status === "Delivered" && !isOrderActuallyRemitted(o)
     );
     const inTransitCod = codOrders.filter(
       (o) =>
@@ -42,14 +47,6 @@ export async function GET(req: NextRequest) {
         o.delivery_status === "NDR"
     );
 
-    const getOrderCodDue = (o: any) => {
-      const adv = Number(o.advance_amount) || 0;
-      return Number(o.expected_payout) > 0
-        ? Number(o.expected_payout)
-        : Math.max(0, (Number(o.total_amount) || 0) - adv);
-    };
-
-    const expectedCOD = inTransitCod.reduce((s, o) => s + getOrderCodDue(o), 0);
     const receivableShiprocket = deliveredUnpaidCod
       .filter((o) => (o.payout_owner || "Shiprocket") === "Shiprocket")
       .reduce((s, o) => s + getOrderCodDue(o), 0);
@@ -57,14 +54,23 @@ export async function GET(req: NextRequest) {
       .filter((o) => o.payout_owner === "Direct to me")
       .reduce((s, o) => s + getOrderCodDue(o), 0);
     const receivableCOD = receivableShiprocket + receivableDirect;
+    const expectedCOD = inTransitCod.reduce((s, o) => s + getOrderCodDue(o), 0);
 
     const prepaidOrders = orders
       .filter((o) => !isCODOrder(o.payment_method) && o.status !== "Cancelled")
       .map((o) => {
         const amt = Number(o.total_amount) || 0;
-        const fee = Number(o.payment_gateway_fee) > 0 ? Number(o.payment_gateway_fee) : Number((amt * rzpRate).toFixed(2));
+        const hasExplicitFee =
+          o.payment_gateway_fee !== undefined &&
+          o.payment_gateway_fee !== null &&
+          o.payment_fee_estimated === false;
+        const fee =
+          hasExplicitFee || Number(o.payment_gateway_fee) > 0
+            ? Number(o.payment_gateway_fee)
+            : Number((amt * rzpRate).toFixed(2));
         const feePct = amt > 0 ? Number(((fee / amt) * 100).toFixed(2)) : Number((rzpRate * 100).toFixed(2));
-        const netSettled = Number(o.received_amount) > 0 ? Number(o.received_amount) : Number((amt - fee).toFixed(2));
+        const netSettled =
+          Number(o.received_amount) > 0 ? Number(o.received_amount) : Number((amt - fee).toFixed(2));
         const estimated = o.payment_fee_estimated !== false && !(Number(o.payment_gateway_fee) > 0);
         return {
           ...o,
@@ -84,7 +90,11 @@ export async function GET(req: NextRequest) {
       .filter((r) => (r.remittance_date || "").startsWith(monthPrefix) && r.status === "Remitted")
       .reduce((s, r) => s + Number(r.net_remitted_amount), 0);
     const monthPrepaidSettled = prepaidOrders
-      .filter((o) => (o.received_date || o.created_at || "").startsWith(monthPrefix) && (o.payment_status === "Settled" || o.payment_status === "Completed"))
+      .filter(
+        (o) =>
+          (o.received_date || o.created_at || "").startsWith(monthPrefix) &&
+          (o.payment_status === "Settled" || o.payment_status === "Completed")
+      )
       .reduce((s, o) => s + o.computed_net_settled, 0);
     const receivedThisMonth = Number((monthRemittedCOD + monthPrepaidSettled).toFixed(2));
     const comingIn7Days = Number((receivableCOD + unsettledPrepaidNet).toFixed(2));
@@ -100,7 +110,10 @@ export async function GET(req: NextRequest) {
         .reduce((s, o) => {
           const explicit = Number(o.cod_remittance_fee) || 0;
           if (explicit > 0) return s + explicit;
-          return s + (o.delivery_status === "Delivered" ? (Number(o.total_amount) || 0) * codRemitRate : 0);
+          if (o.delivery_status !== "Delivered") return s;
+          const due = getOrderCodDue(o);
+          const codHandling = due > 0 ? Math.max(codMinFee, due * codServicePct) : 0;
+          return s + Math.max(due * codRemitRate, codHandling > 0 ? due * codRemitRate : 0);
         }, 0)
         .toFixed(2)
     );
@@ -189,29 +202,27 @@ export async function POST(req: NextRequest) {
       const feeRatio = totalCod > 0 ? deducted / totalCod : 0;
       for (const oid of orderIds) {
         try {
-          const rows = await executeD1Query<{ total_amount: number; advance_amount?: number; expected_payout?: number }>(
-            "SELECT total_amount, advance_amount, expected_payout FROM orders WHERE id = ?",
+          const rows = await executeD1Query<{ total_amount: number; advance_amount?: number; expected_payout?: number; cod_remittance_fee?: number }>(
+            "SELECT total_amount, advance_amount, expected_payout, cod_remittance_fee FROM orders WHERE id = ?",
             [oid]
           );
           const ord = rows?.[0];
-          const due = ord
-            ? Number(ord.expected_payout) > 0
-              ? Number(ord.expected_payout)
-              : Math.max(0, (Number(ord.total_amount) || 0) - (Number(ord.advance_amount) || 0))
-            : netRemitted / orderIds.length;
-          const orderFee = Number((due * feeRatio).toFixed(2));
+          const due = ord ? getOrderCodDue(ord) : netRemitted / orderIds.length;
+          const existingFee = Number(ord?.cod_remittance_fee || 0);
+          const orderFee = deducted > 0 ? Number((due * feeRatio).toFixed(2)) : existingFee;
           const orderNet = Number((due - orderFee).toFixed(2));
+          const remState = (status || "").trim() === "Pending" ? "Pending" : "Remitted";
 
           await executeD1Query(
             `UPDATE orders
-             SET remittance_status = 'Remitted',
-                 cod_remittance_fee = ?,
+             SET remittance_status = ?,
+                 cod_remittance_fee = COALESCE(NULLIF(?, 0), cod_remittance_fee),
                  received_amount = ?,
                  received_date = ?,
                  received_utr = ?,
                  remittance_batch_id = ?
              WHERE id = ?`,
-            [orderFee, orderNet, remittance_date, bank_utr || "", crn_id, oid]
+            [remState, orderFee, orderNet, remittance_date, bank_utr || "", crn_id, oid]
           );
         } catch {
           // Non-fatal per-order update

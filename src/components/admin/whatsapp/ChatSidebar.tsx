@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { WhatsAppConversation } from "@/lib/whatsappStore";
 import { waAudio } from "@/lib/whatsappAudio";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 
 interface ChatSidebarProps {
   conversations: WhatsAppConversation[];
@@ -61,6 +62,7 @@ export default function ChatSidebar({
 }: ChatSidebarProps) {
   const [isMuted, setIsMuted] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
 
   const toggleMute = () => {
     const next = !isMuted;
@@ -149,9 +151,7 @@ export default function ChatSidebar({
                   <button
                     onClick={() => {
                       setShowMenu(false);
-                      if (window.confirm("Are you sure you want to clear all WhatsApp chats? This will permanently delete test conversations and messages.")) {
-                        onClearAllChats();
-                      }
+                      setConfirmClearAll(true);
                     }}
                     className="w-full text-left px-3 py-2 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 border-t border-slate-100 dark:border-white/5 cursor-pointer font-medium"
                   >
@@ -356,6 +356,18 @@ export default function ChatSidebar({
           })
         )}
       </div>
+
+      <ConfirmActionModal
+        open={confirmClearAll}
+        title="Clear All WhatsApp Chats?"
+        message="This will permanently delete all WhatsApp conversations and message history in the desk."
+        confirmLabel="Clear All Chats"
+        onConfirm={() => {
+          setConfirmClearAll(false);
+          onClearAllChats?.();
+        }}
+        onCancel={() => setConfirmClearAll(false)}
+      />
     </div>
   );
 }

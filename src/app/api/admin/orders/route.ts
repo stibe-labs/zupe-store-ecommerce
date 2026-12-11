@@ -719,6 +719,13 @@ export async function POST(req: NextRequest) {
       order_group_id,
     });
 
+    if (customer_phone) {
+      try {
+        const { markAbandonedCartsRecoveredByPhone } = await import("@/lib/abandonedCartService");
+        await markAbandonedCartsRecoveredByPhone(customer_phone, newOrder.id);
+      } catch {}
+    }
+
     return NextResponse.json({ success: true, order: newOrder });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });

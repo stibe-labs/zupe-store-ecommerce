@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 import {
   Box,
   Plus,
@@ -191,8 +192,15 @@ export default function AdminProductsPage() {
     }));
   };
 
+  const [confirmResetTiers, setConfirmResetTiers] = useState(false);
+
   const resetDefaultBundleTiers = () => {
+    setConfirmResetTiers(true);
+  };
+
+  const executeResetDefaultBundleTiers = () => {
     setFormBundleTiers(JSON.parse(JSON.stringify(DEFAULT_BUNDLE_TIERS)));
+    setConfirmResetTiers(false);
   };
 
   // Tab 3: Colors & Multi-Angle Photos
@@ -324,7 +332,23 @@ export default function AdminProductsPage() {
     }
   };
 
-  const [dynamicCategories, setDynamicCategories] = useState<{ id: string; name: string }[]>([]);
+  const [dynamicCategories, setDynamicCategories] = useState<{ id: string; name: string; slug?: string }[]>([]);
+
+  const resolveCategoryLabel = (rawCat?: string) => {
+    const val = (rawCat || "").trim();
+    if (!val) return "Accessories";
+    const lower = val.toLowerCase();
+    const matched = dynamicCategories.find(
+      (c) =>
+        c.id.toLowerCase() === lower ||
+        c.name.toLowerCase() === lower ||
+        (c.slug && c.slug.toLowerCase() === lower)
+    );
+    if (matched) return matched.name;
+    if (lower === "monitors") return "Computers & Laptops";
+    if (lower === "speakers") return "Audio & Headphones";
+    return val;
+  };
 
   useEffect(() => {
     fetchProducts();
@@ -436,7 +460,7 @@ export default function AdminProductsPage() {
     setFormName(prod.name || "");
     setFormSubtitle(prod.subtitle || "");
     setFormSlug(prod.slug || "");
-    setFormCategory(prod.category || "Home & Living");
+    setFormCategory(resolveCategoryLabel(prod.category));
     setFormSubcategory(prod.subcategory || "");
     setFormBadge(prod.badge || "");
     setFormTagline(prod.tagline || "");
@@ -1507,7 +1531,7 @@ export default function AdminProductsPage() {
                                 </div>
                                 <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2">
                                   <span className="font-medium text-slate-600">
-                                    {prod.category}
+                                    {resolveCategoryLabel(prod.category)}
                                   </span>
                                   <span>•</span>
                                   <span className="font-mono text-slate-400 text-[10px]">
@@ -4817,6 +4841,15 @@ export default function AdminProductsPage() {
           </div>
         </div>
       )}
+      <ConfirmActionModal
+        open={confirmResetTiers}
+        title="Reset Bundle Tiers?"
+        message="This will replace your custom quantity bundle tiers with the standard 1x, 2x, and 3x preset."
+        confirmLabel="Reset Tiers"
+        tone="warning"
+        onConfirm={executeResetDefaultBundleTiers}
+        onCancel={() => setConfirmResetTiers(false)}
+      />
     </div>
   );
 }

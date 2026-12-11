@@ -193,18 +193,33 @@ export async function POST(req: NextRequest) {
     }
 
     const cleanPhone = (customer_phone || "").replace(/\D/g, "");
-    const effectiveUserId = user_id || (cleanPhone ? `guest_${cleanPhone}` : `guest_${Date.now()}`);
+    const last10 = cleanPhone.slice(-10);
+    const canonicalPhone = last10.length === 10 ? `+91 ${last10}` : (customer_phone || "");
+    let existingPhoneUserId: string | undefined;
+    if (!user_id && last10.length === 10) {
+      try {
+        const { findUserByPhoneAsync } = await import("@/lib/userStore");
+        const foundUser = await findUserByPhoneAsync(customer_phone);
+        if (foundUser?.id) existingPhoneUserId = foundUser.id;
+      } catch {}
+    }
+    const effectiveUserId =
+      user_id ||
+      existingPhoneUserId ||
+      (last10.length === 10 ? `guest_91${last10}` : cleanPhone ? `guest_${cleanPhone}` : `guest_${Date.now()}`);
 
-    // Auto-provision guest user in D1 if not existing
-    try {
-      const { executeD1Query } = await import("@/lib/d1");
-      await executeD1Query(
-        `INSERT OR IGNORE INTO users (id, name, email, password_hash, phone, created_at)
-         VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP);`,
-        [effectiveUserId, customer_name || "Customer", customer_email ? customer_email.trim() : null, "guest_verified_checkout", customer_phone || null]
-      );
-    } catch (guestErr) {
-      // Non-fatal
+    // Auto-provision guest user in D1 only if not already existing
+    if (!existingPhoneUserId) {
+      try {
+        const { executeD1Query } = await import("@/lib/d1");
+        await executeD1Query(
+          `INSERT OR IGNORE INTO users (id, name, email, password_hash, phone, created_at)
+           VALUES (?, ?, ?, ?, ?, ?);`,
+          [effectiveUserId, customer_name || "Customer", customer_email ? customer_email.trim() : null, "guest_verified_checkout", canonicalPhone || null, new Date().toISOString()]
+        );
+      } catch {
+        // Non-fatal
+      }
     }
 
     const isCodPartial = Boolean(order_payload?.is_cod_partial);
@@ -310,14 +325,8 @@ export async function POST(req: NextRequest) {
 
     // Mark any existing abandoned checkouts for this customer phone as recovered
     try {
-      const { executeD1Query } = await import("@/lib/d1");
-      const normDigits = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-      await executeD1Query(
-        `UPDATE abandoned_checkouts
-         SET status = 'recovered', recovered_order_id = ?, updated_at = CURRENT_TIMESTAMP
-         WHERE (customer_phone = ? OR customer_phone = ?) AND status = 'abandoned'`,
-        [orderId, normDigits, cleanPhone]
-      );
+      const { markAbandonedCartsRecoveredByPhone } = await import("@/lib/abandonedCartService");
+      await markAbandonedCartsRecoveredByPhone(customer_phone, orderId);
     } catch (recErr) {
       console.warn("Error marking abandoned checkout as recovered:", recErr);
     }

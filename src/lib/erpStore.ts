@@ -63,6 +63,83 @@ export function isCODOrder(paymentMethod?: string): boolean {
   return pm === "cod" || pm === "cash on delivery" || pm.includes("cash on delivery");
 }
 
+/** Parses SQLite CURRENT_TIMESTAMP ("YYYY-MM-DD HH:MM:SS") or ISO timestamp cleanly as UTC ms. */
+export function parseUtcMs(dateStr?: string | null): number {
+  if (!dateStr || typeof dateStr !== "string") return NaN;
+  const trimmed = dateStr.trim();
+  if (!trimmed) return NaN;
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$/.test(trimmed)) {
+    return new Date(trimmed.replace(" ", "T") + "Z").getTime();
+  }
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(trimmed)) {
+    return new Date(trimmed + "Z").getTime();
+  }
+  return new Date(trimmed).getTime();
+}
+
+/** Computes net collectable COD amount due without falsy-0 fallback bugs. */
+export function getOrderCodDue(o: {
+  expected_payout?: number | null;
+  total_amount?: number | null;
+  advance_amount?: number | null;
+}): number {
+  if (
+    o.expected_payout !== undefined &&
+    o.expected_payout !== null &&
+    Number.isFinite(Number(o.expected_payout)) &&
+    Number(o.expected_payout) >= 0
+  ) {
+    // Only trust explicit 0 if advance covers total or payout was explicitly cleared; if unset/0 on unpaid COD with advance < total, compute total - advance
+    const explicit = Number(o.expected_payout);
+    const total = Number(o.total_amount) || 0;
+    const adv = Number(o.advance_amount) || 0;
+    if (explicit > 0 || adv >= total || total === 0) {
+      return explicit;
+    }
+    return Math.max(0, total - adv);
+  }
+  return Math.max(0, (Number(o.total_amount) || 0) - (Number(o.advance_amount) || 0));
+}
+
+/** Ensures COD Remitted/Settled status actually has a settlement batch, UTR, or received amount. */
+export function isOrderActuallyRemitted(o: {
+  remittance_status?: string | null;
+  remittance_batch_id?: string | null;
+  received_utr?: string | null;
+  received_amount?: number | null;
+}): boolean {
+  const status = (o.remittance_status || "").trim();
+  if (status !== "Remitted" && status !== "Settled") return false;
+  return (
+    Boolean((o.remittance_batch_id || "").trim()) ||
+    Boolean((o.received_utr || "").trim()) ||
+    Number(o.received_amount || 0) > 0
+  );
+}
+
+/** Unified realized unit profit formula including gateway, COD remittance, and extra fees. */
+export function recalculateOrderNetProfit(order: Partial<ERPOrder>): number {
+  const total = Number(order.total_amount) || 0;
+  const prodCost = Number(order.product_cost) || 0;
+  const shipCost = Number(order.shipping_cost) || 0;
+  const rtoCharge = Number(order.rto_shipping_charge) || 0;
+  const extraCost = Number(order.extra_cost) || 0;
+  const gatewayFee = Number(order.payment_gateway_fee) || 0;
+  const codFee = Number(order.cod_remittance_fee) || 0;
+  const adSpend = Number(order.ad_spend_attributed) || 0;
+
+  const isRTO =
+    order.delivery_status === "RTO Delivered" ||
+    order.delivery_status === "RTO Initiated" ||
+    order.delivery_status === "RTO In Transit" ||
+    order.status === "Returned";
+  const isCancelled = order.status === "Cancelled" || order.delivery_status === "Cancelled";
+
+  if (isCancelled) return 0;
+  if (isRTO) return 0 - shipCost - rtoCharge - extraCost - gatewayFee - adSpend;
+  return Number((total - prodCost - shipCost - extraCost - gatewayFee - codFee - adSpend).toFixed(2));
+}
+
 /** Groups courier service sub-variants (e.g. "Delhivery Surface") under one partner. */
 export function normalizeCourierPartner(raw?: string): string {
   const c = (raw || "").trim();
@@ -774,7 +851,9 @@ export async function getERPOrders(filters?: {
       }
       if (filters?.payment_method && filters.payment_method !== "all") {
         if (filters.payment_method === "Prepaid") {
-          memoryOnly = memoryOnly.filter((o) => o.payment_method !== "COD");
+          memoryOnly = memoryOnly.filter((o) => !isCODOrder(o.payment_method));
+        } else if (filters.payment_method === "COD" || filters.payment_method.toLowerCase().includes("cash")) {
+          memoryOnly = memoryOnly.filter((o) => isCODOrder(o.payment_method));
         } else if (filters.payment_method === "Refunded") {
           memoryOnly = memoryOnly.filter((o) => o.payment_status?.toLowerCase() === "refunded");
         } else {
@@ -810,9 +889,9 @@ export async function getERPOrders(filters?: {
           items = mem.items;
         }
         const normalizedItems = (Array.isArray(items) ? items : []).map((it: any) => {
-          const name = it.product_name || it.name || it.title || "Vittal Digital (3 Sachet Pack)";
+          const name = it.product_name || it.name || it.title || "Vittal Digital Product";
           const quantity = Number(it.quantity || it.units || 1);
-          const price = Number(it.unit_price ?? it.price ?? it.selling_price ?? (row.total_amount ? Math.round(row.total_amount / quantity) : 1099)) || 1099;
+          const price = Number(it.unit_price ?? it.price ?? it.selling_price ?? (row.total_amount ? Math.round(row.total_amount / quantity) : 999)) || 999;
           return {
             ...it,
             name,
@@ -821,15 +900,15 @@ export async function getERPOrders(filters?: {
             price,
             unit_price: price,
             total_price: Number(it.total_price ?? (price * quantity)),
-            image: it.image || it.poster_image || "/tj/turkiye-jam-3-strips.png",
+            image: it.image || it.poster_image || "/vittal-digital-logo.png",
           };
         });
         return { ...row, items: normalizedItems };
       });
 
       combined.sort((a, b) => {
-        const timeA = new Date((a.created_at || "").replace(" ", "T")).getTime() || 0;
-        const timeB = new Date((b.created_at || "").replace(" ", "T")).getTime() || 0;
+        const timeA = parseUtcMs(a.created_at) || 0;
+        const timeB = parseUtcMs(b.created_at) || 0;
         return timeB - timeA;
       });
 
@@ -868,7 +947,9 @@ export async function getERPOrders(filters?: {
   }
   if (filters?.payment_method && filters.payment_method !== "all") {
     if (filters.payment_method === "Prepaid") {
-      res = res.filter((o) => o.payment_method !== "COD");
+      res = res.filter((o) => !isCODOrder(o.payment_method));
+    } else if (filters.payment_method === "COD" || filters.payment_method.toLowerCase().includes("cash")) {
+      res = res.filter((o) => isCODOrder(o.payment_method));
     } else if (filters.payment_method === "Refunded") {
       res = res.filter((o) => o.payment_status?.toLowerCase() === "refunded");
     } else {
@@ -989,19 +1070,29 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
   const payoutOwner = orderData.payout_owner || (isCod ? "Shiprocket" : "Razorpay");
   const expectedPayout =
     orderData.expected_payout !== undefined
-      ? Number(orderData.expected_payout)
+      ? Math.max(0, Number(orderData.expected_payout))
       : isCod
       ? Math.max(0, total - advanceAmount)
       : total;
+  let gatewayFeeRate = 0.0236;
+  try {
+    const settings = await getSettings();
+    const feePct = settings.charges?.razorpayFeePercent ?? 2;
+    const gstPct = settings.charges?.razorpayGstPercent ?? 18;
+    gatewayFeeRate = (feePct * (1 + gstPct / 100)) / 100;
+  } catch {
+    gatewayFeeRate = 0.0236;
+  }
   const gatewayFee =
     orderData.payment_gateway_fee !== undefined
       ? Number(orderData.payment_gateway_fee)
       : !isCod
-      ? Number((total * 0.0236).toFixed(2))
-      : advanceAmount > 0 && orderData.advance_method === "Razorpay link"
-      ? Number((advanceAmount * 0.0236).toFixed(2))
+      ? Number((total * gatewayFeeRate).toFixed(2))
+      : advanceAmount > 0 && (orderData.advance_method === "Razorpay link" || advanceAmount > 0)
+      ? Number((advanceAmount * gatewayFeeRate).toFixed(2))
       : 0;
-  const netProfit = total - prodCost - shipCost - rtoCharge - extraCost - gatewayFee - adSpend;
+  const codRemitFee = Number(orderData.cod_remittance_fee || 0);
+  const netProfit = Number((total - prodCost - shipCost - rtoCharge - extraCost - gatewayFee - codRemitFee - adSpend).toFixed(2));
 
   const newOrder: ERPOrder = {
     id: orderData.id || `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
@@ -1153,36 +1244,27 @@ export async function updateERPOrder(
   let targetOrder: ERPOrder | null = null;
   if (index >= 0) {
     const existing = inMemoryERPOrders[index];
+    const derivedStatus =
+      updates.status !== undefined
+        ? updates.status
+        : updates.delivery_status === "Delivered"
+        ? "Delivered"
+        : updates.delivery_status === "RTO Delivered"
+        ? "Returned"
+        : updates.delivery_status === "Cancelled"
+        ? "Cancelled"
+        : updates.delivery_status === "In Transit" || updates.delivery_status === "Out for Delivery"
+        ? "Shipped"
+        : updates.delivery_status === "Processing"
+        ? "Processing"
+        : existing.status;
+
     const merged: ERPOrder = {
       ...existing,
       ...updates,
-      status: updates.status || (updates.delivery_status === "Delivered" ? "Delivered" : updates.delivery_status === "RTO Delivered" ? "Returned" : existing.status),
+      status: derivedStatus,
     };
-
-    // Recalculate profit if costs changed (Delivered-only realized formula)
-    const total = Number(merged.total_amount) || 0;
-    const prodCost = Number(merged.product_cost) || 0;
-    const shipCost = Number(merged.shipping_cost) || 0;
-    const rtoCharge = Number(merged.rto_shipping_charge) || 0;
-    const adSpend = Number(merged.ad_spend_attributed) || 0;
-    const isDelivered = merged.delivery_status === "Delivered";
-    const isRTO =
-      merged.delivery_status === "RTO Delivered" ||
-      merged.delivery_status === "RTO Initiated" ||
-      merged.delivery_status === "RTO In Transit" ||
-      merged.status === "Returned";
-    const isCancelled = merged.status === "Cancelled";
-
-    if (isDelivered) {
-      merged.net_profit = total - prodCost - shipCost - adSpend;
-    } else if (isRTO) {
-      // Realized formula: Revenue is 0, product cost is recovered via supplier credit
-      merged.net_profit = 0 - shipCost - rtoCharge - adSpend;
-    } else if (isCancelled) {
-      merged.net_profit = 0;
-    } else {
-      merged.net_profit = total - prodCost - shipCost - adSpend;
-    }
+    merged.net_profit = recalculateOrderNetProfit(merged);
 
     inMemoryERPOrders[index] = merged;
     targetOrder = merged;
@@ -1203,33 +1285,26 @@ export async function updateERPOrder(
           ...row,
           items: Array.isArray(items) ? items : [],
         };
+        const derivedStatus =
+          updates.status !== undefined
+            ? updates.status
+            : updates.delivery_status === "Delivered"
+            ? "Delivered"
+            : updates.delivery_status === "RTO Delivered"
+            ? "Returned"
+            : updates.delivery_status === "Cancelled"
+            ? "Cancelled"
+            : updates.delivery_status === "In Transit" || updates.delivery_status === "Out for Delivery"
+            ? "Shipped"
+            : updates.delivery_status === "Processing"
+            ? "Processing"
+            : existing.status;
         const merged: ERPOrder = {
           ...existing,
           ...updates,
-          status: updates.status || (updates.delivery_status === "Delivered" ? "Delivered" : updates.delivery_status === "RTO Delivered" ? "Returned" : existing.status),
+          status: derivedStatus,
         };
-        const total = Number(merged.total_amount) || 0;
-        const prodCost = Number(merged.product_cost) || 0;
-        const shipCost = Number(merged.shipping_cost) || 0;
-        const rtoCharge = Number(merged.rto_shipping_charge) || 0;
-        const adSpend = Number(merged.ad_spend_attributed) || 0;
-        const isDelivered = merged.delivery_status === "Delivered";
-        const isRTO =
-          merged.delivery_status === "RTO Delivered" ||
-          merged.delivery_status === "RTO Initiated" ||
-          merged.delivery_status === "RTO In Transit" ||
-          merged.status === "Returned";
-        const isCancelled = merged.status === "Cancelled";
-
-        if (isDelivered) {
-          merged.net_profit = total - prodCost - shipCost - adSpend;
-        } else if (isRTO) {
-          merged.net_profit = 0 - shipCost - rtoCharge - adSpend;
-        } else if (isCancelled) {
-          merged.net_profit = 0;
-        } else {
-          merged.net_profit = total - prodCost - shipCost - adSpend;
-        }
+        merged.net_profit = recalculateOrderNetProfit(merged);
 
         inMemoryERPOrders.unshift(merged);
         targetOrder = merged;
@@ -1454,21 +1529,21 @@ export async function getDashboardKPIs(
   timeframe?: string,
   customRange?: { startDate?: string; endDate?: string }
 ) {
-  let orders = await getERPOrders();
+  let orders = (await getERPOrders()).filter((o) => !o.is_test);
   let expenses = await getExpenses();
   const suppliers = await getSuppliers();
 
   if (timeframe === "custom" && (customRange?.startDate || customRange?.endDate)) {
     const startMs = customRange.startDate
-      ? new Date(customRange.startDate + "T00:00:00").getTime()
+      ? new Date(customRange.startDate + "T00:00:00+05:30").getTime()
       : 0;
     const endMs = customRange.endDate
-      ? new Date(customRange.endDate + "T23:59:59").getTime()
+      ? new Date(customRange.endDate + "T23:59:59+05:30").getTime()
       : Infinity;
 
     const isInCustomRange = (dateStr?: string) => {
       if (!dateStr) return false;
-      const t = new Date(dateStr.replace(" ", "T")).getTime();
+      const t = parseUtcMs(dateStr);
       return !isNaN(t) && t >= startMs && t <= endMs;
     };
 
@@ -1501,9 +1576,9 @@ export async function getDashboardKPIs(
 
     if (startMs > 0) {
       const isInRange = (dateStr?: string) => {
-        if (!dateStr) return true;
-        const t = new Date(dateStr.replace(" ", "T")).getTime();
-        return isNaN(t) || (t >= startMs && t <= endMs);
+        if (!dateStr) return false;
+        const t = parseUtcMs(dateStr);
+        return !isNaN(t) && t >= startMs && t <= endMs;
       };
 
       orders = orders.filter((o) => isInRange(o.created_at));
@@ -1511,72 +1586,100 @@ export async function getDashboardKPIs(
     }
   }
 
-  const totalOrders = orders.length;
+  const activeOrders = orders.filter((o) => o.status !== "Cancelled" && o.delivery_status !== "Cancelled");
+  const totalOrders = activeOrders.length;
   const confirmedOrders = orders.filter((o) => o.status !== "Cancelled" && o.status !== "Returned").length;
   const shippedOrders = orders.filter((o) => o.delivery_status === "In Transit" || o.delivery_status === "Out for Delivery").length;
   const deliveredOrdList = orders.filter((o) => o.delivery_status === "Delivered");
   const deliveredOrders = deliveredOrdList.length;
   const ndrOrders = orders.filter((o) => o.delivery_status === "NDR").length;
   const rtoOrders = orders.filter((o) => o.delivery_status === "RTO Delivered" || o.delivery_status === "RTO Initiated" || o.delivery_status === "RTO In Transit").length;
-  const isOrderDispatched = (o: any) => o.status !== "Cancelled";
+  // Count forward shipping only on actually shipped/dispatched orders (not unconfirmed Processing placeholders)
+  const isOrderDispatched = (o: ERPOrder) =>
+    o.status !== "Cancelled" &&
+    o.delivery_status !== "Cancelled" &&
+    (o.delivery_status !== "Processing" || Boolean((o.shiprocket_awb || "").trim()));
 
-  // Delivered-Only Realized Profit Formula:
-  // Revenue = Delivered orders only (RTO earned ₹0)
+  // Delivered-Only Realized Revenue & COGS
   const totalSales = deliveredOrdList.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
-  // COGS = Delivered orders only (from order-level product_cost)
   const productCosts = deliveredOrdList.reduce((sum, o) => sum + (Number(o.product_cost) || 0), 0);
-  // Shipping = ALL dispatched orders (forward freight paid for all)
   const shippingCosts = orders.filter(isOrderDispatched).reduce((sum, o) => sum + (Number(o.shipping_cost) || 0), 0);
-  const rtoCharges = orders.reduce((sum, o) => sum + (Number(o.rto_shipping_charge) || 0), 0);
-  const paymentCharges = orders.reduce(
+  const rtoCharges = activeOrders.reduce((sum, o) => sum + (Number(o.rto_shipping_charge) || 0), 0);
+  const paymentCharges = activeOrders.reduce(
     (sum, o) => sum + (Number(o.payment_gateway_fee) || 0) + (Number(o.cod_remittance_fee) || 0),
     0
   );
-  const extraCosts = orders.reduce((sum, o) => sum + (Number(o.extra_cost) || 0), 0);
+  const extraCosts = activeOrders.reduce((sum, o) => sum + (Number(o.extra_cost) || 0), 0);
 
   const adSpend = expenses.filter((e) => e.category === "Meta Ads").reduce((sum, e) => sum + Number(e.amount), 0);
-  // Exclude inventory purchases, wallet/ad transfers, and owner withdrawals from P&L overhead
   const otherExpenses = expenses
     .filter((e) => e.category !== "Meta Ads" && !isExpenseExcludedFromPL(e.category))
     .reduce((sum, e) => sum + Number(e.amount), 0);
   const cashOnlyExpenses = expenses
     .filter((e) => isExpenseExcludedFromPL(e.category))
     .reduce((sum, e) => sum + Number(e.amount), 0);
+  const inventoryPurchaseExpenses = expenses
+    .filter((e) => e.category === "Inventory Purchase" || e.category === "Product cost")
+    .reduce((sum, e) => sum + Number(e.amount), 0);
 
   const grossProfit = totalSales - productCosts;
   const netProfit = grossProfit - shippingCosts - rtoCharges - paymentCharges - extraCosts - adSpend - otherExpenses;
-  const profitMargin = totalSales > 0 ? (netProfit / totalSales) * 100 : 0;
+
+  // Accurate Delivered Margin: delivered revenue minus delivered-order direct costs (avoid charging un-delivered orders' freight & full overhead solely against delivered sales)
+  const deliveredShippingCosts = deliveredOrdList.reduce((sum, o) => sum + (Number(o.shipping_cost) || 0), 0);
+  const deliveredPaymentCharges = deliveredOrdList.reduce(
+    (sum, o) => sum + (Number(o.payment_gateway_fee) || 0) + (Number(o.cod_remittance_fee) || 0),
+    0
+  );
+  const deliveredExtraCosts = deliveredOrdList.reduce((sum, o) => sum + (Number(o.extra_cost) || 0), 0);
+  const deliveredAttributedAds = deliveredOrdList.reduce((sum, o) => sum + (Number(o.ad_spend_attributed) || 0), 0);
+  const deliveredUnitProfit =
+    totalSales -
+    productCosts -
+    deliveredShippingCosts -
+    deliveredPaymentCharges -
+    deliveredExtraCosts -
+    deliveredAttributedAds;
+  const profitMargin = totalSales > 0 ? Number(((deliveredUnitProfit / totalSales) * 100).toFixed(1)) : 0;
   const rtoPercentage = totalOrders > 0 ? (rtoOrders / totalOrders) * 100 : 0;
 
-  // Cash Flow Calculations
+  // Cash Flow Calculations (Single self-supplied store — avoid double-counting COGS + Inventory Purchase)
   const prepaidSettled = deliveredOrdList
     .filter((o) => !isCODOrder(o.payment_method) && (o.payment_status === "Completed" || o.payment_status === "Settled"))
     .reduce((s, o) => s + (Number(o.received_amount) || Number(o.total_amount) || 0), 0);
   const codRemitted = deliveredOrdList
-    .filter((o) => isCODOrder(o.payment_method) && (o.remittance_status === "Remitted" || o.remittance_status === "Settled"))
-    .reduce((s, o) => s + (Number(o.received_amount) || Number(o.total_amount) || 0), 0);
+    .filter((o) => isCODOrder(o.payment_method) && isOrderActuallyRemitted(o))
+    .reduce((s, o) => s + (Number(o.received_amount) || getOrderCodDue(o)), 0);
   const cashInflow = prepaidSettled + codRemitted;
-  const totalProductInvoice = orders.reduce((s, o) => s + (Number(o.product_cost) || 0), 0);
-  const cashOutflow = totalProductInvoice + shippingCosts + rtoCharges + paymentCharges + extraCosts + adSpend + otherExpenses + cashOnlyExpenses;
+  const activeOrdersCOGS = activeOrders.reduce((s, o) => s + (Number(o.product_cost) || 0), 0);
+  const nonInventoryCashExpenses = cashOnlyExpenses - inventoryPurchaseExpenses;
+  const effectiveInventoryOutflow =
+    inventoryPurchaseExpenses > 0 ? inventoryPurchaseExpenses : activeOrdersCOGS;
+  const cashOutflow =
+    effectiveInventoryOutflow +
+    shippingCosts +
+    rtoCharges +
+    paymentCharges +
+    extraCosts +
+    adSpend +
+    otherExpenses +
+    nonInventoryCashExpenses;
   const netCashFlow = cashInflow - cashOutflow;
 
   // Receivable COD = Delivered COD orders awaiting remittance
   const pendingCODRemittance = deliveredOrdList
-    .filter(
-      (o) =>
-        isCODOrder(o.payment_method) &&
-        (o.remittance_status === "Pending" || !o.remittance_status)
-    )
-    .reduce((sum, o) => sum + (Number(o.expected_payout) || Number(o.total_amount) || 0), 0);
+    .filter((o) => isCODOrder(o.payment_method) && !isOrderActuallyRemitted(o))
+    .reduce((sum, o) => sum + getOrderCodDue(o), 0);
 
   // Expected COD = Shipped / In-transit COD orders not yet delivered
   const expectedCODRemittance = orders
     .filter(
       (o) =>
+        o.status !== "Cancelled" &&
         isCODOrder(o.payment_method) &&
         (o.delivery_status === "In Transit" || o.delivery_status === "Out for Delivery")
     )
-    .reduce((sum, o) => sum + (Number(o.expected_payout) || Number(o.total_amount) || 0), 0);
+    .reduce((sum, o) => sum + getOrderCodDue(o), 0);
 
   // Supplier RTO Balance total
   const totalRTOBalance = suppliers.reduce((sum, s) => sum + Number(s.available_rto_balance), 0);

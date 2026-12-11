@@ -1,53 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
 import { executeD1Query } from "@/lib/d1";
 import { sendAbandonedCartWhatsApp } from "@/lib/whatsappOrderConfirmation";
-import { processOverdueAbandonedCarts } from "@/lib/abandonedCartService";
+import {
+  processOverdueAbandonedCarts,
+  reconcileAbandonedCheckoutsWithOrders,
+} from "@/lib/abandonedCartService";
+import { parseUtcMs } from "@/lib/erpStore";
 import { siteConfig } from "@/config/siteConfig";
 
 export const dynamic = "force-dynamic";
 
+const toUtcIso = (val?: string): string | undefined => {
+  if (!val) return undefined;
+  const clean = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$/.test(clean)) {
+    return clean.replace(" ", "T") + "Z";
+  }
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?$/.test(clean)) {
+    return clean + "Z";
+  }
+  return clean;
+};
+
 export async function GET(req: NextRequest) {
   try {
-    // Automatically trigger overdue 30-minute abandoned cart checks
+    // Automatically trigger overdue 30-minute abandoned cart checks (reconciles orders first)
     try {
       await processOverdueAbandonedCarts();
     } catch (e) {
       console.warn("Overdue cart auto-processor warning:", e);
     }
 
-    // Auto-mark abandoned checkouts as recovered when the same phone placed an order
-    try {
-      const orderPhones = (await executeD1Query<{ customer_phone?: string; id: string; created_at?: string }>(
-        "SELECT id, customer_phone, created_at FROM orders WHERE status != 'Cancelled'"
-      )) || [];
-      const orderPhoneMap = new Map<string, { id: string; createdMs: number }>();
-      for (const op of orderPhones) {
-        const p10 = (op.customer_phone || "").replace(/\D/g, "").slice(-10);
-        if (!p10) continue;
-        const ms = op.created_at ? new Date(op.created_at.replace(" ", "T")).getTime() : 0;
-        const prev = orderPhoneMap.get(p10);
-        if (!prev || ms > prev.createdMs) {
-          orderPhoneMap.set(p10, { id: op.id, createdMs: ms });
-        }
-      }
-      const openCarts = (await executeD1Query<{ id: string; customer_phone?: string; created_at?: string }>(
-        "SELECT id, customer_phone, created_at FROM abandoned_checkouts WHERE status = 'abandoned'"
-      )) || [];
-      for (const c of openCarts) {
-        const p10 = (c.customer_phone || "").replace(/\D/g, "").slice(-10);
-        if (!p10) continue;
-        const match = orderPhoneMap.get(p10);
-        const cartMs = c.created_at ? new Date(c.created_at.replace(" ", "T")).getTime() : 0;
-        if (match && (!match.createdMs || !cartMs || match.createdMs >= cartMs - 5 * 60 * 1000)) {
-          await executeD1Query(
-            "UPDATE abandoned_checkouts SET status = 'recovered', recovered_order_id = ? WHERE id = ?",
-            [match.id, c.id]
-          );
-        }
-      }
-    } catch (reconcileErr) {
-      console.warn("Abandoned checkout auto-reconcile warning:", reconcileErr);
-    }
+    // Also run reconciliation cleanly for any recent <30m carts
+    await reconcileAbandonedCheckoutsWithOrders();
 
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status") || "all";
@@ -61,15 +46,6 @@ export async function GET(req: NextRequest) {
     }
 
     const rows = (await executeD1Query<any>(query, params)) || [];
-
-    const toUtcIso = (val?: string): string | undefined => {
-      if (!val) return undefined;
-      const clean = String(val).trim();
-      if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(clean)) {
-        return clean.replace(" ", "T") + "Z";
-      }
-      return clean;
-    };
 
     const dedupMap = new Map<string, any>();
     for (const r of rows) {
@@ -85,6 +61,7 @@ export async function GET(req: NextRequest) {
       const normalized = {
         ...r,
         created_at: toUtcIso(r.created_at),
+        updated_at: toUtcIso(r.updated_at),
         last_whatsapp_sent_at: toUtcIso(r.last_whatsapp_sent_at),
         items: Array.isArray(items) ? items : [],
         total_amount: Number(r.total_amount) || 0,
@@ -144,8 +121,8 @@ export async function POST(req: NextRequest) {
       for (const row of rows) {
         // Skip if message was sent in the last 1 hour
         if (row.last_whatsapp_sent_at) {
-          const diffMs = Date.now() - new Date(row.last_whatsapp_sent_at).getTime();
-          if (diffMs < 60 * 60 * 1000) continue;
+          const sentMs = parseUtcMs(row.last_whatsapp_sent_at);
+          if (!isNaN(sentMs) && Date.now() - sentMs < 60 * 60 * 1000) continue;
         }
 
         let items = row.items;

@@ -180,11 +180,21 @@ export async function syncConversationsFromERP(): Promise<void> {
                 text: row.last_message_text || "No messages yet",
                 sender: (row.last_message_sender as any) || "agent",
                 timestamp: row.last_message_time
-                  ? new Date(row.last_message_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                  ? new Date(
+                      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/.test(String(row.last_message_time))
+                        ? String(row.last_message_time).replace(" ", "T") + "Z"
+                        : row.last_message_time
+                    ).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })
                   : "Today",
                 status: "delivered",
               },
-              lastMessageTimestamp: row.last_message_time ? new Date(row.last_message_time).getTime() : Date.now(),
+              lastMessageTimestamp: row.last_message_time
+                ? new Date(
+                    /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/.test(String(row.last_message_time))
+                      ? String(row.last_message_time).replace(" ", "T") + "Z"
+                      : row.last_message_time
+                  ).getTime()
+                : Date.now(),
               lastSeen: "online",
             });
           } else {
@@ -212,11 +222,14 @@ export async function syncConversationsFromERP(): Promise<void> {
         if (!phone) continue;
 
         const normDigits = phone.replace(/\D/g, "");
-        const exists = inMemoryConversations.some(
+        const existingConv = inMemoryConversations.find(
           (c) => c.orderId === ord.id || c.customerPhone.replace(/\D/g, "").endsWith(normDigits.slice(-10))
         );
 
-        if (!exists) {
+        if (existingConv) {
+          existingConv.orderStatus = ord.delivery_status || ord.status || existingConv.orderStatus;
+          if (!existingConv.orderId) existingConv.orderId = ord.id;
+        } else {
           const id = `conv-ord-${ord.id}`;
 
           let itemsSummary = "Vittal Digital Electronics";
@@ -314,7 +327,19 @@ export async function syncConversationsFromERP(): Promise<void> {
 export async function getWhatsAppConversations(filter?: string, search?: string): Promise<WhatsAppConversation[]> {
   await syncConversationsFromERP();
 
-  let list = [...inMemoryConversations];
+  // Exclude pure OTP-only threads server-side so login verification codes stay isolated from customer inbox
+  const isOtpOnlyThread = (c: WhatsAppConversation) => {
+    const txt = (c.lastMessage?.text || "").toLowerCase();
+    return (
+      !c.orderId &&
+      (txt.includes("verification code") ||
+        txt.includes("one-time login code") ||
+        txt.includes("your login otp") ||
+        txt.includes("one-time password"))
+    );
+  };
+
+  let list = inMemoryConversations.filter((c) => !isOtpOnlyThread(c));
 
   if (filter && filter !== "all") {
     if (filter === "unread") {
@@ -362,19 +387,32 @@ export async function getWhatsAppMessages(conversationId: string): Promise<Whats
       [conversationId]
     );
     if (rows && rows.length > 0) {
-      const dbMsgs: WhatsAppMessage[] = rows.map((r) => ({
-        id: r.id,
-        conversationId: r.conversation_id,
-        sender: r.sender,
-        type: r.type || "text",
-        content: r.content,
-        mediaUrl: r.media_url,
-        mediaCaption: r.media_caption,
-        mediaDuration: r.media_duration,
-        reactions: r.reactions ? JSON.parse(r.reactions) : [],
-        status: r.status || "delivered",
-        timestamp: new Date(r.created_at || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      }));
+      const dbMsgs: WhatsAppMessage[] = rows
+        .filter((r) => {
+          const c = String(r.content || "").toLowerCase();
+          return !(c.includes("one-time login code") || c.includes("verification code") && c.includes("never share this code"));
+        })
+        .map((r) => {
+          const tsRaw = String(r.created_at || "");
+          const utcStr = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/.test(tsRaw) ? tsRaw.replace(" ", "T") + "Z" : tsRaw;
+          return {
+            id: r.id,
+            conversationId: r.conversation_id,
+            sender: r.sender,
+            type: r.type || "text",
+            content: r.content,
+            mediaUrl: r.media_url,
+            mediaCaption: r.media_caption,
+            mediaDuration: r.media_duration,
+            reactions: r.reactions ? JSON.parse(r.reactions) : [],
+            status: r.status || "delivered",
+            timestamp: new Date(utcStr || Date.now()).toLocaleTimeString("en-IN", {
+              hour: "2-digit",
+              minute: "2-digit",
+              timeZone: "Asia/Kolkata",
+            }),
+          };
+        });
       // Deduplicate by message ID
       const seenIds = new Set<string>();
       const combined: WhatsAppMessage[] = [];

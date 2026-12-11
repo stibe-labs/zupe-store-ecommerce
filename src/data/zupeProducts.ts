@@ -1279,17 +1279,31 @@ export function getSubcategoriesForCategory(categoryName: string, dynamicCategor
 
 export function doesCategoryMatch(productCategory: string, selectedCategory: string, dynamicCategories?: any[]): boolean {
   if (!selectedCategory || selectedCategory === "All Categories" || selectedCategory === "all" || selectedCategory === "All Products" || selectedCategory === "All") return true;
-  const p = productCategory.toLowerCase().trim();
+  let p = productCategory.toLowerCase().trim();
   const s = selectedCategory.toLowerCase().trim();
   if (p === s) return true;
 
-  // Match against dynamic store categories (name <-> slug aliases)
+  // Match against dynamic store categories (id <-> name <-> slug aliases)
   const candidates = [s];
   if (Array.isArray(dynamicCategories)) {
+    const matchedProdCat = dynamicCategories.find(
+      (c) =>
+        c?.id?.toLowerCase().trim() === p ||
+        c?.name?.toLowerCase().trim() === p ||
+        c?.slug?.toLowerCase().trim() === p
+    );
+    if (matchedProdCat?.name) {
+      p = matchedProdCat.name.toLowerCase().trim();
+    }
+
     const matchedCat = dynamicCategories.find(
-      (c) => c?.name?.toLowerCase().trim() === s || c?.slug?.toLowerCase().trim() === s
+      (c) =>
+        c?.id?.toLowerCase().trim() === s ||
+        c?.name?.toLowerCase().trim() === s ||
+        c?.slug?.toLowerCase().trim() === s
     );
     if (matchedCat) {
+      if (matchedCat.id) candidates.push(matchedCat.id.toLowerCase().trim());
       if (matchedCat.name) candidates.push(matchedCat.name.toLowerCase().trim());
       if (matchedCat.slug) candidates.push(matchedCat.slug.toLowerCase().trim());
     }

@@ -166,7 +166,10 @@ export async function updateUserAsync(
   updates: { name?: string; phone?: string }
 ): Promise<UserRecord | null> {
   const normalized = email.toLowerCase().trim();
-  let user = await findUserByEmailAsync(normalized);
+  let user = normalized ? await findUserByEmailAsync(normalized) : undefined;
+  if (!user && updates.phone) {
+    user = await findUserByPhoneAsync(updates.phone);
+  }
   if (!user) {
     user = {
       id: `usr_${Date.now()}`,
@@ -178,16 +181,16 @@ export async function updateUserAsync(
       created_at: new Date().toISOString(),
     };
   } else {
-    if (updates.name !== undefined) user.name = updates.name;
-    if (updates.phone !== undefined) user.phone = updates.phone;
+    if (updates.name !== undefined && updates.name.trim()) user.name = updates.name;
+    if (updates.phone !== undefined && updates.phone.trim()) user.phone = updates.phone;
   }
 
   await saveUser(user);
 
   try {
     await executeD1Query(
-      `UPDATE users SET name = COALESCE(?, name), phone = COALESCE(?, phone) WHERE LOWER(email) = ?`,
-      [updates.name ?? null, updates.phone ?? null, normalized]
+      `UPDATE users SET name = COALESCE(?, name), phone = COALESCE(?, phone) WHERE id = ? OR LOWER(email) = ?`,
+      [updates.name ?? null, updates.phone ?? null, user.id, normalized]
     );
   } catch (err) {
     console.warn("D1 update user warning:", err);

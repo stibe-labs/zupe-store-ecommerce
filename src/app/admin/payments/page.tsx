@@ -17,7 +17,12 @@ import {
   AlertTriangle,
   Percent,
 } from "lucide-react";
-import { RemittanceRecord, ERPOrder } from "@/lib/erpStore";
+import {
+  RemittanceRecord,
+  ERPOrder,
+  getOrderCodDue,
+  isOrderActuallyRemitted,
+} from "@/lib/erpStore";
 
 interface PrepaidOrderRow extends ERPOrder {
   computed_fee?: number;
@@ -163,22 +168,14 @@ export default function AdminPaymentsPage() {
     }
   }, [showAddModal, showMonthCloseModal]);
 
-  // Orders eligible for batch remittance under selected payout owner
   const eligibleBatchOrders = useMemo(() => {
     return codOrders.filter(
       (o) =>
         o.delivery_status === "Delivered" &&
-        (o.remittance_status === "Pending" || !o.remittance_status) &&
+        !isOrderActuallyRemitted(o) &&
         (o.payout_owner || "Shiprocket") === payoutOwnerFilter
     );
   }, [codOrders, payoutOwnerFilter]);
-
-  const getOrderCodDue = (o: ERPOrder) => {
-    const adv = Number(o.advance_amount) || 0;
-    return Number(o.expected_payout) > 0
-      ? Number(o.expected_payout)
-      : Math.max(0, (Number(o.total_amount) || 0) - adv);
-  };
 
   const selectedExpectedTotal = useMemo(() => {
     return eligibleBatchOrders
@@ -514,7 +511,7 @@ export default function AdminPaymentsPage() {
                         codOrders.slice(0, 50).map((ord) => {
                           const due = getOrderCodDue(ord);
                           const isDelivered = ord.delivery_status === "Delivered";
-                          const isRemitted = ord.remittance_status === "Remitted" || ord.remittance_status === "Settled";
+                          const isRemitted = isOrderActuallyRemitted(ord);
                           const bucketLabel = isRemitted
                             ? "Received"
                             : isDelivered

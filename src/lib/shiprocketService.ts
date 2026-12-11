@@ -234,11 +234,18 @@ export async function dispatchShiprocketOrder(
     // 2. Live Shiprocket API ad-hoc order creation + courier AWB assignment
     try {
       const createOrderUrl = "https://apiv2.shiprocket.in/v1/external/orders/create/adhoc";
-      const advancePaid = Number((order as any).advance_paid) || (Boolean((order as any).is_cod_partial) ? 10 : 0);
+      const advancePaid =
+        Number((order as any).advance_paid ?? (order as any).advance_amount) ||
+        (Boolean((order as any).is_cod_partial) ? 10 : 0);
       const isCodPartial = Boolean((order as any).is_cod_partial || advancePaid > 0);
-      const codCollectableAmount = (order as any).balance_due !== undefined
-        ? Number((order as any).balance_due)
-        : (isCodPartial ? Math.max(0, Number(order.total_amount) - (advancePaid || 10)) : Number(order.total_amount));
+      const codCollectableAmount =
+        (order as any).balance_due !== undefined
+          ? Number((order as any).balance_due)
+          : (order as any).expected_payout !== undefined && Number((order as any).expected_payout) > 0 && isCod
+          ? Number((order as any).expected_payout)
+          : isCodPartial
+          ? Math.max(0, Number(order.total_amount) - advancePaid)
+          : Number(order.total_amount);
 
       const effectiveShiprocketTotal = isCod ? codCollectableAmount : Number(order.total_amount);
 
@@ -486,19 +493,33 @@ export async function getShiprocketLiveTracking(awb: string): Promise<Shiprocket
 
           const courierName = shipmentTrack.courier_name || tracking.courier_name || "";
           const currentStatusRaw = shipmentTrack.current_status || tracking.current_status || "In Transit";
-          const statusId = tracking.shipment_status;
+          const statusId = tracking.shipment_status ?? shipmentTrack.current_status_id;
           const mapped = mapShiprocketStatus(currentStatusRaw, statusId);
 
-          // Real-time synchronization to Cloudflare D1
+          // Real-time synchronization to Cloudflare D1 + in-memory ERP cache
           try {
-            await executeD1Query(
-              `UPDATE orders
-               SET delivery_status = ?,
-                   status = ?,
-                   courier_partner = ?
-               WHERE shiprocket_awb = ? OR tracking_number = ?;`,
-              [mapped.deliveryStatus, mapped.orderStatus, courierName, cleanAwb, cleanAwb]
+            const { updateERPOrder } = await import("@/lib/erpStore");
+            const matchedOrders = await executeD1Query<{ id: string }>(
+              "SELECT id FROM orders WHERE shiprocket_awb = ? OR tracking_number = ? LIMIT 1",
+              [cleanAwb, cleanAwb]
             );
+            if (matchedOrders && matchedOrders.length > 0) {
+              await updateERPOrder(matchedOrders[0].id, {
+                delivery_status: mapped.deliveryStatus,
+                status: mapped.orderStatus as any,
+                courier_partner: courierName || undefined,
+                ...(mapped.isNDR ? { ndr_status: currentStatusRaw } : {}),
+              });
+            } else {
+              await executeD1Query(
+                `UPDATE orders
+                 SET delivery_status = ?,
+                     status = ?,
+                     courier_partner = ?
+                 WHERE shiprocket_awb = ? OR tracking_number = ?;`,
+                [mapped.deliveryStatus, mapped.orderStatus, courierName, cleanAwb, cleanAwb]
+              );
+            }
           } catch (dbErr) {
             console.warn("Could not auto-sync live tracking to D1:", dbErr);
           }
@@ -547,6 +568,23 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
   const norm = (statusRaw || "").trim().toUpperCase();
   const idNum = Number(statusId);
 
+  // 0. Cancelled (check explicit label or Shiprocket status ID 8? Wait: 8 is Canceled in some SR APIs vs RTO; trust text first!)
+  if (
+    norm === "CANCELLED" ||
+    norm === "CANCELED" ||
+    norm.includes("ORDER CANCELLED") ||
+    norm.includes("SHIPMENT CANCELLED") ||
+    norm.includes("PICKUP CANCELLED")
+  ) {
+    return {
+      deliveryStatus: "Cancelled",
+      orderStatus: "Cancelled",
+      isRTO: false,
+      isDelivered: false,
+      isNDR: false,
+    };
+  }
+
   // 1. RTO Delivered / RTO Acknowledged
   if (
     idNum === 9 ||
@@ -567,7 +605,6 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
 
   // 2. RTO Initiated / RTO In Transit
   if (
-    idNum === 8 ||
     norm.includes("RTO INITIATED") ||
     norm.includes("RTO IN TRANSIT") ||
     norm.includes("RTO OFD") ||
@@ -597,11 +634,12 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
     };
   }
 
-  // 4. Out for Delivery
+  // 4. Out for Delivery (check text before numeric 17 since SR uses 17 for OFD / In Transit across versions)
   if (
-    idNum === 13 ||
     norm.includes("OUT FOR DELIVERY") ||
-    norm.includes("OFD")
+    norm === "OFD" ||
+    idNum === 13 ||
+    (idNum === 17 && !norm.includes("IN TRANSIT"))
   ) {
     return {
       deliveryStatus: "Out for Delivery",
@@ -612,9 +650,13 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
     };
   }
 
-  // 5. NDR / Undelivered / Failed Delivery Attempt
+  // 5. Pickup Exception / NDR / Undelivered / Failed Delivery Attempt
   if (
     idNum === 19 ||
+    idNum === 20 ||
+    norm.includes("PICKUP EXCEPTION") ||
+    norm.includes("PICKUP FAILED") ||
+    norm.includes("PICKUP RESCHEDULED") ||
     norm.includes("UNDELIVERED") ||
     norm.includes("NDR") ||
     norm.includes("DELIVERY FAILED") ||
@@ -630,11 +672,13 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
     };
   }
 
-  // 6. In Transit / Shipped / Picked Up
+  // 6. In Transit / Dispatched / Shipped / Picked Up / Reached Destination
   if (
-    idNum === 17 ||
+    idNum === 6 ||
     idNum === 18 ||
+    idNum === 42 ||
     norm.includes("IN TRANSIT") ||
+    norm.includes("DISPATCHED") ||
     norm.includes("SHIPPED") ||
     norm.includes("PICKED UP") ||
     norm.includes("REACHED AT DESTINATION")
@@ -648,7 +692,7 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
     };
   }
 
-  // Default fallback
+  // 7. Scheduled / Out for Pickup / Manifested -> still Processing before pickup scan
   return {
     deliveryStatus: "Processing",
     orderStatus: "Processing",
@@ -744,13 +788,17 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
     updates.shiprocket_awb = awb;
   }
 
-  // Handle NDR
+  // Handle NDR / Pickup Exception
   if (mapped.isNDR) {
-    updates.ndr_status = ndrReason;
+    updates.ndr_status = ndrReason || payload.current_status || "Pickup Exception / NDR";
   } else if (mapped.isDelivered) {
     updates.ndr_status = "Resolved (Delivered)";
-    // If COD, set remittance status to Pending
-    if (targetOrder.payment_method === "COD" && targetOrder.remittance_status !== "Remitted") {
+    const { isCODOrder } = await import("@/lib/erpStore");
+    if (
+      isCODOrder(targetOrder.payment_method) &&
+      targetOrder.remittance_status !== "Remitted" &&
+      targetOrder.remittance_status !== "Settled"
+    ) {
       updates.remittance_status = "Pending";
     }
   }
@@ -758,17 +806,16 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
   let rtoCreditTriggered = false;
   let rtoCreditAmount = 0;
 
-  // Handle RTO Delivered & Supplier Credit Trigger
+  // Handle RTO Delivered & In-House Inventory Recovery
   if (mapped.isRTO) {
-    updates.rto_status = "Returned to Supplier";
+    updates.rto_status = "Returned to Inventory";
 
-    // Check if supplier credit was ALREADY issued for this order (prevent duplicate credit)
     const alreadyCredited =
+      targetOrder.rto_status === "RTO Credited" ||
       targetOrder.rto_status === "Supplier Credited" ||
       targetOrder.rto_status?.includes("Credited");
 
     if (!alreadyCredited) {
-      // Amount to credit back is the unit Product Cost (COGS)
       const creditAmount =
         targetOrder.product_cost && targetOrder.product_cost > 0
           ? targetOrder.product_cost
@@ -776,7 +823,7 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
 
       const supplierId = targetOrder.supplier_id || "sup-a";
       const productName =
-        targetOrder.items?.[0]?.product_name || "Returned Dropship Product";
+        targetOrder.items?.[0]?.product_name || "Returned Item";
 
       try {
         await addRTOCredit({
@@ -790,19 +837,17 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
             year: "numeric",
           }),
           status: "Credited",
-          notes: `Shiprocket Webhook confirmed package return to supplier. Credited ₹${creditAmount} to supplier balance.`,
+          notes: `Shiprocket webhook confirmed package returned to warehouse. Recorded ₹${creditAmount} recovered inventory cost.`,
         });
 
         rtoCreditTriggered = true;
         rtoCreditAmount = creditAmount;
-        updates.rto_status = "Supplier Credited";
+        updates.rto_status = "RTO Credited";
 
-        // Recalculate net profit on RTO:
-        // Net profit = 0 (revenue lost) - forward freight - RTO charge - ad spend + supplier credit
         const shipCost = targetOrder.shipping_cost || 75;
         const rtoCharge = targetOrder.rto_shipping_charge || 65;
         const adSpend = targetOrder.ad_spend_attributed || 0;
-        updates.net_profit = 0 - shipCost - rtoCharge - adSpend + creditAmount;
+        updates.net_profit = 0 - shipCost - rtoCharge - adSpend;
       } catch (creditErr) {
         console.warn("Failed to automatically add RTO credit:", creditErr);
       }
@@ -845,12 +890,14 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
   const token = await getShiprocketToken();
   const isMock = !token;
 
-  // Filter orders that have an AWB and are not yet in final terminal state
+  // Filter orders that have an AWB or tracking_number and are not yet in final terminal state
   const activeOrders = orders.filter(
     (o) =>
-      Boolean(o.shiprocket_awb) &&
+      Boolean((o.shiprocket_awb || o.tracking_number || "").trim()) &&
       o.delivery_status !== "Delivered" &&
-      o.delivery_status !== "RTO Delivered"
+      o.delivery_status !== "RTO Delivered" &&
+      o.delivery_status !== "Cancelled" &&
+      o.status !== "Cancelled"
   );
 
   let updatedCount = 0;
@@ -858,12 +905,13 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
   const details: any[] = [];
 
   for (const ord of activeOrders) {
-    if (!ord.shiprocket_awb) continue;
+    const activeAwb = (ord.shiprocket_awb || ord.tracking_number || "").trim();
+    if (!activeAwb) continue;
 
     if (!isMock) {
       // Live Shiprocket Tracking API
       try {
-        const trackUrl = `https://apiv2.shiprocket.in/v1/external/courier/track/awb/${ord.shiprocket_awb}`;
+        const trackUrl = `https://apiv2.shiprocket.in/v1/external/courier/track/awb/${encodeURIComponent(activeAwb)}`;
         const res = await fetch(trackUrl, {
           method: "GET",
           headers: {
@@ -873,15 +921,16 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
         });
         if (res.ok) {
           const trackData = await res.json();
-          const trackInfo = trackData?.tracking_data?.shipment_track?.[0] || trackData?.tracking_data;
-          if (trackInfo?.current_status) {
+          const trackingRoot = trackData?.tracking_data;
+          const trackInfo = trackingRoot?.shipment_track?.[0] || trackingRoot;
+          if (trackInfo?.current_status || trackingRoot?.current_status) {
             const webhookPayload = {
-              awb: ord.shiprocket_awb,
+              awb: activeAwb,
               order_id: ord.id,
-              current_status: trackInfo.current_status,
-              current_status_id: trackInfo.current_status_id,
-              courier_name: trackInfo.courier_name || ord.courier_partner,
-              ndr_remarks: trackInfo.ndr_status,
+              current_status: trackInfo?.current_status || trackingRoot?.current_status,
+              current_status_id: trackInfo?.current_status_id ?? trackingRoot?.shipment_status,
+              courier_name: trackInfo?.courier_name || trackingRoot?.courier_name || ord.courier_partner,
+              ndr_remarks: trackInfo?.ndr_status || trackInfo?.current_status,
             };
             const result = await processShiprocketWebhook(webhookPayload);
             if (result.success) {
@@ -1035,26 +1084,34 @@ export async function syncShiprocketPassbookAndRemittances(): Promise<{
           else if (lower.includes("freight") || lower.includes("forward") || lower.includes("ship")) txType = "forward_freight";
 
           const matched = awb ? orders.find((o) => o.shiprocket_awb === awb || o.tracking_number === awb) : undefined;
+          let insertedNewPassbookRow = false;
           try {
-            await executeD1Query(
-              `INSERT INTO shiprocket_passbook (id, awb, order_id, tx_type, amount, description, tx_date)
-               VALUES (?, ?, ?, ?, ?, ?, ?)
-               ON CONFLICT(id) DO NOTHING`,
-              [txId, awb, matched?.id || null, txType, amt, desc, txDate]
+            const existingRow = await executeD1Query<{ id: string }>(
+              "SELECT id FROM shiprocket_passbook WHERE id = ? LIMIT 1",
+              [txId]
             );
-            passbookSynced++;
+            if (!existingRow || existingRow.length === 0) {
+              await executeD1Query(
+                `INSERT INTO shiprocket_passbook (id, awb, order_id, tx_type, amount, description, tx_date)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)
+                 ON CONFLICT(id) DO NOTHING`,
+                [txId, awb, matched?.id || null, txType, amt, desc, txDate]
+              );
+              insertedNewPassbookRow = true;
+              passbookSynced++;
+            }
           } catch {
             // ignore
           }
 
-          if (matched && amt > 0) {
+          if (insertedNewPassbookRow && matched && amt > 0) {
             try {
               if (txType === "forward_freight") {
                 await executeD1Query("UPDATE orders SET shipping_cost = ? WHERE id = ?", [amt, matched.id]);
               } else if (txType === "rto_charge") {
                 await executeD1Query("UPDATE orders SET rto_shipping_charge = ? WHERE id = ?", [amt, matched.id]);
               } else if (txType === "cod_charge") {
-                await executeD1Query("UPDATE orders SET cod_remittance_fee = ? WHERE id = ?", [amt, matched.id]);
+                await executeD1Query("UPDATE orders SET cod_remittance_fee = COALESCE(cod_remittance_fee, 0) + ? WHERE id = ?", [amt, matched.id]);
               } else if (txType === "cod_reversed") {
                 await executeD1Query("UPDATE orders SET cod_remittance_fee = MAX(0, COALESCE(cod_remittance_fee, 0) - ?) WHERE id = ?", [amt, matched.id]);
               }
@@ -1077,25 +1134,34 @@ export async function syncShiprocketPassbookAndRemittances(): Promise<{
       if (remRes.ok) {
         const remData = (await remRes.json()) as any;
         const rows = Array.isArray(remData?.data) ? remData.data : Array.isArray(remData?.data?.data) ? remData.data.data : [];
+        const existingRemittances = await executeD1Query<{ crn_id: string }>(
+          "SELECT crn_id FROM remittances"
+        ).catch(() => []);
+        const existingCrns = new Set((existingRemittances || []).map((x) => x.crn_id));
+
         for (const r of rows) {
           const crf = String(r.crf_id || r.id || "").trim();
           if (!crf) continue;
+          const crnId = `CRF-${crf}`;
+          if (existingCrns.has(crnId)) continue;
           const totalCod = Number(r.cod_available || r.total_cod || r.remittance_amount || 0);
           const netRemitted = Number(r.remitted_amount || r.net_payable || totalCod);
           const deductions = Math.max(0, Number(r.deductions || r.cod_remittance_charges || totalCod - netRemitted));
           const remDate = String(r.remittance_date || r.updated_at || new Date().toISOString().split("T")[0]).split("T")[0];
-          const utr = String(r.utr || r.bank_utr || "");
+          const utr = String(r.utr || r.bank_utr || "").trim();
+          const crfStatus: "Pending" | "Remitted" = utr ? "Remitted" : "Pending";
           try {
             await addRemittance({
-              crn_id: `CRF-${crf}`,
+              crn_id: crnId,
               courier: "Shiprocket",
               total_cod_collected: totalCod,
               courier_charges_deducted: deductions,
               remittance_date: remDate,
-              bank_utr: utr,
-              status: "Remitted",
+              bank_utr: utr || undefined,
+              status: crfStatus,
               orders_count: Number(r.orders_count || 1),
             });
+            existingCrns.add(crnId);
             remittancesSynced++;
           } catch {
             // CRF already recorded

@@ -236,7 +236,8 @@ export default function CustomerOrderDrawer({
   const awbNumber = orderData?.shiprocket_awb || orderData?.tracking_number;
   const courierPartner = orderData?.courier_partner;
   const isCancelled = currentStatus === "Cancelled" || waConfirmStatus === "cancelled";
-  const isConfirmed = waConfirmStatus === "confirmed" || (currentStatus !== "Pending WhatsApp" && currentStatus !== "Cancelled");
+  const isAwaitingWA = waConfirmStatus === "pending_whatsapp" && currentStatus === "Processing";
+  const isConfirmed = !isAwaitingWA && !isCancelled;
 
   // Parse items
   let parsedItems: any[] = [];
@@ -374,15 +375,27 @@ export default function CustomerOrderDrawer({
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-600 border border-rose-500/20">
                     Cancelled
                   </span>
+                ) : currentStatus === "Delivered" ? (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 border border-emerald-500/20">
+                    Delivered
+                  </span>
+                ) : currentStatus === "In Transit" || currentStatus === "Out for Delivery" ? (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-700 border border-sky-500/20">
+                    {currentStatus === "In Transit" ? "Dispatched / In Transit" : currentStatus}
+                  </span>
+                ) : currentStatus === "NDR" || currentStatus.toLowerCase().includes("rto") ? (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 border border-amber-500/20">
+                    {currentStatus}
+                  </span>
+                ) : isAwaitingWA ? (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 border border-amber-500/20">
+                    Awaiting WA
+                  </span>
                 ) : isConfirmed ? (
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 border border-emerald-500/20">
                     Confirmed
                   </span>
-                ) : (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 border border-amber-500/20">
-                    Awaiting WA
-                  </span>
-                )}
+                ) : null}
               </div>
             </div>
 

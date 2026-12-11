@@ -64,6 +64,14 @@ export async function createOrder(order: OrderRecord): Promise<OrderRecord> {
 
   // 1. Synchronize to ERP Engine immediately so it appears on Admin Dashboard & Orders
   try {
+    const isCodOrderFlag =
+      order.payment_method === "COD" ||
+      (order.payment_method || "").toLowerCase().includes("cash on delivery");
+    const advPaid = Number((order as any).advance_paid || 0);
+    const computedExpectedPayout = isCodOrderFlag
+      ? Math.max(0, (Number(order.total_amount) || 0) - advPaid)
+      : Number(order.total_amount) || 0;
+
     const erpOrder = await createERPOrder({
       id: order.id,
       customer_name: order.customer_name,
@@ -72,6 +80,9 @@ export async function createOrder(order: OrderRecord): Promise<OrderRecord> {
       total_amount: order.total_amount,
       discount_amount: order.discount_amount,
       promo_code: order.promo_code,
+      advance_amount: advPaid,
+      advance_method: advPaid > 0 ? "Razorpay link" : undefined,
+      expected_payout: computedExpectedPayout,
       shipping_address: `${order.shipping_address}, ${order.city} ${order.postal_code}`,
       payment_method: order.payment_method === "Credit Card" ? "Prepaid" : order.payment_method,
       payment_status: order.payment_status === "paid" ? "Completed" : "Pending",

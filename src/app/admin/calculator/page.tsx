@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 import { siteConfig } from "@/config/siteConfig";
 import {
   Calculator,
@@ -74,6 +75,10 @@ export default function ProfitCalculatorPage() {
   const [rtoFee, setRtoFee] = useState<number>(50);
   const [ads, setAds] = useState<number>(0);
   const [other, setOther] = useState<number>(0);
+  const [prepaidSharePct, setPrepaidSharePct] = useState<number>(30);
+  const [razorpayRatePct, setRazorpayRatePct] = useState<number>(2.36);
+  const [codRemitRatePct, setCodRemitRatePct] = useState<number>(0.99);
+  const [codMinFeeAmt, setCodMinFeeAmt] = useState<number>(47);
   const [opening, setOpening] = useState<number>(0);
   const [creditPct, setCreditPct] = useState<number>(100);
   const [batchNote, setBatchNote] = useState<string>("");
@@ -155,6 +160,24 @@ export default function ProfitCalculatorPage() {
       .then((data) => {
         if (data.products && Array.isArray(data.products)) {
           setStoreProducts(data.products);
+        }
+      })
+      .catch(() => {});
+
+    // Fetch Razorpay & Shiprocket payment/COD charges from ERP Settings
+    fetch("/api/admin/settings")
+      .then((res) => res.json())
+      .then((data) => {
+        const charges = data?.settings?.charges;
+        if (charges) {
+          const baseFee = charges.razorpayFeePercent ?? 2;
+          const gst = charges.razorpayGstPercent ?? 18;
+          setRazorpayRatePct(Number((baseFee * (1 + gst / 100)).toFixed(2)));
+          setCodRemitRatePct(charges.shiprocketCodRemittancePercent ?? 0.99);
+          setCodMinFeeAmt(charges.shiprocketCodMinFee ?? 47);
+          if (typeof charges.shiprocketRtoEstimate === "number") {
+            setRtoFee(charges.shiprocketRtoEstimate);
+          }
         }
       })
       .catch(() => {});
@@ -297,16 +320,24 @@ export default function ProfitCalculatorPage() {
     const newCredit = r * unitCost * pct;
     const endingCredit = Math.max(0, openingCredit - creditUsed) + newCredit;
 
-    // 7. Overheads & Ads
     const totalOtherCost = adSpend + otherCost;
 
-    // 8. Total Cash Outflow (Supplier cash payment + Shipping + RTO + Ads + Overheads)
-    const totalCashOutflow = supplierCash + shipping + rtoCost + totalOtherCost;
+    // 7B. Razorpay Payment Gateway & Shiprocket COD Charges
+    const sharePrepaid = Math.max(0, Math.min(100, Number(prepaidSharePct) || 0)) / 100;
+    const prepaidOrdersCount = Math.round(d * sharePrepaid);
+    const codDeliveredCount = Math.max(0, d - prepaidOrdersCount);
+    const gatewayFees = Math.round(prepaidOrdersCount * sellingPrice * ((Number(razorpayRatePct) || 0) / 100));
+    const codCharges = Math.round(
+      codDeliveredCount * Math.max(Number(codMinFeeAmt) || 0, sellingPrice * ((Number(codRemitRatePct) || 0) / 100))
+    );
+    const paymentFees = gatewayFees + codCharges;
+
+    // 8. Total Cash Outflow (Inventory cash payment + Shipping + RTO + Gateway/COD + Ads + Overheads)
+    const totalCashOutflow = supplierCash + shipping + rtoCost + paymentFees + totalOtherCost;
 
     // 9. Realized Operating Net Profit
-    // Net Profit = Delivered Revenue - Delivered COGS - All Forward Shipping - RTO Reverse Charges - Ads - Overheads
     const deliveredCOGS = d * unitCost;
-    const netProfit = revenue - deliveredCOGS - shipping - rtoCost - totalOtherCost;
+    const netProfit = revenue - deliveredCOGS - shipping - rtoCost - paymentFees - totalOtherCost;
 
     // 10. Actual Cash Inflow & Net Cash Flow
     const cashInflow = revenue;
@@ -331,6 +362,9 @@ export default function ProfitCalculatorPage() {
       totalLogistics,
       newCredit,
       endingCredit,
+      gatewayFees,
+      codCharges,
+      paymentFees,
       totalOtherCost,
       totalCashOutflow,
       netProfit,
@@ -340,7 +374,7 @@ export default function ProfitCalculatorPage() {
       rtoRate,
       profitMargin,
     };
-  }, [orders, rto, sell, cost, ship, rtoFee, ads, other, opening, creditPct]);
+  }, [orders, rto, sell, cost, ship, rtoFee, ads, other, prepaidSharePct, razorpayRatePct, codRemitRatePct, codMinFeeAmt, opening, creditPct]);
 
   // Save Batch to Supplier Ledger
   const handleSaveBatch = () => {
@@ -436,9 +470,18 @@ export default function ProfitCalculatorPage() {
     setShowSetOpeningModal(false);
   };
 
+  const [pendingDeleteBatchId, setPendingDeleteBatchId] = useState<string | null>(null);
+  const [confirmClearHistory, setConfirmClearHistory] = useState(false);
+
   // Delete Batch
   const handleDeleteBatch = (batchId: string) => {
-    if (!confirm("Are you sure you want to remove this batch from history?")) return;
+    setPendingDeleteBatchId(batchId);
+  };
+
+  const executeDeleteBatch = () => {
+    if (!pendingDeleteBatchId) return;
+    const batchId = pendingDeleteBatchId;
+    setPendingDeleteBatchId(null);
     const activeSupplier = db.selected;
     const supp = db.suppliers[activeSupplier];
     if (!supp) return;
@@ -459,12 +502,16 @@ export default function ProfitCalculatorPage() {
 
   // Clear Saved History
   const handleClearHistory = () => {
-    if (!confirm("Clear all saved supplier history on this device? This cannot be undone.")) return;
+    setConfirmClearHistory(true);
+  };
+
+  const executeClearHistory = () => {
+    setConfirmClearHistory(false);
     const nextDb: StoredDB = {
       suppliers: {
-        [db.selected || "Default Supplier"]: { opening: 0, batches: [] },
+        [db.selected || "Vittal Digital (In-House)"]: { opening: 0, batches: [] },
       },
-      selected: db.selected || "Default Supplier",
+      selected: db.selected || "Vittal Digital (In-House)",
     };
     persistDB(nextDb);
     setOpening(0);
@@ -818,25 +865,83 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
                     />
                     <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block truncate">
-                      Packaging, gateways
+                      Packaging, misc
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* SECTION 3: Supplier Credit Configuration */}
+              {/* SECTION 2B: Razorpay & Shiprocket Payment Charges */}
               <div className="space-y-3 pt-2 border-t border-slate-100">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                    3. Supplier Credit Logic
+                    2B. Razorpay &amp; COD Charges (Synced from Settings)
                   </span>
-                  <button
-                    onClick={() => setShowAddSupplierModal(true)}
-                    className="text-xs font-bold text-[#061B2B] hover:underline flex items-center gap-1"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>New Supplier</span>
-                  </button>
+                  <span className="text-[11px] font-bold text-sky-700">
+                    Total Fees: ₹{calculations.paymentFees.toLocaleString("en-IN")}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 truncate">
+                      Prepaid Mix (%)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      value={prepaidSharePct}
+                      onChange={(e) => setPrepaidSharePct(Math.min(100, Math.max(0, parseFloat(e.target.value) || 0)))}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-xs focus:outline-none focus:border-[#061B2B]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 truncate">
+                      Razorpay Fee % (incl. GST)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={razorpayRatePct}
+                      onChange={(e) => setRazorpayRatePct(Math.max(0, parseFloat(e.target.value) || 0))}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-xs focus:outline-none focus:border-[#061B2B]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 truncate">
+                      COD Remittance (%)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={codRemitRatePct}
+                      onChange={(e) => setCodRemitRatePct(Math.max(0, parseFloat(e.target.value) || 0))}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-xs focus:outline-none focus:border-[#061B2B]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1 truncate">
+                      COD Min Fee (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={codMinFeeAmt}
+                      onChange={(e) => setCodMinFeeAmt(Math.max(0, parseFloat(e.target.value) || 0))}
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-xs focus:outline-none focus:border-[#061B2B]"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* SECTION 3: In-House Inventory & RTO Recovery Config */}
+              <div className="space-y-3 pt-2 border-t border-slate-100">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+                    3. Inventory Recovery &amp; Credit Pool
+                  </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
@@ -1086,9 +1191,18 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                     </span>
                   </div>
 
+                  {calculations.paymentFees > 0 && (
+                    <div className="flex justify-between items-center p-3 text-sky-700 bg-sky-50/30">
+                      <span>Razorpay ({prepaidSharePct}%) &amp; COD Charges (₹{calculations.gatewayFees.toLocaleString("en-IN")} + ₹{calculations.codCharges.toLocaleString("en-IN")})</span>
+                      <span className="font-bold">
+                        ₹{calculations.paymentFees.toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                  )}
+
                   {calculations.totalOtherCost > 0 && (
                     <div className="flex justify-between items-center p-3 text-slate-600">
-                      <span>Meta Ads & Operating Overheads</span>
+                      <span>Meta Ads &amp; Operating Overheads</span>
                       <span className="font-bold text-slate-900">
                         ₹{calculations.totalOtherCost.toLocaleString("en-IN")}
                       </span>
@@ -1096,7 +1210,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                   )}
 
                   <div className="flex justify-between items-center p-3 bg-slate-50/90 font-bold text-slate-900">
-                    <span>Supplier Cash Payment (Invoice − Credit Applied)</span>
+                    <span>Inventory / Batch Cash Payment (COGS − Credit Applied)</span>
                     <span className="text-sm">
                       ₹{calculations.supplierCash.toLocaleString("en-IN")}
                     </span>
@@ -1400,6 +1514,23 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
           </div>
         </div>
       )}
+      <ConfirmActionModal
+        open={Boolean(pendingDeleteBatchId)}
+        title="Remove Saved Batch?"
+        message="Are you sure you want to remove this saved calculation batch from your history?"
+        confirmLabel="Remove Batch"
+        onConfirm={executeDeleteBatch}
+        onCancel={() => setPendingDeleteBatchId(null)}
+      />
+
+      <ConfirmActionModal
+        open={confirmClearHistory}
+        title="Clear All Calculator History?"
+        message="This will erase all saved batch history and reset credit balances to zero. This cannot be undone."
+        confirmLabel="Clear History"
+        onConfirm={executeClearHistory}
+        onCancel={() => setConfirmClearHistory(false)}
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 import {
   Target,
   Users,
@@ -348,9 +349,18 @@ export default function AdminCRMPage() {
     }
   };
 
+  const [pendingDeleteLead, setPendingDeleteLead] = useState<{ id: string; name: string } | null>(null);
+  const [confirmClearAllLeads, setConfirmClearAllLeads] = useState(false);
+
   // Delete individual lead
-  const handleDeleteLead = async (leadId: string, leadName: string) => {
-    if (!confirm(`Are you sure you want to delete lead "${leadName}"?`)) return;
+  const handleDeleteLead = (leadId: string, leadName: string) => {
+    setPendingDeleteLead({ id: leadId, name: leadName });
+  };
+
+  const executeDeleteLead = async () => {
+    if (!pendingDeleteLead) return;
+    const { id: leadId } = pendingDeleteLead;
+    setPendingDeleteLead(null);
     try {
       setLeads((prev) => prev.filter((l) => l.id !== leadId));
       await fetch(`/api/admin/crm/leads?id=${encodeURIComponent(leadId)}`, {
@@ -363,8 +373,12 @@ export default function AdminCRMPage() {
   };
 
   // Clear all leads
-  const handleClearAllLeads = async () => {
-    if (!confirm("Are you sure you want to DELETE ALL leads? This action cannot be undone.")) return;
+  const handleClearAllLeads = () => {
+    setConfirmClearAllLeads(true);
+  };
+
+  const executeClearAllLeads = async () => {
+    setConfirmClearAllLeads(false);
     try {
       setLeads([]);
       await fetch("/api/admin/crm/leads?all=true", {
@@ -3109,6 +3123,23 @@ export default function AdminCRMPage() {
           </div>
         </div>
       )}
+      <ConfirmActionModal
+        open={Boolean(pendingDeleteLead)}
+        title="Delete CRM Lead?"
+        message={`Are you sure you want to permanently delete lead "${pendingDeleteLead?.name || ""}"?`}
+        confirmLabel="Delete Lead"
+        onConfirm={executeDeleteLead}
+        onCancel={() => setPendingDeleteLead(null)}
+      />
+
+      <ConfirmActionModal
+        open={confirmClearAllLeads}
+        title="Delete All CRM Leads?"
+        message="This will permanently delete ALL CRM leads and cannot be undone."
+        confirmLabel="Delete All Leads"
+        onConfirm={executeClearAllLeads}
+        onCancel={() => setConfirmClearAllLeads(false)}
+      />
     </div>
   );
 }

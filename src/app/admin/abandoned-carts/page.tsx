@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 import {
   ShoppingCart,
   Phone,
@@ -209,11 +210,18 @@ export default function AbandonedCartsAdminPage() {
   };
 
   // Delete / Remove Single Checkout Session
-  const handleDeleteCheckout = async (id: string, e?: React.MouseEvent) => {
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [confirmClearRecovered, setConfirmClearRecovered] = useState(false);
+
+  const handleDeleteCheckout = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    if (!confirm("Are you sure you want to remove this cart session from the dashboard?")) {
-      return;
-    }
+    setPendingDeleteId(id);
+  };
+
+  const executeDeleteCheckout = async () => {
+    const id = pendingDeleteId;
+    if (!id) return;
+    setPendingDeleteId(null);
     setDeletingId(id);
     try {
       const res = await fetch(`/api/admin/abandoned-checkouts?id=${encodeURIComponent(id)}`, {
@@ -235,10 +243,12 @@ export default function AbandonedCartsAdminPage() {
   };
 
   // Clear All Recovered Sessions from database
-  const handleClearAllRecovered = async () => {
-    if (!confirm("Are you sure you want to clear all recovered cart sessions from the database?")) {
-      return;
-    }
+  const handleClearAllRecovered = () => {
+    setConfirmClearRecovered(true);
+  };
+
+  const executeClearAllRecovered = async () => {
+    setConfirmClearRecovered(false);
     setClearingRecovered(true);
     try {
       const res = await fetch("/api/admin/abandoned-checkouts?action=clear_recovered", {
@@ -676,10 +686,14 @@ export default function AbandonedCartsAdminPage() {
                               {formatRelativeTime(c.created_at)}
                             </span>
                             <span className="text-[11px] text-slate-400">
-                              {new Date(c.created_at).toLocaleDateString("en-IN", {
+                              {new Date(c.created_at).toLocaleString("en-IN", {
                                 month: "short",
                                 day: "numeric",
-                              })}
+                                hour: "2-digit",
+                                minute: "2-digit",
+                                hour12: true,
+                                timeZone: "Asia/Kolkata",
+                              })} IST
                             </span>
                           </td>
 
@@ -959,6 +973,26 @@ export default function AbandonedCartsAdminPage() {
           )}
         </main>
       </div>
+
+      <ConfirmActionModal
+        open={Boolean(pendingDeleteId)}
+        title="Remove Cart Session?"
+        message="This will remove the selected abandoned checkout record from the dashboard."
+        confirmLabel="Remove Cart"
+        loading={Boolean(deletingId)}
+        onConfirm={executeDeleteCheckout}
+        onCancel={() => setPendingDeleteId(null)}
+      />
+
+      <ConfirmActionModal
+        open={confirmClearRecovered}
+        title="Clear All Recovered Carts?"
+        message="This will permanently delete all recovered cart sessions from the database."
+        confirmLabel="Clear Recovered"
+        loading={clearingRecovered}
+        onConfirm={executeClearAllRecovered}
+        onCancel={() => setConfirmClearRecovered(false)}
+      />
     </div>
   );
 }

@@ -21,6 +21,7 @@ import {
   Moon,
 } from "lucide-react";
 import { useAdminTheme } from "@/context/AdminThemeContext";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 
 interface AdminHeaderProps {
   onOpenMobile?: () => void;
@@ -52,6 +53,7 @@ export default function AdminHeader({
   const [showNotifications, setShowNotifications] = useState(false);
 
   const [alerts, setAlerts] = useState<AdminAlert[]>([]);
+  const [confirmClearAlerts, setConfirmClearAlerts] = useState(false);
 
   useEffect(() => {
     fetch("/api/admin/notifications")
@@ -260,8 +262,8 @@ export default function AdminHeader({
                   </span>
                 </div>
                 <button
-                  onClick={() => setAlerts([])}
-                  className="text-xs text-slate-400 hover:text-slate-600 font-medium"
+                  onClick={() => setConfirmClearAlerts(true)}
+                  className="text-xs text-slate-400 hover:text-slate-600 font-medium cursor-pointer"
                 >
                   Clear all
                 </button>
@@ -371,6 +373,18 @@ export default function AdminHeader({
           )}
         </div>
       </div>
+      <ConfirmActionModal
+        open={confirmClearAlerts}
+        title="Clear All ERP Alerts?"
+        message="This will dismiss all current notification alerts from this dropdown."
+        confirmLabel="Clear Alerts"
+        tone="warning"
+        onConfirm={() => {
+          setAlerts([]);
+          setConfirmClearAlerts(false);
+        }}
+        onCancel={() => setConfirmClearAlerts(false)}
+      />
     </header>
   );
 }

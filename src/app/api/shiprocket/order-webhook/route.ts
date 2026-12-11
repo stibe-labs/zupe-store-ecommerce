@@ -23,6 +23,13 @@ export async function POST(req: NextRequest) {
           registerERPOrderInMemory(erpOrder);
           await createERPOrder(erpOrder);
 
+          if (erpOrder.customer_phone) {
+            try {
+              const { markAbandonedCartsRecoveredByPhone } = await import("@/lib/abandonedCartService");
+              await markAbandonedCartsRecoveredByPhone(erpOrder.customer_phone, erpOrder.id);
+            } catch {}
+          }
+
           // Trigger WhatsApp confirmation if phone is available
           if (erpOrder.customer_phone) {
             try {

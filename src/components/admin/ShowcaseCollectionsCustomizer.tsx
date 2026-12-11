@@ -27,6 +27,7 @@ import {
   ShowcaseCollectionsConfig,
   DEFAULT_SHOWCASE_COLLECTIONS,
 } from "@/lib/storeContent";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 
 interface ShowcaseCollectionsCustomizerProps {
   showToast: (type: "success" | "error", text: string) => void;
@@ -103,6 +104,7 @@ export function ShowcaseCollectionsCustomizer({
   const [allProducts, setAllProducts] = useState<Product[]>(DEFAULT_PRODUCTS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<"collection" | "spotlight">("collection");
   const [modalSearch, setModalSearch] = useState("");
@@ -195,7 +197,8 @@ export function ShowcaseCollectionsCustomizer({
   };
 
   // Reset to default
-  const handleResetDefaults = async () => {
+  const executeResetDefaults = async () => {
+    setShowResetConfirm(false);
     setSaving(true);
     try {
       const res = await fetch("/api/content/showcase", {
@@ -360,7 +363,7 @@ export function ShowcaseCollectionsCustomizer({
 
         <div className="flex items-center gap-2.5 shrink-0">
           <button
-            onClick={handleResetDefaults}
+            onClick={() => setShowResetConfirm(true)}
             disabled={saving}
             className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
             title="Reset to default selections"
@@ -948,6 +951,16 @@ export function ShowcaseCollectionsCustomizer({
           </div>
         </div>
       )}
+      <ConfirmActionModal
+        open={showResetConfirm}
+        title="Reset Showcase Collections?"
+        message="This will reset Today's Featured Deals, Trending This Week, Big Spotlight, and Explore All Products back to default catalog selections."
+        confirmLabel="Reset Defaults"
+        tone="warning"
+        loading={saving}
+        onConfirm={executeResetDefaults}
+        onCancel={() => setShowResetConfirm(false)}
+      />
     </div>
   );
 }

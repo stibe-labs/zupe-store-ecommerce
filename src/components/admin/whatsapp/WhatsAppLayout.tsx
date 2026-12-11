@@ -10,6 +10,7 @@ import VoiceCallModal from "./VoiceCallModal";
 import VideoCallModal from "./VideoCallModal";
 import QuickTemplatesModal from "./QuickTemplatesModal";
 import NewChatModal from "./NewChatModal";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 import {
   WhatsAppConversation,
   WhatsAppMessage,
@@ -32,6 +33,7 @@ export default function WhatsAppLayout() {
 
   // Modals & Panels
   const [isDrawerOpen, setIsDrawerOpen] = useState(true);
+  const [pendingDeleteMessageId, setPendingDeleteMessageId] = useState<string | null>(null);
   const [showVoiceCall, setShowVoiceCall] = useState(false);
   const [showVideoCall, setShowVideoCall] = useState(false);
   const [showTemplatesModal, setShowTemplatesModal] = useState(false);
@@ -313,9 +315,16 @@ export default function WhatsAppLayout() {
     });
   };
 
-  // Delete message
-  const handleDeleteMessage = async (messageId: string) => {
+  // Delete message (opens confirmation modal first)
+  const handleDeleteMessage = (messageId: string) => {
     if (!activeConversationId) return;
+    setPendingDeleteMessageId(messageId);
+  };
+
+  const confirmDeleteMessage = async () => {
+    if (!activeConversationId || !pendingDeleteMessageId) return;
+    const messageId = pendingDeleteMessageId;
+    setPendingDeleteMessageId(null);
     setMessages((prev) => prev.filter((m) => m.id !== messageId));
     await fetch("/api/admin/whatsapp", {
       method: "POST",
@@ -342,19 +351,31 @@ export default function WhatsAppLayout() {
 
   // Update order status
   const handleUpdateOrderStatus = async (orderId: string, status: string) => {
+    const mappedStatus = status === "Shipped" ? "In Transit" : status;
     await fetch("/api/admin/whatsapp", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         action: "update_order",
         orderId,
-        deliveryStatus: status,
+        deliveryStatus: mappedStatus,
       }),
     });
 
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.orderId === orderId
+          ? {
+              ...c,
+              orderStatus: mappedStatus,
+            }
+          : c
+      )
+    );
+
     // Also send confirmation card message in chat
     handleSendMessage({
-      content: `System update: Order #${orderId} marked as *${status}* in ERP.`,
+      content: `System update: Order #${orderId} marked as *${mappedStatus}* in ERP.`,
       type: "text",
     });
   };
@@ -489,7 +510,8 @@ export default function WhatsAppLayout() {
             if (type === "order_confirmation_cod") {
               tpl = `Namaste ${cleanName}! ⚡ Your Vittal Digital Cash on Delivery order #${activeConversation.orderId ? activeConversation.orderId.substring(0, 8) : "VD-1001"} of ₹${activeConversation.orderTotal || 2499} is ready for dispatch. Please reply *YES* to confirm!`;
             } else if (type === "order_dispatched_awb") {
-              tpl = `Great news ${cleanName}! 🚀 Your Vittal Digital package has been dispatched via DTDC / BlueDart Express.\n\nLive tracking: https://vittaldigital.com/order-tracking?query=VD-434776383`;
+              const ordQuery = encodeURIComponent(activeConversation.orderId || activeConversation.customerPhone || "");
+              tpl = `Great news ${cleanName}! 🚀 Your Vittal Digital order${activeConversation.orderId ? ` #${activeConversation.orderId}` : ""} has been dispatched.\n\nTrack live: https://vittaldigital.com/order-tracking?query=${ordQuery}`;
             } else if (type === "abandoned_cart_discount") {
               tpl = `Hi ${cleanName}! ⚡ Use exclusive VIP coupon code *VITTAL200* for instant ₹200 OFF on your Vittal Digital electronics order: https://vittaldigital.com/checkout?discount=VITTAL200`;
             } else if (type === "catalog_products") {
@@ -539,6 +561,15 @@ export default function WhatsAppLayout() {
           onCreateChat={handleCreateChat}
         />
       )}
+
+      <ConfirmActionModal
+        open={Boolean(pendingDeleteMessageId)}
+        title="Delete WhatsApp Message?"
+        message="This will permanently remove this message from the WhatsApp Desk database."
+        confirmLabel="Delete Message"
+        onConfirm={confirmDeleteMessage}
+        onCancel={() => setPendingDeleteMessageId(null)}
+      />
     </div>
   );
 }

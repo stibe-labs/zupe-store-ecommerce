@@ -8,6 +8,10 @@ import {
   isCODOrder,
   normalizeCourierPartner,
   getOrderTotalQuantity,
+  parseUtcMs,
+  getOrderCodDue,
+  isOrderActuallyRemitted,
+  recalculateOrderNetProfit,
 } from "@/lib/erpStore";
 
 export async function GET(req: NextRequest) {
@@ -33,20 +37,11 @@ export async function GET(req: NextRequest) {
 
     // Helper to format date into "Month Year" (e.g., "October 2026")
     const getPeriodKey = (dateStr?: string) => {
-      if (!dateStr) return "October 2026";
-      const d = new Date(dateStr.replace(" ", "T"));
-      if (isNaN(d.getTime())) return "October 2026";
-      return d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      const ms = parseUtcMs(dateStr);
+      if (isNaN(ms)) return "October 2026";
+      return new Date(ms).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
     };
 
-    // =========================================================
-    // 1. MONTHLY P&L (Delivered-Only Realized Revenue & Costs)
-    //
-    // Revenue = Delivered orders' selling price ONLY
-    // COGS = Delivered orders' product cost ONLY (RTO cost recovered via supplier credit)
-    // Shipping = ALL dispatched orders (including those that become RTO)
-    // RTO Charges = Additional reverse freight surcharge
-    // =========================================================
     const monthlyMap = new Map<
       string,
       {
@@ -55,6 +50,8 @@ export async function GET(req: NextRequest) {
         cogs: number;
         shipping: number;
         rtoCharges: number;
+        paymentCharges: number;
+        extraCosts: number;
         adSpend: number;
         other: number;
         netProfit: number;
@@ -78,6 +75,8 @@ export async function GET(req: NextRequest) {
           cogs: 0,
           shipping: 0,
           rtoCharges: 0,
+          paymentCharges: 0,
+          extraCosts: 0,
           adSpend: 0,
           other: 0,
           netProfit: 0,
@@ -93,33 +92,27 @@ export async function GET(req: NextRequest) {
 
       p.totalOrders += 1;
 
-      // Revenue: ONLY count delivered orders (RTO orders earned ₹0)
       if (isOrderDelivered(ord)) {
         p.grossSales += Number(ord.total_amount) || 0;
         p.deliveredOrders += 1;
-      }
-
-      // COGS: ONLY deduct product cost for delivered orders
-      // RTO product cost is recovered via supplier credit, not a loss
-      if (isOrderDelivered(ord)) {
         p.cogs += Number(ord.product_cost) || 0;
       }
 
-      // Track total product invoice (all orders paid to supplier upfront)
-      p.totalProductInvoice += Number(ord.product_cost) || 0;
+      if (!isOrderCancelled(ord)) {
+        p.totalProductInvoice += Number(ord.product_cost) || 0;
+        p.paymentCharges += (Number(ord.payment_gateway_fee) || 0) + (Number(ord.cod_remittance_fee) || 0);
+        p.extraCosts += Number(ord.extra_cost) || 0;
+      }
 
-      // Track RTO supplier credit earned
       if (isOrderRTO(ord)) {
         p.rtoOrders += 1;
         p.newSupplierCredit += Number(ord.product_cost) || 0;
       }
 
-      // Shipping: ALL dispatched orders pay forward shipping
       if (isOrderDispatched(ord)) {
         p.shipping += Number(ord.shipping_cost) || 0;
       }
 
-      // RTO reverse freight: additional charge on RTO orders
       p.rtoCharges += Number(ord.rto_shipping_charge) || 0;
     }
 
@@ -133,6 +126,8 @@ export async function GET(req: NextRequest) {
           cogs: 0,
           shipping: 0,
           rtoCharges: 0,
+          paymentCharges: 0,
+          extraCosts: 0,
           adSpend: 0,
           other: 0,
           netProfit: 0,
@@ -152,10 +147,17 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // Finalize P&L rows with delivered-only realized profit formula
+    // Finalize P&L rows with delivered-only realized profit formula (including gateway/COD & extra fees)
     const plData = Array.from(monthlyMap.values()).map((row) => {
-      // Net Profit = Delivered Revenue - Delivered COGS - ALL Shipping - RTO Charges - Ad Spend - Overheads
-      const net = row.grossSales - row.cogs - row.shipping - row.rtoCharges - row.adSpend - row.other;
+      const net =
+        row.grossSales -
+        row.cogs -
+        row.shipping -
+        row.rtoCharges -
+        row.paymentCharges -
+        row.extraCosts -
+        row.adSpend -
+        row.other;
       const margin = row.grossSales > 0 ? ((net / row.grossSales) * 100).toFixed(1) + "%" : "0.0%";
       return {
         ...row,
@@ -442,31 +444,38 @@ export async function GET(req: NextRequest) {
     // Net Cash Flow = Cash Inflow - Cash Outflow
     // =========================================================
     
-    // Cash Inflow: Only money actually received
-    const prepaidSettled = deliveredOrders
+    const cashInflowOrders = deliveredOrders.filter((o) => !isOrderCancelled(o));
+    const prepaidSettled = cashInflowOrders
       .filter((o) => !isCODOrder(o.payment_method) && (o.payment_status === "Completed" || o.payment_status === "Settled"))
       .reduce((s, o) => s + (Number(o.received_amount) || Number(o.total_amount) || 0), 0);
-    const codRemitted = deliveredOrders
-      .filter((o) => isCODOrder(o.payment_method) && (o.remittance_status === "Remitted" || o.remittance_status === "Settled"))
-      .reduce((s, o) => s + (Number(o.received_amount) || Number(o.total_amount) || 0), 0);
-    const codPendingRemittance = deliveredOrders
-      .filter((o) => isCODOrder(o.payment_method) && (o.remittance_status === "Pending" || !o.remittance_status))
-      .reduce((s, o) => s + (Number(o.expected_payout) || Number(o.total_amount) || 0), 0);
+    const codRemitted = cashInflowOrders
+      .filter((o) => isCODOrder(o.payment_method) && isOrderActuallyRemitted(o))
+      .reduce((s, o) => s + (Number(o.received_amount) || getOrderCodDue(o)), 0);
+    const codPendingRemittance = cashInflowOrders
+      .filter((o) => isCODOrder(o.payment_method) && !isOrderActuallyRemitted(o))
+      .reduce((s, o) => s + getOrderCodDue(o), 0);
     const totalCashInflow = prepaidSettled + codRemitted;
 
-    // Cash Outflow: ALL money paid out
-    const totalProductInvoice = orders.reduce((s, o) => s + (Number(o.product_cost) || 0), 0);
+    // Cash Outflow: ALL active money paid out (avoid double-counting Inventory Purchase expenses + COGS or Cancelled orders)
+    const activeNonCancelled = orders.filter((o) => !isOrderCancelled(o));
+    const totalProductInvoice = activeNonCancelled.reduce((s, o) => s + (Number(o.product_cost) || 0), 0);
+    const inventoryPurchaseExp = cashOnlyExpenses
+      .filter((e) => e.category === "Inventory Purchase" || e.category === "Product cost")
+      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const nonInventoryCashOnly = totalCashOnlyExpenses - inventoryPurchaseExp;
+    const effectiveInventoryCashOut =
+      inventoryPurchaseExp > 0 ? inventoryPurchaseExp : totalProductInvoice;
     const totalShippingPaid = totalShipping;
     const totalRTOChargesPaid = totalRTOCharges;
     const totalCashOutflow =
-      totalProductInvoice +
+      effectiveInventoryCashOut +
       totalShippingPaid +
       totalRTOChargesPaid +
       totalPaymentCharges +
       totalExtraCosts +
       totalAdSpend +
       totalOtherExpenses +
-      totalCashOnlyExpenses;
+      nonInventoryCashOnly;
 
     const netCashFlow = totalCashInflow - totalCashOutflow;
 
@@ -500,25 +509,7 @@ export async function GET(req: NextRequest) {
       const rtoShipping = Number(ord.rto_shipping_charge) || 0;
       const adSpend = Number(ord.ad_spend_attributed) || 0;
 
-      const delivered = isOrderDelivered(ord);
-      const rto = isOrderRTO(ord);
-      const cancelled = isOrderCancelled(ord);
-
-      let netProfit = 0;
-      if (delivered) {
-        // Delivered: Revenue - COGS - Shipping - Ad Spend
-        netProfit = sellingPrice - cogs - shipping - adSpend;
-      } else if (rto) {
-        // RTO: Loss = Forward shipping + Reverse freight + Ad spend (product cost recovered via credit)
-        netProfit = 0 - shipping - rtoShipping - adSpend;
-      } else if (cancelled) {
-        // Cancelled before dispatch: No cost incurred
-        netProfit = 0;
-      } else {
-        // In Transit / Processing: Tentative profit (delivery pending)
-        netProfit = sellingPrice - cogs - shipping - adSpend;
-      }
-
+      const netProfit = recalculateOrderNetProfit(ord);
       const margin = sellingPrice > 0 ? ((netProfit / sellingPrice) * 100).toFixed(1) + "%" : "0.0%";
 
       return {

@@ -28,7 +28,7 @@ import {
   Tag,
   Package,
 } from "lucide-react";
-import { ERPOrder } from "@/lib/erpStore";
+import { ERPOrder, isCODOrder } from "@/lib/erpStore";
 
 function AdminOrdersContent() {
   const searchParams = useSearchParams();
@@ -156,7 +156,10 @@ function AdminOrdersContent() {
       setEditAWB(selectedOrder.shiprocket_awb || "");
       setEditPaymentStatus(selectedOrder.payment_status || "Pending");
       setEditRemittance(selectedOrder.remittance_status || "Pending");
-      setEditPayoutOwner(selectedOrder.payout_owner || (selectedOrder.payment_method === "COD" ? "Shiprocket" : "Razorpay"));
+      setEditPayoutOwner(
+        selectedOrder.payout_owner ||
+          (isCODOrder(selectedOrder.payment_method) ? "Shiprocket" : "Razorpay")
+      );
       setEditOrderSource(selectedOrder.order_source || "Website");
       setEditAdvanceAmount(String(selectedOrder.advance_amount || 0));
       setEditAdvanceMethod(selectedOrder.advance_method || "UPI to bank");
@@ -184,10 +187,9 @@ function AdminOrdersContent() {
     const orderDisplayId = selectedOrder.shopify_order_id || selectedOrder.id;
     try {
       const advNum = Number(editAdvanceAmount) || 0;
-      const expectedPay =
-        selectedOrder.payment_method === "COD"
-          ? Math.max(0, (Number(selectedOrder.total_amount) || 0) - advNum)
-          : Number(selectedOrder.total_amount) || 0;
+      const expectedPay = isCODOrder(selectedOrder.payment_method)
+        ? Math.max(0, (Number(selectedOrder.total_amount) || 0) - advNum)
+        : Number(selectedOrder.total_amount) || 0;
       const res = await fetch("/api/admin/orders", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -590,7 +592,7 @@ function AdminOrdersContent() {
               <button
                 type="button"
                 onClick={() => setShowCreateOrderModal(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#061B2B] hover:bg-[#102F47] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm cursor-pointer"
               >
                 <span>+ Create Order</span>
               </button>
@@ -838,11 +840,7 @@ function AdminOrdersContent() {
                           )}
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
-                          {ord.whatsapp_confirm_status === "pending_whatsapp" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
-                              <Clock className="w-3.5 h-3.5 text-amber-600" /> Awaiting WA
-                            </span>
-                          ) : (ord.whatsapp_confirm_status === "cancelled" || ord.delivery_status === "Cancelled" || ord.status === "Cancelled") ? (
+                          {(ord.whatsapp_confirm_status === "cancelled" || ord.delivery_status === "Cancelled" || ord.status === "Cancelled") ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
                               <X className="w-3.5 h-3.5" /> Cancelled
                             </span>
@@ -854,17 +852,28 @@ function AdminOrdersContent() {
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700">
                               <Truck className="w-3.5 h-3.5" /> In Transit
                             </span>
-                          ) : ord.delivery_status === "NDR" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">
-                              <AlertTriangle className="w-3.5 h-3.5" /> NDR
-                            </span>
-                          ) : ord.delivery_status === "RTO Delivered" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
-                              <RotateCcw className="w-3.5 h-3.5" /> RTO
-                            </span>
                           ) : ord.delivery_status === "Out for Delivery" ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-700">
                               <Clock className="w-3.5 h-3.5" /> Out for Delivery
+                            </span>
+                          ) : ord.delivery_status === "NDR" ? (
+                            <div>
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">
+                                <AlertTriangle className="w-3.5 h-3.5" /> NDR / Exception
+                              </span>
+                              {ord.ndr_status && ord.ndr_status !== "None" && (
+                                <span className="block text-[10px] text-amber-700 font-medium mt-0.5 max-w-[140px] truncate" title={ord.ndr_status}>
+                                  {ord.ndr_status}
+                                </span>
+                              )}
+                            </div>
+                          ) : ord.delivery_status === "RTO Delivered" || ord.delivery_status === "RTO In Transit" || ord.delivery_status === "RTO Initiated" ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
+                              <RotateCcw className="w-3.5 h-3.5" /> {ord.delivery_status}
+                            </span>
+                          ) : ord.whatsapp_confirm_status === "pending_whatsapp" ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+                              <Clock className="w-3.5 h-3.5 text-amber-600" /> Awaiting WA
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
@@ -1455,7 +1464,7 @@ function AdminOrdersContent() {
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-500">
-                      Source: {selectedOrder.order_source || "Website"} · Payout Owner: {selectedOrder.payout_owner || (selectedOrder.payment_method === "COD" ? "Shiprocket" : "Razorpay")}
+                      Source: {selectedOrder.order_source || "Website"} · Payout Owner: {selectedOrder.payout_owner || (isCODOrder(selectedOrder.payment_method) ? "Shiprocket" : "Razorpay")}
                     </p>
                   </div>
                 </div>
@@ -1661,7 +1670,7 @@ function AdminOrdersContent() {
                       </label>
                       <div className="px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-[11px] font-semibold text-slate-700">
                         Expected: ₹
-                        {(selectedOrder.payment_method === "COD"
+                        {(isCODOrder(selectedOrder.payment_method)
                           ? Math.max(0, (Number(selectedOrder.total_amount) || 0) - (Number(editAdvanceAmount) || 0))
                           : Number(selectedOrder.total_amount) || 0
                         ).toLocaleString("en-IN")}
@@ -2096,7 +2105,8 @@ function AdminOrdersContent() {
                     required
                     value={newOrdName}
                     onChange={(e) => setNewOrdName(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                    placeholder="Full name"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400"
                   />
                 </div>
                 <div>
@@ -2106,7 +2116,7 @@ function AdminOrdersContent() {
                     value={newOrdPhone}
                     onChange={(e) => setNewOrdPhone(e.target.value)}
                     placeholder="+91 9876543210"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400"
                   />
                 </div>
               </div>
@@ -2116,7 +2126,8 @@ function AdminOrdersContent() {
                 <input
                   value={newOrdAddress}
                   onChange={(e) => setNewOrdAddress(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                  placeholder="House, Street, City, PIN"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400"
                 />
               </div>
 
@@ -2126,7 +2137,8 @@ function AdminOrdersContent() {
                   <input
                     value={newOrdProduct}
                     onChange={(e) => setNewOrdProduct(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                    placeholder="Product title"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400"
                   />
                 </div>
                 <div>
@@ -2136,7 +2148,8 @@ function AdminOrdersContent() {
                     required
                     value={newOrdTotal}
                     onChange={(e) => setNewOrdTotal(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                    placeholder="0"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400"
                   />
                 </div>
               </div>
@@ -2147,7 +2160,7 @@ function AdminOrdersContent() {
                   <select
                     value={newOrdSource}
                     onChange={(e) => setNewOrdSource(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900"
                   >
                     <option value="WhatsApp">WhatsApp</option>
                     <option value="Instagram">Instagram</option>
@@ -2160,7 +2173,7 @@ function AdminOrdersContent() {
                   <select
                     value={newOrdPayMethod}
                     onChange={(e) => setNewOrdPayMethod(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-semibold text-slate-900"
                   >
                     <option value="COD">COD</option>
                     <option value="Prepaid">Prepaid</option>
@@ -2176,7 +2189,7 @@ function AdminOrdersContent() {
                     placeholder="0"
                     value={newOrdAdvance}
                     onChange={(e) => setNewOrdAdvance(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400"
                   />
                 </div>
                 <div>
@@ -2184,7 +2197,7 @@ function AdminOrdersContent() {
                   <select
                     value={newOrdAdvanceMethod}
                     onChange={(e) => setNewOrdAdvanceMethod(e.target.value)}
-                    className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                    className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900"
                   >
                     <option value="UPI to bank">UPI to bank</option>
                     <option value="Razorpay link">Razorpay link</option>
@@ -2196,7 +2209,8 @@ function AdminOrdersContent() {
                   <input
                     value={newOrdAdvanceUtr}
                     onChange={(e) => setNewOrdAdvanceUtr(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
+                    placeholder="Reference"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400"
                   />
                 </div>
               </div>
@@ -2205,14 +2219,14 @@ function AdminOrdersContent() {
                 <button
                   type="button"
                   onClick={() => setShowCreateOrderModal(false)}
-                  className="px-4 py-2 border border-slate-200 rounded-xl font-semibold"
+                  className="px-4 py-2 border border-slate-200 rounded-xl font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creatingOrder}
-                  className="px-5 py-2 bg-[#27AAE1] text-white rounded-xl font-bold"
+                  className="px-5 py-2 bg-[#061B2B] hover:bg-[#102F47] text-white rounded-xl font-bold cursor-pointer disabled:opacity-60"
                 >
                   {creatingOrder ? "Creating..." : "Create Order"}
                 </button>

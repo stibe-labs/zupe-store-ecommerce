@@ -494,13 +494,13 @@ export default function MessageBubble({
                   <button
                     onClick={() => {
                       if (onUpdateOrderStatus && message.orderData) {
-                        onUpdateOrderStatus(message.orderData.orderId, "Shipped");
-                        setOrderActionDone("Marked as Shipped");
+                        onUpdateOrderStatus(message.orderData.orderId, "In Transit");
+                        setOrderActionDone("Dispatched (In Transit)");
                       }
                     }}
                     className="py-1.5 px-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium text-[11px] flex items-center gap-1 cursor-pointer"
                   >
-                    <Truck className="w-3 h-3" /> Mark Shipped
+                    <Truck className="w-3 h-3" /> Mark Dispatched
                   </button>
                 </>
               )}
@@ -516,7 +516,7 @@ export default function MessageBubble({
             </div>
             <div className="space-y-1 text-slate-700 dark:text-slate-200 text-[11px]">
               <div>
-                Carrier: <strong>{message.orderData.courier || "DTDC / BlueDart"}</strong>
+                Carrier: <strong>{message.orderData.courier || "Courier Partner"}</strong>
               </div>
               <div>
                 AWB Tracking No:{" "}

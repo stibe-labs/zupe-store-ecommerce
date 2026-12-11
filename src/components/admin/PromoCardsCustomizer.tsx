@@ -30,6 +30,7 @@ import {
   ChevronRight,
   Image as ImageIcon,
 } from "lucide-react";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 
 interface PromoCardsCustomizerProps {
   categories: StoreCategory[];
@@ -133,6 +134,7 @@ export function PromoCardsCustomizer({
   const [mobileSlide, setMobileSlide] = useState(0);
   const [activeCardTab, setActiveCardTab] = useState<"all" | "card-1" | "card-2" | "card-3">("all");
   const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
 
   // Auto-slide preview in mobile mode
   useEffect(() => {
@@ -232,11 +234,8 @@ export function PromoCardsCustomizer({
     }
   };
 
-  // Reset to default
-  const handleResetDefaults = async () => {
-    if (!confirm("Are you sure you want to revert all 3 promo cards to the default Vittal Digital configuration?")) {
-      return;
-    }
+  const executeResetDefaults = async () => {
+    setShowResetConfirm(false);
     setSaving(true);
     try {
       const res = await fetch("/api/content/promo-banners", {
@@ -298,7 +297,7 @@ export function PromoCardsCustomizer({
 
         <div className="flex items-center gap-2.5 self-end md:self-center">
           <button
-            onClick={handleResetDefaults}
+            onClick={() => setShowResetConfirm(true)}
             disabled={saving}
             className="px-3.5 py-2 text-xs font-bold text-slate-600 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 border border-slate-200 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
@@ -997,6 +996,16 @@ export function PromoCardsCustomizer({
           );
         })}
       </div>
+      <ConfirmActionModal
+        open={showResetConfirm}
+        title="Reset Promo Banners?"
+        message="This will revert all 3 top promo banners back to the default Vittal Digital layout."
+        confirmLabel="Reset Defaults"
+        tone="warning"
+        loading={saving}
+        onConfirm={executeResetDefaults}
+        onCancel={() => setShowResetConfirm(false)}
+      />
     </div>
   );
 }

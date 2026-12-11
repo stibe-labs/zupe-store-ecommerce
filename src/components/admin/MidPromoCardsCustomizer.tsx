@@ -35,6 +35,7 @@ import {
   Sliders,
   ZoomIn,
 } from "lucide-react";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 
 interface MidPromoCardsCustomizerProps {
   categories: StoreCategory[];
@@ -160,6 +161,7 @@ export function MidPromoCardsCustomizer({
   const [mobileSlide, setMobileSlide] = useState(0);
   const [activeCardTab, setActiveCardTab] = useState<"all" | "card-0" | "card-1" | "card-2">("all");
   const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
 
   // Auto-slide preview in mobile mode
   useEffect(() => {
@@ -256,8 +258,8 @@ export function MidPromoCardsCustomizer({
     }
   };
 
-  const handleResetDefaults = async () => {
-    if (!confirm("Are you sure you want to reset all 3 feature cards to factory defaults?")) return;
+  const executeResetDefaults = async () => {
+    setShowResetConfirm(false);
     setSaving(true);
     try {
       const res = await fetch("/api/content/mid-promo-banners", {
@@ -317,7 +319,7 @@ export function MidPromoCardsCustomizer({
 
         <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={handleResetDefaults}
+            onClick={() => setShowResetConfirm(true)}
             disabled={saving}
             className="px-3.5 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             title="Reset to original 3 default cards"
@@ -1165,6 +1167,16 @@ export function MidPromoCardsCustomizer({
           );
         })}
       </div>
+      <ConfirmActionModal
+        open={showResetConfirm}
+        title="Reset Feature Cards?"
+        message="This will reset all 3 middle feature promo cards to factory defaults."
+        confirmLabel="Reset Defaults"
+        tone="warning"
+        loading={saving}
+        onConfirm={executeResetDefaults}
+        onCancel={() => setShowResetConfirm(false)}
+      />
     </div>
   );
 }
