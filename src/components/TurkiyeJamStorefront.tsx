@@ -841,8 +841,8 @@ export function VittalDigitalStorefront({
             price: p.price,
             mrp,
             discount,
-            rating: (p.review_count ?? 0) > 0 ? Number(p.rating || 4.5) : 4.6,
-            reviews: String(p.review_count ?? 120),
+            rating: (p.review_count ?? 0) > 0 ? Number(Number(p.rating || 0).toFixed(1)) : 0,
+            reviews: String(p.review_count ?? 0),
             image: p.poster_image || "/vittal-digital-logo.png",
           };
         }
@@ -867,8 +867,8 @@ export function VittalDigitalStorefront({
           price: p.price,
           mrp,
           discount,
-          rating: (p.review_count ?? 0) > 0 ? Number(p.rating || 4.5) : 4.6,
-          reviews: (p.review_count ?? 0) > 0 ? Number(p.review_count).toLocaleString("en-IN") : "240",
+          rating: (p.review_count ?? 0) > 0 ? Number(Number(p.rating || 0).toFixed(1)) : 0,
+          reviews: Number(p.review_count ?? 0).toLocaleString("en-IN"),
           image: p.poster_image || "/vittal-digital-logo.png",
         };
       }
@@ -880,8 +880,8 @@ export function VittalDigitalStorefront({
     };
 
     const rawTrendingIds = showcaseConfig?.trendingProductIds;
-    let leftCards = TRENDING_LEFT;
-    let rightCards = TRENDING_RIGHT;
+    let leftCards = TRENDING_LEFT.map((item) => normalizeSmallCard(item.id) || item);
+    let rightCards = TRENDING_RIGHT.map((item) => normalizeSmallCard(item.id) || item);
 
     if (Array.isArray(rawTrendingIds) && rawTrendingIds.length > 0) {
       const resolved = rawTrendingIds
@@ -1482,7 +1482,7 @@ export function VittalDigitalStorefront({
 
                   {/* Rating Tag in Bottom-Left of Image (matching Flipkart reference) */}
                   <div className="absolute bottom-1.5 left-1.5 bg-white/95 backdrop-blur-xs text-slate-800 text-[10px] sm:text-[11px] font-bold px-1.5 py-0.5 rounded shadow-xs flex items-center gap-0.5 border border-slate-100/80 leading-none">
-                    <span>{deal.rating}</span>
+                    <span>{typeof deal.rating === "number" ? deal.rating.toFixed(1) : deal.rating}</span>
                     <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-emerald-600 text-emerald-600 inline" />
                   </div>
                 </div>
@@ -1815,10 +1815,10 @@ export function VittalDigitalStorefront({
                     <div className="flex items-center gap-1 mb-3">
                       <Star className="w-3.5 h-3.5 fill-[#FFBE00] text-[#FFBE00]" />
                       <span className="text-xs font-bold text-slate-800">
-                        {(sp.review_count ?? 0) > 0 ? Number(sp.rating || 4.6).toFixed(1) : "4.6"}
+                        {(sp.review_count ?? 0) > 0 ? Number(sp.rating || 0).toFixed(1) : "0.0"}
                       </span>
                       <span className="text-[11px] text-slate-400">
-                        ({(sp.review_count ?? 120).toLocaleString("en-IN")})
+                        ({(sp.review_count ?? 0).toLocaleString("en-IN")})
                       </span>
                     </div>
                   </div>
@@ -2264,7 +2264,9 @@ function TrendingSmallCard({
           </Link>
           <div className="flex items-center gap-1 mb-1.5">
             <Star className="w-3 h-3 fill-[#FFBE00] text-[#FFBE00]" />
-            <span className="text-[11px] font-bold text-slate-800">{prod.rating}</span>
+            <span className="text-[11px] font-bold text-slate-800">
+              {typeof prod.rating === "number" ? prod.rating.toFixed(1) : prod.rating}
+            </span>
             <span className="text-[10px] text-slate-400">({prod.reviews})</span>
           </div>
         </div>

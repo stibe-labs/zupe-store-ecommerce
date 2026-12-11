@@ -577,7 +577,7 @@ function ProductsContent() {
       .sort((a, b) => {
         if (sortBy === "price-asc") return a.price - b.price;
         if (sortBy === "price-desc") return b.price - a.price;
-        if (sortBy === "rating") return (b.rating || 4.5) - (a.rating || 4.5);
+        if (sortBy === "rating") return (b.rating || 0) - (a.rating || 0);
         return 0; // featured default
       });
   }, [categoryProducts, searchQuery, maxPrice, onlyInStock, selectedBrands, selectedOptionFilters, activeCategoryConfig, sortBy]);
