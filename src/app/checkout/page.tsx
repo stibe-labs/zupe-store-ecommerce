@@ -116,8 +116,8 @@ function CheckoutContent() {
   const [detectedPostOffices, setDetectedPostOffices] = useState<string[]>([]);
   const [locationAccuracyNotice, setLocationAccuracyNotice] = useState<string | null>(null);
 
-  // Payment method state ("cod" only)
-  const [paymentMethod, setPaymentMethod] = useState<"cod">("cod");
+  // Payment method state ("prepaid" | "cod")
+  const [paymentMethod, setPaymentMethod] = useState<"prepaid" | "cod">("prepaid");
 
   // Step progression state ("details" = contact & delivery, "payment" = choose how to pay)
   const [checkoutStep, setCheckoutStep] = useState<"details" | "payment">("details");
@@ -134,6 +134,7 @@ function CheckoutContent() {
   const [orderComplete, setOrderComplete] = useState(false);
   const [confirmedOrderId, setConfirmedOrderId] = useState<string>("");
   const [confirmedPaymentId, setConfirmedPaymentId] = useState<string>("");
+  const [confirmedPaymentMethod, setConfirmedPaymentMethod] = useState<"prepaid" | "cod">("prepaid");
   const [confirmedTotal, setConfirmedTotal] = useState<number>(0);
   const [errorMessage, setErrorMessage] = useState("");
   const [recoveredBanner, setRecoveredBanner] = useState<string | null>(null);
@@ -744,7 +745,7 @@ function CheckoutContent() {
   // Cash on delivery: ₹190 Extra (3-7 Days Delivery Time)
   // Prepaid: ₹60 Extra (1-2 Days Fast Delivery Time)
   const isCod = paymentMethod === "cod";
-  const shippingFee = 49;
+  const shippingFee = isCod ? 49 : 0;
   const codAdvance = 0;
   const totalItemCount = cart.reduce((sum, it) => sum + it.quantity, 0);
 
@@ -1094,40 +1095,183 @@ function CheckoutContent() {
       return;
     }
 
-    // Direct Cash on Delivery Order Creation (100% COD - No Online Payment Required)
-    try {
-      const orderPayload = {
-        customer_name: name.trim(),
-        customer_email: email.trim() || undefined,
-        customer_phone: phone.trim().startsWith("+91") ? phone.trim() : `+91 ${phone.trim()}`,
-        shipping_address: address.trim(),
-        city: state ? `${city.trim()}, ${state.trim()}` : city.trim(),
-        postal_code: postalCode.trim(),
-        total_amount: grandTotal,
-        discount_amount: totalDiscount,
-        promo_code: appliedPromo || undefined,
-        promo_discount: promoDiscount || undefined,
-        payment_method: "Cash on Delivery",
-        user_id: user?.id,
-        items: cart.map((c) => ({
-          product_id: c.id,
-          name: c.name,
-          price: (c.bundle_tier && c.bundle_tier > 1 && c.bundle_total)
-            ? Math.round(c.bundle_total / c.quantity)
-            : c.price,
-          unit_price: (c.bundle_tier && c.bundle_tier > 1 && c.bundle_total)
-            ? Math.round(c.bundle_total / c.quantity)
-            : c.price,
-          quantity: c.quantity,
-          image: c.poster_image,
-          original_price: c.original_price || c.price,
-          bundle_tier: c.bundle_tier,
-          bundle_savings: c.bundle_savings,
-          bundle_total: c.bundle_total,
-          offer_label: c.offer_label,
-        })),
-      };
+    const orderPayload = {
+      customer_name: name.trim(),
+      customer_email: email.trim() || undefined,
+      customer_phone: phone.trim().startsWith("+91") ? phone.trim() : `+91 ${phone.trim()}`,
+      shipping_address: address.trim(),
+      city: state ? `${city.trim()}, ${state.trim()}` : city.trim(),
+      postal_code: postalCode.trim(),
+      total_amount: grandTotal,
+      discount_amount: totalDiscount,
+      promo_code: appliedPromo || undefined,
+      promo_discount: promoDiscount || undefined,
+      payment_method: paymentMethod === "prepaid" ? "Prepaid (Razorpay)" : "Cash on Delivery",
+      user_id: user?.id,
+      items: cart.map((c) => ({
+        product_id: c.id,
+        name: c.name,
+        price: (c.bundle_tier && c.bundle_tier > 1 && c.bundle_total)
+          ? Math.round(c.bundle_total / c.quantity)
+          : c.price,
+        unit_price: (c.bundle_tier && c.bundle_tier > 1 && c.bundle_total)
+          ? Math.round(c.bundle_total / c.quantity)
+          : c.price,
+        quantity: c.quantity,
+        image: c.poster_image,
+        original_price: c.original_price || c.price,
+        bundle_tier: c.bundle_tier,
+        bundle_savings: c.bundle_savings,
+        bundle_total: c.bundle_total,
+        offer_label: c.offer_label,
+      })),
+    };
 
+    const completeCheckoutOrder = (
+      createdId: string,
+      paidMethod: "prepaid" | "cod",
+      paymentRef: string
+    ) => {
+      syncAddressAfterOrder();
+      setConfirmedTotal(grandTotal);
+      setConfirmedOrderId(createdId);
+      setConfirmedPaymentMethod(paidMethod);
+      setConfirmedPaymentId(paymentRef);
+      setOrderComplete(true);
+
+      // Track Meta Pixel & CAPI Purchase
+      try {
+        trackMetaPixelEvent(
+          "Purchase",
+          {
+            orderId: createdId,
+            value: grandTotal,
+            currency: "INR",
+            numItems: cart.reduce((sum, it) => sum + it.quantity, 0),
+            contentIds: cart.map((it) => it.id),
+          },
+          {
+            phone: phone.trim(),
+            email: email.trim() || undefined,
+            firstName: name.trim().split(" ")[0] || "",
+            lastName: name.trim().split(" ").slice(1).join(" ") || "",
+            city: city.trim(),
+            postalCode: postalCode.trim(),
+          }
+        );
+      } catch {}
+
+      clearCart();
+      if (paidMethod === "cod") {
+        try {
+          localStorage.setItem("zupe_last_cod_order_id", createdId);
+          localStorage.setItem("zupe_last_cod_phone", phone.trim());
+        } catch {}
+      }
+    };
+
+    // Prepaid Online Payment via Razorpay
+    if (paymentMethod === "prepaid") {
+      try {
+        const scriptLoaded = await loadRazorpayScript();
+        if (!scriptLoaded || typeof (window as any).Razorpay !== "function") {
+          setErrorMessage("Could not load Razorpay checkout. Please disable ad blockers or try Cash on Delivery.");
+          setLoading(false);
+          return;
+        }
+
+        const createRes = await fetch("/api/razorpay/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            amount: grandTotal,
+            receipt: `rcpt_${Date.now()}`,
+            items: orderPayload.items,
+            notes: {
+              customer_name: orderPayload.customer_name,
+              customer_phone: orderPayload.customer_phone,
+              promo_code: appliedPromo || "",
+            },
+          }),
+        });
+
+        const createData = await createRes.json();
+        if (!createRes.ok || !createData.success || !createData.orderId) {
+          setErrorMessage(createData.error || "Failed to initialize Razorpay payment. Please try again.");
+          setLoading(false);
+          return;
+        }
+
+        const clean10Phone = phone.replace(/\D/g, "").slice(-10);
+        const rzp = new (window as any).Razorpay({
+          key: createData.keyId || RAZORPAY_KEY_ID,
+          amount: createData.amount,
+          currency: createData.currency || "INR",
+          name: siteConfig.name,
+          description: `Order Payment (${cart.reduce((sum, it) => sum + it.quantity, 0)} items)`,
+          order_id: createData.orderId,
+          prefill: {
+            name: name.trim(),
+            email: email.trim() || undefined,
+            contact: clean10Phone ? `+91${clean10Phone}` : orderPayload.customer_phone,
+          },
+          theme: {
+            color: "#061B2B",
+          },
+          modal: {
+            ondismiss: () => {
+              setLoading(false);
+            },
+          },
+          handler: async (response: {
+            razorpay_order_id: string;
+            razorpay_payment_id: string;
+            razorpay_signature: string;
+          }) => {
+            try {
+              const verifyRes = await fetch("/api/razorpay/verify-payment", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  ...response,
+                  order_payload: orderPayload,
+                }),
+              });
+              const verifyData = await verifyRes.json();
+              if (verifyRes.ok && verifyData.success && verifyData.order?.id) {
+                completeCheckoutOrder(
+                  verifyData.order.id,
+                  "prepaid",
+                  verifyData.paymentId || response.razorpay_payment_id
+                );
+              } else {
+                setErrorMessage(verifyData.error || "Payment verification failed. Please contact support if amount was debited.");
+              }
+            } catch (verifyErr) {
+              console.error("Razorpay verification error:", verifyErr);
+              setErrorMessage("Network error while verifying payment. Please contact support with your payment ID.");
+            } finally {
+              setLoading(false);
+            }
+          },
+        });
+
+        rzp.on("payment.failed", (failResp: any) => {
+          setErrorMessage(failResp?.error?.description || "Payment was declined or failed. Please try again or use Cash on Delivery.");
+          setLoading(false);
+        });
+
+        rzp.open();
+      } catch (err) {
+        console.error("Razorpay checkout error:", err);
+        setErrorMessage("Network error while opening Razorpay checkout. Please try again.");
+        setLoading(false);
+      }
+      return;
+    }
+
+    // Direct Cash on Delivery Order Creation
+    try {
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1136,40 +1280,8 @@ function CheckoutContent() {
 
       const orderData = await res.json();
       if (orderData.success && (orderData.order || orderData.order_id || orderData.id)) {
-        syncAddressAfterOrder();
         const createdId = orderData.order?.id || orderData.order_id || orderData.id;
-        setConfirmedTotal(grandTotal);
-        setConfirmedOrderId(createdId);
-        setConfirmedPaymentId("Cash on Delivery");
-        setOrderComplete(true);
-
-        // Track Meta Pixel & CAPI Purchase
-        try {
-          trackMetaPixelEvent(
-            "Purchase",
-            {
-              orderId: createdId,
-              value: grandTotal,
-              currency: "INR",
-              numItems: cart.reduce((sum, it) => sum + it.quantity, 0),
-              contentIds: cart.map((it) => it.id),
-            },
-            {
-              phone: phone.trim(),
-              email: email.trim() || undefined,
-              firstName: name.trim().split(" ")[0] || "",
-              lastName: name.trim().split(" ").slice(1).join(" ") || "",
-              city: city.trim(),
-              postalCode: postalCode.trim(),
-            }
-          );
-        } catch {}
-
-        clearCart();
-        try {
-          localStorage.setItem("zupe_last_cod_order_id", createdId);
-          localStorage.setItem("zupe_last_cod_phone", phone.trim());
-        } catch {}
+        completeCheckoutOrder(createdId, "cod", "Cash on Delivery");
       } else {
         setErrorMessage(orderData.error || "Failed to submit Cash on Delivery order. Please try again.");
       }
@@ -1534,8 +1646,16 @@ function CheckoutContent() {
           </motion.div>
 
           {/* Status Badge */}
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-[#061B2B] mb-2 border border-blue-200">
-            Cash on Delivery Confirmed
+          <span
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold mb-2 border ${
+              confirmedPaymentMethod === "prepaid"
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                : "bg-blue-50 text-[#061B2B] border-blue-200"
+            }`}
+          >
+            {confirmedPaymentMethod === "prepaid"
+              ? "Prepaid Payment Successful"
+              : "Cash on Delivery Confirmed"}
           </span>
 
           <h1 className="text-3xl font-sans font-bold text-slate-900 mb-2">
@@ -1543,7 +1663,9 @@ function CheckoutContent() {
           </h1>
 
           <p className="text-sm text-slate-500 mb-6 leading-relaxed max-w-md mx-auto">
-            Your Cash on Delivery order has been successfully placed! Our logistics team is packaging your items with official brand warranty seals. Please keep ₹{(confirmedTotal || grandTotal).toLocaleString()} in cash or UPI ready for the delivery agent.
+            {confirmedPaymentMethod === "prepaid"
+              ? `Your online payment of ₹${(confirmedTotal || grandTotal).toLocaleString()} is confirmed! Our team is prioritizing your dispatch with complimentary express delivery and official brand warranty seals.`
+              : `Your Cash on Delivery order has been successfully placed! Our logistics team is packaging your items with official brand warranty seals. Please keep ₹${(confirmedTotal || grandTotal).toLocaleString()} in cash or UPI ready for the delivery agent.`}
             {email.trim() && (
               <span className="block mt-2 font-medium text-emerald-700 bg-emerald-50 py-1.5 px-3 rounded-lg border border-emerald-200/70 text-xs">
                 📧 Order receipt &amp; live tracking link sent to <strong>{email.trim()}</strong>
@@ -1557,6 +1679,12 @@ function CheckoutContent() {
               <span className="text-slate-500">Order ID:</span>
               <span className="font-mono font-bold text-slate-900 text-sm">{confirmedOrderId}</span>
             </div>
+            {confirmedPaymentMethod === "prepaid" && confirmedPaymentId && (
+              <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
+                <span className="text-slate-500">Transaction ID:</span>
+                <span className="font-mono font-semibold text-emerald-700">{confirmedPaymentId}</span>
+              </div>
+            )}
             {email.trim() && (
               <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
                 <span className="text-slate-500">Order Updates Email:</span>
@@ -1566,7 +1694,9 @@ function CheckoutContent() {
             <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
               <span className="text-slate-500">Payment Mode:</span>
               <span className="font-semibold text-slate-900">
-                Cash on Delivery (Pay at Doorstep)
+                {confirmedPaymentMethod === "prepaid"
+                  ? "Prepaid Online (Razorpay)"
+                  : "Cash on Delivery (Pay at Doorstep)"}
               </span>
             </div>
             <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
@@ -1581,16 +1711,26 @@ function CheckoutContent() {
             </div>
             <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
               <span className="text-slate-500">Delivery Charge:</span>
-              <span className="font-semibold text-slate-900">₹49</span>
+              <span
+                className={`font-semibold ${
+                  confirmedPaymentMethod === "prepaid" ? "text-emerald-600" : "text-slate-900"
+                }`}
+              >
+                {confirmedPaymentMethod === "prepaid" ? "FREE" : "₹49"}
+              </span>
             </div>
             <div className="flex justify-between items-center pt-2 text-sm">
-              <span className="font-bold text-slate-900">Payable on Delivery:</span>
+              <span className="font-bold text-slate-900">
+                {confirmedPaymentMethod === "prepaid" ? "Total Paid:" : "Payable on Delivery:"}
+              </span>
               <div className="text-right">
                 <span className="font-extrabold text-[#061B2B] text-lg block">
                   ₹{(confirmedTotal || grandTotal).toLocaleString()}
                 </span>
                 <span className="text-[10px] font-bold block text-slate-500">
-                  Pay cash or UPI to courier
+                  {confirmedPaymentMethod === "prepaid"
+                    ? "Paid securely via Razorpay"
+                    : "Pay cash or UPI to courier"}
                 </span>
               </div>
             </div>
@@ -2435,36 +2575,149 @@ function CheckoutContent() {
                           Payment Option
                         </h3>
                         <p className="text-xs text-slate-500 mt-0.5">
-                          100% Cash on Delivery across India
+                          Choose Prepaid (Free Delivery) or Cash on Delivery
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 text-right text-slate-500">
                       <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                       <div>
-                        <p className="text-[11px] font-bold text-slate-800 leading-tight">Pay on Delivery</p>
-                        <p className="text-[10px] text-slate-400 leading-tight">Cash or UPI accepted</p>
+                        <p className="text-[11px] font-bold text-slate-800 leading-tight">
+                          {isCod ? "Pay on Delivery" : "Razorpay Secured"}
+                        </p>
+                        <p className="text-[10px] text-slate-400 leading-tight">
+                          {isCod ? "Cash or UPI accepted" : "UPI, Cards & NetBanking"}
+                        </p>
                       </div>
                     </div>
                   </div>
 
                   {/* Payment Method Cards */}
-                  <div className="space-y-3">
-                    {/* CARD: 100% Cash on Delivery */}
+                  <div className="space-y-4">
+                    {/* CARD 1: Prepaid Online Payment (Razorpay) */}
                     <div
-                      id="payment-cod-card"
-                      className="relative p-4 sm:p-5 pt-6 rounded-2xl border-2 border-[#061B2B] bg-[#F4F7FA] shadow-sm ring-1 ring-[#061B2B]/15"
+                      id="payment-prepaid-card"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setPaymentMethod("prepaid")}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setPaymentMethod("prepaid");
+                        }
+                      }}
+                      className={`relative p-4 sm:p-5 pt-6 rounded-2xl border-2 cursor-pointer transition-all ${
+                        paymentMethod === "prepaid"
+                          ? "border-[#061B2B] bg-[#F4F7FA] shadow-sm ring-1 ring-[#061B2B]/15"
+                          : "border-slate-200 bg-white hover:border-slate-300"
+                      }`}
                     >
                       {/* RECOMMENDED BADGE */}
+                      <span className="absolute -top-3 left-4 px-3 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-xs flex items-center gap-1">
+                        ★ PREPAID ONLINE • FREE DELIVERY
+                      </span>
+
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 bg-white ${
+                              paymentMethod === "prepaid" ? "border-[#061B2B]" : "border-slate-300"
+                            }`}
+                          >
+                            {paymentMethod === "prepaid" && (
+                              <div className="w-2.5 h-2.5 rounded-full bg-[#061B2B]" />
+                            )}
+                          </div>
+
+                          <div className="w-10 h-10 rounded-xl bg-emerald-100/80 border border-emerald-200/70 flex items-center justify-center text-emerald-700 shrink-0">
+                            <CreditCard className="w-5 h-5" />
+                          </div>
+
+                          <div>
+                            <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+                              Prepaid Online Payment (Razorpay)
+                            </h4>
+                            <p className="text-xs text-slate-500 mt-0.5">
+                              Pay instantly via GPay, PhonePe, UPI, Cards, NetBanking or Wallets
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {paymentMethod === "prepaid" && (
+                        <>
+                          {/* Supported Methods Strip */}
+                          <div className="mt-3.5 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div className="flex items-center gap-2 text-emerald-800 font-bold">
+                              <Lock className="w-3.5 h-3.5 text-emerald-700" />
+                              <span className="tracking-wide uppercase text-[10px]">
+                                PRIORITY DISPATCH • SAVE ₹49 SHIPPING
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-700">
+                              <span className="inline-flex items-center gap-1">
+                                <QrCode className="w-3 h-3" /> UPI
+                              </span>
+                              <span>•</span>
+                              <span className="inline-flex items-center gap-1">
+                                <CreditCard className="w-3 h-3" /> Cards
+                              </span>
+                              <span>•</span>
+                              <span className="inline-flex items-center gap-1">
+                                <Building2 className="w-3 h-3" /> NetBanking
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Payable Now Row */}
+                          <div className="flex items-center justify-between pt-3.5 mt-3.5 border-t border-slate-200/70">
+                            <div>
+                              <p className="text-[11px] text-slate-500 font-medium">Payable Now (Free Express Delivery)</p>
+                              <p className="text-lg sm:text-xl font-black text-slate-950">₹{grandTotal.toLocaleString()}</p>
+                            </div>
+                            <div className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1">
+                              <Check className="w-3.5 h-3.5 stroke-[3]" />
+                              <span>256-bit Secured by Razorpay</span>
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+                    {/* CARD 2: Cash on Delivery */}
+                    <div
+                      id="payment-cod-card"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setPaymentMethod("cod")}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setPaymentMethod("cod");
+                        }
+                      }}
+                      className={`relative p-4 sm:p-5 pt-6 rounded-2xl border-2 cursor-pointer transition-all ${
+                        paymentMethod === "cod"
+                          ? "border-[#061B2B] bg-[#F4F7FA] shadow-sm ring-1 ring-[#061B2B]/15"
+                          : "border-slate-200 bg-white hover:border-slate-300"
+                      }`}
+                    >
+                      {/* COD BADGE */}
                       <span className="absolute -top-3 left-4 px-3 py-0.5 rounded-full bg-[#061B2B] text-white text-[10px] font-bold uppercase tracking-wider shadow-xs flex items-center gap-1">
-                        ★ CASH ON DELIVERY
+                        ★ CASH ON DELIVERY (+₹49 SHIPPING)
                       </span>
 
                       {/* Top Row: Radio + Icon + Title */}
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
-                          <div className="w-5 h-5 rounded-full border-2 border-[#061B2B] flex items-center justify-center shrink-0 bg-white">
-                            <div className="w-2.5 h-2.5 rounded-full bg-[#061B2B]" />
+                          <div
+                            className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 bg-white ${
+                              paymentMethod === "cod" ? "border-[#061B2B]" : "border-slate-300"
+                            }`}
+                          >
+                            {paymentMethod === "cod" && (
+                              <div className="w-2.5 h-2.5 rounded-full bg-[#061B2B]" />
+                            )}
                           </div>
 
                           <div className="w-10 h-10 rounded-xl bg-blue-100/70 border border-blue-200/60 flex items-center justify-center text-[#061B2B] shrink-0">
@@ -2482,34 +2735,38 @@ function CheckoutContent() {
                         </div>
                       </div>
 
-                      {/* Delivery Details Strip */}
-                      <div className="mt-3.5 p-2.5 rounded-xl bg-blue-50/60 border border-blue-200/60 flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-1.5 text-[#061B2B] font-bold">
-                          <Truck className="w-3.5 h-3.5 text-[#061B2B]" />
-                          <span className="tracking-wide uppercase text-[10px]">COURIER DISPATCH</span>
-                        </div>
-                        <span className="text-[11px] font-semibold text-slate-800">2–4 Business Days • Brand-Sealed Box</span>
-                      </div>
+                      {paymentMethod === "cod" && (
+                        <>
+                          {/* Delivery Details Strip */}
+                          <div className="mt-3.5 p-2.5 rounded-xl bg-blue-50/60 border border-blue-200/60 flex items-center justify-between text-xs">
+                            <div className="flex items-center gap-1.5 text-[#061B2B] font-bold">
+                              <Truck className="w-3.5 h-3.5 text-[#061B2B]" />
+                              <span className="tracking-wide uppercase text-[10px]">COURIER DISPATCH</span>
+                            </div>
+                            <span className="text-[11px] font-semibold text-slate-800">2–4 Business Days • Brand-Sealed Box</span>
+                          </div>
 
-                      {/* Payable on Delivery Row */}
-                      <div className="flex items-center justify-between pt-3.5 mt-3.5 border-t border-slate-200/70">
-                        <div>
-                          <p className="text-[11px] text-slate-500 font-medium">Payable at Doorstep</p>
-                          <p className="text-lg sm:text-xl font-black text-slate-950">₹{grandTotal.toLocaleString()}</p>
-                        </div>
-                        <div className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1">
-                          <Check className="w-3.5 h-3.5 stroke-[3]" />
-                          <span>Pay Cash or UPI to Courier</span>
-                        </div>
-                      </div>
+                          {/* Payable on Delivery Row */}
+                          <div className="flex items-center justify-between pt-3.5 mt-3.5 border-t border-slate-200/70">
+                            <div>
+                              <p className="text-[11px] text-slate-500 font-medium">Payable at Doorstep</p>
+                              <p className="text-lg sm:text-xl font-black text-slate-950">₹{grandTotal.toLocaleString()}</p>
+                            </div>
+                            <div className="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-1">
+                              <Check className="w-3.5 h-3.5 stroke-[3]" />
+                              <span>Pay Cash or UPI to Courier</span>
+                            </div>
+                          </div>
 
-                      {/* Explanation Note */}
-                      <div className="p-2.5 rounded-xl bg-slate-100/70 border border-slate-200/80 flex items-start gap-2 mt-3">
-                        <ShieldCheck className="w-3.5 h-3.5 text-[#061B2B] shrink-0 mt-0.5" />
-                        <p className="text-[11px] text-slate-600 leading-snug">
-                          Your order is inspected and sealed with our official warranty stickers. Pay securely via Cash or scan any UPI QR code (GPay, PhonePe, Paytm) directly to the delivery courier.
-                        </p>
-                      </div>
+                          {/* Explanation Note */}
+                          <div className="p-2.5 rounded-xl bg-slate-100/70 border border-slate-200/80 flex items-start gap-2 mt-3">
+                            <ShieldCheck className="w-3.5 h-3.5 text-[#061B2B] shrink-0 mt-0.5" />
+                            <p className="text-[11px] text-slate-600 leading-snug">
+                              Your order is inspected and sealed with our official warranty stickers. Pay securely via Cash or scan any UPI QR code (GPay, PhonePe, Paytm) directly to the delivery courier.
+                            </p>
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
 
@@ -2595,7 +2852,9 @@ function CheckoutContent() {
                         <span className="flex items-center gap-1.5">
                           Delivery Charge <Truck className="w-3.5 h-3.5 text-slate-400" />
                         </span>
-                        <span className="font-semibold text-slate-900">+₹49 (2–4 Days Express)</span>
+                        <span className={`font-semibold ${isCod ? "text-slate-900" : "text-emerald-600"}`}>
+                          {isCod ? "+₹49 (2–4 Days Express)" : "FREE (Prepaid Express)"}
+                        </span>
                       </div>
                     </div>
 
@@ -2603,10 +2862,10 @@ function CheckoutContent() {
                     <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                       <div>
                         <p className="text-sm font-bold text-slate-900">
-                          Total Payable (Cash on Delivery)
+                          {isCod ? "Total Payable (Cash on Delivery)" : "Total Payable (Prepaid Online)"}
                         </p>
                         <p className="text-[11px] text-slate-500 font-medium">
-                          Pay cash or UPI upon delivery
+                          {isCod ? "Pay cash or UPI upon delivery" : "Pay securely via UPI, Card or NetBanking"}
                         </p>
                       </div>
                       <span className="text-xl font-black text-slate-950">
@@ -2614,12 +2873,26 @@ function CheckoutContent() {
                       </span>
                     </div>
 
-                    {/* COD Pill */}
-                    <div className="p-2.5 rounded-xl bg-blue-50/70 text-[#061B2B] border border-blue-200/60 text-xs font-semibold flex items-center gap-2">
-                      <div className="w-5 h-5 rounded-full bg-[#061B2B] text-white flex items-center justify-center shrink-0 text-xs font-bold">
+                    {/* Method Pill */}
+                    <div
+                      className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
+                        isCod
+                          ? "bg-blue-50/70 text-[#061B2B] border-blue-200/60"
+                          : "bg-emerald-50/70 text-emerald-800 border-emerald-200/70"
+                      }`}
+                    >
+                      <div
+                        className={`w-5 h-5 rounded-full text-white flex items-center justify-center shrink-0 text-xs font-bold ${
+                          isCod ? "bg-[#061B2B]" : "bg-emerald-600"
+                        }`}
+                      >
                         ✓
                       </div>
-                      <span>100% Cash on Delivery • Zero Advance Required</span>
+                      <span>
+                        {isCod
+                          ? "100% Cash on Delivery • Zero Advance Required"
+                          : "Prepaid via Razorpay • Free Delivery & Priority Dispatch"}
+                      </span>
                     </div>
                   </div>
 
@@ -2631,26 +2904,34 @@ function CheckoutContent() {
                       className={`w-full py-4 px-6 rounded-2xl font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
                         loading || hasOutOfStockItems
                           ? "bg-slate-300 text-slate-500 cursor-not-allowed opacity-80"
-                          : "bg-[#27AAE1] hover:bg-[#1D96CA] text-white shadow-[#27AAE1]/25 active:scale-[0.99]"
+                          : isCod
+                          ? "bg-[#27AAE1] hover:bg-[#1D96CA] text-white shadow-[#27AAE1]/25 active:scale-[0.99]"
+                          : "bg-[#061B2B] hover:bg-[#0D2E47] text-white shadow-[#061B2B]/25 active:scale-[0.99]"
                       }`}
                     >
                       {loading ? (
                         <div className="flex items-center gap-2">
                           <Loader2 className="w-5 h-5 animate-spin" />
-                          <span>Placing COD Order...</span>
+                          <span>{isCod ? "Placing COD Order..." : "Opening Razorpay..."}</span>
                         </div>
                       ) : hasOutOfStockItems ? (
                         <span>⚠️ Remove Out of Stock Items to Continue</span>
                       ) : (
                         <>
-                          <ShoppingBag className="w-5 h-5" />
-                          <span>Confirm Cash on Delivery Order • ₹{grandTotal.toLocaleString()}</span>
+                          {isCod ? <ShoppingBag className="w-5 h-5" /> : <Lock className="w-5 h-5" />}
+                          <span>
+                            {isCod
+                              ? `Confirm Cash on Delivery Order • ₹${grandTotal.toLocaleString()}`
+                              : `Pay Securely via Razorpay • ₹${grandTotal.toLocaleString()}`}
+                          </span>
                           <ArrowRight className="w-5 h-5" />
                         </>
                       )}
                     </button>
                     <p className="text-center text-[11px] text-slate-500 mt-2">
-                      Pay ₹{grandTotal.toLocaleString()} in cash or UPI to courier at delivery
+                      {isCod
+                        ? `Pay ₹${grandTotal.toLocaleString()} in cash or UPI to courier at delivery`
+                        : `Secured 256-bit payment via Razorpay • Instant confirmation & Free Express Delivery`}
                     </p>
                   </div>
 
@@ -2901,7 +3182,9 @@ function CheckoutContent() {
                   <span className="flex items-center gap-1.5">
                     Delivery Charge <Truck className="w-3.5 h-3.5 text-slate-400" />
                   </span>
-                  <span className="font-semibold text-slate-900">+₹49 (2–4 Days Express)</span>
+                  <span className={`font-semibold ${isCod ? "text-slate-900" : "text-emerald-600"}`}>
+                    {isCod ? "+₹49 (2–4 Days Express)" : "FREE (Prepaid Express)"}
+                  </span>
                 </div>
               </div>
 
@@ -2909,10 +3192,10 @@ function CheckoutContent() {
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                 <div>
                   <p className="text-sm font-bold text-slate-900">
-                    Total Payable (Cash on Delivery)
+                    {isCod ? "Total Payable (Cash on Delivery)" : "Total Payable (Prepaid Online)"}
                   </p>
                   <p className="text-[11px] text-slate-500 font-medium">
-                    Pay cash or UPI upon delivery
+                    {isCod ? "Pay cash or UPI upon delivery" : "Pay securely via UPI, Card or NetBanking"}
                   </p>
                 </div>
                 <span className="text-xl font-black text-slate-950">
@@ -2920,12 +3203,26 @@ function CheckoutContent() {
                 </span>
               </div>
 
-              {/* COD Pill */}
-              <div className="p-2.5 rounded-xl bg-blue-50/70 text-[#061B2B] border border-blue-200/60 text-xs font-semibold flex items-center gap-2">
-                <div className="w-5 h-5 rounded-full bg-[#061B2B] text-white flex items-center justify-center shrink-0 text-xs font-bold">
+              {/* Method Pill */}
+              <div
+                className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
+                  isCod
+                    ? "bg-blue-50/70 text-[#061B2B] border-blue-200/60"
+                    : "bg-emerald-50/70 text-emerald-800 border-emerald-200/70"
+                }`}
+              >
+                <div
+                  className={`w-5 h-5 rounded-full text-white flex items-center justify-center shrink-0 text-xs font-bold ${
+                    isCod ? "bg-[#061B2B]" : "bg-emerald-600"
+                  }`}
+                >
                   ✓
                 </div>
-                <span>100% Cash on Delivery • Zero Advance Required</span>
+                <span>
+                  {isCod
+                    ? "100% Cash on Delivery • Zero Advance Required"
+                    : "Prepaid via Razorpay • Free Delivery & Priority Dispatch"}
+                </span>
               </div>
 
               {/* YOU MIGHT ALSO LIKE (Bump Offers) */}
