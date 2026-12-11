@@ -372,15 +372,15 @@ export function CollectionBannerCustomizer({
             style={{ background: draftBanner.bgGradient }}
             className={`w-full rounded-2xl overflow-hidden relative flex shadow-xl transition-opacity ${
               previewDevice === "mobile"
-                ? "flex-col items-center p-6 text-center"
-                : "flex-col md:flex-row items-center justify-between p-8 sm:p-10"
+                ? "flex-col items-center p-5 text-center"
+                : "flex-col md:flex-row items-center justify-between p-6 sm:p-8"
             } ${draftBanner.active ? "opacity-100" : "opacity-50"}`}
           >
             <div
               className={`z-10 ${
                 previewDevice === "mobile"
-                  ? "text-center mb-6"
-                  : "max-w-xl text-center md:text-left mb-6 md:mb-0"
+                  ? "text-center mb-5"
+                  : "max-w-xl text-center md:text-left mb-5 md:mb-0"
               }`}
             >
               {draftBanner.showBadge && draftBanner.badgeText && (
@@ -390,7 +390,7 @@ export function CollectionBannerCustomizer({
                     color: draftBanner.badgeTextColor,
                     borderColor: draftBanner.badgeBorderColor,
                   }}
-                  className="text-[11px] font-bold tracking-widest uppercase px-3.5 py-1 rounded-full border inline-block mb-3"
+                  className="text-[11px] font-bold tracking-widest uppercase px-3 py-0.5 rounded-full border inline-block mb-2"
                 >
                   {draftBanner.badgeText}
                 </span>
@@ -400,8 +400,8 @@ export function CollectionBannerCustomizer({
                 className={`${
                   previewDevice === "mobile"
                     ? "text-2xl"
-                    : "text-2xl sm:text-4xl lg:text-5xl"
-                } font-bold leading-tight mb-2`}
+                    : "text-2xl sm:text-3xl lg:text-4xl"
+                } font-bold leading-tight mb-1.5`}
               >
                 {draftBanner.titleLine1}
                 {draftBanner.titleLine2 && (
@@ -413,7 +413,7 @@ export function CollectionBannerCustomizer({
               </h2>
               <p
                 style={{ color: draftBanner.subtitleColor }}
-                className="text-xs sm:text-sm mb-6"
+                className="text-xs sm:text-sm mb-4"
               >
                 {draftBanner.subtitle}
               </p>
@@ -422,7 +422,7 @@ export function CollectionBannerCustomizer({
                   backgroundColor: draftBanner.btnBgColor,
                   color: draftBanner.btnTextColor,
                 }}
-                className="inline-flex items-center gap-2 font-bold text-xs sm:text-sm px-7 py-3 rounded-lg shadow-lg"
+                className="inline-flex items-center gap-2 font-bold text-xs sm:text-sm px-6 py-2.5 rounded-lg shadow-lg"
               >
                 <span>{draftBanner.ctaText || "Shop the Collection"}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -432,8 +432,8 @@ export function CollectionBannerCustomizer({
             <div
               className={`relative z-10 flex items-center justify-center ${
                 previewDevice === "mobile"
-                  ? "w-full h-52"
-                  : "w-full md:w-1/2 h-60 sm:h-72 lg:h-80"
+                  ? "w-full h-44"
+                  : "w-full md:w-1/2 h-48 sm:h-56 lg:h-64"
               }`}
             >
               {draftBanner.image ? (

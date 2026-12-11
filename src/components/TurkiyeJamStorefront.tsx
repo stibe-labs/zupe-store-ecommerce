@@ -2018,10 +2018,10 @@ export function VittalDigitalStorefront({
                 collectionBanner.bgGradient ||
                 "linear-gradient(90deg, #061B2B 0%, #0B2A43 50%, #171C24 100%)",
             }}
-            className="w-full rounded-2xl overflow-hidden p-8 sm:p-12 relative flex flex-col md:flex-row items-center justify-between shadow-xl"
+            className="w-full rounded-2xl overflow-hidden p-6 sm:p-8 lg:px-10 relative flex flex-col md:flex-row items-center justify-between shadow-xl"
           >
             {/* Left Text Content */}
-            <div className="max-w-xl z-10 text-center md:text-left mb-8 md:mb-0">
+            <div className="max-w-xl z-10 text-center md:text-left mb-5 md:mb-0">
               {collectionBanner.showBadge !== false && collectionBanner.badgeText && (
                 <span
                   style={{
@@ -2031,14 +2031,14 @@ export function VittalDigitalStorefront({
                     borderColor:
                       collectionBanner.badgeBorderColor || "rgba(39, 170, 225, 0.4)",
                   }}
-                  className="text-[11px] font-bold tracking-widest uppercase px-3.5 py-1 rounded-full border inline-block mb-3"
+                  className="text-[11px] font-bold tracking-widest uppercase px-3 py-0.5 rounded-full border inline-block mb-2"
                 >
                   {collectionBanner.badgeText}
                 </span>
               )}
               <h2
                 style={{ color: collectionBanner.textColor || "#FFFFFF" }}
-                className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-2"
+                className="text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight mb-1.5"
               >
                 {collectionBanner.titleLine1}
                 {collectionBanner.titleLine2 && (
@@ -2054,7 +2054,7 @@ export function VittalDigitalStorefront({
                     color:
                       collectionBanner.subtitleColor || "rgba(207, 234, 249, 0.85)",
                   }}
-                  className="text-xs sm:text-sm mb-6"
+                  className="text-xs sm:text-sm mb-4"
                 >
                   {collectionBanner.subtitle}
                 </p>
@@ -2065,7 +2065,7 @@ export function VittalDigitalStorefront({
                   backgroundColor: collectionBanner.btnBgColor || "#27AAE1",
                   color: collectionBanner.btnTextColor || "#FFFFFF",
                 }}
-                className="inline-flex items-center gap-2 font-bold text-xs sm:text-sm px-7 py-3 rounded-lg transition-opacity hover:opacity-90 shadow-lg"
+                className="inline-flex items-center gap-2 font-bold text-xs sm:text-sm px-6 py-2.5 rounded-lg transition-opacity hover:opacity-90 shadow-lg"
               >
                 <span>{collectionBanner.ctaText || "Shop the Collection"}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -2074,7 +2074,7 @@ export function VittalDigitalStorefront({
 
             {/* Right Product Devices Graphic */}
             {collectionBanner.image && (
-              <div className="relative w-full md:w-1/2 h-64 sm:h-80 lg:h-96 z-10 flex items-center justify-center">
+              <div className="relative w-full md:w-1/2 h-48 sm:h-56 lg:h-64 z-10 flex items-center justify-center">
                 <Image
                   src={collectionBanner.image}
                   alt={collectionBanner.imageAlt || "Electronics Collection"}
