@@ -113,7 +113,12 @@ export function getDefaultHighlightsForCategory(
 export function getDefaultSpotlightForCategory(
   category?: string,
   productName?: string
-): Required<ProductSpotlightData> {
+): {
+  title: string;
+  highlight: string;
+  desc: string;
+  pills: ProductHighlightItem[];
+} {
   const cat = (category || "").toLowerCase();
   const name = (productName || "").toLowerCase();
   const displayName = productName?.trim() || "This device";

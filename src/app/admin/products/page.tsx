@@ -157,6 +157,8 @@ export default function AdminProductsPage() {
   const [formSpotlightTitle, setFormSpotlightTitle] = useState("Experience");
   const [formSpotlightHighlight, setFormSpotlightHighlight] = useState("Flagship Innovation");
   const [formSpotlightDesc, setFormSpotlightDesc] = useState("");
+  const [formSpotlightImage, setFormSpotlightImage] = useState("");
+  const [formSpotlightImageFit, setFormSpotlightImageFit] = useState<"cover" | "contain">("cover");
   const [formSpotlightPills, setFormSpotlightPills] = useState<ProductHighlightItem[]>([]);
   const [formFeatures, setFormFeatures] = useState<string[]>([]);
   const [newFeatureInput, setNewFeatureInput] = useState("");
@@ -303,6 +305,8 @@ export default function AdminProductsPage() {
     setNewGalleryInput("");
 
     applyCategoryOverviewPresets("Smartphones", "");
+    setFormSpotlightImage("");
+    setFormSpotlightImageFit("cover");
     setFormFeatures([]);
     setNewFeatureInput("");
 
@@ -410,6 +414,10 @@ export default function AdminProductsPage() {
         (prod.description?.trim() && prod.description.trim().length > 20
           ? prod.description.trim()
           : spotlightDefaults.desc)
+    );
+    setFormSpotlightImage(sp?.image?.trim() || "");
+    setFormSpotlightImageFit(
+      sp?.imageFit === "contain" || sp?.imageFit === "cover" ? sp.imageFit : "cover"
     );
     setFormSpotlightPills(
       sp?.pills && Array.isArray(sp.pills) && sp.pills.some((p) => p.label?.trim())
@@ -826,6 +834,8 @@ export default function AdminProductsPage() {
         title: formSpotlightTitle.trim(),
         highlight: formSpotlightHighlight.trim(),
         desc: formSpotlightDesc.trim(),
+        image: formSpotlightImage.trim(),
+        imageFit: formSpotlightImageFit,
         pills: formSpotlightPills
           .filter((p) => p.label.trim())
           .map((p) => ({ icon: p.icon || "sparkles", label: p.label.trim() })),
@@ -2693,6 +2703,92 @@ export default function AdminProductsPage() {
                         placeholder="Provide a compelling overview of performance, build quality, and standout electronics capabilities..."
                         className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#27AAE1] leading-relaxed"
                       />
+                    </div>
+
+                    {/* Whole Overview Feature Image */}
+                    <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-2.5">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-800">
+                            Overview Right Image (Whole Image Card)
+                          </label>
+                          <p className="text-[10px] text-slate-500">
+                            Displayed as a clean full image card beside the overview copy. Leave blank to automatically show the product photo.
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[10px] font-bold shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setFormSpotlightImageFit("cover")}
+                            className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
+                              formSpotlightImageFit === "cover"
+                                ? "bg-white text-[#061B2B] shadow-2xs"
+                                : "text-slate-500 hover:text-slate-800"
+                            }`}
+                          >
+                            Fill Frame (Cover)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setFormSpotlightImageFit("contain")}
+                            className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
+                              formSpotlightImageFit === "contain"
+                                ? "bg-white text-[#061B2B] shadow-2xs"
+                                : "text-slate-500 hover:text-slate-800"
+                            }`}
+                          >
+                            Full Fit (Contain)
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={formSpotlightImage}
+                          onChange={(e) => setFormSpotlightImage(e.target.value)}
+                          placeholder="Paste image URL or upload (optional, falls back to poster photo)"
+                          className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#27AAE1]"
+                        />
+                        <label
+                          className="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0"
+                          title="Upload Overview Image"
+                        >
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Upload</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) =>
+                              handleFileUpload(e, (url) => setFormSpotlightImage(url))
+                            }
+                          />
+                        </label>
+                        {formSpotlightImage && (
+                          <button
+                            type="button"
+                            onClick={() => setFormSpotlightImage("")}
+                            className="px-2.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+                          >
+                            Reset
+                          </button>
+                        )}
+                      </div>
+
+                      {(formSpotlightImage || formImage) && (
+                        <div className="w-full max-w-[320px] h-36 rounded-xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center shadow-2xs">
+                          <img
+                            src={formSpotlightImage || formImage}
+                            alt="Overview Image Preview"
+                            className={
+                              formSpotlightImage && formSpotlightImageFit === "cover"
+                                ? "w-full h-full object-cover"
+                                : "w-full h-full object-contain p-2"
+                            }
+                          />
+                        </div>
+                      )}
                     </div>
 
                     <div>

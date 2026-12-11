@@ -244,7 +244,7 @@ export async function GET(req: NextRequest) {
         const formatted = formatDbProduct(d1Results[0], reviewStatsMap, storeCategories);
         return NextResponse.json(
           { success: true, product: formatted, source: "d1" },
-          { headers: { "Cache-Control": "public, max-age=15, stale-while-revalidate=60" } }
+          { headers: { "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0" } }
         );
       }
 
@@ -275,7 +275,7 @@ export async function GET(req: NextRequest) {
         const formatted = formatDbProduct(found, reviewStatsMap, storeCategories);
         return NextResponse.json(
           { success: true, product: formatted, source: "cache" },
-          { headers: { "Cache-Control": "public, max-age=15, stale-while-revalidate=60" } }
+          { headers: { "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0" } }
         );
       }
 

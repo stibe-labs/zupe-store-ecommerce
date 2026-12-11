@@ -38,6 +38,8 @@ export interface ProductSpotlightData {
   title?: string;
   highlight?: string;
   desc?: string;
+  image?: string;
+  imageFit?: "cover" | "contain";
   pills?: ProductHighlightItem[];
 }
 

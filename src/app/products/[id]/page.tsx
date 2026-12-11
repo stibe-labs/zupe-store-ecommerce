@@ -585,6 +585,12 @@ export default function ProductDetailPage() {
         (activeProduct.description?.trim() && activeProduct.description.trim().length > 20
           ? activeProduct.description.trim()
           : defaults.desc),
+      image: custom?.image?.trim() || "",
+      imageFit: custom?.image?.trim()
+        ? custom.imageFit === "contain"
+          ? "contain"
+          : "cover"
+        : "contain",
       pills: rawPills.map((p) => ({
         icon: getHighlightIconComponent(p.icon),
         label: p.label,
@@ -1238,45 +1244,18 @@ export default function ProductDetailPage() {
               </div>
             </div>
 
-            {/* Right Visual: Beautiful Glowing Stage with Product Cutout */}
+            {/* Right Visual: Clean Whole Overview Image Card */}
             <div className="w-full md:w-auto shrink-0 flex items-center justify-center">
-              <div className="relative w-full md:w-[380px] h-[190px] sm:h-[210px] rounded-2xl bg-gradient-to-r from-[#061B2B] via-[#061B2B] to-[#27AAE1] p-6 overflow-hidden flex items-center justify-center shadow-md">
-                {/* Glowing Audio/Electric Waveform SVG */}
-                <svg
-                  className="absolute inset-0 w-full h-full opacity-60"
-                  viewBox="0 0 400 200"
-                  fill="none"
-                  preserveAspectRatio="none"
-                >
-                  <path
-                    d="M0 100 Q 50 60, 100 100 T 200 100 T 300 100 T 400 100"
-                    stroke="#38BDF8"
-                    strokeWidth="2.5"
-                    strokeDasharray="4 4"
-                  />
-                  <path
-                    d="M0 100 Q 70 30, 140 100 T 280 100 T 400 100"
-                    stroke="#27AAE1"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    className="animate-pulse"
-                  />
-                  <path
-                    d="M0 100 Q 90 140, 180 100 T 360 100 T 400 100"
-                    stroke="#818CF8"
-                    strokeWidth="2"
-                    opacity="0.5"
-                  />
-                </svg>
-
-                {/* Floating Product Image Cutout */}
-                <div className="relative z-10 w-48 h-36 flex items-center justify-center">
-                  <img
-                    src={currentDisplayImage}
-                    alt={activeProduct.name}
-                    className="max-w-full max-h-full object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)]"
-                  />
-                </div>
+              <div className="relative w-full md:w-[380px] lg:w-[440px] h-[220px] sm:h-[260px] rounded-2xl bg-white border border-slate-200/80 overflow-hidden flex items-center justify-center shadow-sm">
+                <img
+                  src={spotlightBanner.image || currentDisplayImage}
+                  alt={activeProduct.name}
+                  className={
+                    spotlightBanner.imageFit === "cover"
+                      ? "w-full h-full object-cover"
+                      : "w-full h-full object-contain p-3"
+                  }
+                />
               </div>
             </div>
           </div>
