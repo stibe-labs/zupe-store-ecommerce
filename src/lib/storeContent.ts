@@ -822,45 +822,69 @@ export async function saveMidPromoCards(cards: MidPromoCard[]): Promise<MidPromo
 // SHOWCASE COLLECTIONS (Top Pickz, New Arrivals, Best Sellers, Today's Deals)
 // ========================================================
 export interface ShowcaseCollectionsConfig {
-  topPickzProductIds: string[];
-  newArrivalsProductIds: string[];
-  bestSellersProductIds: string[];
-  todayDealsProductIds: string[];
+  featuredDealsProductIds: string[];
+  trendingProductIds: string[];
+  trendingSpotlightProductId: string;
+  exploreAllProductIds: string[];
+  exploreSelectAll: boolean;
+  // Optional legacy fields retained for backward compatibility
+  topPickzProductIds?: string[];
+  newArrivalsProductIds?: string[];
+  bestSellersProductIds?: string[];
+  todayDealsProductIds?: string[];
 }
 
 export const DEFAULT_SHOWCASE_COLLECTIONS: ShowcaseCollectionsConfig = {
+  featuredDealsProductIds: [
+    "hp-victus-15",
+    "airpods-pro-2",
+    "galaxy-watch6",
+    "dualsense-ps5",
+    "jbl-charge-5",
+    "iphone-15-128",
+  ],
+  trendingProductIds: [
+    "galaxy-s24-256",
+    "lenovo-ideapad-slim5",
+    "galaxy-tab-s9-124",
+    "wireless-earbuds",
+    "smart-watch-pro",
+    "compact-power-bank",
+    "lg-ultragear-27",
+    "oneplus-12r-16gb",
+  ],
+  trendingSpotlightProductId: "airpods-max-pink",
+  exploreAllProductIds: [],
+  exploreSelectAll: true,
   topPickzProductIds: [
-    "water-ripple-lamp",
-    "mini-portable-steam-iron",
-    "menstrual-heating-pad",
-    "portable-mesh-nebulizer",
-    "foldable-mini-washer",
-    "mini-thermal-printer",
-    "helicopter-car-perfume",
-    "instant-water-heater-faucet",
-    "tf20-multipurpose-powerbank",
-    "mini-hot-air-popcorn-maker",
+    "hp-victus-15",
+    "airpods-pro-2",
+    "galaxy-watch6",
+    "dualsense-ps5",
+    "jbl-charge-5",
+    "iphone-15-128",
   ],
   newArrivalsProductIds: [
-    "mini-thermal-printer",
-    "helicopter-car-perfume",
-    "instant-water-heater-faucet",
-    "tf20-multipurpose-powerbank",
-    "mini-hot-air-popcorn-maker",
+    "galaxy-s24-256",
+    "lenovo-ideapad-slim5",
+    "galaxy-tab-s9-124",
+    "wireless-earbuds",
+    "smart-watch-pro",
   ],
   bestSellersProductIds: [
-    "water-ripple-lamp",
-    "mini-portable-steam-iron",
-    "menstrual-heating-pad",
-    "tf20-multipurpose-powerbank",
-    "helicopter-car-perfume",
+    "airpods-max-pink",
+    "lg-ultragear-27",
+    "oneplus-12r-16gb",
+    "compact-power-bank",
+    "iphone-15-128",
   ],
   todayDealsProductIds: [
-    "water-ripple-lamp",
-    "mini-portable-steam-iron",
-    "menstrual-heating-pad",
-    "portable-mesh-nebulizer",
-    "foldable-mini-washer",
+    "hp-victus-15",
+    "airpods-pro-2",
+    "galaxy-watch6",
+    "dualsense-ps5",
+    "jbl-charge-5",
+    "iphone-15-128",
   ],
 };
 
@@ -878,6 +902,23 @@ export async function getShowcaseCollections(): Promise<ShowcaseCollectionsConfi
         const parsed = JSON.parse(rows[0].config_data);
         if (parsed && typeof parsed === "object") {
           inMemoryShowcase = {
+            featuredDealsProductIds: Array.isArray(parsed.featuredDealsProductIds)
+              ? parsed.featuredDealsProductIds
+              : DEFAULT_SHOWCASE_COLLECTIONS.featuredDealsProductIds,
+            trendingProductIds: Array.isArray(parsed.trendingProductIds)
+              ? parsed.trendingProductIds
+              : DEFAULT_SHOWCASE_COLLECTIONS.trendingProductIds,
+            trendingSpotlightProductId:
+              typeof parsed.trendingSpotlightProductId === "string"
+                ? parsed.trendingSpotlightProductId
+                : DEFAULT_SHOWCASE_COLLECTIONS.trendingSpotlightProductId,
+            exploreAllProductIds: Array.isArray(parsed.exploreAllProductIds)
+              ? parsed.exploreAllProductIds
+              : DEFAULT_SHOWCASE_COLLECTIONS.exploreAllProductIds,
+            exploreSelectAll:
+              typeof parsed.exploreSelectAll === "boolean"
+                ? parsed.exploreSelectAll
+                : DEFAULT_SHOWCASE_COLLECTIONS.exploreSelectAll,
             topPickzProductIds: Array.isArray(parsed.topPickzProductIds)
               ? parsed.topPickzProductIds
               : DEFAULT_SHOWCASE_COLLECTIONS.topPickzProductIds,
@@ -906,11 +947,40 @@ export async function saveShowcaseCollections(
   config: ShowcaseCollectionsConfig
 ): Promise<ShowcaseCollectionsConfig> {
   showcaseCachedAt = Date.now(); // mark cache fresh after save
+  const featuredDeals = Array.isArray(config.featuredDealsProductIds)
+    ? config.featuredDealsProductIds
+    : [];
+  const trendingIds = Array.isArray(config.trendingProductIds)
+    ? config.trendingProductIds
+    : [];
+  const spotlightId =
+    typeof config.trendingSpotlightProductId === "string"
+      ? config.trendingSpotlightProductId
+      : DEFAULT_SHOWCASE_COLLECTIONS.trendingSpotlightProductId;
+  const exploreIds = Array.isArray(config.exploreAllProductIds)
+    ? config.exploreAllProductIds
+    : [];
+  const exploreSelectAll =
+    typeof config.exploreSelectAll === "boolean" ? config.exploreSelectAll : true;
+
   inMemoryShowcase = {
-    topPickzProductIds: Array.isArray(config.topPickzProductIds) ? config.topPickzProductIds : [],
-    newArrivalsProductIds: Array.isArray(config.newArrivalsProductIds) ? config.newArrivalsProductIds : [],
-    bestSellersProductIds: Array.isArray(config.bestSellersProductIds) ? config.bestSellersProductIds : [],
-    todayDealsProductIds: Array.isArray(config.todayDealsProductIds) ? config.todayDealsProductIds : [],
+    featuredDealsProductIds: featuredDeals,
+    trendingProductIds: trendingIds,
+    trendingSpotlightProductId: spotlightId,
+    exploreAllProductIds: exploreIds,
+    exploreSelectAll,
+    topPickzProductIds: Array.isArray(config.topPickzProductIds)
+      ? config.topPickzProductIds
+      : featuredDeals,
+    newArrivalsProductIds: Array.isArray(config.newArrivalsProductIds)
+      ? config.newArrivalsProductIds
+      : trendingIds,
+    bestSellersProductIds: Array.isArray(config.bestSellersProductIds)
+      ? config.bestSellersProductIds
+      : trendingIds,
+    todayDealsProductIds: Array.isArray(config.todayDealsProductIds)
+      ? config.todayDealsProductIds
+      : featuredDeals,
   };
 
   try {

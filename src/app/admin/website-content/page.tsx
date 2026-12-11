@@ -649,7 +649,7 @@ export default function WebsiteContentPage() {
               <Sparkles className="w-4 h-4" />
               <span>Showcase Collections</span>
               <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-purple-100 text-purple-700 font-extrabold">
-                4 Sections
+                3 Sections
               </span>
             </button>
           </div>

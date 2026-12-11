@@ -30,6 +30,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Product } from "@/types/product";
+import type { ShowcaseCollectionsConfig } from "@/lib/storeContent";
 import { addRecentlyViewed, useRecentlyViewed } from "@/lib/recentlyViewed";
 import {
   DEFAULT_PRODUCTS,
@@ -765,6 +766,125 @@ export function VittalDigitalStorefront({
     fetchMidPromoCards();
   }, []);
 
+  // Showcase Collections Dynamic State (customizable via Admin Website Content -> Showcase Collections)
+  const [showcaseConfig, setShowcaseConfig] = useState<ShowcaseCollectionsConfig | null>(null);
+
+  useEffect(() => {
+    async function fetchShowcaseCollections() {
+      try {
+        const res = await fetch("/api/content/showcase", { cache: "no-store" });
+        const data = await res.json();
+        if (data.success && data.collections) {
+          setShowcaseConfig(data.collections);
+        }
+      } catch (err) {
+        console.warn("Could not fetch customized showcase collections, using defaults:", err);
+      }
+    }
+    fetchShowcaseCollections();
+  }, []);
+
+  // Resolve Showcase 1: Today's Featured Deals
+  const featuredDealCards = useMemo(() => {
+    const ids = showcaseConfig?.featuredDealsProductIds;
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return FEATURED_DEALS;
+    }
+    const resolved = ids
+      .map((id) => {
+        const p = products.find((item) => item.id === id || item.slug === id);
+        if (p) {
+          const mrp = p.mrp && p.mrp > p.price ? p.mrp : Math.round(p.price * 1.25);
+          const discount = mrp > p.price ? Math.round(((mrp - p.price) / mrp) * 100) : 0;
+          return {
+            id: p.id,
+            slug: p.slug || p.id,
+            name: p.name,
+            price: p.price,
+            mrp,
+            discount,
+            rating: (p.review_count ?? 0) > 0 ? Number(p.rating || 4.5) : 4.6,
+            reviews: String(p.review_count ?? 120),
+            image: p.poster_image || "/vittal-digital-logo.png",
+          };
+        }
+        const fallback = FEATURED_DEALS.find((f) => f.id === id);
+        return fallback ? { ...fallback, slug: fallback.id } : null;
+      })
+      .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+    return resolved.length > 0 ? resolved : FEATURED_DEALS;
+  }, [showcaseConfig, products]);
+
+  // Resolve Showcase 2: Trending This Week (Left 4 + Right 4 + Center Big Card)
+  const { trendingLeftCards, trendingRightCards, customSpotlightProduct } = useMemo(() => {
+    const normalizeSmallCard = (id: string) => {
+      const p = products.find((item) => item.id === id || item.slug === id);
+      if (p) {
+        const mrp = p.mrp && p.mrp > p.price ? p.mrp : Math.round(p.price * 1.25);
+        const discount = mrp > p.price ? Math.round(((mrp - p.price) / mrp) * 100) : 15;
+        return {
+          id: p.id,
+          name: p.name,
+          price: p.price,
+          mrp,
+          discount,
+          rating: (p.review_count ?? 0) > 0 ? Number(p.rating || 4.5) : 4.6,
+          reviews: (p.review_count ?? 0) > 0 ? Number(p.review_count).toLocaleString("en-IN") : "240",
+          image: p.poster_image || "/vittal-digital-logo.png",
+        };
+      }
+      return (
+        TRENDING_LEFT.find((item) => item.id === id) ||
+        TRENDING_RIGHT.find((item) => item.id === id) ||
+        null
+      );
+    };
+
+    const rawTrendingIds = showcaseConfig?.trendingProductIds;
+    let leftCards = TRENDING_LEFT;
+    let rightCards = TRENDING_RIGHT;
+
+    if (Array.isArray(rawTrendingIds) && rawTrendingIds.length > 0) {
+      const resolved = rawTrendingIds
+        .map(normalizeSmallCard)
+        .filter((x): x is NonNullable<typeof x> => Boolean(x));
+      if (resolved.length > 0) {
+        leftCards = resolved.slice(0, 4);
+        rightCards = resolved.slice(4, 8);
+      }
+    }
+
+    const spotlightId = showcaseConfig?.trendingSpotlightProductId?.trim();
+    const resolvedSpotlight =
+      spotlightId && spotlightId !== "airpods-max-pink"
+        ? products.find((item) => item.id === spotlightId || item.slug === spotlightId) || null
+        : null;
+
+    return {
+      trendingLeftCards: leftCards,
+      trendingRightCards: rightCards,
+      customSpotlightProduct: resolvedSpotlight,
+    };
+  }, [showcaseConfig, products]);
+
+  // Resolve Showcase 3: Explore All Products
+  const exploreDisplayProducts = useMemo(() => {
+    if (!products || products.length === 0) return [];
+    if (!showcaseConfig) return products;
+    if (showcaseConfig.exploreSelectAll) {
+      return products;
+    }
+    const ids = showcaseConfig.exploreAllProductIds;
+    if (Array.isArray(ids) && ids.length > 0) {
+      const mapped = ids
+        .map((id) => products.find((p) => p.id === id || p.slug === id))
+        .filter((x): x is Product => Boolean(x));
+      if (mapped.length > 0) return mapped;
+    }
+    return products.slice(0, 15);
+  }, [showcaseConfig, products]);
+
   // Auto-slide middle 3 promo cards on mobile every 3 seconds
   useEffect(() => {
     const midTimer = setInterval(() => {
@@ -1292,11 +1412,12 @@ export function VittalDigitalStorefront({
 
         {/* 6 Product Cards Grid: 3 columns on mobile (2 rows of 3 like Flipkart reference), 6 on desktop */}
         <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-6 lg:grid-cols-6 gap-2 sm:gap-3.5 lg:gap-4">
-          {FEATURED_DEALS.map((deal) => {
+          {featuredDealCards.map((deal) => {
+            const dealSlug = "slug" in deal ? deal.slug : deal.id;
             return (
               <Link
                 key={deal.id}
-                href={`/products/${deal.id}`}
+                href={`/products/${dealSlug}`}
                 onClick={() => {
                   try {
                     addRecentlyViewed({
@@ -1597,7 +1718,7 @@ export function VittalDigitalStorefront({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           {/* COLUMN 1: LEFT 2x2 GRID (4 cols in 12-grid) */}
           <div className="lg:col-span-4 grid grid-cols-2 gap-4">
-            {TRENDING_LEFT.map((prod) => (
+            {trendingLeftCards.map((prod) => (
               <TrendingSmallCard
                 key={prod.id}
                 prod={prod}
@@ -1608,147 +1729,234 @@ export function VittalDigitalStorefront({
             ))}
           </div>
 
-          {/* COLUMN 2: CENTER AIRPODS MAX SPOTLIGHT (4 cols in 12-grid) */}
-          <div
-            className="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl overflow-hidden hover:shadow-xl transition-shadow flex flex-col justify-between"
-            onMouseEnter={() => setIsSpotlightPaused(true)}
-            onMouseLeave={() => setIsSpotlightPaused(false)}
-          >
-            {/* Top Pedestal Graphic Container - Stays fixed in background */}
-            <div className="relative w-full aspect-square overflow-hidden bg-[#FFF0F2]">
-              {/* STATIONARY STUDIO BACKGROUND & PEDESTAL (Does NOT slide) */}
-              <Image
-                src="/vittal/products/airpods-max-pedestal-bg.jpg"
-                alt="Studio Pedestal Display"
-                fill
-                priority
-                className="object-cover pointer-events-none select-none"
-                sizes="(max-width: 1024px) 100vw, 500px"
-              />
-
-              {/* MOVING CUTOUT LAYER: automatically switches every 3 seconds from right */}
-              <div className="absolute inset-0 overflow-hidden">
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.div
-                    key={currentSpotlight.id}
-                    initial={{ x: "100%", opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    exit={{ x: "-100%", opacity: 0 }}
-                    transition={{ duration: 0.5, ease: [0.25, 1, 0.5, 1] }}
-                    className="absolute inset-0 w-full h-full"
-                  >
-                    <Link
-                      href={`/product/${currentSpotlight.slug}`}
-                      className="block w-full h-full relative"
-                    >
-                      <Image
-                        src={currentSpotlight.image}
-                        alt={`${currentSpotlight.name} in ${currentSpotlight.colorName}`}
-                        fill
-                        priority
-                        className="object-cover hover:scale-105 transition-transform duration-300 drop-shadow-md"
-                        sizes="(max-width: 1024px) 100vw, 500px"
-                      />
-                    </Link>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
-              {/* Color dots selection pill */}
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2.5 bg-white/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/70 shadow-sm">
-                {SPOTLIGHT_VARIANTS.map((v, idx) => {
-                  const isActive = idx === spotlightIndex;
-                  return (
-                    <button
-                      key={v.id}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        setSpotlightIndex(idx);
-                      }}
-                      title={`Switch to ${v.colorName}`}
-                      className={`relative flex items-center justify-center transition-all duration-200 rounded-full ${
-                        isActive
-                          ? "ring-2 ring-offset-1 ring-slate-900 scale-110"
-                          : "opacity-70 hover:opacity-100 hover:scale-105"
-                      }`}
-                      style={{ width: "16px", height: "16px" }}
-                    >
-                      <span
-                        className="w-full h-full rounded-full border border-black/15 shadow-inner block"
-                        style={{ backgroundColor: v.swatchColor }}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Discount Badge */}
-              <div className="absolute top-3 left-3 z-10">
-                <span className="bg-[#EF4444] text-white text-[11px] font-bold px-2.5 py-1 rounded-md shadow-sm tracking-wide">
-                  -14% OFF
-                </span>
-              </div>
-            </div>
-
-            {/* Bottom Details & Buy Action */}
-            <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between bg-white">
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <Link href={`/product/${currentSpotlight.slug}`}>
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug hover:text-blue-600 transition-colors">
-                      {currentSpotlight.name}
-                    </h3>
+          {/* COLUMN 2: CENTER BIG SPOTLIGHT PRODUCT CARD (4 cols in 12-grid) */}
+          {customSpotlightProduct ? (() => {
+            const sp = customSpotlightProduct;
+            const spMrp = sp.mrp && sp.mrp > sp.price ? sp.mrp : Math.round(sp.price * 1.25);
+            const spDiscount = spMrp > sp.price ? Math.round(((spMrp - sp.price) / spMrp) * 100) : 0;
+            const spSlug = sp.slug || sp.id;
+            return (
+              <div className="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl overflow-hidden hover:shadow-xl transition-shadow flex flex-col justify-between">
+                <div className="relative w-full aspect-square overflow-hidden bg-gradient-to-br from-slate-50 via-white to-sky-50/70 p-6 flex items-center justify-center">
+                  <Link href={`/products/${spSlug}`} className="block w-full h-full relative">
+                    <Image
+                      src={sp.poster_image || "/vittal-digital-logo.png"}
+                      alt={sp.name}
+                      fill
+                      priority
+                      className="object-contain p-4 hover:scale-105 transition-transform duration-300 drop-shadow-md"
+                      sizes="(max-width: 1024px) 100vw, 500px"
+                    />
                   </Link>
-                  <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
-                    {currentSpotlight.colorName}
-                  </span>
+                  {spDiscount > 0 && (
+                    <div className="absolute top-3 left-3 z-10">
+                      <span className="bg-[#EF4444] text-white text-[11px] font-bold px-2.5 py-1 rounded-md shadow-sm tracking-wide">
+                        -{spDiscount}% OFF
+                      </span>
+                    </div>
+                  )}
                 </div>
-                <p className="text-xs text-slate-500 font-medium mb-2">
-                  {currentSpotlight.sub}
-                </p>
-                <div className="flex items-center gap-1 mb-3">
-                  <Star className="w-3.5 h-3.5 fill-[#FFBE00] text-[#FFBE00]" />
-                  <span className="text-xs font-bold text-slate-800">
-                    {currentSpotlight.rating}
-                  </span>
-                  <span className="text-[11px] text-slate-400">
-                    ({currentSpotlight.reviews})
+
+                <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between bg-white">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <Link href={`/products/${spSlug}`}>
+                        <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug hover:text-blue-600 transition-colors line-clamp-2">
+                          {sp.name}
+                        </h3>
+                      </Link>
+                      {sp.category && (
+                        <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
+                          {sp.category}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500 font-medium mb-2 line-clamp-1">
+                      {sp.tagline || "Featured Spotlight Product"}
+                    </p>
+                    <div className="flex items-center gap-1 mb-3">
+                      <Star className="w-3.5 h-3.5 fill-[#FFBE00] text-[#FFBE00]" />
+                      <span className="text-xs font-bold text-slate-800">
+                        {(sp.review_count ?? 0) > 0 ? Number(sp.rating || 4.6).toFixed(1) : "4.6"}
+                      </span>
+                      <span className="text-[11px] text-slate-400">
+                        ({(sp.review_count ?? 120).toLocaleString("en-IN")})
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 pt-3.5 border-t border-slate-100">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-lg font-bold text-slate-900">
+                        ₹{sp.price.toLocaleString("en-IN")}
+                      </span>
+                      {spMrp > sp.price && (
+                        <span className="text-xs text-slate-400 line-through">
+                          ₹{spMrp.toLocaleString("en-IN")}
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      onClick={() =>
+                        handleAddToCart({
+                          id: sp.id,
+                          name: sp.name,
+                          price: sp.price,
+                          mrp: spMrp,
+                          image: sp.poster_image || "/vittal-digital-logo.png",
+                        })
+                      }
+                      className="bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-bold text-xs px-5 py-2.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
+                    >
+                      <ShoppingCart className="w-3.5 h-3.5 stroke-[2.5]" />
+                      <span>Add to Cart</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })() : (
+            <div
+              className="lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl overflow-hidden hover:shadow-xl transition-shadow flex flex-col justify-between"
+              onMouseEnter={() => setIsSpotlightPaused(true)}
+              onMouseLeave={() => setIsSpotlightPaused(false)}
+            >
+              {/* Top Pedestal Graphic Container - Stays fixed in background */}
+              <div className="relative w-full aspect-square overflow-hidden bg-[#FFF0F2]">
+                {/* STATIONARY STUDIO BACKGROUND & PEDESTAL (Does NOT slide) */}
+                <Image
+                  src="/vittal/products/airpods-max-pedestal-bg.jpg"
+                  alt="Studio Pedestal Display"
+                  fill
+                  priority
+                  className="object-cover pointer-events-none select-none"
+                  sizes="(max-width: 1024px) 100vw, 500px"
+                />
+
+                {/* MOVING CUTOUT LAYER: automatically switches every 3 seconds from right */}
+                <div className="absolute inset-0 overflow-hidden">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.div
+                      key={currentSpotlight.id}
+                      initial={{ x: "100%", opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      exit={{ x: "-100%", opacity: 0 }}
+                      transition={{ duration: 0.5, ease: [0.25, 1, 0.5, 1] }}
+                      className="absolute inset-0 w-full h-full"
+                    >
+                      <Link
+                        href={`/product/${currentSpotlight.slug}`}
+                        className="block w-full h-full relative"
+                      >
+                        <Image
+                          src={currentSpotlight.image}
+                          alt={`${currentSpotlight.name} in ${currentSpotlight.colorName}`}
+                          fill
+                          priority
+                          className="object-cover hover:scale-105 transition-transform duration-300 drop-shadow-md"
+                          sizes="(max-width: 1024px) 100vw, 500px"
+                        />
+                      </Link>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                {/* Color dots selection pill */}
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2.5 bg-white/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/70 shadow-sm">
+                  {SPOTLIGHT_VARIANTS.map((v, idx) => {
+                    const isActive = idx === spotlightIndex;
+                    return (
+                      <button
+                        key={v.id}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setSpotlightIndex(idx);
+                        }}
+                        title={`Switch to ${v.colorName}`}
+                        className={`relative flex items-center justify-center transition-all duration-200 rounded-full ${
+                          isActive
+                            ? "ring-2 ring-offset-1 ring-slate-900 scale-110"
+                            : "opacity-70 hover:opacity-100 hover:scale-105"
+                        }`}
+                        style={{ width: "16px", height: "16px" }}
+                      >
+                        <span
+                          className="w-full h-full rounded-full border border-black/15 shadow-inner block"
+                          style={{ backgroundColor: v.swatchColor }}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Discount Badge */}
+                <div className="absolute top-3 left-3 z-10">
+                  <span className="bg-[#EF4444] text-white text-[11px] font-bold px-2.5 py-1 rounded-md shadow-sm tracking-wide">
+                    -14% OFF
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 pt-3.5 border-t border-slate-100">
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-lg font-bold text-slate-900">
-                    ₹{currentSpotlight.price.toLocaleString("en-IN")}
-                  </span>
-                  <span className="text-xs text-slate-400 line-through">
-                    ₹{currentSpotlight.mrp.toLocaleString("en-IN")}
-                  </span>
+              {/* Bottom Details & Buy Action */}
+              <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between bg-white">
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <Link href={`/product/${currentSpotlight.slug}`}>
+                      <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug hover:text-blue-600 transition-colors">
+                        {currentSpotlight.name}
+                      </h3>
+                    </Link>
+                    <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
+                      {currentSpotlight.colorName}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500 font-medium mb-2">
+                    {currentSpotlight.sub}
+                  </p>
+                  <div className="flex items-center gap-1 mb-3">
+                    <Star className="w-3.5 h-3.5 fill-[#FFBE00] text-[#FFBE00]" />
+                    <span className="text-xs font-bold text-slate-800">
+                      {currentSpotlight.rating}
+                    </span>
+                    <span className="text-[11px] text-slate-400">
+                      ({currentSpotlight.reviews})
+                    </span>
+                  </div>
                 </div>
-                <button
-                  onClick={() =>
-                    handleAddToCart({
-                      id: currentSpotlight.id,
-                      name: `${currentSpotlight.name} (${currentSpotlight.colorName})`,
-                      price: currentSpotlight.price,
-                      mrp: currentSpotlight.mrp,
-                      image: currentSpotlight.image,
-                    })
-                  }
-                  className="bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-bold text-xs px-5 py-2.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
-                >
-                  <ShoppingCart className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>Add to Cart</span>
-                </button>
+
+                <div className="flex items-center justify-between gap-3 pt-3.5 border-t border-slate-100">
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-lg font-bold text-slate-900">
+                      ₹{currentSpotlight.price.toLocaleString("en-IN")}
+                    </span>
+                    <span className="text-xs text-slate-400 line-through">
+                      ₹{currentSpotlight.mrp.toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() =>
+                      handleAddToCart({
+                        id: currentSpotlight.id,
+                        name: `${currentSpotlight.name} (${currentSpotlight.colorName})`,
+                        price: currentSpotlight.price,
+                        mrp: currentSpotlight.mrp,
+                        image: currentSpotlight.image,
+                      })
+                    }
+                    className="bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-bold text-xs px-5 py-2.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
+                  >
+                    <ShoppingCart className="w-3.5 h-3.5 stroke-[2.5]" />
+                    <span>Add to Cart</span>
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           {/* COLUMN 3: RIGHT 2x2 GRID (4 cols in 12-grid) */}
           <div className="lg:col-span-4 grid grid-cols-2 gap-4">
-            {TRENDING_RIGHT.map((prod) => (
+            {trendingRightCards.map((prod) => (
               <TrendingSmallCard
                 key={prod.id}
                 prod={prod}
@@ -1824,7 +2032,7 @@ export function VittalDigitalStorefront({
             </Link>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
-            {products.slice(0, 15).map((prod) => (
+            {exploreDisplayProducts.map((prod) => (
               <div
                 key={prod.id}
                 className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col group relative"

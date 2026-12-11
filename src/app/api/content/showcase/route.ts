@@ -22,7 +22,7 @@ export async function GET() {
     const collections = await getShowcaseCollections();
     return NextResponse.json(
       { success: true, collections },
-      { headers: { "Cache-Control": "public, max-age=30, stale-while-revalidate=120" } }
+      { headers: { "Cache-Control": "no-store, must-revalidate" } }
     );
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
@@ -55,18 +55,35 @@ export async function POST(req: NextRequest) {
     }
 
     const validatedConfig: ShowcaseCollectionsConfig = {
+      featuredDealsProductIds: Array.isArray(collections.featuredDealsProductIds)
+        ? collections.featuredDealsProductIds.map(String)
+        : [],
+      trendingProductIds: Array.isArray(collections.trendingProductIds)
+        ? collections.trendingProductIds.map(String)
+        : [],
+      trendingSpotlightProductId:
+        typeof collections.trendingSpotlightProductId === "string"
+          ? collections.trendingSpotlightProductId
+          : "",
+      exploreAllProductIds: Array.isArray(collections.exploreAllProductIds)
+        ? collections.exploreAllProductIds.map(String)
+        : [],
+      exploreSelectAll:
+        typeof collections.exploreSelectAll === "boolean"
+          ? collections.exploreSelectAll
+          : true,
       topPickzProductIds: Array.isArray(collections.topPickzProductIds)
         ? collections.topPickzProductIds.map(String)
-        : [],
+        : undefined,
       newArrivalsProductIds: Array.isArray(collections.newArrivalsProductIds)
         ? collections.newArrivalsProductIds.map(String)
-        : [],
+        : undefined,
       bestSellersProductIds: Array.isArray(collections.bestSellersProductIds)
         ? collections.bestSellersProductIds.map(String)
-        : [],
+        : undefined,
       todayDealsProductIds: Array.isArray(collections.todayDealsProductIds)
         ? collections.todayDealsProductIds.map(String)
-        : [],
+        : undefined,
     };
 
     const updated = await saveShowcaseCollections(validatedConfig);

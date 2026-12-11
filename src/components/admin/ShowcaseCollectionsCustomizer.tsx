@@ -6,21 +6,20 @@ import {
   Sparkles,
   Flame,
   Tag,
-  Trophy,
+  Zap,
   Plus,
   Trash2,
   ArrowUp,
   ArrowDown,
   RotateCcw,
   Save,
-  CheckCircle2,
-  AlertCircle,
   Search,
   Check,
   X,
-  ExternalLink,
-  Layers,
   ShoppingBag,
+  Grid3X3,
+  Star,
+  CheckSquare,
 } from "lucide-react";
 import { Product } from "@/types/product";
 import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
@@ -33,11 +32,15 @@ interface ShowcaseCollectionsCustomizerProps {
   showToast: (type: "success" | "error", text: string) => void;
 }
 
-type ShowcaseKey = "top_pickz" | "new_arrivals" | "best_sellers" | "today_deals";
+type ShowcaseKey = "featured_deals" | "trending" | "explore_all";
+type ShowcaseListKey =
+  | "featuredDealsProductIds"
+  | "trendingProductIds"
+  | "exploreAllProductIds";
 
 interface ShowcaseMeta {
   key: ShowcaseKey;
-  configKey: keyof ShowcaseCollectionsConfig;
+  configKey: ShowcaseListKey;
   title: string;
   badge: string;
   icon: React.ElementType;
@@ -50,63 +53,50 @@ interface ShowcaseMeta {
 
 const SHOWCASE_SECTIONS: ShowcaseMeta[] = [
   {
-    key: "top_pickz",
-    configKey: "topPickzProductIds",
-    title: "Top Pickz",
-    badge: "Homepage Top Pickz",
-    icon: Flame,
-    color: "#FF5722",
-    badgeBg: "bg-orange-50 border-orange-200",
-    badgeText: "text-orange-700",
+    key: "featured_deals",
+    configKey: "featuredDealsProductIds",
+    title: "Today's Featured Deals",
+    badge: "Homepage Featured Deals",
+    icon: Tag,
+    color: "#27AAE1",
+    badgeBg: "bg-sky-50 border-sky-200",
+    badgeText: "text-sky-800",
     description:
-      "Curated products featured in the horizontal moving carousel on the homepage immediately below the hero banner.",
-    destination: "Homepage (Top Pickz Carousel)",
+      "Curated deal products displayed in the 6-card Today's Featured Deals grid with live countdown timer on the homepage.",
+    destination: "Homepage › Today's Featured Deals",
   },
   {
-    key: "new_arrivals",
-    configKey: "newArrivalsProductIds",
-    title: "New Arrivals",
-    badge: "New Arrivals Page & Home",
-    icon: Sparkles,
-    color: "#8B5CF6",
-    badgeBg: "bg-purple-50 border-purple-200",
-    badgeText: "text-purple-700",
-    description:
-      "Curated latest products displayed in the Homepage New Arrivals section and the New Arrivals filter page (/products?filter=new).",
-    destination: "Homepage & /products?filter=new",
-  },
-  {
-    key: "best_sellers",
-    configKey: "bestSellersProductIds",
-    title: "Best Sellers",
-    badge: "Best Sellers Page",
-    icon: Trophy,
+    key: "trending",
+    configKey: "trendingProductIds",
+    title: "Trending This Week",
+    badge: "2×2 Grids + Big Spotlight Card",
+    icon: Zap,
     color: "#F59E0B",
     badgeBg: "bg-amber-50 border-amber-200",
-    badgeText: "text-amber-700",
+    badgeText: "text-amber-800",
     description:
-      "Top-performing and highest-rated products displayed when users browse Best Sellers (/products?filter=best).",
-    destination: "Homepage & /products?filter=best",
+      "Select the featured center Big Spotlight product card and up to 8 small cards (4 Left + 4 Right) shown in Trending This Week.",
+    destination: "Homepage › Trending This Week",
   },
   {
-    key: "today_deals",
-    configKey: "todayDealsProductIds",
-    title: "Today's Best Deals",
-    badge: "Flash Deals & Offers",
-    icon: Tag,
+    key: "explore_all",
+    configKey: "exploreAllProductIds",
+    title: "Explore All Products",
+    badge: "Full Storefront Grid",
+    icon: Grid3X3,
     color: "#10B981",
     badgeBg: "bg-emerald-50 border-emerald-200",
-    badgeText: "text-emerald-700",
+    badgeText: "text-emerald-800",
     description:
-      "Special discounted products featured in the Today's Best Deals section on the homepage with promotional pricing badges.",
-    destination: "Homepage (Deals Section) & /products?filter=deals",
+      "Show your entire catalog automatically with Select All Products, or hand-pick and reorder specific products for the Explore All Products grid.",
+    destination: "Homepage › Explore All Products",
   },
 ];
 
 export function ShowcaseCollectionsCustomizer({
   showToast,
 }: ShowcaseCollectionsCustomizerProps) {
-  const [activeTab, setActiveTab] = useState<ShowcaseKey>("new_arrivals");
+  const [activeTab, setActiveTab] = useState<ShowcaseKey>("featured_deals");
   const [collections, setCollections] = useState<ShowcaseCollectionsConfig>(
     DEFAULT_SHOWCASE_COLLECTIONS
   );
@@ -114,6 +104,7 @@ export function ShowcaseCollectionsCustomizer({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalMode, setModalMode] = useState<"collection" | "spotlight">("collection");
   const [modalSearch, setModalSearch] = useState("");
   const [modalCategory, setModalCategory] = useState("All");
 
@@ -156,12 +147,27 @@ export function ShowcaseCollectionsCustomizer({
   }, []);
 
   const activeMeta = SHOWCASE_SECTIONS.find((s) => s.key === activeTab)!;
-  const currentProductIds = collections[activeMeta.configKey] || [];
+  const currentProductIds: string[] = collections[activeMeta.configKey] || [];
+  const isExploreSelectAll =
+    activeTab === "explore_all" && Boolean(collections.exploreSelectAll);
+
+  // Effective displayed IDs when Explore All has Select All enabled
+  const effectiveProductIds = isExploreSelectAll
+    ? allProducts.map((p) => p.id)
+    : currentProductIds;
 
   // Map IDs to actual product objects in order
-  const currentSelectedProducts = currentProductIds
+  const currentSelectedProducts = effectiveProductIds
     .map((id) => allProducts.find((p) => p.id === id || p.slug === id))
     .filter(Boolean) as Product[];
+
+  // Resolve spotlight product for Trending This Week center big card
+  const spotlightProduct =
+    allProducts.find(
+      (p) =>
+        p.id === collections.trendingSpotlightProductId ||
+        p.slug === collections.trendingSpotlightProductId
+    ) || null;
 
   // Save changes to API
   const handleSave = async () => {
@@ -174,6 +180,9 @@ export function ShowcaseCollectionsCustomizer({
       });
       const data = await res.json();
       if (data.success) {
+        if (data.collections) {
+          setCollections(data.collections);
+        }
         showToast("success", "Showcase collections saved successfully!");
       } else {
         showToast("error", data.error || "Failed to save collections.");
@@ -187,13 +196,6 @@ export function ShowcaseCollectionsCustomizer({
 
   // Reset to default
   const handleResetDefaults = async () => {
-    if (
-      !confirm(
-        "Are you sure you want to reset all showcase collections to default store recommendations?"
-      )
-    ) {
-      return;
-    }
     setSaving(true);
     try {
       const res = await fetch("/api/content/showcase", {
@@ -215,9 +217,26 @@ export function ShowcaseCollectionsCustomizer({
     }
   };
 
+  // Toggle "Select All Products" for Explore All Products section
+  const toggleExploreSelectAll = (nextState?: boolean) => {
+    setCollections((prev) => {
+      const target =
+        typeof nextState === "boolean" ? nextState : !prev.exploreSelectAll;
+      return {
+        ...prev,
+        exploreSelectAll: target,
+        exploreAllProductIds: target
+          ? allProducts.map((p) => p.id)
+          : prev.exploreAllProductIds && prev.exploreAllProductIds.length > 0
+            ? prev.exploreAllProductIds
+            : allProducts.map((p) => p.id),
+      };
+    });
+  };
+
   // Move product up/down in current collection
   const moveProduct = (index: number, direction: "up" | "down") => {
-    const list = [...currentProductIds];
+    const list = [...effectiveProductIds];
     const targetIdx = direction === "up" ? index - 1 : index + 1;
     if (targetIdx < 0 || targetIdx >= list.length) return;
     const temp = list[index];
@@ -225,32 +244,63 @@ export function ShowcaseCollectionsCustomizer({
     list[targetIdx] = temp;
     setCollections((prev) => ({
       ...prev,
+      ...(activeTab === "explore_all" ? { exploreSelectAll: false } : {}),
       [activeMeta.configKey]: list,
     }));
   };
 
   // Remove single product from current collection
   const removeProduct = (id: string) => {
+    const baseList = isExploreSelectAll
+      ? allProducts.map((p) => p.id)
+      : currentProductIds;
     setCollections((prev) => ({
       ...prev,
-      [activeMeta.configKey]: prev[activeMeta.configKey].filter(
-        (item) => item !== id
-      ),
+      ...(activeTab === "explore_all" ? { exploreSelectAll: false } : {}),
+      [activeMeta.configKey]: baseList.filter((item) => item !== id),
     }));
   };
 
-  // Toggle product selection in modal
+  // Select single spotlight product or toggle collection product in modal
   const toggleModalProduct = (id: string) => {
-    const isSelected = currentProductIds.includes(id);
-    let updated: string[];
-    if (isSelected) {
-      updated = currentProductIds.filter((item) => item !== id);
-    } else {
-      updated = [...currentProductIds, id];
+    if (modalMode === "spotlight") {
+      setCollections((prev) => ({
+        ...prev,
+        trendingSpotlightProductId: id,
+      }));
+      setIsModalOpen(false);
+      return;
     }
+
+    const baseList = isExploreSelectAll
+      ? allProducts.map((p) => p.id)
+      : currentProductIds;
+    const isSelected = baseList.includes(id);
+    const updated = isSelected
+      ? baseList.filter((item) => item !== id)
+      : [...baseList, id];
+
     setCollections((prev) => ({
       ...prev,
+      ...(activeTab === "explore_all" ? { exploreSelectAll: false } : {}),
       [activeMeta.configKey]: updated,
+    }));
+  };
+
+  const selectAllInModal = () => {
+    const allIds = allProducts.map((p) => p.id);
+    setCollections((prev) => ({
+      ...prev,
+      ...(activeTab === "explore_all" ? { exploreSelectAll: true } : {}),
+      [activeMeta.configKey]: allIds,
+    }));
+  };
+
+  const clearAllInModal = () => {
+    setCollections((prev) => ({
+      ...prev,
+      ...(activeTab === "explore_all" ? { exploreSelectAll: false } : {}),
+      [activeMeta.configKey]: [],
     }));
   };
 
@@ -301,9 +351,10 @@ export function ShowcaseCollectionsCustomizer({
             </h2>
           </div>
           <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
-            Select and reorder products displayed in <strong>Top Pickz</strong>,{" "}
-            <strong>New Arrivals</strong>, <strong>Best Sellers</strong>, and{" "}
-            <strong>Today's Best Deals</strong>. Products selected here automatically sync live to the storefront.
+            Select and reorder products displayed in{" "}
+            <strong>Today&apos;s Featured Deals</strong>,{" "}
+            <strong>Trending This Week</strong> (including the Big Spotlight card), and{" "}
+            <strong>Explore All Products</strong>. Changes sync live to the storefront.
           </p>
         </div>
 
@@ -321,7 +372,7 @@ export function ShowcaseCollectionsCustomizer({
           <button
             onClick={handleSave}
             disabled={saving}
-            className="px-5 py-2 rounded-xl bg-[#27AAE1] text-white hover:bg-[#E06900] text-white text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-sm disabled:opacity-50"
+            className="px-5 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-sm disabled:opacity-50"
           >
             {saving ? (
               <>
@@ -338,10 +389,14 @@ export function ShowcaseCollectionsCustomizer({
         </div>
       </div>
 
-      {/* 4 Showcase Tabs */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      {/* 3 Showcase Tabs */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {SHOWCASE_SECTIONS.map((sec) => {
-          const count = (collections[sec.configKey] || []).length;
+          const isAllMode =
+            sec.key === "explore_all" && Boolean(collections.exploreSelectAll);
+          const count = isAllMode
+            ? allProducts.length
+            : (collections[sec.configKey] || []).length;
           const isActive = activeTab === sec.key;
           const Icon = sec.icon;
 
@@ -351,7 +406,7 @@ export function ShowcaseCollectionsCustomizer({
               onClick={() => setActiveTab(sec.key)}
               className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                 isActive
-                  ? "bg-white border-[#FF7A00] ring-2 ring-[#FF7A00]/20 shadow-md"
+                  ? "bg-white border-[#27AAE1] ring-2 ring-[#27AAE1]/20 shadow-md"
                   : "bg-white/80 border-slate-200 hover:border-slate-300 hover:bg-white shadow-xs"
               }`}
             >
@@ -365,11 +420,13 @@ export function ShowcaseCollectionsCustomizer({
                 <span
                   className={`text-[11px] font-black px-2 py-0.5 rounded-full border ${
                     isActive
-                      ? "bg-orange-50 border-orange-200 text-[#061B2B]"
+                      ? "bg-sky-50 border-sky-200 text-[#061B2B]"
                       : "bg-slate-100 border-slate-200 text-slate-600"
                   }`}
                 >
-                  {count} {count === 1 ? "Product" : "Products"}
+                  {isAllMode
+                    ? `All (${count})`
+                    : `${count} ${count === 1 ? "Product" : "Products"}`}
                 </span>
               </div>
               <div>
@@ -388,31 +445,183 @@ export function ShowcaseCollectionsCustomizer({
         {/* Section Info Card */}
         <div className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${activeMeta.badgeBg}`}>
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className={`text-xs font-black uppercase tracking-wider ${activeMeta.badgeText}`}>
-                {activeMeta.title} Collection
+                {activeMeta.title}
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/80 text-slate-700 border border-slate-200/50">
-                {currentSelectedProducts.length} Selected
+                {isExploreSelectAll
+                  ? `All ${allProducts.length} Products Selected`
+                  : `${currentSelectedProducts.length} Selected`}
               </span>
+              {activeTab === "trending" && (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/80 text-amber-800 border border-amber-200">
+                  8 Grid Cards + 1 Big Card
+                </span>
+              )}
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
               {activeMeta.description}
             </p>
           </div>
 
-          <button
-            onClick={() => {
-              setModalSearch("");
-              setModalCategory("All");
-              setIsModalOpen(true);
-            }}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-xs"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Select / Add Products</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            {activeTab === "explore_all" && (
+              <button
+                onClick={() => toggleExploreSelectAll(!isExploreSelectAll)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs border ${
+                  isExploreSelectAll
+                    ? "bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600"
+                    : "bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-300"
+                }`}
+              >
+                <CheckSquare className="w-3.5 h-3.5" />
+                <span>
+                  {isExploreSelectAll
+                    ? "All Products Selected"
+                    : "Select All Products"}
+                </span>
+              </button>
+            )}
+
+            <button
+              onClick={() => {
+                setModalMode("collection");
+                setModalSearch("");
+                setModalCategory("All");
+                setIsModalOpen(true);
+              }}
+              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-xs"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Select / Add Products</span>
+            </button>
+          </div>
         </div>
+
+        {/* EXTRA OPTION FOR TRENDING THIS WEEK: Big Spotlight Product Card Selector */}
+        {activeTab === "trending" && (
+          <div className="rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50/70 via-white to-sky-50/50 p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-black uppercase tracking-wider">
+                    <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                    Center Big Product Card
+                  </span>
+                  <span className="text-[11px] font-bold text-slate-500">
+                    Large Spotlight Showcase Column
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 mt-1">
+                  Pick the single featured product shown in the large center column between the two 2×2 product grids.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {collections.trendingSpotlightProductId !== "airpods-max-pink" && (
+                  <button
+                    onClick={() =>
+                      setCollections((prev) => ({
+                        ...prev,
+                        trendingSpotlightProductId: "airpods-max-pink",
+                      }))
+                    }
+                    className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-[11px] font-bold cursor-pointer transition-colors"
+                  >
+                    Default AirPods Max
+                  </button>
+                )}
+                <button
+                  onClick={() => {
+                    setModalMode("spotlight");
+                    setModalSearch("");
+                    setModalCategory("All");
+                    setIsModalOpen(true);
+                  }}
+                  className="px-4 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-xs font-black flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>
+                    {spotlightProduct
+                      ? "Change Big Card Product"
+                      : "Select Big Card Product"}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {spotlightProduct ? (
+              <div className="p-3 bg-white rounded-xl border border-amber-200/80 flex items-center justify-between gap-3 shadow-2xs">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="relative w-14 h-14 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden shrink-0">
+                    {spotlightProduct.poster_image ? (
+                      <Image
+                        src={spotlightProduct.poster_image}
+                        alt={spotlightProduct.name}
+                        fill
+                        sizes="56px"
+                        className="object-contain p-1"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-slate-300">
+                        <ShoppingBag className="w-5 h-5" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-xs font-black text-slate-900 truncate max-w-md">
+                        {spotlightProduct.name}
+                      </p>
+                      {spotlightProduct.id === "airpods-max-pink" && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-50 text-pink-700 border border-pink-200">
+                          3-Color Stage Carousel
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      {spotlightProduct.category || "Electronics"} · ₹
+                      {spotlightProduct.price.toLocaleString("en-IN")}
+                      {spotlightProduct.mrp &&
+                        spotlightProduct.mrp > spotlightProduct.price && (
+                          <span className="line-through ml-1.5 text-slate-400">
+                            ₹{spotlightProduct.mrp.toLocaleString("en-IN")}
+                          </span>
+                        )}
+                    </p>
+                  </div>
+                </div>
+                <span className="text-[11px] font-black px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 shrink-0">
+                  Spotlight Active
+                </span>
+              </div>
+            ) : (
+              <div className="p-3 bg-white/80 rounded-xl border border-dashed border-amber-300 text-xs text-slate-500">
+                No custom big card selected — storefront uses the default Apple AirPods Max spotlight showcase.
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* EXTRA OPTION FOR EXPLORE ALL PRODUCTS: Select All Info Banner */}
+        {activeTab === "explore_all" && isExploreSelectAll && (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs text-emerald-900 font-semibold">
+              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>
+                <strong>Select All Products</strong> is active — all{" "}
+                <strong>{allProducts.length}</strong> catalog products (plus any new products you add in the future) will appear in <strong>Explore All Products</strong>.
+              </span>
+            </div>
+            <button
+              onClick={() => toggleExploreSelectAll(false)}
+              className="text-[11px] font-bold text-emerald-800 hover:underline self-start sm:self-auto cursor-pointer shrink-0"
+            >
+              Switch to Custom Selection
+            </button>
+          </div>
+        )}
 
         {/* Selected Products List */}
         {currentSelectedProducts.length === 0 ? (
@@ -428,11 +637,12 @@ export function ShowcaseCollectionsCustomizer({
             </p>
             <button
               onClick={() => {
+                setModalMode("collection");
                 setModalSearch("");
                 setModalCategory("All");
                 setIsModalOpen(true);
               }}
-              className="px-4 py-2 rounded-xl bg-[#27AAE1] text-white hover:bg-[#E06900] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="px-4 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Products to {activeMeta.title}</span>
@@ -549,21 +759,47 @@ export function ShowcaseCollectionsCustomizer({
             <div className="p-5 border-b border-slate-100 flex items-center justify-between">
               <div>
                 <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                  <span>Select Products for {activeMeta.title}</span>
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-orange-100 text-[#061B2B] font-black">
-                    {currentProductIds.length} Selected
+                  <span>
+                    {modalMode === "spotlight"
+                      ? "Select Big Spotlight Product"
+                      : `Select Products for ${activeMeta.title}`}
                   </span>
+                  {modalMode === "collection" && (
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-sky-100 text-[#061B2B] font-black">
+                      {effectiveProductIds.length} Selected
+                    </span>
+                  )}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Check or uncheck products to include them in this showcase collection.
+                  {modalMode === "spotlight"
+                    ? "Pick one product to highlight in the large center column of Trending This Week."
+                    : "Check or uncheck products to include them in this showcase collection."}
                 </p>
               </div>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-2">
+                {modalMode === "collection" && (
+                  <>
+                    <button
+                      onClick={selectAllInModal}
+                      className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold cursor-pointer transition-colors"
+                    >
+                      Select All
+                    </button>
+                    <button
+                      onClick={clearAllInModal}
+                      className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold cursor-pointer transition-colors"
+                    >
+                      Clear
+                    </button>
+                  </>
+                )}
+                <button
+                  onClick={() => setIsModalOpen(false)}
+                  className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
             {/* Modal Search & Filters */}
@@ -587,7 +823,7 @@ export function ShowcaseCollectionsCustomizer({
                     onClick={() => setModalCategory(cat)}
                     className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer ${
                       modalCategory === cat
-                        ? "bg-[#27AAE1] text-white text-white"
+                        ? "bg-[#27AAE1] text-white"
                         : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
                     }`}
                   >
@@ -605,7 +841,12 @@ export function ShowcaseCollectionsCustomizer({
                 </div>
               ) : (
                 filteredModalProducts.map((product) => {
-                  const isChecked = currentProductIds.includes(product.id);
+                  const isChecked =
+                    modalMode === "spotlight"
+                      ? collections.trendingSpotlightProductId === product.id ||
+                        collections.trendingSpotlightProductId === product.slug
+                      : effectiveProductIds.includes(product.id) ||
+                        effectiveProductIds.includes(product.slug);
                   const isOutOfStock =
                     product.in_stock === 0 ||
                     (product.stock_count !== undefined && product.stock_count <= 0);
@@ -616,16 +857,18 @@ export function ShowcaseCollectionsCustomizer({
                       onClick={() => toggleModalProduct(product.id)}
                       className={`p-2.5 rounded-xl flex items-center justify-between gap-3 cursor-pointer transition-colors ${
                         isChecked
-                          ? "bg-orange-50/60 border border-orange-200"
+                          ? "bg-sky-50/70 border border-sky-200"
                           : "hover:bg-slate-50 border border-transparent"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        {/* Checkbox */}
+                        {/* Checkbox / Radio */}
                         <div
-                          className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                          className={`w-5 h-5 ${
+                            modalMode === "spotlight" ? "rounded-full" : "rounded-md"
+                          } border flex items-center justify-center shrink-0 transition-colors ${
                             isChecked
-                              ? "bg-[#27AAE1] text-white border-[#FF7A00] text-white"
+                              ? "bg-[#27AAE1] border-[#27AAE1] text-white"
                               : "border-slate-300 bg-white"
                           }`}
                         >
@@ -668,11 +911,17 @@ export function ShowcaseCollectionsCustomizer({
                       <span
                         className={`text-[11px] font-bold px-2.5 py-1 rounded-lg shrink-0 ${
                           isChecked
-                            ? "bg-orange-100 text-[#061B2B]"
+                            ? "bg-sky-100 text-[#061B2B]"
                             : "bg-slate-100 text-slate-500"
                         }`}
                       >
-                        {isChecked ? "Selected" : "Add"}
+                        {isChecked
+                          ? modalMode === "spotlight"
+                            ? "Spotlight"
+                            : "Selected"
+                          : modalMode === "spotlight"
+                            ? "Pick"
+                            : "Add"}
                       </span>
                     </div>
                   );
@@ -683,7 +932,11 @@ export function ShowcaseCollectionsCustomizer({
             {/* Modal Footer */}
             <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
               <span className="text-xs text-slate-500 font-medium">
-                {currentProductIds.length} products currently in {activeMeta.title}
+                {modalMode === "spotlight"
+                  ? spotlightProduct
+                    ? `Spotlight: ${spotlightProduct.name}`
+                    : "Select a product for the big spotlight card"
+                  : `${effectiveProductIds.length} products currently in ${activeMeta.title}`}
               </span>
               <button
                 onClick={() => setIsModalOpen(false)}
