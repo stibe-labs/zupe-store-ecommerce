@@ -55,6 +55,7 @@ import { getSubcategoriesForCategory } from "@/data/zupeProducts";
 import { PromoCardsCustomizer } from "@/components/admin/PromoCardsCustomizer";
 import { MidPromoCardsCustomizer } from "@/components/admin/MidPromoCardsCustomizer";
 import { ShowcaseCollectionsCustomizer } from "@/components/admin/ShowcaseCollectionsCustomizer";
+import { CollectionBannerCustomizer } from "@/components/admin/CollectionBannerCustomizer";
 import { siteConfig } from "@/config/siteConfig";
 import {
   AVAILABLE_CATEGORY_ICONS,
@@ -93,7 +94,7 @@ const CATEGORY_COLORS = [
 
 export default function WebsiteContentPage() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"promo_cards" | "mid_promo_cards" | "categories" | "showcase">("promo_cards");
+  const [activeTab, setActiveTab] = useState<"promo_cards" | "mid_promo_cards" | "collection_banner" | "categories" | "showcase">("promo_cards");
 
   const [categories, setCategories] = useState<StoreCategory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -592,7 +593,7 @@ export default function WebsiteContentPage() {
           )}
 
           {/* Tabs Selector */}
-          <div className="flex border-b border-slate-200 gap-4">
+          <div className="flex flex-wrap border-b border-slate-200 gap-4">
             <button
               onClick={() => setActiveTab("promo_cards")}
               className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
@@ -620,6 +621,21 @@ export default function WebsiteContentPage() {
               <span>Feature Cards</span>
               <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-blue-100 text-[#061B2B] font-extrabold">
                 3 Cards
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab("collection_banner")}
+              className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+                activeTab === "collection_banner"
+                  ? "border-[#FF7A00] text-[#061B2B]"
+                  : "border-transparent text-slate-500 hover:text-slate-800"
+              }`}
+            >
+              <ImageIcon className="w-4 h-4" />
+              <span>Collection Banner</span>
+              <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-sky-100 text-[#061B2B] font-extrabold">
+                1 Banner
               </span>
             </button>
 
@@ -952,6 +968,16 @@ export default function WebsiteContentPage() {
              ======================================================== */}
           {activeTab === "mid_promo_cards" && (
             <MidPromoCardsCustomizer
+              categories={categories}
+              showToast={showToast}
+            />
+          )}
+
+          {/* ========================================================
+              TAB: COLLECTION BANNER (HOMEPAGE SECTION 8)
+             ======================================================== */}
+          {activeTab === "collection_banner" && (
+            <CollectionBannerCustomizer
               categories={categories}
               showToast={showToast}
             />

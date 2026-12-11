@@ -1001,3 +1001,114 @@ export async function saveShowcaseCollections(
   return inMemoryShowcase;
 }
 
+// ========================================================
+// COLLECTION BANNER (Homepage Section 8 Full-Width Banner)
+// ========================================================
+export interface CollectionBannerConfig {
+  active: boolean;
+  showBadge: boolean;
+  badgeText: string;
+  badgeBgColor: string;
+  badgeTextColor: string;
+  badgeBorderColor: string;
+  titleLine1: string;
+  titleLine2: string;
+  subtitle: string;
+  ctaText: string;
+  ctaLink: string;
+  bgGradient: string;
+  textColor: string;
+  subtitleColor: string;
+  btnBgColor: string;
+  btnTextColor: string;
+  image: string;
+  imageAlt: string;
+  imageScale: number;
+}
+
+export const DEFAULT_COLLECTION_BANNER: CollectionBannerConfig = {
+  active: true,
+  showBadge: true,
+  badgeText: "NEW COLLECTION",
+  badgeBgColor: "rgba(39, 170, 225, 0.2)",
+  badgeTextColor: "#CFEAF9",
+  badgeBorderColor: "rgba(39, 170, 225, 0.4)",
+  titleLine1: "Up to 30% Off",
+  titleLine2: "Instant Discount",
+  subtitle: "Laptops, Tablets, Smartphones, Accessories & More",
+  ctaText: "Shop the Collection",
+  ctaLink: "/products",
+  bgGradient: "linear-gradient(90deg, #061B2B 0%, #0B2A43 50%, #171C24 100%)",
+  textColor: "#FFFFFF",
+  subtitleColor: "rgba(207, 234, 249, 0.85)",
+  btnBgColor: "#27AAE1",
+  btnTextColor: "#FFFFFF",
+  image: "/vittal/products/bottom-banner-devices-transparent.png",
+  imageAlt: "Electronics Collection",
+  imageScale: 100,
+};
+
+let collectionBannerCachedAt = 0;
+let inMemoryCollectionBanner: CollectionBannerConfig = { ...DEFAULT_COLLECTION_BANNER };
+
+export async function getCollectionBanner(): Promise<CollectionBannerConfig> {
+  const now = Date.now();
+  if (now - collectionBannerCachedAt > TTL_MS) {
+    try {
+      const rows = await executeD1Query<{ config_data: string }>(
+        "SELECT config_data FROM integrations_config WHERE provider = ?",
+        ["collection_banner"]
+      );
+      if (rows && rows.length > 0 && rows[0].config_data) {
+        const parsed = JSON.parse(rows[0].config_data);
+        if (parsed && typeof parsed === "object") {
+          inMemoryCollectionBanner = {
+            ...DEFAULT_COLLECTION_BANNER,
+            ...parsed,
+            active: typeof parsed.active === "boolean" ? parsed.active : true,
+            showBadge: typeof parsed.showBadge === "boolean" ? parsed.showBadge : true,
+            imageScale:
+              typeof parsed.imageScale === "number" ? parsed.imageScale : 100,
+          };
+        }
+      }
+      collectionBannerCachedAt = Date.now();
+    } catch (err) {
+      console.warn("Failed to fetch collection_banner from D1:", err);
+    }
+  }
+
+  return inMemoryCollectionBanner;
+}
+
+export async function saveCollectionBanner(
+  banner: Partial<CollectionBannerConfig>
+): Promise<CollectionBannerConfig> {
+  collectionBannerCachedAt = Date.now();
+  inMemoryCollectionBanner = {
+    ...DEFAULT_COLLECTION_BANNER,
+    ...banner,
+    active: typeof banner.active === "boolean" ? banner.active : true,
+    showBadge: typeof banner.showBadge === "boolean" ? banner.showBadge : true,
+    imageScale:
+      typeof banner.imageScale === "number" ? banner.imageScale : 100,
+  };
+
+  try {
+    const jsonStr = JSON.stringify(inMemoryCollectionBanner);
+    await executeD1Query(
+      `INSERT INTO integrations_config (provider, config_data, is_active, last_synced_at, updated_at)
+       VALUES (?, ?, 1, datetime('now'), datetime('now'))
+       ON CONFLICT(provider) DO UPDATE SET 
+         config_data = excluded.config_data,
+         is_active = excluded.is_active,
+         updated_at = excluded.updated_at`,
+      ["collection_banner", jsonStr]
+    );
+  } catch (err) {
+    console.warn("Failed to persist collection_banner to D1:", err);
+  }
+
+  return inMemoryCollectionBanner;
+}
+

@@ -30,7 +30,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Product } from "@/types/product";
-import type { ShowcaseCollectionsConfig } from "@/lib/storeContent";
+import type { ShowcaseCollectionsConfig, CollectionBannerConfig } from "@/lib/storeContent";
 import { addRecentlyViewed, useRecentlyViewed } from "@/lib/recentlyViewed";
 import {
   DEFAULT_PRODUCTS,
@@ -782,6 +782,44 @@ export function VittalDigitalStorefront({
       }
     }
     fetchShowcaseCollections();
+  }, []);
+
+  // Section 8 Collection Banner Dynamic State (customizable via Admin Website Content -> Collection Banner)
+  const [collectionBanner, setCollectionBanner] = useState<CollectionBannerConfig>({
+    active: true,
+    showBadge: true,
+    badgeText: "NEW COLLECTION",
+    badgeBgColor: "rgba(39, 170, 225, 0.2)",
+    badgeTextColor: "#CFEAF9",
+    badgeBorderColor: "rgba(39, 170, 225, 0.4)",
+    titleLine1: "Up to 30% Off",
+    titleLine2: "Instant Discount",
+    subtitle: "Laptops, Tablets, Smartphones, Accessories & More",
+    ctaText: "Shop the Collection",
+    ctaLink: "/products",
+    bgGradient: "linear-gradient(90deg, #061B2B 0%, #0B2A43 50%, #171C24 100%)",
+    textColor: "#FFFFFF",
+    subtitleColor: "rgba(207, 234, 249, 0.85)",
+    btnBgColor: "#27AAE1",
+    btnTextColor: "#FFFFFF",
+    image: "/vittal/products/bottom-banner-devices-transparent.png",
+    imageAlt: "Electronics Collection",
+    imageScale: 100,
+  });
+
+  useEffect(() => {
+    async function fetchCollectionBanner() {
+      try {
+        const res = await fetch("/api/content/collection-banner", { cache: "no-store" });
+        const data = await res.json();
+        if (data.success && data.banner) {
+          setCollectionBanner(data.banner);
+        }
+      } catch (err) {
+        console.warn("Could not fetch customized collection banner, using default:", err);
+      }
+    }
+    fetchCollectionBanner();
   }, []);
 
   // Resolve Showcase 1: Today's Featured Deals
@@ -1972,39 +2010,89 @@ export function VittalDigitalStorefront({
       {/* ===================================================================== */}
       {/* SECTION 8: NEW COLLECTION FULL-WIDTH BANNER                           */}
       {/* ===================================================================== */}
-      <section className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-5 sm:pt-4 sm:pb-6">
-        <div className="w-full bg-gradient-to-r from-[#061B2B] via-[#0B2A43] to-[#171C24] rounded-2xl overflow-hidden p-8 sm:p-12 relative flex flex-col md:flex-row items-center justify-between shadow-xl">
-          {/* Left Text Content */}
-          <div className="text-white max-w-xl z-10 text-center md:text-left mb-8 md:mb-0">
-            <span className="text-[11px] font-bold tracking-widest uppercase text-[#CFEAF9] bg-[#27AAE1]/20 px-3.5 py-1 rounded-full border border-[#27AAE1]/40 inline-block mb-3">
-              NEW COLLECTION
-            </span>
-            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white mb-2">
-              Up to 30% Off<br />Instant Discount
-            </h2>
-            <p className="text-[#CFEAF9]/85 text-xs sm:text-sm mb-6">
-              Laptops, Tablets, Smartphones, Accessories &amp; More
-            </p>
-            <Link
-              href="/products"
-              className="inline-flex items-center gap-2 bg-[#27AAE1] hover:bg-[#5CC9FF] text-white font-bold text-xs sm:text-sm px-7 py-3 rounded-lg transition-colors shadow-lg"
-            >
-              <span>Shop the Collection</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+      {collectionBanner.active !== false && (
+        <section className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-5 sm:pt-4 sm:pb-6">
+          <div
+            style={{
+              background:
+                collectionBanner.bgGradient ||
+                "linear-gradient(90deg, #061B2B 0%, #0B2A43 50%, #171C24 100%)",
+            }}
+            className="w-full rounded-2xl overflow-hidden p-8 sm:p-12 relative flex flex-col md:flex-row items-center justify-between shadow-xl"
+          >
+            {/* Left Text Content */}
+            <div className="max-w-xl z-10 text-center md:text-left mb-8 md:mb-0">
+              {collectionBanner.showBadge !== false && collectionBanner.badgeText && (
+                <span
+                  style={{
+                    backgroundColor:
+                      collectionBanner.badgeBgColor || "rgba(39, 170, 225, 0.2)",
+                    color: collectionBanner.badgeTextColor || "#CFEAF9",
+                    borderColor:
+                      collectionBanner.badgeBorderColor || "rgba(39, 170, 225, 0.4)",
+                  }}
+                  className="text-[11px] font-bold tracking-widest uppercase px-3.5 py-1 rounded-full border inline-block mb-3"
+                >
+                  {collectionBanner.badgeText}
+                </span>
+              )}
+              <h2
+                style={{ color: collectionBanner.textColor || "#FFFFFF" }}
+                className="text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-2"
+              >
+                {collectionBanner.titleLine1}
+                {collectionBanner.titleLine2 && (
+                  <>
+                    <br />
+                    {collectionBanner.titleLine2}
+                  </>
+                )}
+              </h2>
+              {collectionBanner.subtitle && (
+                <p
+                  style={{
+                    color:
+                      collectionBanner.subtitleColor || "rgba(207, 234, 249, 0.85)",
+                  }}
+                  className="text-xs sm:text-sm mb-6"
+                >
+                  {collectionBanner.subtitle}
+                </p>
+              )}
+              <Link
+                href={collectionBanner.ctaLink || "/products"}
+                style={{
+                  backgroundColor: collectionBanner.btnBgColor || "#27AAE1",
+                  color: collectionBanner.btnTextColor || "#FFFFFF",
+                }}
+                className="inline-flex items-center gap-2 font-bold text-xs sm:text-sm px-7 py-3 rounded-lg transition-opacity hover:opacity-90 shadow-lg"
+              >
+                <span>{collectionBanner.ctaText || "Shop the Collection"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
 
-          {/* Right Product Devices Graphic */}
-          <div className="relative w-full md:w-1/2 h-64 sm:h-80 lg:h-96 z-10 flex items-center justify-center">
-            <Image
-              src="/vittal/products/bottom-banner-devices-transparent.png"
-              alt="Electronics Collection"
-              fill
-              className="object-contain drop-shadow-[0_15px_30px_rgba(0,0,0,0.5)]"
-            />
+            {/* Right Product Devices Graphic */}
+            {collectionBanner.image && (
+              <div className="relative w-full md:w-1/2 h-64 sm:h-80 lg:h-96 z-10 flex items-center justify-center">
+                <Image
+                  src={collectionBanner.image}
+                  alt={collectionBanner.imageAlt || "Electronics Collection"}
+                  fill
+                  style={{
+                    transform:
+                      typeof collectionBanner.imageScale === "number" &&
+                      collectionBanner.imageScale !== 100
+                        ? `scale(${collectionBanner.imageScale / 100})`
+                        : undefined,
+                  }}
+                  className="object-contain drop-shadow-[0_15px_30px_rgba(0,0,0,0.5)]"
+                />
+              </div>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ===================================================================== */}
       {/* SECTION 9: ALL STORE PRODUCTS (Live Database / Catalog)               */}
