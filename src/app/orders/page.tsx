@@ -29,6 +29,7 @@ import {
   Wallet,
   MessageCircle,
   FileCheck2,
+  Zap,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -180,6 +181,7 @@ function OrdersPageContent() {
   const [refundReason, setRefundReason] = useState<string>("");
   const [refundSubmitting, setRefundSubmitting] = useState<boolean>(false);
   const [refundError, setRefundError] = useState<string | null>(null);
+  const [switchingOrderId, setSwitchingOrderId] = useState<string | null>(null);
 
   // Lock background body and HTML scroll when review or refund modal is open
   useEffect(() => {
@@ -487,6 +489,131 @@ function OrdersPageContent() {
       alert(e.message || "Network error while cancelling order.");
     } finally {
       setCancellingOrderId(null);
+    }
+  };
+
+  const loadRazorpayScript = (): Promise<boolean> => {
+    return new Promise((resolve) => {
+      if (typeof window !== "undefined" && (window as any).Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
+
+  const handleSwitchToPrepaid = async (ord: OrderRecord) => {
+    setSwitchingOrderId(ord.id);
+    try {
+      const isScriptLoaded = await loadRazorpayScript();
+      if (!isScriptLoaded) {
+        alert("Could not load Razorpay checkout. Please check your internet connection.");
+        setSwitchingOrderId(null);
+        return;
+      }
+
+      const res = await fetch("/api/orders/switch-to-prepaid", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: ord.id }),
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data.success || !data.razorpay_order_id) {
+        alert(data.error || "Failed to initialize online payment.");
+        setSwitchingOrderId(null);
+        return;
+      }
+
+      const payableAmount = Number(data.amount || 0);
+
+      const options = {
+        key: data.key_id,
+        amount: Math.round(payableAmount * 100),
+        currency: "INR",
+        name: siteConfig.name,
+        description: `Order ${ord.id} - Switch to Prepaid (Save ₹49)`,
+        image: siteConfig.logoUrl,
+        order_id: data.razorpay_order_id,
+        prefill: {
+          name: ord.customer_name || user?.name || "",
+          email: ord.customer_email || user?.email || "",
+          contact: (ord.customer_phone || user?.phone || "").replace(/\D/g, "").slice(-10),
+          method: "upi",
+        },
+        theme: {
+          color: "#061B2B",
+          backdrop_color: "rgba(17, 17, 17, 0.7)",
+        },
+        modal: {
+          ondismiss: () => {
+            setSwitchingOrderId(null);
+          },
+        },
+        handler: async (response: any) => {
+          try {
+            const verifyRes = await fetch("/api/razorpay/verify-payment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                order_payload: {
+                  is_cod_switch: true,
+                  existing_order_id: ord.id,
+                  discounted_amount: payableAmount,
+                  advance_paid: Number((ord as any).advance_paid ?? (ord as any).advance_amount ?? 0),
+                  customer_name: ord.customer_name,
+                  customer_phone: ord.customer_phone,
+                  items: ord.items,
+                },
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (verifyRes.ok && verifyData.success) {
+              setOrders((prev) =>
+                prev.map((o) =>
+                  o.id === ord.id
+                    ? {
+                        ...o,
+                        payment_method: "Prepaid",
+                        payment_status: "paid",
+                        total_amount: payableAmount,
+                        discount_amount: Number(o.discount_amount || 0) + 49,
+                        whatsapp_confirm_status: "confirmed",
+                      }
+                    : o
+                )
+              );
+              setCancelSuccessMsg(
+                `Order ${ord.id} switched to Prepaid! Paid ₹${payableAmount.toLocaleString("en-IN")} online and saved ₹49 COD fee.`
+              );
+              fetchOrders(true);
+            } else {
+              alert(verifyData.error || "Payment verification failed. Please contact support.");
+            }
+          } catch (vErr: any) {
+            alert(vErr?.message || "Network error while verifying payment.");
+          } finally {
+            setSwitchingOrderId(null);
+          }
+        },
+      };
+
+      const rzp = new (window as any).Razorpay(options);
+      rzp.on("payment.failed", (resp: any) => {
+        setSwitchingOrderId(null);
+        alert(resp?.error?.description || "Payment failed. Please try again.");
+      });
+      rzp.open();
+    } catch (err: any) {
+      alert(err?.message || "Failed to start online payment.");
+      setSwitchingOrderId(null);
     }
   };
 
@@ -1333,6 +1460,47 @@ function OrdersPageContent() {
                       </span>
                     </div>
                   </div>
+
+                  {/* Switch COD Order to Prepaid & Save ₹49 Banner */}
+                  {isCod && !isCancelled && !isDelivered && (
+                    <div className="mt-4 p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-start sm:items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                          <Zap className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-xs font-extrabold text-emerald-950">
+                              Switch to Prepaid &amp; Save ₹49 COD Fee
+                            </span>
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">
+                              Instant Confirm
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-emerald-800 mt-0.5">
+                            Pay{" "}
+                            <strong>
+                              ₹{Math.max(1, Math.max(0, displayedTotal - advancePaid) - 49).toLocaleString("en-IN")}
+                            </strong>{" "}
+                            online via UPI / Card now instead of ₹{displayedTotal.toLocaleString("en-IN")} at doorstep.
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={switchingOrderId === ord.id}
+                        onClick={() => handleSwitchToPrepaid(ord)}
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-black shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
+                      >
+                        <Zap className="w-3.5 h-3.5" />
+                        <span>
+                          {switchingOrderId === ord.id
+                            ? "Opening Razorpay..."
+                            : "Switch to Prepaid"}
+                        </span>
+                      </button>
+                    </div>
+                  )}
 
                   {/* Shipping address footer */}
                   <div className="mt-4 pt-3 border-t border-gray-100 flex flex-col sm:flex-row justify-between text-xs text-gray-500 gap-2">

@@ -46,7 +46,12 @@ export async function POST(req: NextRequest) {
       const { updateERPOrder, getOrderById } = await import("@/lib/erpStore");
       const existingOrder = await getOrderById(existingOrderId);
 
-      const advancePaid = Number(order_payload.advance_paid || (existingOrder as any)?.advance_paid) || 10;
+      const advancePaid = Number(
+        order_payload.advance_paid ??
+          (existingOrder as any)?.advance_paid ??
+          existingOrder?.advance_amount ??
+          0
+      );
       const doorstepDue = Math.max(0, Number(existingOrder?.total_amount || 0) - advancePaid);
       const discountedAmount = Number(
         order_payload.discounted_amount ||
@@ -65,6 +70,10 @@ export async function POST(req: NextRequest) {
         total_amount: discountedAmount,
         shipping_cost: 0,
         remittance_status: "Settled",
+        whatsapp_confirm_status: "confirmed",
+        whatsapp_token_used: true,
+        razorpay_payment_id,
+        razorpay_order_id,
       });
 
       // 2. Direct authoritative D1 update
@@ -78,9 +87,13 @@ export async function POST(req: NextRequest) {
                discount_amount = COALESCE(discount_amount, 0) + 49,
                shipping_cost = 0,
                remittance_status = 'Settled',
+               whatsapp_confirm_status = 'confirmed',
+               whatsapp_token_used = 1,
+               razorpay_payment_id = ?,
+               razorpay_order_id = ?,
                net_profit = ?
            WHERE id = ? OR shopify_order_id = ?`,
-          [discountedAmount, newNetProfit, existingOrderId, existingOrderId]
+          [discountedAmount, razorpay_payment_id, razorpay_order_id, newNetProfit, existingOrderId, existingOrderId]
         );
       } catch (d1Err) {
         console.warn("D1 update order switch error:", d1Err);
@@ -93,6 +106,10 @@ export async function POST(req: NextRequest) {
           payment_method: "Prepaid",
           payment_status: "paid",
           total_amount: discountedAmount,
+          whatsapp_confirm_status: "confirmed",
+          whatsapp_token_used: true,
+          razorpay_payment_id,
+          razorpay_order_id,
         });
       } catch {}
 
