@@ -146,13 +146,13 @@ export default function AdminSettingsPage() {
         isActive: metaActive,
       },
       charges: {
-        razorpayFeePct: Number(razorpayFeePct) || 2,
-        razorpayGstPct: Number(razorpayGstPct) || 18,
-        shiprocketRemittanceFeePct: Number(shiprocketRemittanceFeePct) || 0.99,
-        shiprocketCodChargeMin: Number(shiprocketCodChargeMin) || 47,
-        shiprocketCodChargePct: Number(shiprocketCodChargePct) || 1.9,
-        shiprocketRtoChargeEstimate: Number(shiprocketRtoChargeEstimate) || 52,
-        shiprocketWalletLowThreshold: Number(shiprocketWalletLowThreshold) || 300,
+        razorpayFeePct: razorpayFeePct !== "" && Number.isFinite(Number(razorpayFeePct)) ? Number(razorpayFeePct) : 2,
+        razorpayGstPct: razorpayGstPct !== "" && Number.isFinite(Number(razorpayGstPct)) ? Number(razorpayGstPct) : 18,
+        shiprocketRemittanceFeePct: shiprocketRemittanceFeePct !== "" && Number.isFinite(Number(shiprocketRemittanceFeePct)) ? Number(shiprocketRemittanceFeePct) : 0.99,
+        shiprocketCodChargeMin: shiprocketCodChargeMin !== "" && Number.isFinite(Number(shiprocketCodChargeMin)) ? Number(shiprocketCodChargeMin) : 47,
+        shiprocketCodChargePct: shiprocketCodChargePct !== "" && Number.isFinite(Number(shiprocketCodChargePct)) ? Number(shiprocketCodChargePct) : 1.9,
+        shiprocketRtoChargeEstimate: shiprocketRtoChargeEstimate !== "" && Number.isFinite(Number(shiprocketRtoChargeEstimate)) ? Number(shiprocketRtoChargeEstimate) : 52,
+        shiprocketWalletLowThreshold: shiprocketWalletLowThreshold !== "" && Number.isFinite(Number(shiprocketWalletLowThreshold)) ? Number(shiprocketWalletLowThreshold) : 300,
       },
     };
 

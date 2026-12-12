@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { executeD1Query } from "@/lib/d1";
 import { Product } from "@/types/product";
-import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
+import { DEFAULT_PRODUCTS, resolveProductCategoryName } from "@/data/zupeProducts";
 import { getProductReviewStatsMap, getProductReviewStats } from "@/lib/reviewStore";
 import { ADMIN_COOKIE_NAME, verifyAdminSessionToken } from "@/lib/adminAuth";
 import { getMemoryStockOverride, setMemoryStockOverride } from "@/lib/inventoryService";
@@ -143,7 +143,7 @@ function formatDbProduct(p: any, reviewStatsMap?: Map<string, { count: number; r
       slug: p.slug,
       name: p.name,
       subtitle: p.subtitle ?? defaultFound?.subtitle ?? "",
-      category: p.category,
+      category: resolveProductCategoryName(p.category || defaultFound?.category),
       subcategory: p.subcategory ?? defaultFound?.subcategory ?? "",
       tagline: p.tagline ?? defaultFound?.tagline ?? "",
       description: p.description ?? defaultFound?.description ?? "",
@@ -475,7 +475,7 @@ export async function POST(req: NextRequest) {
       slug: prodSlug,
       name: name !== undefined ? name : existingProd?.name || "Product",
       subtitle: subtitle !== undefined ? subtitle : existingProd?.subtitle || "",
-      category: category !== undefined ? category : existingProd?.category || "Gadgets",
+      category: resolveProductCategoryName(category !== undefined ? category : existingProd?.category),
       subcategory: subcategory !== undefined ? subcategory : existingProd?.subcategory || "",
       tagline: tagline !== undefined ? tagline : existingProd?.tagline || "",
       description: description !== undefined ? description : existingProd?.description || "",

@@ -14,6 +14,57 @@ import { siteConfig } from "@/config/siteConfig";
  *    - If the customer places an order within that time, the message is NOT sent
  *      and the session is marked as 'recovered'.
  */
+export function normalizePhone10(phone?: string): string {
+  const d = (phone || "").replace(/\D/g, "");
+  if (d.length < 10) return d;
+  return d.slice(-10);
+}
+
+/**
+ * Marks any active abandoned_checkouts matching the customer's phone or email as recovered.
+ * Called automatically when an order is created from storefront, Razorpay/Cashfree, or Admin manual flow.
+ */
+export async function markAbandonedCartsRecovered(
+  customerPhone?: string,
+  orderId?: string,
+  customerEmail?: string
+): Promise<void> {
+  try {
+    const phone10 = normalizePhone10(customerPhone);
+    const cleanEmail = (customerEmail || "").trim().toLowerCase();
+    const resolvedOrderId = orderId || null;
+
+    if (phone10.length === 10) {
+      await executeD1Query(
+        `UPDATE abandoned_checkouts
+         SET status = 'recovered',
+             recovered_order_id = COALESCE(NULLIF(recovered_order_id, ''), ?),
+             updated_at = CURRENT_TIMESTAMP
+         WHERE status = 'abandoned'
+           AND (
+             REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '+', ''), '-', ''), '(', '') LIKE ?
+             ${cleanEmail && !siteConfig.isSyntheticEmail(cleanEmail) ? "OR LOWER(TRIM(customer_email)) = ?" : ""}
+           )`,
+        cleanEmail && !siteConfig.isSyntheticEmail(cleanEmail)
+          ? [resolvedOrderId, `%${phone10}`, cleanEmail]
+          : [resolvedOrderId, `%${phone10}`]
+      );
+    } else if (cleanEmail && !siteConfig.isSyntheticEmail(cleanEmail)) {
+      await executeD1Query(
+        `UPDATE abandoned_checkouts
+         SET status = 'recovered',
+             recovered_order_id = COALESCE(NULLIF(recovered_order_id, ''), ?),
+             updated_at = CURRENT_TIMESTAMP
+         WHERE status = 'abandoned'
+           AND LOWER(TRIM(customer_email)) = ?`,
+        [resolvedOrderId, cleanEmail]
+      );
+    }
+  } catch (err) {
+    console.warn("[Abandoned Cart] Failed marking recovered:", err);
+  }
+}
+
 export async function processOverdueAbandonedCarts(): Promise<number> {
   let dispatchedCount = 0;
   try {
@@ -39,16 +90,17 @@ export async function processOverdueAbandonedCarts(): Promise<number> {
         const phone10 = rawPhone.length > 10 ? rawPhone.slice(-10) : rawPhone;
         const phone91 = `91${phone10}`;
 
-        // 1. Strict Order Verification: Check if an order has already been placed (normalized 10-digit match)
+        // 1. Strict Order Verification: Check if an order has already been placed since cart creation (-5m buffer)
         try {
-          const existingOrders = phone10
+          const existingOrders = phone10.length === 10
             ? await executeD1Query<any>(
                 `SELECT id FROM orders 
                  WHERE REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '+', ''), '-', ''), '(', '') LIKE ?
                    AND status != 'Cancelled' 
                    AND delivery_status != 'Cancelled'
+                   AND datetime(COALESCE(created_at, CURRENT_TIMESTAMP)) >= datetime(COALESCE(?, CURRENT_TIMESTAMP), '-5 minutes')
                  LIMIT 1`,
-                [`%${phone10}`]
+                [`%${phone10}`, row.created_at]
               )
             : [];
 

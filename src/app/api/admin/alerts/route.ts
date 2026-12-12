@@ -222,7 +222,7 @@ export async function GET(req: NextRequest) {
           id: `order-${ord.id}`,
           type: "order",
           title: `New Order: #${orderIdShort}`,
-          description: `${custName} • ${amountStr} via ${ord.payment_method || "COD"} • Ready to pack & ship`,
+          description: `${custName} • ${amountStr} via ${ord.payment_method || "Cash on Delivery"} • Ready to pack & ship`,
           time: formatRelativeTime(orderDate),
           timestamp,
           href: `/admin/orders?search=${encodeURIComponent(ord.id)}`,

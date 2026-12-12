@@ -81,9 +81,16 @@ export async function GET(req: NextRequest) {
         );
       }
 
+      const pmLower = (sfMatched.payment_method || "").toLowerCase();
+      const psLower = String(sfMatched.payment_status || "").toLowerCase();
       const isAlreadyPaid =
-        sfMatched.payment_status === "paid" ||
-        !sfMatched.payment_method?.toLowerCase().includes("cash on delivery");
+        psLower === "paid" ||
+        psLower === "completed" ||
+        pmLower.includes("prepaid") ||
+        pmLower.includes("upi") ||
+        pmLower.includes("razorpay") ||
+        pmLower.includes("online") ||
+        pmLower.includes("card");
 
       if (isAlreadyPaid) {
         return NextResponse.json(
@@ -107,8 +114,9 @@ export async function GET(req: NextRequest) {
       );
 
       let originalTotal = Number(sfMatched.total_amount) || 0;
-      if (productSubtotal > 0 && originalTotal <= productSubtotal) {
-        originalTotal = productSubtotal + 49;
+      const discountAmt = Number((sfMatched as any).discount_amount || 0);
+      if (originalTotal <= 0 && productSubtotal > 0) {
+        originalTotal = Math.max(0, productSubtotal - discountAmt);
       }
       const advancePaid = Number((sfMatched as any).advance_paid ?? 0);
       const doorstepBalance = Math.max(0, originalTotal - advancePaid);
@@ -138,11 +146,16 @@ export async function GET(req: NextRequest) {
       });
     }
 
+    const matchedPm = (matched.payment_method || "").toLowerCase();
     const isAlreadyPaid =
       matched.payment_status === "Completed" ||
+      matched.payment_status === "Settled" ||
       matched.payment_status === "paid" ||
-      matched.payment_method === "Prepaid" ||
-      matched.payment_method?.includes("UPI");
+      matchedPm.includes("prepaid") ||
+      matchedPm.includes("upi") ||
+      matchedPm.includes("razorpay") ||
+      matchedPm.includes("online") ||
+      matchedPm.includes("card");
 
     if (isAlreadyPaid) {
       return NextResponse.json(
@@ -166,8 +179,9 @@ export async function GET(req: NextRequest) {
     );
 
     let originalTotal = Number(matched.total_amount) || 0;
-    if (productSubtotal > 0 && originalTotal <= productSubtotal) {
-      originalTotal = productSubtotal + 49;
+    const discountAmt = Number((matched as any).discount_amount || 0);
+    if (originalTotal <= 0 && productSubtotal > 0) {
+      originalTotal = Math.max(0, productSubtotal - discountAmt);
     }
     const advancePaid = Number((matched as any).advance_paid ?? 0);
     const doorstepBalance = Math.max(0, originalTotal - advancePaid);
@@ -246,8 +260,8 @@ export async function POST(req: NextRequest) {
       0
     );
 
-    if (productSubtotal > 0 && originalTotal <= productSubtotal) {
-      originalTotal = productSubtotal + 49;
+    if (originalTotal <= 0 && productSubtotal > 0) {
+      originalTotal = productSubtotal;
     }
 
     // Doorstep balance was originalTotal - advancePaid

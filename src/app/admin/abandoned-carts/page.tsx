@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 import {
   ShoppingCart,
   Phone,
@@ -111,6 +112,12 @@ export default function AbandonedCartsAdminPage() {
   const [selectedCheckout, setSelectedCheckout] = useState<AbandonedCheckout | null>(null);
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
   const [showTemplateModal, setShowTemplateModal] = useState(false);
+  const [confirmState, setConfirmState] = useState<{
+    open: boolean;
+    mode: "delete_one" | "clear_recovered";
+    id?: string;
+    label?: string;
+  }>({ open: false, mode: "delete_one" });
 
   const fetchAbandonedCheckouts = async (showRefresh = false) => {
     if (showRefresh) setRefreshing(true);
@@ -211,53 +218,61 @@ export default function AbandonedCartsAdminPage() {
   };
 
   // Delete / Remove Single Checkout Session
-  const handleDeleteCheckout = async (id: string, e?: React.MouseEvent) => {
+  const handleDeleteCheckout = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    if (!confirm("Are you sure you want to remove this cart session from the dashboard?")) {
+    setConfirmState({ open: true, mode: "delete_one", id });
+  };
+
+  const executeConfirmAction = async () => {
+    if (confirmState.mode === "delete_one" && confirmState.id) {
+      const id = confirmState.id;
+      setDeletingId(id);
+      try {
+        const res = await fetch(`/api/admin/abandoned-checkouts?id=${encodeURIComponent(id)}`, {
+          method: "DELETE",
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast("Cart session removed successfully.", "success");
+          setCheckouts((prev) => prev.filter((c) => c.id !== id));
+          fetchAbandonedCheckouts(false);
+        } else {
+          showToast(data.error || "Failed to remove cart session.", "error");
+        }
+      } catch {
+        showToast("Network error while removing cart session.", "error");
+      } finally {
+        setDeletingId(null);
+        setConfirmState({ open: false, mode: "delete_one" });
+      }
       return;
     }
-    setDeletingId(id);
-    try {
-      const res = await fetch(`/api/admin/abandoned-checkouts?id=${encodeURIComponent(id)}`, {
-        method: "DELETE",
-      });
-      const data = await res.json();
-      if (data.success) {
-        showToast("Cart session removed successfully.", "success");
-        setCheckouts((prev) => prev.filter((c) => c.id !== id));
-        fetchAbandonedCheckouts(false);
-      } else {
-        showToast(data.error || "Failed to remove cart session.", "error");
+
+    if (confirmState.mode === "clear_recovered") {
+      setClearingRecovered(true);
+      try {
+        const res = await fetch("/api/admin/abandoned-checkouts?action=clear_recovered", {
+          method: "DELETE",
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast("All recovered cart sessions have been cleared.", "success");
+          fetchAbandonedCheckouts(false);
+        } else {
+          showToast(data.error || "Failed to clear recovered sessions.", "error");
+        }
+      } catch {
+        showToast("Network error while clearing recovered sessions.", "error");
+      } finally {
+        setClearingRecovered(false);
+        setConfirmState({ open: false, mode: "clear_recovered" });
       }
-    } catch {
-      showToast("Network error while removing cart session.", "error");
-    } finally {
-      setDeletingId(null);
     }
   };
 
   // Clear All Recovered Sessions from database
-  const handleClearAllRecovered = async () => {
-    if (!confirm("Are you sure you want to clear all recovered cart sessions from the database?")) {
-      return;
-    }
-    setClearingRecovered(true);
-    try {
-      const res = await fetch("/api/admin/abandoned-checkouts?action=clear_recovered", {
-        method: "DELETE",
-      });
-      const data = await res.json();
-      if (data.success) {
-        showToast("All recovered cart sessions have been cleared.", "success");
-        fetchAbandonedCheckouts(false);
-      } else {
-        showToast(data.error || "Failed to clear recovered sessions.", "error");
-      }
-    } catch {
-      showToast("Network error while clearing recovered sessions.", "error");
-    } finally {
-      setClearingRecovered(false);
-    }
+  const handleClearAllRecovered = () => {
+    setConfirmState({ open: true, mode: "clear_recovered" });
   };
 
   const handleCopyLink = (url: string, id: string) => {
@@ -744,11 +759,15 @@ export default function AbandonedCartsAdminPage() {
                               {formatRelativeTime(c.created_at)}
                             </span>
                             <span className="text-[11px] text-slate-400">
-                              {parseUtcDate(c.created_at).toLocaleDateString("en-IN", {
+                              {parseUtcDate(c.created_at).toLocaleString("en-IN", {
                                 timeZone: "Asia/Kolkata",
                                 month: "short",
                                 day: "numeric",
-                              })}
+                                hour: "numeric",
+                                minute: "2-digit",
+                                hour12: true,
+                              })}{" "}
+                              IST
                             </span>
                           </td>
 
@@ -1161,6 +1180,24 @@ export default function AbandonedCartsAdminPage() {
               </div>
             </div>
           )}
+
+          <ConfirmActionModal
+            open={confirmState.open}
+            title={
+              confirmState.mode === "clear_recovered"
+                ? "Clear All Recovered Carts?"
+                : "Remove Abandoned Cart Session?"
+            }
+            description={
+              confirmState.mode === "clear_recovered"
+                ? "This will permanently remove all recovered checkout records from the dashboard. Active abandoned carts are untouched."
+                : "This cart recovery session will be permanently removed from the dashboard."
+            }
+            confirmLabel={confirmState.mode === "clear_recovered" ? "Clear Recovered" : "Remove Session"}
+            loading={Boolean(deletingId) || clearingRecovered}
+            onConfirm={executeConfirmAction}
+            onCancel={() => setConfirmState({ open: false, mode: "delete_one" })}
+          />
         </main>
       </div>
     </div>

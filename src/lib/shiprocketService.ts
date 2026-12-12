@@ -799,14 +799,14 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
   const norm = (statusRaw || "").trim().toUpperCase();
   const idNum = Number(statusId);
 
-  // 1. RTO Delivered / RTO Acknowledged
+  // 1. RTO Delivered / RTO Acknowledged (text check first, then explicit numeric codes)
   if (
-    idNum === 9 ||
     norm.includes("RTO DELIVERED") ||
     norm.includes("RTO RECEIVED") ||
     norm.includes("RTO ACKNOWLEDGED") ||
     norm.includes("RETURNED TO ORIGIN") ||
-    norm === "RTO COMPLETED"
+    norm === "RTO COMPLETED" ||
+    (!norm && (idNum === 9 || idNum === 10 || idNum === 14))
   ) {
     return {
       deliveryStatus: "RTO Delivered",
@@ -818,7 +818,7 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
   }
 
   // 2. RTO Initiated vs RTO In Transit
-  if (norm.includes("RTO INITIATED")) {
+  if (norm.includes("RTO INITIATED") || (!norm && idNum === 9)) {
     return {
       deliveryStatus: "RTO Initiated",
       orderStatus: "RTO",
@@ -828,10 +828,10 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
     };
   }
   if (
-    idNum === 8 ||
     norm.includes("RTO IN TRANSIT") ||
     norm.includes("RTO OFD") ||
-    norm.includes("RTO")
+    norm.includes("RTO") ||
+    (!norm && idNum === 8)
   ) {
     return {
       deliveryStatus: "RTO In Transit",
@@ -844,9 +844,10 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
 
   // 2b. Cancelled / Lost / Damaged
   if (
-    idNum === 5 ||
     norm.includes("CANCELED") ||
-    norm.includes("CANCELLED")
+    norm.includes("CANCELLED") ||
+    norm.includes("CANCELLATION REQUESTED") ||
+    (!norm && (idNum === 5 || idNum === 8 || idNum === 16))
   ) {
     return {
       deliveryStatus: "Cancelled",
@@ -857,11 +858,14 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
     };
   }
 
-  // 2c. Pickup Exception
+  // 2c. Pickup Exception / Pickup Error / Pickup Rescheduled
   if (
     norm.includes("PICKUP EXCEPTION") ||
+    norm.includes("PICKUP ERROR") ||
     norm.includes("PICKUP FAILED") ||
-    norm.includes("PICKUP RESCHEDULED")
+    norm.includes("PICKUP RESCHEDULED") ||
+    idNum === 20 ||
+    idNum === 15
   ) {
     return {
       deliveryStatus: "Pickup Exception",
@@ -872,12 +876,17 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
     };
   }
 
-  // 2d. Awaiting Dispatch / Manifested / Pickup Scheduled
+  // 2d. Awaiting Dispatch / Out For Pickup / AWB Assigned / Pickup Scheduled / Manifested
   if (
     norm.includes("AWAITING DISPATCH") ||
+    norm.includes("OUT FOR PICKUP") ||
     norm.includes("PICKUP SCHEDULED") ||
+    norm.includes("AWB ASSIGNED") ||
+    norm.includes("LABEL GENERATED") ||
     norm.includes("MANIFEST") ||
-    norm.includes("READY TO SHIP")
+    norm.includes("READY TO SHIP") ||
+    idNum === 1 ||
+    idNum === 19
   ) {
     return {
       deliveryStatus: "Awaiting Dispatch",
@@ -890,9 +899,9 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
 
   // 3. Delivered
   if (
-    idNum === 7 ||
     norm === "DELIVERED" ||
-    norm.includes("SUCCESSFULLY DELIVERED")
+    norm.includes("SUCCESSFULLY DELIVERED") ||
+    (!norm && idNum === 7)
   ) {
     return {
       deliveryStatus: "Delivered",
@@ -905,9 +914,9 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
 
   // 4. Out for Delivery
   if (
-    idNum === 13 ||
     norm.includes("OUT FOR DELIVERY") ||
-    norm.includes("OFD")
+    norm.includes("OFD") ||
+    (!norm && (idNum === 13 || idNum === 17))
   ) {
     return {
       deliveryStatus: "Out for Delivery",
@@ -920,12 +929,12 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
 
   // 5. NDR / Undelivered / Failed Delivery Attempt
   if (
-    idNum === 19 ||
     norm.includes("UNDELIVERED") ||
     norm.includes("NDR") ||
     norm.includes("DELIVERY FAILED") ||
     norm.includes("CUSTOMER REFUSED") ||
-    norm.includes("UNAVAILABLE")
+    norm.includes("UNAVAILABLE") ||
+    idNum === 21
   ) {
     return {
       deliveryStatus: "NDR",
@@ -936,14 +945,19 @@ export function mapShiprocketStatus(statusRaw?: string, statusId?: number | stri
     };
   }
 
-  // 6. In Transit / Shipped / Picked Up
+  // 6. In Transit / Shipped / Picked Up / Delayed
   if (
-    idNum === 17 ||
-    idNum === 18 ||
     norm.includes("IN TRANSIT") ||
     norm.includes("SHIPPED") ||
+    norm.includes("DISPATCHED") ||
     norm.includes("PICKED UP") ||
-    norm.includes("REACHED AT DESTINATION")
+    norm.includes("REACHED AT DESTINATION") ||
+    norm.includes("DELAYED") ||
+    idNum === 6 ||
+    idNum === 17 ||
+    idNum === 18 ||
+    idNum === 22 ||
+    idNum === 42
   ) {
     return {
       deliveryStatus: "In Transit",
@@ -1177,8 +1191,10 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
             srFreight = await fetchShipmentFreightCharge(token, srShipmentId);
           }
 
-          const srStatusRaw = String(shipment?.status || srOrder.status || "").trim();
-          const mapped = srStatusRaw ? mapShiprocketStatus(srStatusRaw) : null;
+          const srStatusRaw = String(shipment?.current_status || shipment?.status || srOrder.status || "").trim();
+          const srStatusId = shipment?.current_status_id || shipment?.status_code || srOrder.status_code;
+          const srNdrRemark = String(shipment?.ndr_status || srOrder.ndr_status || "").trim();
+          const mapped = srStatusRaw || srStatusId ? mapShiprocketStatus(srStatusRaw, srStatusId) : null;
 
           const orderUpdates: Partial<ERPOrder> = {};
           if (srAwb && srAwb !== ord.shiprocket_awb) {
@@ -1200,10 +1216,13 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
           if (
             mapped &&
             srStatusRaw.toUpperCase() !== "NEW" &&
-            mapped.deliveryStatus !== ord.delivery_status
+            (mapped.deliveryStatus !== ord.delivery_status || mapped.orderStatus !== ord.status)
           ) {
             orderUpdates.delivery_status = mapped.deliveryStatus;
             orderUpdates.status = mapped.orderStatus;
+            if (mapped.isNDR && srNdrRemark) {
+              orderUpdates.ndr_status = srNdrRemark;
+            }
           }
 
           if (Object.keys(orderUpdates).length > 0) {

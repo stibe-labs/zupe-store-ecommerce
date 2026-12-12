@@ -7,6 +7,7 @@ import {
   DEFAULT_HERO_BANNERS,
   StoreCategory,
 } from "@/lib/storeContent";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 import {
   Monitor,
   Smartphone,
@@ -73,6 +74,7 @@ export function HeroBannerCustomizer({
   const [savedSlides, setSavedSlides] = useState<HeroBannerSlide[]>(DEFAULT_HERO_BANNERS);
   const [draftSlides, setDraftSlides] = useState<HeroBannerSlide[]>(DEFAULT_HERO_BANNERS);
   const [loading, setLoading] = useState(true);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadingCutout, setUploadingCutout] = useState(false);
 
@@ -266,8 +268,12 @@ export function HeroBannerCustomizer({
   };
 
   // Reset to default 3 slides
-  const handleResetDefaults = async () => {
-    if (!confirm("Reset all hero banner slides back to the 3 original Vittal Lifestyle defaults?")) return;
+  const handleResetDefaults = () => {
+    setConfirmResetOpen(true);
+  };
+
+  const executeResetDefaults = async () => {
+    setConfirmResetOpen(false);
     setSaving(true);
     try {
       const res = await fetch("/api/content/banners", {
@@ -1278,6 +1284,17 @@ export function HeroBannerCustomizer({
           </button>
         </div>
       </div>
+
+      <ConfirmActionModal
+        open={confirmResetOpen}
+        title="Reset Hero Banner Slides?"
+        description="Reset all hero banner slides back to the 3 original Vittal Lifestyle defaults?"
+        confirmLabel="Reset Banners"
+        tone="warning"
+        loading={saving}
+        onConfirm={executeResetDefaults}
+        onCancel={() => setConfirmResetOpen(false)}
+      />
     </div>
   );
 }

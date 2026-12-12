@@ -28,6 +28,7 @@ import {
   ShowcaseCollectionsConfig,
   DEFAULT_SHOWCASE_COLLECTIONS,
 } from "@/lib/storeContent";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 
 interface ShowcaseCollectionsCustomizerProps {
   showToast: (type: "success" | "error", text: string) => void;
@@ -90,6 +91,7 @@ export function ShowcaseCollectionsCustomizer({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalSearch, setModalSearch] = useState("");
   const [modalCategory, setModalCategory] = useState("All");
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   // Fetch collections & products on mount
   useEffect(() => {
@@ -167,14 +169,12 @@ export function ShowcaseCollectionsCustomizer({
   };
 
   // Reset to default
-  const handleResetDefaults = async () => {
-    if (
-      !confirm(
-        "Are you sure you want to reset all showcase collections to default store recommendations?"
-      )
-    ) {
-      return;
-    }
+  const handleResetDefaults = () => {
+    setConfirmResetOpen(true);
+  };
+
+  const executeResetDefaults = async () => {
+    setConfirmResetOpen(false);
     setSaving(true);
     try {
       const res = await fetch("/api/content/showcase", {
@@ -724,6 +724,17 @@ export function ShowcaseCollectionsCustomizer({
           </div>
         </div>
       )}
+
+      <ConfirmActionModal
+        open={confirmResetOpen}
+        title="Reset Showcase Collections?"
+        description="Reset all showcase collections back to default store recommendations?"
+        confirmLabel="Reset Collections"
+        tone="warning"
+        loading={saving}
+        onConfirm={executeResetDefaults}
+        onCancel={() => setConfirmResetOpen(false)}
+      />
     </div>
   );
 }

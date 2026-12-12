@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { siteConfig } from "@/config/siteConfig";
 import { createOrder, getOrders, getOrdersAsync, updateOrderStatus, OrderRecord, OrderItem } from "@/lib/orderStore";
-import { getERPOrders } from "@/lib/erpStore";
+import { getERPOrders, isCodPaymentMethod, isPrepaidPaymentMethod, normalizePaymentMethod } from "@/lib/erpStore";
 import { getAuthenticatedUser } from "@/lib/userAuth";
 
 export const dynamic = "force-dynamic";
@@ -143,12 +143,11 @@ export async function GET(req: NextRequest) {
           o.payment_status === "Completed" ||
           o.payment_status === "Settled" ||
           o.payment_status === "paid" ||
-          o.payment_method === "Prepaid";
+          isPrepaidPaymentMethod(o.payment_method, o.payment_status);
 
         const isCod =
           !isPaid &&
-          ((o.payment_method || "").toLowerCase().includes("cash on delivery") ||
-           (o.payment_method || "").toUpperCase() === "COD");
+          isCodPaymentMethod(o.payment_method);
 
         const productSubtotal = items.reduce(
           (sum: number, it: any) => sum + (Number(it.price) || 0) * (Number(it.quantity) || 1),
@@ -156,12 +155,11 @@ export async function GET(req: NextRequest) {
         );
 
         let finalTotal = Number(o.total_amount) || 0;
+        const discountAmt = Number((o as any).discount_amount || 0);
         if (isCod) {
-          // Cash on Delivery orders show product amount + 49 as shown in checkout order summary
-          if (productSubtotal > 0 && finalTotal <= productSubtotal) {
-            finalTotal = productSubtotal + 49;
-          } else if (finalTotal <= 0 && productSubtotal > 0) {
-            finalTotal = productSubtotal + 49;
+          // Only recover missing total on legacy 0-total COD orders; never wipe valid discounts by re-adding +49
+          if (finalTotal <= 0 && productSubtotal > 0) {
+            finalTotal = Math.max(0, productSubtotal - discountAmt);
           }
         }
 
@@ -202,18 +200,18 @@ export async function GET(req: NextRequest) {
         .map((so) => {
           const isPaid =
             so.payment_status === "paid" ||
-            (so.payment_method && so.payment_method.toLowerCase().includes("prepaid"));
+            isPrepaidPaymentMethod(so.payment_method, so.payment_status);
           const isCod =
             !isPaid &&
-            ((so.payment_method || "").toLowerCase().includes("cash on delivery") ||
-             (so.payment_method || "").toUpperCase() === "COD");
+            isCodPaymentMethod(so.payment_method);
           const pSubtotal = (so.items || []).reduce(
             (sum: number, it: any) => sum + (Number(it.price) || 0) * (Number(it.quantity) || 1),
             0
           );
           let finalTotal = Number(so.total_amount) || 0;
-          if (isCod && pSubtotal > 0 && finalTotal <= pSubtotal) {
-            finalTotal = pSubtotal + 49;
+          const discountAmt = Number((so as any).discount_amount || 0);
+          if (isCod && finalTotal <= 0 && pSubtotal > 0) {
+            finalTotal = Math.max(0, pSubtotal - discountAmt);
           }
           return {
             ...so,
@@ -292,9 +290,7 @@ export async function POST(req: NextRequest) {
 
     const orderId = `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
     const confirmToken = `tok_${Math.random().toString(36).substring(2, 10)}${Date.now().toString(36)}`;
-    const isCod =
-      (payment_method || "").toLowerCase().includes("cash on delivery") ||
-      (payment_method || "").toLowerCase() === "cod";
+    const isCod = isCodPaymentMethod(payment_method);
 
     // Enrich any order items missing an image from DEFAULT_PRODUCTS + D1 products catalog
     let enrichedItems = items;
@@ -333,7 +329,7 @@ export async function POST(req: NextRequest) {
       postal_code: postal_code || "",
       total_amount: Number(total_amount),
       discount_amount: Number(discount_amount || 0),
-      payment_method: payment_method || (isCod ? "Cash on Delivery" : "Prepaid"),
+      payment_method: normalizePaymentMethod(payment_method),
       payment_status: isCod ? "pending" : "paid",
       order_status: "processing",
       whatsapp_confirm_status: "pending_whatsapp",
@@ -361,16 +357,10 @@ export async function POST(req: NextRequest) {
       console.warn("Auto-sync address from order failed:", syncErr);
     }
 
-    // Mark any existing abandoned checkouts for this customer phone as recovered
+    // Mark any existing abandoned checkouts for this customer phone or email as recovered
     try {
-      const { executeD1Query } = await import("@/lib/d1");
-      const normDigits = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-      await executeD1Query(
-        `UPDATE abandoned_checkouts
-         SET status = 'recovered', recovered_order_id = ?, updated_at = CURRENT_TIMESTAMP
-         WHERE (customer_phone = ? OR customer_phone = ?) AND status = 'abandoned'`,
-        [orderId, normDigits, cleanPhone]
-      );
+      const { markAbandonedCartsRecovered } = await import("@/lib/abandonedCartService");
+      await markAbandonedCartsRecovered(customer_phone || cleanPhone, orderId, customer_email);
     } catch (recErr) {
       console.warn("Error marking abandoned checkout as recovered:", recErr);
     }

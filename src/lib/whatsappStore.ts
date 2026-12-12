@@ -172,6 +172,19 @@ export const WHATSAPP_TEMPLATES: WhatsAppTemplate[] = [
 let inMemoryConversations: WhatsAppConversation[] = [];
 let inMemoryMessages: Record<string, WhatsAppMessage[]> = {};
 
+function isOtpMessageContent(content?: string): boolean {
+  if (!content) return false;
+  const lower = content.toLowerCase();
+  return (
+    lower.includes("verification code*") ||
+    lower.includes("verification code is") ||
+    lower.includes("your one-time login otp") ||
+    lower.includes("one-time password") ||
+    lower.includes("your otp is") ||
+    (lower.includes("do not share this code") && lower.includes("valid for"))
+  );
+}
+
 // Synchronize conversations directly from live Cloudflare D1 orders & whatsapp_conversations table
 export async function syncConversationsFromERP(): Promise<void> {
   try {
@@ -193,13 +206,40 @@ export async function syncConversationsFromERP(): Promise<void> {
       }
     }
 
-    // 3. Load persistent conversations from D1 whatsapp_conversations table
+    // 3. Load persistent conversations from D1 whatsapp_conversations table (excluding OTP-only threads)
     try {
       const dbConvs = await executeD1Query<any>(
         "SELECT * FROM whatsapp_conversations ORDER BY last_message_time DESC"
       );
+      const nonOtpConvIds = new Set<string>();
+      try {
+        const msgRows = await executeD1Query<{ conversation_id: string; content: string }>(
+          "SELECT conversation_id, content FROM whatsapp_messages"
+        );
+        if (Array.isArray(msgRows)) {
+          for (const m of msgRows) {
+            if (!isOtpMessageContent(m.content)) {
+              nonOtpConvIds.add(m.conversation_id);
+            }
+          }
+        }
+      } catch {}
+
       if (dbConvs && Array.isArray(dbConvs)) {
         for (const row of dbConvs) {
+          const isOtpOnly =
+            !row.order_id &&
+            isOtpMessageContent(row.last_message_text) &&
+            !nonOtpConvIds.has(row.id);
+          if (isOtpOnly) {
+            inMemoryConversations = inMemoryConversations.filter((c) => c.id !== row.id);
+            continue;
+          }
+
+          const cleanLastText = isOtpMessageContent(row.last_message_text)
+            ? (row.order_id ? `Order ${row.order_id}` : "Customer Chat")
+            : row.last_message_text || "No messages yet";
+
           const normDigits = (row.customer_phone || "").replace(/\D/g, "");
           const exists = inMemoryConversations.some(
             (c) => c.id === row.id || (normDigits && c.customerPhone.replace(/\D/g, "").endsWith(normDigits.slice(-10)))
@@ -221,7 +261,7 @@ export async function syncConversationsFromERP(): Promise<void> {
               isPinned: Boolean(row.is_pinned),
               category: (row.category as any) || "orders",
               lastMessage: {
-                text: row.last_message_text || "No messages yet",
+                text: cleanLastText,
                 sender: (row.last_message_sender as any) || "agent",
                 timestamp: row.last_message_time
                   ? formatISTSidebarLabel(row.last_message_time)
@@ -235,7 +275,7 @@ export async function syncConversationsFromERP(): Promise<void> {
             const existing = inMemoryConversations.find(
               (c) => c.id === row.id || (normDigits && c.customerPhone.replace(/\D/g, "").endsWith(normDigits.slice(-10)))
             );
-            if (existing && row.last_message_text) {
+            if (existing && row.last_message_text && !isOtpMessageContent(row.last_message_text)) {
               existing.lastMessage.text = row.last_message_text;
               existing.lastMessage.sender = row.last_message_sender || existing.lastMessage.sender;
               if (row.unread_count !== undefined) existing.unreadCount = row.unread_count;
@@ -338,7 +378,7 @@ export async function syncConversationsFromERP(): Promise<void> {
                   totalAmount: ord.total_amount,
                   itemsSummary,
                   status: ord.delivery_status || "Processing",
-                  paymentMethod: ord.payment_method?.toUpperCase() || "COD",
+                  paymentMethod: (ord.payment_method || "Cash on Delivery").toUpperCase() === "COD" ? "Cash on Delivery" : (ord.payment_method || "Cash on Delivery"),
                   shippingAddress: ord.shipping_address,
                   awb: ord.shiprocket_awb,
                   courier: ord.courier_partner,
@@ -412,25 +452,27 @@ export async function getWhatsAppMessages(conversationId: string): Promise<Whats
       [conversationId]
     );
     if (rows && rows.length > 0) {
-      const dbMsgs: WhatsAppMessage[] = rows.map((r) => ({
-        id: r.id,
-        conversationId: r.conversation_id,
-        sender: r.sender,
-        type: r.type || "text",
-        content: r.content,
-        mediaUrl: r.media_url,
-        mediaCaption: r.media_caption,
-        mediaDuration: r.media_duration,
-        reactions: r.reactions ? JSON.parse(r.reactions) : [],
-        status: r.status || "delivered",
-        timestamp: formatISTTime(r.created_at),
-        createdAt: normalizeUtcDate(r.created_at).toISOString(),
-      }));
+      const dbMsgs: WhatsAppMessage[] = rows
+        .filter((r) => !isOtpMessageContent(r.content))
+        .map((r) => ({
+          id: r.id,
+          conversationId: r.conversation_id,
+          sender: r.sender,
+          type: r.type || "text",
+          content: r.content,
+          mediaUrl: r.media_url,
+          mediaCaption: r.media_caption,
+          mediaDuration: r.media_duration,
+          reactions: r.reactions ? JSON.parse(r.reactions) : [],
+          status: r.status || "delivered",
+          timestamp: formatISTTime(r.created_at),
+          createdAt: normalizeUtcDate(r.created_at).toISOString(),
+        }));
       // Deduplicate by message ID
       const seenIds = new Set<string>();
       const combined: WhatsAppMessage[] = [];
       const base = inMemoryMessages[conversationId] || [];
-      const initSystem = base.filter((m) => m.sender === "system");
+      const initSystem = base.filter((m) => m.sender === "system" && !isOtpMessageContent(m.content));
 
       for (const msg of [...initSystem, ...dbMsgs]) {
         if (!seenIds.has(msg.id)) {
@@ -445,7 +487,7 @@ export async function getWhatsAppMessages(conversationId: string): Promise<Whats
     // Non-fatal D1 read
   }
 
-  return inMemoryMessages[conversationId] || [];
+  return (inMemoryMessages[conversationId] || []).filter((m) => !isOtpMessageContent(m.content));
 }
 
 export async function addWhatsAppMessage(

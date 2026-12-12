@@ -45,6 +45,7 @@ import {
 } from "@/lib/storeContent";
 import { Product } from "@/types/product";
 import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 
 interface GymSupplementsShowcaseCustomizerProps {
   showToast: (type: "success" | "error", text: string) => void;
@@ -77,6 +78,12 @@ export function GymSupplementsShowcaseCustomizer({
 
   // Preview Device: Desktop vs Mobile
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
+  const [confirmAction, setConfirmAction] = useState<{
+    open: boolean;
+    mode: "reset" | "delete_category";
+    catId?: string;
+    label?: string;
+  }>({ open: false, mode: "reset" });
 
   // Product Selection Modal
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
@@ -179,8 +186,12 @@ export function GymSupplementsShowcaseCustomizer({
   };
 
   // Helper: Reset to Defaults
-  const handleResetDefaults = async () => {
-    if (!window.confirm("Reset the Gym Supplements Showcase back to original brand defaults?")) return;
+  const handleResetDefaults = () => {
+    setConfirmAction({ open: true, mode: "reset" });
+  };
+
+  const executeResetDefaults = async () => {
+    setConfirmAction({ open: false, mode: "reset" });
     setSaving(true);
     try {
       const res = await fetch("/api/content/supplement-showcase", {
@@ -275,7 +286,14 @@ export function GymSupplementsShowcaseCustomizer({
       showToast("error", "You must keep at least 1 category tab");
       return;
     }
-    if (!window.confirm(`Delete "${label}" category tab and its products?`)) return;
+    setConfirmAction({ open: true, mode: "delete_category", catId, label });
+  };
+
+  const executeDeleteCategory = () => {
+    const catId = confirmAction.catId;
+    const label = confirmAction.label || "";
+    setConfirmAction({ open: false, mode: "reset" });
+    if (!catId) return;
 
     setDraftConfig((prev) => {
       const filtered = prev.categories.filter((c) => c.id !== catId);
@@ -1534,6 +1552,25 @@ export function GymSupplementsShowcaseCustomizer({
           </div>
         </div>
       )}
+
+      <ConfirmActionModal
+        open={confirmAction.open}
+        title={
+          confirmAction.mode === "delete_category"
+            ? `Delete "${confirmAction.label || ""}" Category Tab?`
+            : "Reset Gym Supplements Showcase?"
+        }
+        description={
+          confirmAction.mode === "delete_category"
+            ? "This will remove the category tab and its assigned items from the draft showcase."
+            : "Reset the Gym Supplements Showcase back to original brand defaults?"
+        }
+        confirmLabel={confirmAction.mode === "delete_category" ? "Delete Tab" : "Reset Showcase"}
+        tone={confirmAction.mode === "delete_category" ? "danger" : "warning"}
+        loading={saving}
+        onConfirm={confirmAction.mode === "delete_category" ? executeDeleteCategory : executeResetDefaults}
+        onCancel={() => setConfirmAction({ open: false, mode: "reset" })}
+      />
     </div>
   );
 }

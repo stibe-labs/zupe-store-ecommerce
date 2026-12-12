@@ -115,7 +115,46 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "Phone number is required." }, { status: 400 });
     }
 
-    const cleanPhone = phone.trim();
+    const rawDigits = phone.replace(/\D/g, "");
+    const phone10 = rawDigits.length >= 10 ? rawDigits.slice(-10) : rawDigits;
+    const cleanPhone = phone10.length === 10 ? `+91 ${phone10}` : phone.trim();
+
+    if (phone10.length >= 10) {
+      const existing = await executeD1Query<{ id: string }>(
+        `SELECT id FROM crm_leads
+         WHERE REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '+', ''), '-', ''), '(', '') LIKE ?
+         LIMIT 1`,
+        [`%${phone10}`]
+      );
+      if (existing && existing.length > 0) {
+        await executeD1Query(
+          `UPDATE crm_leads
+           SET name = COALESCE(NULLIF(?, ''), name),
+               email = COALESCE(NULLIF(?, ''), email),
+               temperature = COALESCE(?, temperature),
+               potential_value = CASE WHEN ? > 0 THEN ? ELSE potential_value END,
+               notes = COALESCE(NULLIF(?, ''), notes),
+               updated_at = CURRENT_TIMESTAMP
+           WHERE id = ?`,
+          [
+            name ? name.trim() : "",
+            email ? email.trim() : "",
+            temperature || null,
+            Number(potential_value || 0),
+            Number(potential_value || 0),
+            notes || "",
+            existing[0].id,
+          ]
+        );
+        return NextResponse.json({
+          success: true,
+          deduplicated: true,
+          leadId: existing[0].id,
+          message: "Existing customer lead updated cleanly (no duplicate created).",
+        });
+      }
+    }
+
     const id = `lead_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
     const parsedTags = Array.isArray(tags) && tags.length > 0 
       ? JSON.stringify(tags) 

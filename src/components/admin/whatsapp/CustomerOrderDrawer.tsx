@@ -236,7 +236,15 @@ export default function CustomerOrderDrawer({
   const awbNumber = orderData?.shiprocket_awb || orderData?.tracking_number;
   const courierPartner = orderData?.courier_partner;
   const isCancelled = currentStatus === "Cancelled" || waConfirmStatus === "cancelled";
-  const isConfirmed = waConfirmStatus === "confirmed" || (currentStatus !== "Pending WhatsApp" && currentStatus !== "Cancelled");
+  const isConfirmed =
+    !isCancelled &&
+    (waConfirmStatus === "confirmed" ||
+      (waConfirmStatus !== "pending_whatsapp" &&
+        waConfirmStatus !== "wa_failed" &&
+        waConfirmStatus !== "not_sent" &&
+        (orderData?.payment_status === "Completed" ||
+          orderData?.payment_status === "paid" ||
+          currentStatus === "Delivered")));
 
   // Parse items
   let parsedItems: any[] = [];
@@ -422,7 +430,7 @@ export default function CustomerOrderDrawer({
               <div className="flex justify-between text-slate-600 dark:text-slate-400 text-[11px]">
                 <span>Carrier Partner:</span>
                 <span className="font-semibold text-slate-800 dark:text-slate-200">
-                  {courierPartner || "DTDC / BlueDart"}
+                  {courierPartner || "Unassigned"}
                 </span>
               </div>
               {awbNumber && (

@@ -16,6 +16,7 @@ import {
   UserCheck,
   Settings,
   TrendingUp,
+  TrendingDown,
   Palette,
   Star,
   Sparkles,
@@ -59,8 +60,8 @@ export default function AdminSidebar({
           setOrdersCount(data.kpis.totalOrders || 0);
           setNdrCount(data.kpis.ndrOrders || 0);
           setTotalOrders(data.kpis.totalOrders || 0);
-          if (data.kpis.profitMargin !== undefined) {
-            setProfitMargin(data.kpis.profitMargin);
+          if (data.kpis.deliveredMargin !== undefined || data.kpis.profitMargin !== undefined) {
+            setProfitMargin(data.kpis.deliveredMargin ?? data.kpis.profitMargin);
           }
         }
         const refundData = await refundRes.json();
@@ -271,10 +272,17 @@ export default function AdminSidebar({
                       {totalOrders.toLocaleString()}
                     </span>
                     <span
-                      className="text-[11px] text-[#0B5D44] font-medium flex items-center truncate"
+                      className={`text-[11px] font-medium flex items-center truncate ${
+                        Number(profitMargin) < 0 ? "text-rose-600" : "text-[#0B5D44]"
+                      }`}
                       title="All-time delivered net profit margin"
                     >
-                      <TrendingUp className="w-3 h-3 mr-0.5 shrink-0" /> {Number(profitMargin).toFixed(1)}%
+                      {Number(profitMargin) < 0 ? (
+                        <TrendingDown className="w-3 h-3 mr-0.5 shrink-0" />
+                      ) : (
+                        <TrendingUp className="w-3 h-3 mr-0.5 shrink-0" />
+                      )}{" "}
+                      {Number(profitMargin).toFixed(1)}%
                     </span>
                   </>
                 )}

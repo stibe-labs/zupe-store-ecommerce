@@ -1324,6 +1324,47 @@ export const PRODUCT_CATEGORIES = [
   "Candy & Chocolates",
 ];
 
+const CATEGORY_ID_ALIAS_MAP: Record<string, string> = {
+  "gym-supplements": "Gym Supplementaries",
+  "gym-supplementaries": "Gym Supplementaries",
+  "gym supplements": "Gym Supplementaries",
+  "gym supplementaries": "Gym Supplementaries",
+  "outfits": "Outfits",
+  "apparels": "Apparels",
+  "apparel": "Apparels",
+  "dates-nuts": "Dates & Nuts",
+  "dates & nuts": "Dates & Nuts",
+  "dates and nuts": "Dates & Nuts",
+  "candy-chocolates": "Candy & Chocolates",
+  "candy & chocolates": "Candy & Chocolates",
+  "candy and chocolates": "Candy & Chocolates",
+  "chocolates": "Candy & Chocolates",
+};
+
+/**
+ * Resolves raw category IDs/slugs (e.g. "gym-supplements", "dates-nuts") or aliases
+ * to canonical human-readable category names so category IDs never leak into catalog UI.
+ */
+export function resolveProductCategoryName(rawCategory?: string): string {
+  const trimmed = (rawCategory || "").trim();
+  const lower = trimmed.toLowerCase();
+  if (!trimmed || lower === "all" || lower === "all categories" || lower === "all collections") {
+    return "Gym Supplementaries";
+  }
+  if (CATEGORY_ID_ALIAS_MAP[lower]) {
+    return CATEGORY_ID_ALIAS_MAP[lower];
+  }
+  const exact = PRODUCT_CATEGORIES.find((c) => c.toLowerCase() === lower);
+  if (exact && exact !== "All Categories") return exact;
+  if (/^[a-z0-9]+(-[a-z0-9]+)+$/.test(trimmed)) {
+    return trimmed
+      .split("-")
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
+  }
+  return trimmed;
+}
+
 export interface SubcategoryGroup {
   mainCategory: string;
   subcategories: string[];

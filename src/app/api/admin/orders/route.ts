@@ -10,6 +10,7 @@ import {
   getNextOrderNumber,
   isCodPaymentMethod,
   normalizePaymentMethod,
+  getRemittances,
 } from "@/lib/erpStore";
 import { updateStorefrontOrder } from "@/lib/orderStore";
 import { executeD1Query } from "@/lib/d1";
@@ -60,6 +61,43 @@ export async function PATCH(req: NextRequest) {
         { success: false, error: "Missing required field: order_id" },
         { status: 400 }
       );
+    }
+
+    if (updates.remittance_status === "Remitted" || updates.remittance_status === "Settled") {
+      const existing = await getOrderById(order_id);
+      if (!existing) {
+        return NextResponse.json(
+          { success: false, error: `Order ${order_id} not found` },
+          { status: 404 }
+        );
+      }
+      const payoutOwner = updates.payout_owner ?? existing.payout_owner ?? "Shiprocket";
+      const utr = (updates.received_utr ?? existing.received_utr ?? "").trim();
+      const batchId = (updates.settlement_batch_id ?? existing.settlement_batch_id ?? "").trim();
+
+      if (payoutOwner === "Direct to me") {
+        if (!utr) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: "Please provide a UTR / payment reference to mark a Direct UPI order as Remitted.",
+            },
+            { status: 400 }
+          );
+        }
+      } else {
+        const remittances = await getRemittances();
+        const batchExists = Boolean(batchId && remittances.some((r) => r.id === batchId));
+        if (!batchExists) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: "Shiprocket COD orders cannot be marked Remitted without an actual settlement batch. Record a CRN batch in Payments instead.",
+            },
+            { status: 400 }
+          );
+        }
+      }
     }
 
     const updated = await updateERPOrder(order_id, updates);
@@ -386,6 +424,7 @@ export async function POST(req: NextRequest) {
           }
         } catch {}
       }
+      let waSent = false;
       if (customerPhone) {
         try {
           let rawItems: any[] = [];
@@ -403,8 +442,8 @@ export async function POST(req: NextRequest) {
               );
               if (oiRows && oiRows.length > 0) {
                 rawItems = oiRows.map((it: any) => ({
-                  name: it.product_name || "Vittal Digital",
-                  product_name: it.product_name || "Vittal Digital",
+                  name: it.product_name || "Vittal Lifestyle",
+                  product_name: it.product_name || "Vittal Lifestyle",
                   quantity: Number(it.quantity || 1),
                   unit_price: Number(it.unit_price || it.total_price || 0),
                   price: Number(it.unit_price || it.total_price || 0),
@@ -427,7 +466,7 @@ export async function POST(req: NextRequest) {
 
           const isCod = isCodPaymentMethod(ord.payment_method);
 
-          await sendOrderConfirmationWhatsApp({
+          waSent = await sendOrderConfirmationWhatsApp({
             customerName: ord.customer_name || "Valued Customer",
             customerPhone,
             orderId: orderDisplayId,
@@ -493,8 +532,11 @@ export async function POST(req: NextRequest) {
 
       return NextResponse.json({
         success: true,
+        waSent,
         order: updatedERP || ord,
-        message: `Order #${orderDisplayId} confirmed successfully! Customer notified via WhatsApp.`,
+        message: waSent
+          ? `Order #${orderDisplayId} confirmed successfully! Customer notified via WhatsApp.`
+          : `Order #${orderDisplayId} confirmed in ERP, but WhatsApp notification did not send.`,
       });
     }
 
@@ -845,18 +887,10 @@ export async function POST(req: NextRequest) {
         console.warn("Auto-sync address error on manual order:", e);
       }
 
-      // Mark any matching active abandoned cart for this phone as recovered
+      // Mark any matching active abandoned cart for this phone/email as recovered
       try {
-        const phone10 = cleanPhone.slice(-10);
-        if (phone10.length >= 10) {
-          await executeD1Query(
-            `UPDATE abandoned_checkouts
-             SET status = 'recovered', recovered_order_id = ?, updated_at = CURRENT_TIMESTAMP
-             WHERE status = 'abandoned'
-               AND REPLACE(REPLACE(REPLACE(REPLACE(customer_phone, ' ', ''), '+', ''), '-', ''), '(', '') LIKE ?`,
-            [orderId, `%${phone10}`]
-          );
-        }
+        const { markAbandonedCartsRecovered } = await import("@/lib/abandonedCartService");
+        await markAbandonedCartsRecovered(finalPhone || cleanPhone, orderId, customer_email);
       } catch {}
 
       // WhatsApp Notification if requested
@@ -945,7 +979,7 @@ export async function POST(req: NextRequest) {
     const newOrder = await createERPOrder({
       customer_name,
       total_amount: Number(total_amount),
-      payment_method: payment_method || "COD",
+      payment_method: normalizePaymentMethod(payment_method || "Cash on Delivery"),
       shipping_address: shipping_address || "",
       customer_phone: customer_phone || "",
       guest_email: guest_email || "",

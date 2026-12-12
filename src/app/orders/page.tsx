@@ -907,18 +907,10 @@ function OrdersPageContent() {
                 0
               );
 
-              // Authoritative total amount:
-              // For Cash on Delivery orders: product amount + 49 (matching checkout order summary)
-              // When switched to prepaid: reflects the online prepaid amount
               let displayedTotal = Number(ord.total_amount) || 0;
-              if (isCod) {
-                if (productSubtotal > 0 && displayedTotal <= productSubtotal) {
-                  displayedTotal = productSubtotal + 49;
-                } else if (displayedTotal <= 0 && productSubtotal > 0) {
-                  displayedTotal = productSubtotal + 49;
-                }
-              } else if ((isPaid || isRefunded) && displayedTotal <= 0 && productSubtotal > 0) {
-                displayedTotal = productSubtotal;
+              const discountAmt = Number((ord as any).discount_amount || 0);
+              if (displayedTotal <= 0 && productSubtotal > 0) {
+                displayedTotal = Math.max(0, productSubtotal - discountAmt);
               }
 
               const refundableAmount = isPaid ? displayedTotal : 0;

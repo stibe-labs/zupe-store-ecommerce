@@ -4,7 +4,10 @@ import {
   getExpenses,
   getSuppliers,
   getRTOLedger,
+  getRemittances,
   isCodPaymentMethod,
+  isVerifiedCodRemitted,
+  normalizePaymentMethod,
   isAwaitingWhatsApp,
   isOrderCancelled,
   isOrderRTO,
@@ -22,12 +25,14 @@ export const revalidate = 0;
 
 export async function GET(req: NextRequest) {
   try {
-    const [orders, expenses, suppliers, ledger] = await Promise.all([
+    const [orders, expenses, suppliers, ledger, remittances] = await Promise.all([
       getERPOrders(),
       getExpenses(),
       getSuppliers(),
       getRTOLedger(),
+      getRemittances(),
     ]);
+    const validBatchIds = new Set(remittances.map((r) => r.id));
 
     // =========================================================
     // HELPER: Determine order fulfillment status
@@ -432,17 +437,40 @@ export async function GET(req: NextRequest) {
     const totalShipping = dispatchedOrders.reduce((sum, o) => sum + (Number(o.shipping_cost) || 0), 0);
     // RTO reverse freight charges
     const totalRTOCharges = orders.reduce((sum, o) => sum + (Number(o.rto_shipping_charge) || 0), 0);
+    // Razorpay / gateway fees across dispatched orders
+    const totalGatewayFees = dispatchedOrders.reduce(
+      (sum, o) => sum + (Number(o.gateway_fee) || 0) + (Number(o.gateway_tax) || 0),
+      0
+    );
 
     // Expenses (only genuine operating overhead enters P&L; transfers/inventory/shipping expenses stay Cash Flow only)
     const metaExpenses = expenses.filter((e) => e.category === "Meta Ads");
     const otherExpenses = expenses.filter((e) => isPLOverheadExpense(e.category));
-    const cashOnlyExpenses = expenses.filter((e) => isCashFlowOnlyExpense(e.category));
     const totalAdSpend = metaExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
     const totalOtherExpenses = otherExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-    const totalCashOnlyExpenses = cashOnlyExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 
-    // Net Profit = Delivered Revenue - Delivered COGS - ALL Shipping - RTO Charges - Ads - Overheads
-    const totalNetProfit = totalRevenue - totalDeliveredCOGS - totalShipping - totalRTOCharges - totalAdSpend - totalOtherExpenses;
+    const manualProductOutflow = expenses
+      .filter((e) => e.category === "Product cost" || e.category === "Inventory / Supplier payment")
+      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const manualShippingOutflow = expenses
+      .filter((e) => e.category === "Shiprocket/shipping")
+      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const manualRtoOutflow = expenses
+      .filter((e) => e.category === "RTO charges")
+      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const otherCashOnlyExpenses = expenses
+      .filter((e) => e.category === "Transfer (wallet / ad-account top-up)" || e.category === "Owner withdrawal")
+      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+
+    // Net Profit = Delivered Revenue - Delivered COGS - ALL Shipping - RTO Charges - Gateway Fees - Ads - Overheads
+    const totalNetProfit =
+      totalRevenue -
+      totalDeliveredCOGS -
+      totalShipping -
+      totalRTOCharges -
+      totalGatewayFees -
+      totalAdSpend -
+      totalOtherExpenses;
     const avgMargin = totalRevenue > 0 ? ((totalNetProfit / totalRevenue) * 100).toFixed(1) + "%" : "0.0%";
 
     // ROAS & CPA
@@ -461,16 +489,16 @@ export async function GET(req: NextRequest) {
         .filter((o) => isCodPaymentMethod(o.payment_method) && Number(o.advance_paid) > 0)
         .reduce((s, o) => s + (Number(o.advance_paid) || 0), 0);
     const codRemitted = deliveredOrders
-      .filter((o) => isCodPaymentMethod(o.payment_method) && (o.remittance_status === "Remitted" || o.remittance_status === "Settled"))
+      .filter((o) => isVerifiedCodRemitted(o, validBatchIds))
       .reduce((s, o) => {
         const due =
           Number(o.balance_due) > 0
             ? Number(o.balance_due)
             : Math.max(0, (Number(o.total_amount) || 0) - (Number(o.advance_paid) || 0));
-        return s + due;
+        return s + (Number(o.received_amount) > 0 ? Number(o.received_amount) : due);
       }, 0);
     const codPendingRemittance = deliveredOrders
-      .filter((o) => isCodPaymentMethod(o.payment_method) && (o.remittance_status === "Pending" || !o.remittance_status))
+      .filter((o) => isCodPaymentMethod(o.payment_method) && !isVerifiedCodRemitted(o, validBatchIds))
       .reduce((s, o) => {
         const due =
           Number(o.balance_due) > 0
@@ -480,11 +508,21 @@ export async function GET(req: NextRequest) {
       }, 0);
     const totalCashInflow = prepaidSettled + codRemitted;
 
-    // Cash Outflow: ALL money paid out (includes inventory payments, transfers & withdrawals)
-    const totalProductInvoice = dispatchedOrders.reduce((s, o) => s + (Number(o.product_cost) || 0), 0);
-    const totalShippingPaid = totalShipping;
-    const totalRTOChargesPaid = totalRTOCharges;
-    const totalCashOutflow = totalProductInvoice + totalShippingPaid + totalRTOChargesPaid + totalAdSpend + totalOtherExpenses + totalCashOnlyExpenses;
+    // Cash Outflow: De-duplicated money paid out (inventory purchases, courier freight, ads, gateway fees & withdrawals)
+    const totalProductInvoice = Math.max(
+      dispatchedOrders.reduce((s, o) => s + (Number(o.product_cost) || 0), 0),
+      manualProductOutflow
+    );
+    const totalShippingPaid = Math.max(totalShipping, manualShippingOutflow);
+    const totalRTOChargesPaid = Math.max(totalRTOCharges, manualRtoOutflow);
+    const totalCashOutflow =
+      totalProductInvoice +
+      totalShippingPaid +
+      totalRTOChargesPaid +
+      totalGatewayFees +
+      totalAdSpend +
+      totalOtherExpenses +
+      otherCashOnlyExpenses;
 
     const netCashFlow = totalCashInflow - totalCashOutflow;
 
@@ -555,7 +593,7 @@ export async function GET(req: NextRequest) {
         customerPhone: ord.customer_phone || "-",
         product: productLabel,
         quantity: itemCount,
-        paymentMethod: ord.payment_method || "COD",
+        paymentMethod: normalizePaymentMethod(ord.payment_method),
         sellingPrice,
         cogs,
         shipping,
@@ -633,6 +671,7 @@ export async function GET(req: NextRequest) {
       totalDeliveredCOGS,
       totalNetProfit,
       totalOrdersCount: orders.length,
+      dispatchedOrdersCount: dispatchedOrders.length,
       deliveredOrdersCount: deliveredOrders.length,
       avgMargin,
       totalRTOOrders: rtoOrders.length,
@@ -641,7 +680,9 @@ export async function GET(req: NextRequest) {
       avgCPA,
       totalShipping,
       totalRTOCharges,
+      totalGatewayFees,
       totalOtherExpenses,
+      otherCashOnlyExpenses,
       // Cash Flow
       cashInflow: totalCashInflow,
       cashOutflow: totalCashOutflow,

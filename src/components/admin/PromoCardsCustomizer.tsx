@@ -7,6 +7,7 @@ import {
   DEFAULT_PROMO_BANNERS,
   StoreCategory,
 } from "@/lib/storeContent";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 import {
   Monitor,
   Smartphone,
@@ -92,6 +93,7 @@ export function PromoCardsCustomizer({
   const [saving, setSaving] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<"desktop" | "mobile">("desktop");
   const [activeCardTab, setActiveCardTab] = useState<"both" | "card-1" | "card-2">("both");
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   // Load promo banners from API on mount
   const loadPromoBanners = async () => {
@@ -186,12 +188,11 @@ export function PromoCardsCustomizer({
 
   // Reset to factory defaults
   const handleResetDefaults = () => {
-    if (
-      !confirm(
-        "Reset both promo cards to the factory default template? Changes will appear in preview, then click 'Save Changes' to push live."
-      )
-    )
-      return;
+    setConfirmResetOpen(true);
+  };
+
+  const executeResetDefaults = () => {
+    setConfirmResetOpen(false);
     setDraftCards([...DEFAULT_PROMO_BANNERS]);
     showToast("success", "Default template loaded into preview. Click 'Save Changes' to push live.");
   };
@@ -1379,6 +1380,16 @@ export function PromoCardsCustomizer({
           </div>
         </div>
       )}
+
+      <ConfirmActionModal
+        open={confirmResetOpen}
+        title="Reset Promo Cards to Default?"
+        description="Reset both promo cards to the factory default template? Changes will load into preview so you can publish."
+        confirmLabel="Reset Cards"
+        tone="warning"
+        onConfirm={executeResetDefaults}
+        onCancel={() => setConfirmResetOpen(false)}
+      />
     </div>
   );
 }

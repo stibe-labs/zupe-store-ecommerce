@@ -94,6 +94,18 @@ export default function AdminPaymentsPage() {
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
   const [bankUtr, setBankUtr] = useState("");
   const [savingBatch, setSavingBatch] = useState(false);
+  const [batchError, setBatchError] = useState<string | null>(null);
+  const [directUpiOrder, setDirectUpiOrder] = useState<ERPOrder | null>(null);
+  const [directUpiUtr, setDirectUpiUtr] = useState("");
+  const [directUpiAmount, setDirectUpiAmount] = useState("");
+  const [savingDirectUpi, setSavingDirectUpi] = useState(false);
+
+  // Quick Rate Card drawer right in Payments
+  const [showRateCard, setShowRateCard] = useState(false);
+  const [rateCardFeePct, setRateCardFeePct] = useState("2");
+  const [rateCardGstPct, setRateCardGstPct] = useState("18");
+  const [rateCardSrRemPct, setRateCardSrRemPct] = useState("0.99");
+  const [savingRateCard, setSavingRateCard] = useState(false);
 
   // Month Close Modal
   const [showMonthCloseModal, setShowMonthCloseModal] = useState(false);
@@ -147,6 +159,16 @@ export default function AdminPaymentsPage() {
 
   useEffect(() => {
     fetchRemittances();
+    fetch("/api/admin/settings", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && d.settings?.charges) {
+          setRateCardFeePct(String(d.settings.charges.razorpayFeePct ?? 2));
+          setRateCardGstPct(String(d.settings.charges.razorpayGstPct ?? 18));
+          setRateCardSrRemPct(String(d.settings.charges.shiprocketRemittanceFeePct ?? 0.99));
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -197,6 +219,68 @@ export default function AdminPaymentsPage() {
     }
   };
 
+  const handleMarkDirectUpiReceived = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!directUpiOrder || !directUpiUtr.trim() || savingDirectUpi) return;
+    setSavingDirectUpi(true);
+    try {
+      const res = await fetch("/api/admin/remittances", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "mark_direct_upi_received",
+          order_id: directUpiOrder.id,
+          received_utr: directUpiUtr.trim(),
+          received_amount: Number(directUpiAmount || getCodDue(directUpiOrder)),
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setDirectUpiOrder(null);
+        setDirectUpiUtr("");
+        setDirectUpiAmount("");
+        await fetchRemittances();
+      } else {
+        setSyncMessage(data.error || "Failed to mark Direct UPI payment");
+      }
+    } catch (err: any) {
+      setSyncMessage(err?.message || "Failed to mark Direct UPI payment");
+    } finally {
+      setSavingDirectUpi(false);
+    }
+  };
+
+  const handleSaveRateCard = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingRateCard(true);
+    try {
+      const curRes = await fetch("/api/admin/settings", { cache: "no-store" });
+      const curData = await curRes.json();
+      const existingCharges = curData?.settings?.charges || {};
+      const feeNum = Number(rateCardFeePct);
+      const gstNum = Number(rateCardGstPct);
+      const srNum = Number(rateCardSrRemPct);
+      await fetch("/api/admin/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          charges: {
+            ...existingCharges,
+            razorpayFeePct: Number.isFinite(feeNum) ? feeNum : 2,
+            razorpayGstPct: Number.isFinite(gstNum) ? gstNum : 18,
+            shiprocketRemittanceFeePct: Number.isFinite(srNum) ? srNum : 0.99,
+          },
+        }),
+      });
+      setShowRateCard(false);
+      await fetchRemittances();
+    } catch (err) {
+      console.error("Failed saving rate card:", err);
+    } finally {
+      setSavingRateCard(false);
+    }
+  };
+
   const eligibleBatchOrders = codReceivableOrders.filter(
     (o) => (o.payout_owner || "Shiprocket") === batchPayoutOwner
   );
@@ -223,17 +307,24 @@ export default function AdminPaymentsPage() {
   const handleAddRemittance = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!crnId || !date || savingBatch) return;
+    setBatchError(null);
 
-    const grossTotal =
-      selectedBatchExpected > 0
-        ? selectedBatchExpected
-        : Number(receivedAmount || 0) + Number(deducted || 0);
+    const recNum = Number(receivedAmount || 0);
     const dedNum =
       deducted !== ""
         ? Number(deducted)
-        : Math.max(0, grossTotal - Number(receivedAmount || 0));
+        : Math.max(0, (selectedBatchExpected > 0 ? selectedBatchExpected : recNum) - recNum);
+    const grossTotal =
+      deducted !== ""
+        ? recNum + dedNum
+        : selectedBatchExpected > 0
+        ? Math.max(selectedBatchExpected, recNum + dedNum)
+        : recNum + dedNum;
 
-    if (grossTotal <= 0) return;
+    if (grossTotal <= 0) {
+      setBatchError("Enter a valid received amount greater than ₹0.");
+      return;
+    }
 
     setSavingBatch(true);
     try {
@@ -261,10 +352,13 @@ export default function AdminPaymentsPage() {
         setReceivedAmount("");
         setDeducted("");
         setBankUtr("");
+        setBatchError(null);
         await fetchRemittances();
+      } else {
+        setBatchError(data.error || "Failed to save batch remittance.");
       }
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      setBatchError(err?.message || "Failed to save batch remittance.");
     } finally {
       setSavingBatch(false);
     }
@@ -375,11 +469,25 @@ export default function AdminPaymentsPage() {
                       </span>
                     </td>
                     <td className="py-2.5 px-3 text-right whitespace-nowrap">
-                      {ord.remittance_status === "Remitted" || ord.remittance_status === "Settled" ? (
+                      {(ord.remittance_status === "Remitted" || ord.remittance_status === "Settled") &&
+                      (ord.settlement_batch_id || (ord.payout_owner === "Direct to me" && ord.received_utr)) ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
                           <CheckCircle2 className="w-3 h-3" />
                           {ord.received_utr || "Remitted"}
                         </span>
+                      ) : ord.payout_owner === "Direct to me" && ord.delivery_status === "Delivered" ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDirectUpiOrder(ord);
+                            setDirectUpiAmount(String(due));
+                            setDirectUpiUtr("");
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                          <CheckCircle2 className="w-3 h-3" />
+                          Mark UPI Received
+                        </button>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
                           <Clock className="w-3 h-3" />
@@ -520,23 +628,84 @@ export default function AdminPaymentsPage() {
             </div>
           </div>
 
-          {/* Charges Summary Strip */}
-          <div className="bg-white rounded-xl px-4 py-3 border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 text-slate-700 font-semibold">
-              <Percent className="w-4 h-4 text-rose-500 shrink-0" />
-              <span>
-                Charges this month:{" "}
-                <strong className="text-slate-900">
-                  ₹{chargesSummary.totalChargesMonth.toLocaleString("en-IN")}
-                </strong>{" "}
-                (Razorpay ₹{chargesSummary.razorpayChargesMonth.toLocaleString("en-IN")}, Shiprocket ₹
-                {chargesSummary.shiprocketChargesMonth.toLocaleString("en-IN")}) ={" "}
-                <strong className="text-rose-600">{chargesSummary.chargesPct}%</strong> of collections
-              </span>
+          {/* Charges Summary Strip + Inline Razorpay/Courier Fee Settings */}
+          <div className="bg-white rounded-xl px-4 py-3 border border-slate-200/90 shadow-xs space-y-3 text-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-slate-700 font-semibold">
+                <Percent className="w-4 h-4 text-rose-500 shrink-0" />
+                <span>
+                  Charges this month:{" "}
+                  <strong className="text-slate-900">
+                    ₹{chargesSummary.totalChargesMonth.toLocaleString("en-IN")}
+                  </strong>{" "}
+                  (Razorpay ₹{chargesSummary.razorpayChargesMonth.toLocaleString("en-IN")}, Shiprocket ₹
+                  {chargesSummary.shiprocketChargesMonth.toLocaleString("en-IN")}) ={" "}
+                  <strong className="text-rose-600">{chargesSummary.chargesPct}%</strong> of collections
+                </span>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowRateCard((v) => !v)}
+                  className="text-[#002D62] font-bold hover:underline"
+                >
+                  {showRateCard ? "Hide Razorpay & Fee Settings" : "Edit Razorpay & Fee Settings"}
+                </button>
+                <Link href="/admin/settings" className="text-[#0B5D44] font-semibold hover:underline">
+                  Full Settings →
+                </Link>
+              </div>
             </div>
-            <Link href="/admin/settings" className="text-[#0B5D44] font-semibold hover:underline">
-              Configure Rate Card →
-            </Link>
+
+            {showRateCard && (
+              <form onSubmit={handleSaveRateCard} className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                <div>
+                  <label className="block font-semibold text-slate-600 mb-1">Razorpay Fee (%)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={rateCardFeePct}
+                    onChange={(e) => setRateCardFeePct(e.target.value)}
+                    className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-600 mb-1">GST on Razorpay (%)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    value={rateCardGstPct}
+                    onChange={(e) => setRateCardGstPct(e.target.value)}
+                    className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-600 mb-1">Shiprocket Remittance Fee (%)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={rateCardSrRemPct}
+                    onChange={(e) => setRateCardSrRemPct(e.target.value)}
+                    className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs"
+                  />
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="submit"
+                    disabled={savingRateCard}
+                    className="px-3.5 py-1.5 bg-[#0B5D44] hover:bg-[#094A36] text-white rounded-lg font-bold text-xs disabled:opacity-50"
+                  >
+                    {savingRateCard ? "Saving..." : "Save Charges"}
+                  </button>
+                  <span className="text-[11px] text-slate-400">
+                    Eff: {((Number(rateCardFeePct || 0) * (1 + Number(rateCardGstPct || 0) / 100))).toFixed(2)}%
+                  </span>
+                </div>
+              </form>
+            )}
           </div>
 
           {/* Main Tabs */}
@@ -896,6 +1065,12 @@ export default function AdminPaymentsPage() {
               </button>
             </div>
 
+            {batchError && (
+              <div className="mt-3 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                {batchError}
+              </div>
+            )}
+
             <form onSubmit={handleAddRemittance} className="mt-4 space-y-4 text-xs sm:text-sm">
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -1179,6 +1354,69 @@ export default function AdminPaymentsPage() {
                   className="px-5 py-2 bg-[#FFBE00] hover:bg-[#E5AA00] text-slate-950 rounded-xl font-bold shadow-sm disabled:opacity-50"
                 >
                   {savingMonthClose ? "Saving..." : "Save Month Close"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Mark Direct UPI COD Received Modal */}
+      {directUpiOrder && (
+        <div className="fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Record Direct UPI Receipt</h3>
+                <p className="text-xs text-slate-500">
+                  Order {directUpiOrder.shopify_order_id || directUpiOrder.id} • {directUpiOrder.customer_name}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDirectUpiOrder(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleMarkDirectUpiReceived} className="mt-4 space-y-3 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Amount Received (₹) *</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  required
+                  value={directUpiAmount}
+                  onChange={(e) => setDirectUpiAmount(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">UPI / Bank UTR Reference *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. 432109876543"
+                  value={directUpiUtr}
+                  onChange={(e) => setDirectUpiUtr(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono"
+                />
+              </div>
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDirectUpiOrder(null)}
+                  className="px-3.5 py-1.5 border border-slate-200 rounded-xl font-semibold text-slate-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingDirectUpi}
+                  className="px-4 py-1.5 bg-[#0B5D44] hover:bg-[#094A36] text-white rounded-xl font-bold disabled:opacity-50"
+                >
+                  {savingDirectUpi ? "Saving..." : "Confirm Receipt"}
                 </button>
               </div>
             </form>

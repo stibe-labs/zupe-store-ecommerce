@@ -112,35 +112,36 @@ export async function sendOrderPreConfirmationWhatsApp(
   const confirmUrl = `${STORE_BASE_URL}/api/orders/whatsapp-confirm?token=${encodeURIComponent(token)}&orderId=${encodeURIComponent(orderId)}`;
   const cancelUrl = `${STORE_BASE_URL}/api/orders/whatsapp-cancel?token=${encodeURIComponent(token)}&orderId=${encodeURIComponent(orderId)}`;
 
-  // Log to internal WhatsApp desk
-  try {
-    const { recordOutboundSystemMessage } = await import("@/lib/whatsappStore");
-    await recordOutboundSystemMessage(
-      customerPhone,
-      `Hi ${firstName}! 👋🏻\n\n` +
-      `😊 Thank you for ordering from ${siteConfig.name} 🛒\n\n` +
-      `⁉️ Please confirm your order 📦\n\n` +
-      `📦 Order ID: ${displayOrderId}\n` +
-      `🛍️ Product: ${productSummary}\n` +
-      `💰 Amount Payable: ${displayAmountPayable}\n` +
-      `💰 Amount Paid: ${displayAmountPaid}\n\n` +
-      `📣 Please confirm whether you would like to proceed with your order. 💬\n\n` +
-      `Thank you, ❤️\n` +
-      `Team ${siteConfig.name}\n\n` +
-      `[Confirm Order: ${confirmUrl}]\n` +
-      `[Cancel Order: ${cancelUrl}]`,
-      "order_card",
-      {
-        orderData: {
-          orderId,
-          totalAmount,
-          itemsSummary: productSummary,
-          status: "Awaiting WA",
-          paymentMethod: paymentMethodLabel,
-        },
-      }
-    );
-  } catch (logErr) {}
+  const logPreConfirmToDesk = async () => {
+    try {
+      const { recordOutboundSystemMessage } = await import("@/lib/whatsappStore");
+      await recordOutboundSystemMessage(
+        customerPhone,
+        `Hi ${firstName}! 👋🏻\n\n` +
+        `😊 Thank you for ordering from ${siteConfig.name} 🛒\n\n` +
+        `⁉️ Please confirm your order 📦\n\n` +
+        `📦 Order ID: ${displayOrderId}\n` +
+        `🛍️ Product: ${productSummary}\n` +
+        `💰 Amount Payable: ${displayAmountPayable}\n` +
+        `💰 Amount Paid: ${displayAmountPaid}\n\n` +
+        `📣 Please confirm whether you would like to proceed with your order. 💬\n\n` +
+        `Thank you, ❤️\n` +
+        `Team ${siteConfig.name}\n\n` +
+        `[Confirm Order: ${confirmUrl}]\n` +
+        `[Cancel Order: ${cancelUrl}]`,
+        "order_card",
+        {
+          orderData: {
+            orderId,
+            totalAmount,
+            itemsSummary: productSummary,
+            status: "Awaiting WA",
+            paymentMethod: paymentMethodLabel,
+          },
+        }
+      );
+    } catch {}
+  };
 
   // 1. Try official Meta Template with interactive buttons first
   let templateSent = false;
@@ -163,6 +164,7 @@ export async function sendOrderPreConfirmationWhatsApp(
   }
 
   if (templateSent) {
+    await logPreConfirmToDesk();
     console.log(`✅ [WA Pre-Confirm] Official template '${TEMPLATE_VERIFY}' with buttons dispatched for ${digits}`);
     return true;
   }
@@ -184,6 +186,7 @@ export async function sendOrderPreConfirmationWhatsApp(
 
   const sent = await sendWhatsAppTextMessage(apiUrl, apiToken, digits, message);
   if (sent) {
+    await logPreConfirmToDesk();
     console.log(`✅ [WA Pre-Confirm] Fallback verification message delivered to ${digits} for order ${displayOrderId}`);
   } else {
     console.warn(`⚠️ [WA Pre-Confirm] Fallback text delivery failed for ${digits} (${displayOrderId})`);
@@ -325,24 +328,25 @@ export async function sendOrderConfirmationWhatsApp(
     ? items
     : [{ name: `${siteConfig.name} Electronics`, quantity: 1, price: totalAmount || 2499 }];
 
-  // Log confirmation to internal WhatsApp desk
-  try {
-    const { recordOutboundSystemMessage } = await import("@/lib/whatsappStore");
-    await recordOutboundSystemMessage(
-      customerPhone,
-      `🎉 *Order Confirmed — ${siteConfig.name}* ⚡\n\nYour order (${displayOrderId}) of ₹${totalAmount} has been confirmed and submitted for packing & express dispatch!`,
-      "order_card",
-      {
-        orderData: {
-          orderId,
-          totalAmount,
-          itemsSummary: safeItems.map((it) => `${it.name || siteConfig.name} (x${it.quantity || 1})`).join(", "),
-          status: "Confirmed",
-          paymentMethod: paymentMethod === "cod" ? "COD" : "Prepaid",
-        },
-      }
-    );
-  } catch (logErr) {}
+  const logConfirmToDesk = async () => {
+    try {
+      const { recordOutboundSystemMessage } = await import("@/lib/whatsappStore");
+      await recordOutboundSystemMessage(
+        customerPhone,
+        `🎉 *Order Confirmed — ${siteConfig.name}* ⚡\n\nYour order (${displayOrderId}) of ₹${totalAmount} has been confirmed and submitted for packing & express dispatch!`,
+        "order_card",
+        {
+          orderData: {
+            orderId,
+            totalAmount,
+            itemsSummary: safeItems.map((it) => `${it.name || siteConfig.name} (x${it.quantity || 1})`).join(", "),
+            status: "Confirmed",
+            paymentMethod: paymentMethod === "cod" ? "Cash on Delivery" : "Prepaid",
+          },
+        }
+      );
+    } catch {}
+  };
 
   const itemLines = safeItems
     .slice(0, 3)
@@ -463,6 +467,7 @@ export async function sendOrderConfirmationWhatsApp(
   }
 
   if (templateDelivered) {
+    await logConfirmToDesk();
     return true;
   }
 
@@ -470,6 +475,7 @@ export async function sendOrderConfirmationWhatsApp(
   try {
     const sent = await sendWhatsAppTextMessage(apiUrl, token, digits, message);
     if (sent) {
+      await logConfirmToDesk();
       console.log(`✅ [WA Order Confirm] Fallback confirmation text delivered to ${digits} for order ${displayOrderId}`);
     } else {
       console.warn(`⚠️ [WA Order Confirm] Direct message delivery failed for ${digits} (${displayOrderId})`);

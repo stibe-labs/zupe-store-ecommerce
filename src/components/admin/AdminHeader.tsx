@@ -25,6 +25,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { useAdminTheme } from "@/context/AdminThemeContext";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 
 interface AdminHeaderProps {
   onOpenMobile?: () => void;
@@ -64,6 +65,7 @@ export default function AdminHeader({
   const [showRangeDropdown, setShowRangeDropdown] = useState(false);
   const [showAdminUserDropdown, setShowAdminUserDropdown] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [confirmClearAlerts, setConfirmClearAlerts] = useState(false);
 
   const [alerts, setAlerts] = useState<AdminAlert[]>([]);
   const [loadingAlerts, setLoadingAlerts] = useState(false);
@@ -317,6 +319,10 @@ export default function AdminHeader({
   }, [isRefreshing]);
 
   const handleClearAllAlerts = () => {
+    setConfirmClearAlerts(true);
+  };
+
+  const confirmClearAllAlertsAction = () => {
     const clearable = alerts.filter((a) => a.type !== "wallet" && a.type !== "wa_billing");
     const persistent = alerts.filter((a) => a.type === "wallet" || a.type === "wa_billing");
     const ids = clearable.map((a) => a.id);
@@ -329,6 +335,7 @@ export default function AdminHeader({
     const merged = Array.from(new Set([...dismissedIds, ...ids]));
     localStorage.setItem("admin_dismissed_alerts", JSON.stringify(merged));
     setAlerts(persistent);
+    setConfirmClearAlerts(false);
   };
 
   const renderAlertIcon = (iconType: string) => {
@@ -728,6 +735,15 @@ export default function AdminHeader({
         </div>
       </div>
     </header>
+    <ConfirmActionModal
+      open={confirmClearAlerts}
+      title="Clear Dismissible Alerts?"
+      description="This dismisses current order and abandoned-cart alerts from your bell menu. Critical wallet/billing alerts remain visible."
+      confirmLabel="Clear Alerts"
+      tone="warning"
+      onConfirm={confirmClearAllAlertsAction}
+      onCancel={() => setConfirmClearAlerts(false)}
+    />
     </>
   );
 }

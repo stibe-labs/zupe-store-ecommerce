@@ -149,13 +149,13 @@ export default function AdminCustomersPage() {
     if (segmentFilter === "rto_risk" && c.rtoRate < 25) return false;
 
     if (search.trim()) {
-      const s = search.toLowerCase();
-      const compactSearch = s.replace(/\s+/g, "");
-      const compactPhone = (c.phone || "").replace(/\s+/g, "");
+      const s = search.toLowerCase().trim();
+      const compactSearch = s.replace(/\D/g, "").slice(-10);
+      const compactPhone = (c.phone || "").replace(/\D/g, "").slice(-10);
       return (
         c.name.toLowerCase().includes(s) ||
-        c.phone.includes(s) ||
-        compactPhone.includes(compactSearch) ||
+        c.phone.toLowerCase().includes(s) ||
+        (compactSearch.length >= 4 && compactPhone.includes(compactSearch)) ||
         c.email.toLowerCase().includes(s) ||
         c.city.toLowerCase().includes(s)
       );

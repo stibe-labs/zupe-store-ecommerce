@@ -153,6 +153,7 @@ function AdminOrdersContent() {
   const [isSavingOrder, setIsSavingOrder] = useState<boolean>(false);
   const [isCreditingSupplier, setIsCreditingSupplier] = useState<boolean>(false);
   const [isGeneratingAWB, setIsGeneratingAWB] = useState<boolean>(false);
+  const [isSyncingShiprocket, setIsSyncingShiprocket] = useState<boolean>(false);
   const [orderModalMsg, setOrderModalMsg] = useState<{ text: string; type: "success" | "error" } | null>(null);
   const [toastMessage, setToastMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
 
@@ -192,6 +193,7 @@ function AdminOrdersContent() {
   const [newDeliveryStatus, setNewDeliveryStatus] = useState<string>("Processing");
   const [newCustomOrderId, setNewCustomOrderId] = useState<string>("");
   const [newShippingCost, setNewShippingCost] = useState<number>(0);
+  const [newCourierShippingCost, setNewCourierShippingCost] = useState<number>(0);
   const [newDiscount, setNewDiscount] = useState<number>(0);
   const [newAdvancePaid, setNewAdvancePaid] = useState<number>(0);
   const [newWhatsappMode, setNewWhatsappMode] = useState<"pre_confirmation" | "confirmed" | "none">("pre_confirmation");
@@ -309,6 +311,7 @@ function AdminOrdersContent() {
     setNewPaymentStatus("Pending");
     setNewDeliveryStatus("Processing");
     setNewShippingCost(0);
+    setNewCourierShippingCost(0);
     setNewDiscount(0);
     setNewAdvancePaid(0);
     setNewWhatsappMode("pre_confirmation");
@@ -364,7 +367,8 @@ function AdminOrdersContent() {
           postal_code: newPostalCode.trim(),
           items: manualItems,
           total_amount: calculatedTotal,
-          shipping_cost: Number(newShippingCost || 0),
+          shipping_cost: Number(newCourierShippingCost || 0),
+          customer_delivery_fee: Number(newShippingCost || 0),
           discount_amount: Number(newDiscount || 0),
           product_cost: manualItems.reduce((acc, it) => acc + (it.cost_price * it.quantity), 0),
           payment_method: newPaymentMethod,
@@ -722,10 +726,17 @@ function AdminOrdersContent() {
           if (data.order.shiprocket_awb) setEditAWB(data.order.shiprocket_awb);
           if (data.order.courier_partner) setEditCourier(data.order.courier_partner);
         }
-        showToast(
-          "success",
-          `Order #${data.order.shopify_order_id || ord.id} confirmed! Normal confirmation WhatsApp dispatched.`
-        );
+        if (data.waSent === false) {
+          showToast(
+            "error",
+            `Order #${data.order.shopify_order_id || ord.id} confirmed in ERP, but WhatsApp confirmation dispatch failed. Check WhatsApp credentials.`
+          );
+        } else {
+          showToast(
+            "success",
+            `Order #${data.order.shopify_order_id || ord.id} confirmed! Confirmation WhatsApp dispatched.`
+          );
+        }
       } else {
         const errMsg = data.error || "Failed to manually confirm order";
         showToast("error", errMsg);
@@ -826,6 +837,24 @@ function AdminOrdersContent() {
       setSearch(q);
     }
   }, [searchParams]);
+
+  const handleSyncShiprocket = async () => {
+    setIsSyncingShiprocket(true);
+    try {
+      const res = await fetch("/api/admin/sync/shiprocket", { method: "POST" });
+      const data = await res.json();
+      await fetchOrders();
+      if (data.success) {
+        showToast("success", data.message || `Shiprocket synced (${data.updatedCount ?? 0} updated).`);
+      } else {
+        showToast("error", data.message || data.error || "Shiprocket sync skipped or failed.");
+      }
+    } catch (err: any) {
+      showToast("error", err?.message || "Failed to sync Shiprocket");
+    } finally {
+      setIsSyncingShiprocket(false);
+    }
+  };
 
   const fetchOrders = async () => {
     setIsRefreshing(true);
@@ -1000,6 +1029,17 @@ function AdminOrdersContent() {
               >
                 <Plus className="w-4 h-4 text-white stroke-[2.5]" />
                 <span>Create Order</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSyncShiprocket}
+                disabled={isSyncingShiprocket}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm cursor-pointer disabled:opacity-50"
+                title="Pull latest AWB, courier & tracking statuses from Shiprocket"
+              >
+                <RefreshCw className={`w-4 h-4 text-[#0B5D44] ${isSyncingShiprocket ? "animate-spin" : ""}`} />
+                <span>{isSyncingShiprocket ? "Syncing..." : "Sync Shiprocket"}</span>
               </button>
 
               <button
@@ -1883,7 +1923,12 @@ function AdminOrdersContent() {
 
                   if (isModalCancelled || isModalDelivered) return null;
 
-                  if (selectedOrder.whatsapp_confirm_status === "pending_whatsapp") {
+                  if (
+                    selectedOrder.whatsapp_confirm_status === "pending_whatsapp" ||
+                    selectedOrder.whatsapp_confirm_status === "wa_failed" ||
+                    selectedOrder.whatsapp_confirm_status === "not_sent" ||
+                    !selectedOrder.whatsapp_confirm_status
+                  ) {
                     return (
                       <div className="pt-2.5 border-t border-amber-200/80 flex flex-wrap items-center gap-2">
                         <button
@@ -2956,7 +3001,7 @@ function AdminOrdersContent() {
                       </div>
 
                       <div className="flex justify-between items-center text-slate-600">
-                        <span>Shipping / Delivery Fee:</span>
+                        <span>Customer Delivery Fee (₹):</span>
                         <div className="flex items-center gap-1">
                           <span>₹</span>
                           <input
@@ -2964,6 +3009,20 @@ function AdminOrdersContent() {
                             min={0}
                             value={newShippingCost}
                             onChange={(e) => setNewShippingCost(Number(e.target.value) || 0)}
+                            className="w-16 px-2 py-0.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 text-right"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex justify-between items-center text-slate-600">
+                        <span>Courier Freight Cost Est. (P&amp;L ₹):</span>
+                        <div className="flex items-center gap-1">
+                          <span>₹</span>
+                          <input
+                            type="number"
+                            min={0}
+                            value={newCourierShippingCost}
+                            onChange={(e) => setNewCourierShippingCost(Number(e.target.value) || 0)}
                             className="w-16 px-2 py-0.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 text-right"
                           />
                         </div>

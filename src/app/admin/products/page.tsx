@@ -61,7 +61,7 @@ import {
   HowToUseCardBorder,
   HowToUseCardShadow,
 } from "@/types/product";
-import { DEFAULT_PRODUCTS, getSubcategoriesForCategory } from "@/data/zupeProducts";
+import { DEFAULT_PRODUCTS, getSubcategoriesForCategory, resolveProductCategoryName } from "@/data/zupeProducts";
 import { resolveProductVariants, isApparelProduct } from "@/lib/productVariants";
 import { HowToUseSection } from "@/components/HowToUseSection";
 import { ProductVideo } from "@/lib/videoStore";
@@ -137,16 +137,9 @@ const PRODUCT_CATEGORIES_DATA = [
 ] as const;
 
 function normalizeVittalCategory(rawCat: string): string {
-  const trimmed = (rawCat || "").trim();
-  const lower = trimmed.toLowerCase();
-  if (!trimmed || lower === "all" || lower === "all categories" || lower === "all collections") {
-    return "Gym Supplementaries";
-  }
-  if (lower === "gym supplements" || lower === "gym supplementaries") {
-    return "Gym Supplementaries";
-  }
-  const matched = PRODUCT_CATEGORIES_DATA.find((g) => g.main.toLowerCase() === lower);
-  return matched ? matched.main : trimmed;
+  const resolved = resolveProductCategoryName(rawCat);
+  const matched = PRODUCT_CATEGORIES_DATA.find((g) => g.main.toLowerCase() === resolved.toLowerCase());
+  return matched ? matched.main : resolved;
 }
 
 const FORM_TABS_LIST = [
@@ -1229,7 +1222,7 @@ export default function AdminProductsPage() {
       slug: generatedSlug,
       name: formName.trim(),
       subtitle: formSubtitle.trim(),
-      category: formCategory.trim(),
+      category: normalizeVittalCategory(formCategory),
       subcategory: formSubcategory.trim(),
       badge: formBadge.trim(),
       tagline: formTagline.trim(),
@@ -1636,7 +1629,7 @@ export default function AdminProductsPage() {
                                 </div>
                                 <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2">
                                   <span className="font-medium text-slate-600">
-                                    {prod.category}
+                                    {normalizeVittalCategory(prod.category)}
                                   </span>
                                   <span>•</span>
                                   <span className="font-mono text-slate-400 text-[10px]">

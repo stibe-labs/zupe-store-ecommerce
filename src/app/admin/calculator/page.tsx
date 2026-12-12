@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 import { siteConfig } from "@/config/siteConfig";
 import {
   Calculator,
@@ -88,6 +89,11 @@ export default function ProfitCalculatorPage() {
   const [newSupplierName, setNewSupplierName] = useState("");
   const [openingBalanceInput, setOpeningBalanceInput] = useState<number>(0);
   const [copied, setCopied] = useState(false);
+  const [confirmCalcAction, setConfirmCalcAction] = useState<{
+    open: boolean;
+    mode: "delete_batch" | "clear_history";
+    batchId?: string;
+  }>({ open: false, mode: "delete_batch" });
   const [saveSuccessMsg, setSaveSuccessMsg] = useState<string | null>(null);
 
   // Scenario Ledger (synced to localStorage)
@@ -401,36 +407,44 @@ export default function ProfitCalculatorPage() {
 
   // Delete Batch
   const handleDeleteBatch = (batchId: string) => {
-    if (!confirm("Are you sure you want to remove this batch from history?")) return;
-    const activeSupplier = db.selected;
-    const supp = db.suppliers[activeSupplier];
-    if (!supp) return;
-
-    const nextBatches = supp.batches.filter((b) => b.id !== batchId);
-    const nextDb: StoredDB = {
-      ...db,
-      suppliers: {
-        ...db.suppliers,
-        [activeSupplier]: {
-          ...supp,
-          batches: nextBatches,
-        },
-      },
-    };
-    persistDB(nextDb);
+    setConfirmCalcAction({ open: true, mode: "delete_batch", batchId });
   };
 
   // Clear Saved History
   const handleClearHistory = () => {
-    if (!confirm("Clear all saved supplier history on this device? This cannot be undone.")) return;
-    const nextDb: StoredDB = {
-      suppliers: {
-        [db.selected || "Default Supplier"]: { opening: 0, batches: [] },
-      },
-      selected: db.selected || "Default Supplier",
-    };
-    persistDB(nextDb);
-    setOpening(0);
+    setConfirmCalcAction({ open: true, mode: "clear_history" });
+  };
+
+  const executeConfirmCalcAction = () => {
+    if (confirmCalcAction.mode === "delete_batch" && confirmCalcAction.batchId) {
+      const batchId = confirmCalcAction.batchId;
+      const activeSupplier = db.selected;
+      const supp = db.suppliers[activeSupplier];
+      if (supp) {
+        const nextBatches = supp.batches.filter((b) => b.id !== batchId);
+        const nextDb: StoredDB = {
+          ...db,
+          suppliers: {
+            ...db.suppliers,
+            [activeSupplier]: {
+              ...supp,
+              batches: nextBatches,
+            },
+          },
+        };
+        persistDB(nextDb);
+      }
+    } else if (confirmCalcAction.mode === "clear_history") {
+      const nextDb: StoredDB = {
+        suppliers: {
+          [db.selected || "Default Supplier"]: { opening: 0, batches: [] },
+        },
+        selected: db.selected || "Default Supplier",
+      };
+      persistDB(nextDb);
+      setOpening(0);
+    }
+    setConfirmCalcAction({ open: false, mode: "delete_batch" });
   };
 
   // Export CSV
@@ -538,7 +552,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                   Profit & Cash Flow Studio
                 </h1>
                 <p className="text-xs sm:text-sm text-emerald-100/80 max-w-2xl leading-relaxed">
-                  Know your true bottom-line profit, bank cash movement, and wholesale supplier credit — batch by batch with instant recalculation.
+                  Model your true bottom-line profit, bank cash movement, and self-stocked inventory RTO recovery — batch by batch with instant recalculation.
                 </p>
               </div>
 
@@ -1363,6 +1377,23 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
           </div>
         </div>
       )}
+
+      <ConfirmActionModal
+        open={confirmCalcAction.open}
+        title={
+          confirmCalcAction.mode === "clear_history"
+            ? "Clear Saved Batch History?"
+            : "Delete Saved Batch?"
+        }
+        description={
+          confirmCalcAction.mode === "clear_history"
+            ? "This will remove all saved calculator batches and reset opening balances stored in this browser."
+            : "This batch calculation entry will be permanently removed from your saved history."
+        }
+        confirmLabel={confirmCalcAction.mode === "clear_history" ? "Clear History" : "Delete Batch"}
+        onConfirm={executeConfirmCalcAction}
+        onCancel={() => setConfirmCalcAction({ open: false, mode: "delete_batch" })}
+      />
     </div>
   );
 }

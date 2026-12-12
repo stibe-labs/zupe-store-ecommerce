@@ -8,6 +8,7 @@ import {
   DEFAULT_SPORTSWEAR_CAMPAIGN,
   StoreCategory,
 } from "@/lib/storeContent";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 import {
   Monitor,
   Smartphone,
@@ -84,6 +85,7 @@ export function SportswearDropsCustomizer({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   // Active card selected for editing (0, 1, 2)
   const [selectedCardIndex, setSelectedCardIndex] = useState(0);
@@ -216,10 +218,12 @@ export function SportswearDropsCustomizer({
   };
 
   // Reset defaults
-  const handleResetDefaults = async () => {
-    if (!confirm("Are you sure you want to reset Sportswear Drops to default brand values?")) {
-      return;
-    }
+  const handleResetDefaults = () => {
+    setConfirmResetOpen(true);
+  };
+
+  const executeResetDefaults = async () => {
+    setConfirmResetOpen(false);
     setSaving(true);
     try {
       const res = await fetch("/api/content/sportswear-drops", {
@@ -1389,6 +1393,17 @@ export function SportswearDropsCustomizer({
           </div>
         </div>
       </div>
+
+      <ConfirmActionModal
+        open={confirmResetOpen}
+        title="Reset Sportswear Drops?"
+        description="Reset Sportswear Drops cards and layout back to default brand values?"
+        confirmLabel="Reset Drops"
+        tone="warning"
+        loading={saving}
+        onConfirm={executeResetDefaults}
+        onCancel={() => setConfirmResetOpen(false)}
+      />
     </div>
   );
 }

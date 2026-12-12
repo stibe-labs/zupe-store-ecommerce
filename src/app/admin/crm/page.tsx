@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 import {
   Target,
   Users,
@@ -71,6 +72,13 @@ export default function AdminCRMPage() {
   const [leadSearch, setLeadSearch] = useState("");
   const [leadStatusFilter, setLeadStatusFilter] = useState("all");
   const [leadTempFilter, setLeadTempFilter] = useState("all");
+  const [confirmLeadAction, setConfirmLeadAction] = useState<{
+    open: boolean;
+    mode: "delete_one" | "clear_all";
+    leadId?: string;
+    leadName?: string;
+  }>({ open: false, mode: "delete_one" });
+  const [deletingLeads, setDeletingLeads] = useState(false);
 
   // Meta & Ad Spend State
   const [metaConfig, setMetaConfig] = useState({
@@ -349,30 +357,36 @@ export default function AdminCRMPage() {
   };
 
   // Delete individual lead
-  const handleDeleteLead = async (leadId: string, leadName: string) => {
-    if (!confirm(`Are you sure you want to delete lead "${leadName}"?`)) return;
-    try {
-      setLeads((prev) => prev.filter((l) => l.id !== leadId));
-      await fetch(`/api/admin/crm/leads?id=${encodeURIComponent(leadId)}`, {
-        method: "DELETE",
-      });
-      fetchLeads();
-    } catch (err) {
-      console.warn("Failed to delete lead:", err);
-    }
+  const handleDeleteLead = (leadId: string, leadName: string) => {
+    setConfirmLeadAction({ open: true, mode: "delete_one", leadId, leadName });
   };
 
   // Clear all leads
-  const handleClearAllLeads = async () => {
-    if (!confirm("Are you sure you want to DELETE ALL leads? This action cannot be undone.")) return;
+  const handleClearAllLeads = () => {
+    setConfirmLeadAction({ open: true, mode: "clear_all" });
+  };
+
+  const executeConfirmLeadAction = async () => {
+    setDeletingLeads(true);
     try {
-      setLeads([]);
-      await fetch("/api/admin/crm/leads?all=true", {
-        method: "DELETE",
-      });
-      fetchLeads();
+      if (confirmLeadAction.mode === "delete_one" && confirmLeadAction.leadId) {
+        const leadId = confirmLeadAction.leadId;
+        setLeads((prev) => prev.filter((l) => l.id !== leadId));
+        await fetch(`/api/admin/crm/leads?id=${encodeURIComponent(leadId)}`, {
+          method: "DELETE",
+        });
+      } else if (confirmLeadAction.mode === "clear_all") {
+        setLeads([]);
+        await fetch("/api/admin/crm/leads?all=true", {
+          method: "DELETE",
+        });
+      }
+      await fetchLeads();
     } catch (err) {
-      console.warn("Failed to clear all leads:", err);
+      console.warn("Failed lead delete action:", err);
+    } finally {
+      setDeletingLeads(false);
+      setConfirmLeadAction({ open: false, mode: "delete_one" });
     }
   };
 
@@ -3114,6 +3128,25 @@ export default function AdminCRMPage() {
           </div>
         </div>
       )}
+
+      <ConfirmActionModal
+        open={confirmLeadAction.open}
+        title={
+          confirmLeadAction.mode === "clear_all"
+            ? "Delete All CRM Leads?"
+            : `Delete Lead "${confirmLeadAction.leadName || ""}"?`
+        }
+        description={
+          confirmLeadAction.mode === "clear_all"
+            ? "This will permanently delete all CRM leads from your database. This action cannot be undone."
+            : "This lead will be permanently removed from your CRM pipeline."
+        }
+        confirmLabel={confirmLeadAction.mode === "clear_all" ? "Delete All Leads" : "Delete Lead"}
+        requireText={confirmLeadAction.mode === "clear_all" ? "DELETE" : undefined}
+        loading={deletingLeads}
+        onConfirm={executeConfirmLeadAction}
+        onCancel={() => setConfirmLeadAction({ open: false, mode: "delete_one" })}
+      />
     </div>
   );
 }

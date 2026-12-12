@@ -29,6 +29,17 @@ export interface CustomerProfile {
 
 const DUMMY_PHONES = new Set(["9800000000", "0000000000", "1234567890", "9999999999"]);
 
+function normalizeIndianPhone10(phone?: string): string {
+  const digits = (phone || "").replace(/\D/g, "");
+  if (digits.length < 10) return "";
+  return digits.slice(-10);
+}
+
+function formatIndianPhoneDisplay(phone?: string): string {
+  const phone10 = normalizeIndianPhone10(phone);
+  return phone10.length === 10 ? `+91 ${phone10}` : (phone || "").trim();
+}
+
 function isTestCustomerProfile(name?: string, email?: string, phoneDigits?: string): boolean {
   const n = (name || "").toLowerCase();
   const e = (email || "").toLowerCase();
@@ -53,19 +64,45 @@ export async function GET(req: NextRequest) {
       console.warn("D1 users query warning:", err);
     }
 
-    // Map customers by normalized 10-digit phone (excluding dummy numbers), email, or name
+    // Map customers by normalized 10-digit phone (excluding dummy numbers), email, or name, merging email <-> phone
     const customerMap = new Map<string, CustomerProfile & { _seenGroups: Set<string> }>();
+    const emailToKey = new Map<string, string>();
 
     for (const ord of orders) {
-      const rawPhoneDigits = (ord.customer_phone || "").replace(/\D/g, "").slice(-10);
+      const rawPhoneDigits = normalizeIndianPhone10(ord.customer_phone);
       const isDummyPhone = Boolean(rawPhoneDigits && DUMMY_PHONES.has(rawPhoneDigits));
       const phoneDigits = isDummyPhone ? "" : rawPhoneDigits;
       const normEmail = (ord.guest_email || "").toLowerCase().trim();
-      const key =
+      const validEmail = normEmail && !normEmail.includes("guest.") && !normEmail.includes("no-email");
+
+      let key =
         phoneDigits ||
-        normEmail ||
+        (validEmail ? emailToKey.get(normEmail) || normEmail : "") ||
         (isDummyPhone ? `dummy_${(ord.customer_name || ord.id).toLowerCase().trim()}` : (ord.customer_name || "").toLowerCase().trim());
       if (!key) continue;
+
+      // If this customer previously appeared with email-only key and now has a phone key, merge them!
+      if (phoneDigits && validEmail) {
+        const prevEmailKey = emailToKey.get(normEmail);
+        if (prevEmailKey && prevEmailKey !== phoneDigits && customerMap.has(prevEmailKey)) {
+          const emailOnlyProfile = customerMap.get(prevEmailKey)!;
+          if (!customerMap.has(phoneDigits)) {
+            emailOnlyProfile.id = `cust_${phoneDigits}`;
+            emailOnlyProfile.phone = formatIndianPhoneDisplay(ord.customer_phone);
+            customerMap.set(phoneDigits, emailOnlyProfile);
+          } else {
+            const target = customerMap.get(phoneDigits)!;
+            target.ordersCount += emailOnlyProfile.ordersCount;
+            target.totalSpend += emailOnlyProfile.totalSpend;
+            target.rtoCount += emailOnlyProfile.rtoCount;
+            target.recentOrders = [...target.recentOrders, ...emailOnlyProfile.recentOrders].slice(0, 5);
+          }
+          customerMap.delete(prevEmailKey);
+        }
+        emailToKey.set(normEmail, phoneDigits);
+      } else if (validEmail && !emailToKey.has(normEmail)) {
+        emailToKey.set(normEmail, key);
+      }
 
       let profile = customerMap.get(key);
       const isRTO = isOrderRTO(ord);
@@ -87,7 +124,7 @@ export async function GET(req: NextRequest) {
           id: `cust_${key.replace(/[^a-z0-9]/g, "")}`,
           name: ord.customer_name,
           email: ord.guest_email || "",
-          phone: ord.customer_phone || "",
+          phone: formatIndianPhoneDisplay(ord.customer_phone),
           city: city,
           shipping_address: ord.shipping_address || "",
           ordersCount: 0,
@@ -100,6 +137,9 @@ export async function GET(req: NextRequest) {
           _seenGroups: new Set<string>(),
         };
         customerMap.set(key, profile);
+      } else {
+        if (!profile.phone && ord.customer_phone) profile.phone = formatIndianPhoneDisplay(ord.customer_phone);
+        if (!profile.email && ord.guest_email) profile.email = ord.guest_email;
       }
 
       if (!isCancelled) {
@@ -135,17 +175,20 @@ export async function GET(req: NextRequest) {
 
     // Include registered users who haven't ordered yet (flagged cleanly; excluded from buyer LTV)
     for (const u of registeredUsers) {
-      const rawPhoneDigits = (u.phone || "").replace(/\D/g, "").slice(-10);
+      const rawPhoneDigits = normalizeIndianPhone10(u.phone);
       const isDummyPhone = Boolean(rawPhoneDigits && DUMMY_PHONES.has(rawPhoneDigits));
       const phoneDigits = isDummyPhone ? "" : rawPhoneDigits;
       const normEmail = (u.email || "").toLowerCase().trim();
-      const key = phoneDigits || normEmail || (u.name || "").toLowerCase().trim();
+      const key =
+        phoneDigits ||
+        (normEmail ? emailToKey.get(normEmail) || normEmail : "") ||
+        (u.name || "").toLowerCase().trim();
       if (key && !customerMap.has(key)) {
         customerMap.set(key, {
           id: u.id || `cust_${key.replace(/[^a-z0-9]/g, "")}`,
           name: u.name || "Customer",
           email: u.email || "",
-          phone: u.phone || "",
+          phone: formatIndianPhoneDisplay(u.phone),
           city: "Registered User",
           shipping_address: "",
           ordersCount: 0,

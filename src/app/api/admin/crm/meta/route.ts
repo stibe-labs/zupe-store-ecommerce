@@ -228,8 +228,15 @@ export async function GET(req: NextRequest) {
 
     const realizedNetProfit = deliveredRevenue - totalProductCost - totalShipping - totalRto - totalMetaSpend - otherExpenses;
 
-    // Distinct customer count
-    const uniquePhones = new Set(orders.map((o) => (o.customer_phone || "").replace(/\D/g, "")).filter(Boolean));
+    // Distinct customer count (normalized 10-digit Indian phone)
+    const uniquePhones = new Set(
+      orders
+        .map((o) => {
+          const d = (o.customer_phone || "").replace(/\D/g, "");
+          return d.length >= 10 ? d.slice(-10) : d;
+        })
+        .filter(Boolean)
+    );
     const customerCount = Math.max(1, uniquePhones.size);
 
     const blendedRoas = totalMetaSpend > 0 ? Number((deliveredRevenue / totalMetaSpend).toFixed(2)) : 0;

@@ -10,6 +10,7 @@ import VoiceCallModal from "./VoiceCallModal";
 import VideoCallModal from "./VideoCallModal";
 import QuickTemplatesModal from "./QuickTemplatesModal";
 import NewChatModal from "./NewChatModal";
+import ConfirmActionModal from "@/components/admin/ConfirmActionModal";
 import {
   WhatsAppConversation,
   WhatsAppMessage,
@@ -36,6 +37,7 @@ export default function WhatsAppLayout() {
   const [showTemplatesModal, setShowTemplatesModal] = useState(false);
   const [showNewChatModal, setShowNewChatModal] = useState(false);
   const [isCustomerTyping, setIsCustomerTyping] = useState(false);
+  const [pendingDeleteMsgId, setPendingDeleteMsgId] = useState<string | null>(null);
 
   // Fetch conversations
   const fetchConversations = useCallback(async () => {
@@ -302,9 +304,15 @@ export default function WhatsAppLayout() {
     });
   };
 
-  // Delete message
-  const handleDeleteMessage = async (messageId: string) => {
-    if (!activeConversationId) return;
+  // Delete message (opens confirmation dialog first)
+  const handleDeleteMessage = (messageId: string) => {
+    setPendingDeleteMsgId(messageId);
+  };
+
+  const confirmDeleteMessage = async () => {
+    if (!activeConversationId || !pendingDeleteMsgId) return;
+    const messageId = pendingDeleteMsgId;
+    setPendingDeleteMsgId(null);
     setMessages((prev) => prev.filter((m) => m.id !== messageId));
     await fetch("/api/admin/whatsapp", {
       method: "POST",
@@ -526,6 +534,15 @@ export default function WhatsAppLayout() {
           onCreateChat={handleCreateChat}
         />
       )}
+
+      <ConfirmActionModal
+        open={Boolean(pendingDeleteMsgId)}
+        title="Delete Message?"
+        description="This message will be permanently removed from the WhatsApp inbox history."
+        confirmLabel="Delete Message"
+        onConfirm={confirmDeleteMessage}
+        onCancel={() => setPendingDeleteMsgId(null)}
+      />
     </div>
   );
 }

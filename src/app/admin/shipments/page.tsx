@@ -331,12 +331,17 @@ export default function AdminShipmentsPage() {
                 className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62] focus:outline-none"
               >
                 <option value="all">All Delivery Statuses</option>
+                <option value="Processing">Processing</option>
+                <option value="Awaiting Dispatch">Awaiting Dispatch</option>
+                <option value="Pickup Exception">Pickup Exception</option>
                 <option value="NDR">⚠️ NDR Shipments</option>
                 <option value="In Transit">In Transit</option>
                 <option value="Out for Delivery">Out for Delivery</option>
                 <option value="Delivered">Delivered</option>
+                <option value="RTO Initiated">RTO Initiated</option>
+                <option value="RTO In Transit">RTO In Transit</option>
                 <option value="RTO Delivered">RTO Delivered</option>
-                <option value="Processing">Processing</option>
+                <option value="Cancelled">Cancelled</option>
               </select>
 
               <select
@@ -573,10 +578,14 @@ export default function AdminShipmentsPage() {
                   className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#002D62]/20 focus:border-[#002D62]"
                 >
                   <option value="Processing">Processing</option>
+                  <option value="Awaiting Dispatch">Awaiting Dispatch</option>
+                  <option value="Pickup Exception">Pickup Exception</option>
                   <option value="In Transit">In Transit</option>
                   <option value="Out for Delivery">Out for Delivery</option>
                   <option value="Delivered">Delivered</option>
                   <option value="NDR">NDR (Non-Delivery)</option>
+                  <option value="RTO Initiated">RTO Initiated</option>
+                  <option value="RTO In Transit">RTO In Transit</option>
                   <option value="RTO Delivered">RTO Delivered</option>
                   <option value="Cancelled">Cancelled</option>
                 </select>

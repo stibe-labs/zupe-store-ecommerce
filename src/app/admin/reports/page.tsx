@@ -127,13 +127,16 @@ interface SummaryKPIs {
   totalDeliveredCOGS: number;
   totalNetProfit: number;
   totalOrdersCount: number;
+  dispatchedOrdersCount?: number;
   deliveredOrdersCount: number;
   avgMargin: string;
   totalRTOOrders: number;
   totalAdSpend?: number;
   totalShipping: number;
   totalRTOCharges: number;
+  totalGatewayFees?: number;
   totalOtherExpenses: number;
+  otherCashOnlyExpenses?: number;
   overallROAS?: string;
   avgCPA?: number;
   // Cash Flow
@@ -359,18 +362,33 @@ export default function AdminReportsPage() {
     const totalDeliveredCOGS = deliveredOrd.reduce((sum, o) => sum + (Number(o.product_cost || o.cogs) || 0), 0);
     // Shipping: ALL dispatched orders (including RTO — you paid forward shipping for all)
     const totalShipping = dispatchedOrd.reduce((sum, o) => sum + (Number(o.shipping_cost || o.shipping) || 0), 0);
-    // RTO reverse freight charges
+    // RTO reverse freight charges & payment gateway fees
     const totalRtoCharges = filteredOrders.reduce((sum, o) => sum + (Number(o.rto_shipping_charge || o.rtoShipping) || 0), 0);
+    const totalGatewayFees = dispatchedOrd.reduce(
+      (sum, o) => sum + (Number(o.gateway_fee) || 0) + (Number(o.gateway_tax) || 0),
+      0
+    );
 
     const metaExp = filteredExpenses.filter((e) => e.category === "Meta Ads");
     const otherExp = filteredExpenses.filter((e) => isPLOverheadExpense(e.category));
-    const cashOnlyExp = filteredExpenses.filter((e) => isCashFlowOnlyExpense(e.category));
     const totalAdSpend = metaExp.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
     const totalOther = otherExp.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-    const totalCashOnly = cashOnlyExp.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 
-    // Net Profit = Delivered Revenue - Delivered COGS - ALL Shipping - RTO Charges - Ads - Overheads
-    const netProfit = totalRev - totalDeliveredCOGS - totalShipping - totalRtoCharges - totalAdSpend - totalOther;
+    const manualProductOutflow = filteredExpenses
+      .filter((e) => e.category === "Product cost" || e.category === "Inventory / Supplier payment")
+      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const manualShippingOutflow = filteredExpenses
+      .filter((e) => e.category === "Shiprocket/shipping")
+      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const manualRtoOutflow = filteredExpenses
+      .filter((e) => e.category === "RTO charges")
+      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+    const otherCashOnlyExpenses = filteredExpenses
+      .filter((e) => e.category === "Transfer (wallet / ad-account top-up)" || e.category === "Owner withdrawal")
+      .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+
+    // Net Profit = Delivered Revenue - Delivered COGS - ALL Shipping - RTO Charges - Gateway Fees - Ads - Overheads
+    const netProfit = totalRev - totalDeliveredCOGS - totalShipping - totalRtoCharges - totalGatewayFees - totalAdSpend - totalOther;
     const avgMargin = totalRev > 0 ? ((netProfit / totalRev) * 100).toFixed(1) + "%" : "0.0%";
 
     const rtoCount = rtoOrd.length;
@@ -378,7 +396,7 @@ export default function AdminReportsPage() {
     const overallROAS = totalAdSpend > 0 ? (totalRev / totalAdSpend).toFixed(2) + "x" : "No spend data";
     const avgCPA = filteredOrders.length > 0 && totalAdSpend > 0 ? Math.round(totalAdSpend / filteredOrders.length) : 0;
 
-    // Cash Flow Calculation: includes paid prepaid + ₹1 COD advances + remitted COD balances
+    // Cash Flow Calculation: includes paid prepaid + ₹1 COD advances + verified remitted COD balances
     const prepaidSettled =
       nonCancelledOrd
         .filter((o) => !isCodMethod(o.payment_method || o.paymentMethod) &&
@@ -388,16 +406,26 @@ export default function AdminReportsPage() {
         .filter((o) => isCodMethod(o.payment_method || o.paymentMethod) && Number(o.advance_paid) > 0)
         .reduce((s, o) => s + (Number(o.advance_paid) || 0), 0);
     const codRemitted = deliveredOrd
-      .filter((o) => isCodMethod(o.payment_method || o.paymentMethod) &&
-        ((o.remittance_status) === "Remitted" || (o.remittance_status) === "Settled"))
+      .filter(
+        (o) =>
+          isCodMethod(o.payment_method || o.paymentMethod) &&
+          ((o.remittance_status) === "Remitted" || (o.remittance_status) === "Settled") &&
+          (Boolean(o.settlement_batch_id) || (o.payout_owner === "Direct to me" && Boolean(o.received_utr)))
+      )
       .reduce((s, o) => {
         const total = Number(o.total_amount || o.sellingPrice) || 0;
         const due = Number(o.balance_due) > 0 ? Number(o.balance_due) : Math.max(0, total - (Number(o.advance_paid) || 0));
-        return s + due;
+        return s + (Number(o.received_amount) > 0 ? Number(o.received_amount) : due);
       }, 0);
     const codPendingRemittance = deliveredOrd
-      .filter((o) => isCodMethod(o.payment_method || o.paymentMethod) &&
-        ((o.remittance_status) === "Pending" || !o.remittance_status))
+      .filter(
+        (o) =>
+          isCodMethod(o.payment_method || o.paymentMethod) &&
+          !(
+            ((o.remittance_status) === "Remitted" || (o.remittance_status) === "Settled") &&
+            (Boolean(o.settlement_batch_id) || (o.payout_owner === "Direct to me" && Boolean(o.received_utr)))
+          )
+      )
       .reduce((s, o) => {
         const total = Number(o.total_amount || o.sellingPrice) || 0;
         const due = Number(o.balance_due) > 0 ? Number(o.balance_due) : Math.max(0, total - (Number(o.advance_paid) || 0));
@@ -405,9 +433,21 @@ export default function AdminReportsPage() {
       }, 0);
     const totalCashInflow = prepaidSettled + codRemitted;
 
-    // Cash Outflow: Money paid out (dispatched product cost + shipping + RTO + ads + overheads + transfers/withdrawals)
-    const totalProductInvoice = dispatchedOrd.reduce((s, o) => s + (Number(o.product_cost || o.cogs) || 0), 0);
-    const totalCashOutflow = totalProductInvoice + totalShipping + totalRtoCharges + totalAdSpend + totalOther + totalCashOnly;
+    // Cash Outflow: De-duplicated money paid out (inventory stock, courier freight, gateway fees, ads, overheads & transfers)
+    const totalProductInvoice = Math.max(
+      dispatchedOrd.reduce((s, o) => s + (Number(o.product_cost || o.cogs) || 0), 0),
+      manualProductOutflow
+    );
+    const totalShippingCash = Math.max(totalShipping, manualShippingOutflow);
+    const totalRtoCash = Math.max(totalRtoCharges, manualRtoOutflow);
+    const totalCashOutflow =
+      totalProductInvoice +
+      totalShippingCash +
+      totalRtoCash +
+      totalGatewayFees +
+      totalAdSpend +
+      totalOther +
+      otherCashOnlyExpenses;
     const netCashFlow = totalCashInflow - totalCashOutflow;
 
     // Supplier Credit from RTO orders in this period
@@ -418,13 +458,16 @@ export default function AdminReportsPage() {
       totalDeliveredCOGS,
       totalNetProfit: netProfit,
       totalOrdersCount: filteredOrders.length,
+      dispatchedOrdersCount: dispatchedOrd.length,
       deliveredOrdersCount: deliveredOrd.length,
       avgMargin,
       totalRTOOrders: rtoCount,
       totalAdSpend,
-      totalShipping,
-      totalRTOCharges: totalRtoCharges,
+      totalShipping: totalShippingCash,
+      totalRTOCharges: totalRtoCash,
+      totalGatewayFees,
       totalOtherExpenses: totalOther,
+      otherCashOnlyExpenses,
       overallROAS,
       avgCPA,
       cashInflow: totalCashInflow,
@@ -1556,8 +1599,8 @@ export default function AdminReportsPage() {
                         <div className="p-5 divide-y divide-slate-100 space-y-3">
                           <div className="flex items-center justify-between pt-2">
                             <div>
-                              <p className="font-semibold text-slate-800 text-xs sm:text-sm">Supplier Product Invoices (100% Orders)</p>
-                              <p className="text-[11px] text-slate-400">Paid to supplier for all {summaryKPIs.totalOrdersCount} dispatched items upfront</p>
+                              <p className="font-semibold text-slate-800 text-xs sm:text-sm">Inventory / Product COGS Outflow</p>
+                              <p className="text-[11px] text-slate-400">Stock / COGS outlay across {summaryKPIs.dispatchedOrdersCount ?? summaryKPIs.totalOrdersCount} dispatched orders (or logged inventory purchases)</p>
                             </div>
                             <span className="font-bold text-rose-600 text-xs sm:text-sm">
                               -₹{summaryKPIs.totalProductInvoice.toLocaleString("en-IN")}
@@ -1596,13 +1639,35 @@ export default function AdminReportsPage() {
 
                           <div className="flex items-center justify-between pt-3">
                             <div>
-                              <p className="font-semibold text-slate-800 text-xs sm:text-sm">Operating Overheads & Software</p>
+                              <p className="font-semibold text-slate-800 text-xs sm:text-sm">Operating Overheads &amp; Software</p>
                               <p className="text-[11px] text-slate-400">Packaging, software apps, domain &amp; support expenses</p>
                             </div>
                             <span className="font-bold text-rose-600 text-xs sm:text-sm">
                               -₹{summaryKPIs.totalOtherExpenses.toLocaleString("en-IN")}
                             </span>
                           </div>
+
+                          <div className="flex items-center justify-between pt-3">
+                            <div>
+                              <p className="font-semibold text-slate-800 text-xs sm:text-sm">Payment Gateway Fees (Razorpay + GST)</p>
+                              <p className="text-[11px] text-slate-400">Gateway deduction on prepaid &amp; online advance orders</p>
+                            </div>
+                            <span className="font-bold text-rose-600 text-xs sm:text-sm">
+                              -₹{(summaryKPIs.totalGatewayFees || 0).toLocaleString("en-IN")}
+                            </span>
+                          </div>
+
+                          {(summaryKPIs.otherCashOnlyExpenses || 0) > 0 && (
+                            <div className="flex items-center justify-between pt-3">
+                              <div>
+                                <p className="font-semibold text-slate-800 text-xs sm:text-sm">Wallet Transfers &amp; Owner Withdrawals</p>
+                                <p className="text-[11px] text-slate-400">Cash-flow transfers logged outside P&amp;L</p>
+                              </div>
+                              <span className="font-bold text-rose-600 text-xs sm:text-sm">
+                                -₹{(summaryKPIs.otherCashOnlyExpenses || 0).toLocaleString("en-IN")}
+                              </span>
+                            </div>
+                          )}
                         </div>
                       </div>
 

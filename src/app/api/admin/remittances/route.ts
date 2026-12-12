@@ -6,6 +6,7 @@ import {
   updateERPOrder,
   getSettings,
   isCodPaymentMethod,
+  isVerifiedCodRemitted,
   isOrderCancelled,
   isOrderDelivered,
   isOrderRTO,
@@ -19,6 +20,14 @@ export const revalidate = 0;
 function getOrderCodDue(o: any): number {
   if (Number(o.balance_due) > 0) return Number(o.balance_due);
   return Math.max(0, (Number(o.total_amount) || 0) - (Number(o.advance_paid) || 0));
+}
+
+function getOrderNetExpectedCod(o: any, shiprocketRemittanceFeePct: number): number {
+  const gross = getOrderCodDue(o);
+  if (o.payout_owner === "Direct to me") return gross;
+  const pct = Number.isFinite(shiprocketRemittanceFeePct) ? shiprocketRemittanceFeePct : 0.99;
+  const estFee = (gross * pct) / 100;
+  return Math.max(0, Number((gross - estFee).toFixed(2)));
 }
 
 export async function GET(req: NextRequest) {
@@ -38,8 +47,11 @@ export async function GET(req: NextRequest) {
       shiprocketRtoChargeEstimate: 52,
       shiprocketWalletLowThreshold: 300,
     };
-    const effectiveRzPct =
-      (Number(chargesCfg.razorpayFeePct || 2) * (1 + Number(chargesCfg.razorpayGstPct || 18) / 100)) / 100;
+    const safeRzFeePct = Number.isFinite(Number(chargesCfg.razorpayFeePct ?? 2)) ? Number(chargesCfg.razorpayFeePct ?? 2) : 2;
+    const safeRzGstPct = Number.isFinite(Number(chargesCfg.razorpayGstPct ?? 18)) ? Number(chargesCfg.razorpayGstPct ?? 18) : 18;
+    const safeSrRemPct = Number.isFinite(Number(chargesCfg.shiprocketRemittanceFeePct ?? 0.99)) ? Number(chargesCfg.shiprocketRemittanceFeePct ?? 0.99) : 0.99;
+    const effectiveRzPct = (safeRzFeePct * (1 + safeRzGstPct / 100)) / 100;
+    const validBatchIds = new Set(remittances.map((r) => r.id));
 
     const totalCollected = remittances.reduce((s, r) => s + Number(r.total_cod_collected || 0), 0);
     const totalDeducted = remittances.reduce((s, r) => s + Number(r.courier_charges_deducted || 0), 0);
@@ -62,26 +74,25 @@ export async function GET(req: NextRequest) {
           Boolean(o.shiprocket_awb))
     );
 
-    const codReceivableOrders = activeCodOrders.filter(
-      (o) =>
-        isOrderDelivered(o) &&
-        o.remittance_status !== "Remitted" &&
-        o.remittance_status !== "Settled"
+    const codReceivableOrders = activeCodOrders
+      .filter((o) => isOrderDelivered(o) && !isVerifiedCodRemitted(o, validBatchIds))
+      .map((o) => ({
+        ...o,
+        gross_cod_due: getOrderCodDue(o),
+        net_expected_payout: getOrderNetExpectedCod(o, safeSrRemPct),
+      }));
+
+    const codReceivedOrders = activeCodOrders.filter((o) =>
+      isVerifiedCodRemitted(o, validBatchIds)
     );
 
-    const codReceivedOrders = activeCodOrders.filter(
-      (o) =>
-        o.remittance_status === "Remitted" ||
-        o.remittance_status === "Settled"
-    );
-
-    const expectedTotal = codExpectedOrders.reduce((s, o) => s + getOrderCodDue(o), 0);
-    const pendingCODRemittance = codReceivableOrders.reduce((s, o) => s + getOrderCodDue(o), 0);
+    const expectedTotal = codExpectedOrders.reduce((s, o) => s + getOrderNetExpectedCod(o, safeSrRemPct), 0);
+    const pendingCODRemittance = codReceivableOrders.reduce((s, o) => s + o.net_expected_payout, 0);
 
     const receivableByOwner: Record<string, number> = {};
     for (const o of codReceivableOrders) {
       const owner = o.payout_owner || "Shiprocket";
-      receivableByOwner[owner] = (receivableByOwner[owner] || 0) + getOrderCodDue(o);
+      receivableByOwner[owner] = (receivableByOwner[owner] || 0) + o.net_expected_payout;
     }
 
     // Online receipts = Full Prepaid orders + COD orders with online advance_paid > 0
@@ -148,7 +159,7 @@ export async function GET(req: NextRequest) {
     );
     const shiprocketChargesMonth = Number(
       remittances
-        .filter((r) => (r.remittance_date || "").startsWith(curMonthPrefix))
+        .filter((r) => (r.remittance_date || "").startsWith(curMonthPrefix) && r.courier === "Shiprocket")
         .reduce((s, r) => s + Number(r.courier_charges_deducted || 0), 0)
         .toFixed(2)
     );
@@ -244,8 +255,31 @@ export async function POST(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
-    const { order_id, payout_owner } = body;
-    if (!order_id || !payout_owner) {
+    const { order_id, payout_owner, action, received_utr, received_amount, received_date } = body;
+    if (!order_id) {
+      return NextResponse.json(
+        { success: false, error: "order_id is required" },
+        { status: 400 }
+      );
+    }
+    if (action === "mark_direct_upi_received") {
+      const utr = String(received_utr || "").trim();
+      if (!utr) {
+        return NextResponse.json(
+          { success: false, error: "UPI / Bank UTR reference is required" },
+          { status: 400 }
+        );
+      }
+      const updated = await updateERPOrder(order_id, {
+        payout_owner: "Direct to me",
+        remittance_status: "Remitted",
+        received_utr: utr,
+        ...(received_amount !== undefined ? { received_amount: Number(received_amount) } : {}),
+        received_date: received_date || new Date().toISOString().split("T")[0],
+      });
+      return NextResponse.json({ success: true, order: updated });
+    }
+    if (!payout_owner) {
       return NextResponse.json(
         { success: false, error: "order_id and payout_owner are required" },
         { status: 400 }

@@ -1133,9 +1133,19 @@ body.modal-open nav[aria-label="Mobile Bottom Navigation"] {
   color: #FBBF24 !important;
 }
 
-/* Neutralize white gradient overlays in cards (e.g. True Net Profit card) */
+[data-admin-theme="dark"] :not(aside):not(aside *) [class*="text-[#002D62]"] {
+  color: #60A5FA !important;
+}
+
+[data-admin-theme="dark"] :not(aside):not(aside *) [class*="text-[#0B5D44]"],
+[data-admin-theme="dark"] :not(aside):not(aside *) [class*="text-[#0A1612]"] {
+  color: #34D399 !important;
+}
+
+/* Neutralize light emerald/teal/white gradient overlays in dark cards & modals */
 [data-admin-theme="dark"] :not(aside):not(aside *) [class*="from-white"],
-[data-admin-theme="dark"] :not(aside):not(aside *) [class*="to-white"] {
+[data-admin-theme="dark"] :not(aside):not(aside *) [class*="to-white"],
+[data-admin-theme="dark"] :not(aside):not(aside *) [class*="from-emerald-50"] {
   --tw-gradient-from: #141416 !important;
   --tw-gradient-to: #141416 !important;
   background-image: none !important;
