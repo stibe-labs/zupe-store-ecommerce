@@ -76,7 +76,7 @@ export async function reconcileAbandonedCheckoutsWithOrders(): Promise<void> {
  * Checks for any abandoned carts that:
  * 1. Have status = 'abandoned'
  * 2. Have whatsapp_sent_count = 0
- * 3. Were created at least 30 minutes ago (1800 seconds)
+ * 3. Were created at least 1 hour ago (3600 seconds)
  *
  * Reconciles with completed orders first, then sends personalized WhatsApp reminders.
  */
@@ -89,7 +89,7 @@ export async function processOverdueAbandonedCarts(): Promise<number> {
       `SELECT * FROM abandoned_checkouts 
        WHERE status = 'abandoned' 
          AND whatsapp_sent_count = 0 
-         AND (strftime('%s', 'now') - strftime('%s', created_at)) >= 1800
+         AND (strftime('%s', 'now') - strftime('%s', created_at)) >= 3600
        ORDER BY created_at ASC
        LIMIT 25`
     );

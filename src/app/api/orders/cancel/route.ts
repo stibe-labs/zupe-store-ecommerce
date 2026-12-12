@@ -174,15 +174,16 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 5. Optional WhatsApp cancellation alert (for non-template/fallback reminder)
-    if (custPhone && !isPrepaid) {
+    // 5. Dispatch WhatsApp cancellation template (vittaldigital_order_canceled) for both COD and Prepaid
+    if (custPhone) {
       try {
         await sendOrderCancellationRefundWhatsApp({
           customerName: custName,
           customerPhone: custPhone,
           orderId: resolvedOrderId,
-          isPrepaid: false,
-        }).catch((e) => console.warn("WhatsApp COD cancel alert error:", e));
+          refundAmount: isPrepaid ? refundableAmount || totalAmount : undefined,
+          isPrepaid,
+        }).catch((e) => console.warn("WhatsApp cancel alert error:", e));
       } catch (waErr) {
         console.warn("Failed to dispatch WhatsApp cancel alert:", waErr);
       }

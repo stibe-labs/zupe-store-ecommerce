@@ -137,15 +137,15 @@ export async function sendOrderPreConfirmationWhatsApp(
       : `💰 *Amount Paid:* Rs ${totalAmount.toLocaleString("en-IN")} (Prepaid)\n\n`;
 
   const message =
-    `*Order Verification — Turkiye Jam* 🛍️\n\n` +
-    `Hi ${firstName}! Thank you for placing your order with Turkiye Jam.\n\n` +
+    `*Order Verification — ${siteConfig.name}* 🛍️\n\n` +
+    `Hi ${firstName}! Thank you for placing your order with ${siteConfig.name}.\n\n` +
     `📦 *Order ID:* ${displayOrderId}\n` +
     `📋 *Items:*\n${itemLines}${more}\n\n` +
     paymentBreakdownText +
     `Please confirm your order below so we can pack and dispatch your shipment:\n\n` +
     `✅ *Confirm Order:*\n${confirmUrl}\n\n` +
     `❌ *Cancel Order:*\n${cancelUrl}\n\n` +
-    `Turkiye Jam Team`;
+    `${siteConfig.name} Team`;
 
   await sendWhatsAppTextMessage(apiUrl, apiToken, digits, message);
   console.log(`✅ [WA Pre-Confirm] Fallback verification message delivered to ${digits} for order ${displayOrderId}`);
@@ -329,11 +329,12 @@ export async function sendOrderConfirmationWhatsApp(
 
   const paymentMethodLabel = paymentMethod === "cod" ? "Cash on Delivery" : "Prepaid Online";
 
+  let templateDelivered = false;
+
   if (paymentMethod === "cod") {
     // 1. For COD: Send 'vittaldigital_cod_confirmed' template (Buttons: Visit Store, Track Order)
-    let codTemplateSent = false;
     try {
-      codTemplateSent = await sendViaTemplate(
+      templateDelivered = await sendViaTemplate(
         apiUrl,
         token,
         digits,
@@ -348,9 +349,9 @@ export async function sendOrderConfirmationWhatsApp(
     }
 
     // 2. Fallback to generic confirmed utility template
-    if (!codTemplateSent) {
+    if (!templateDelivered) {
       try {
-        await sendViaConfirmedUtilityTemplate(
+        templateDelivered = await sendViaConfirmedUtilityTemplate(
           apiUrl,
           token,
           digits,
@@ -364,10 +365,9 @@ export async function sendOrderConfirmationWhatsApp(
       }
     }
   } else {
-    // Prepaid orders: Send prepaid template or confirmed template
-    let prepaidSent = false;
+    // Prepaid orders: Send 'vittaldigital_prepaid_confirmed' template (Buttons: Visit Store, Track Order)
     try {
-      prepaidSent = await sendViaTemplate(
+      templateDelivered = await sendViaTemplate(
         apiUrl,
         token,
         digits,
@@ -381,9 +381,9 @@ export async function sendOrderConfirmationWhatsApp(
       console.warn("[WA Order Confirm] Prepaid template attempt:", err);
     }
 
-    if (!prepaidSent) {
+    if (!templateDelivered) {
       try {
-        await sendViaConfirmedUtilityTemplate(
+        templateDelivered = await sendViaConfirmedUtilityTemplate(
           apiUrl,
           token,
           digits,
@@ -398,13 +398,14 @@ export async function sendOrderConfirmationWhatsApp(
     }
   }
 
-  // 3. ALWAYS send the complete itemized direct WhatsApp confirmation message!
-  // This guarantees immediate delivery with full items list, delivery estimate, tracking link, and switch offer
-  try {
-    await sendWhatsAppTextMessage(apiUrl, token, digits, message);
-    console.log(`✅ [WA Order Confirm] Itemized confirmation delivered to ${digits} for order ${displayOrderId}`);
-  } catch (err) {
-    console.warn("[WA Order Confirm] Direct message dispatch error:", err);
+  // 3. Fallback to itemized direct text message only if template was not delivered
+  if (!templateDelivered) {
+    try {
+      await sendWhatsAppTextMessage(apiUrl, token, digits, message);
+      console.log(`✅ [WA Order Confirm] Itemized fallback confirmation delivered to ${digits} for order ${displayOrderId}`);
+    } catch (err) {
+      console.warn("[WA Order Confirm] Direct message dispatch error:", err);
+    }
   }
 }
 
@@ -757,14 +758,7 @@ export async function sendAbandonedCartWhatsApp(
     `Need any assistance? Just reply to this message!\n` +
     `${siteConfig.name} Team`;
 
-  const textSent = await sendWhatsAppTextMessage(apiUrl, apiToken, digits, body);
-  if (textSent) {
-    console.log(`✅ [WA Abandoned Cart] Recovery WhatsApp message (${source}) dispatched to ${digits}`);
-  } else {
-    console.warn(`⚠️ [WA Abandoned Cart] Cloud API text delivery failed for ${digits}. Customer may be outside 24h window.`);
-  }
-
-  // Concurrently attempt official template dispatch (for when template is approved in Meta)
+  // 1. Try official Meta Marketing template 'vittaldigital_abandoned_cart' first (works outside 24h window)
   try {
     const tokenPart = recoveryUrl.split("recover=")[1] || "";
     const res = await fetch(apiUrl, {
@@ -804,7 +798,18 @@ export async function sendAbandonedCartWhatsApp(
       console.log(`✅ [WA Abandoned Cart] Official template '${TEMPLATE_ABANDONED_CART}' dispatched to ${digits}`);
       return true;
     }
-  } catch {}
+    console.warn(`[WA Abandoned Cart] Template rejected:`, data?.error?.message || data);
+  } catch (tErr) {
+    console.warn(`[WA Abandoned Cart] Template error:`, tErr);
+  }
+
+  // 2. Fallback to direct text message if template failed (works inside 24h window)
+  const textSent = await sendWhatsAppTextMessage(apiUrl, apiToken, digits, body);
+  if (textSent) {
+    console.log(`✅ [WA Abandoned Cart] Recovery WhatsApp fallback (${source}) dispatched to ${digits}`);
+  } else {
+    console.warn(`⚠️ [WA Abandoned Cart] Cloud API text delivery failed for ${digits}. Customer may be outside 24h window.`);
+  }
 
   return textSent;
 }
