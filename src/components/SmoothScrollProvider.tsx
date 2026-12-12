@@ -9,8 +9,9 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   const pathname = usePathname();
 
   useEffect(() => {
-    // Disable Lenis smooth scroll on admin dashboard routes so all modals, tables, and sidebars scroll natively without interception
-    if (pathname?.startsWith("/admin")) {
+    // Disable Lenis smooth scroll on admin dashboard routes/subdomain so all modals, tables, and sidebars scroll natively without interception
+    const isAdminHost = typeof window !== "undefined" && window.location.hostname.startsWith("admin.");
+    if (pathname?.startsWith("/admin") || isAdminHost) {
       if (lenisRef.current) {
         lenisRef.current.destroy();
         lenisRef.current = null;

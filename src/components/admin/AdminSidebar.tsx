@@ -157,13 +157,13 @@ export default function AdminSidebar({
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-[#0F172A] text-slate-300 flex flex-col justify-between overflow-y-auto overscroll-contain transition-transform duration-300 ease-in-out lg:translate-x-0 border-r border-white/[0.07] ${
+        data-lenis-prevent
+        className={`fixed inset-y-0 left-0 z-50 w-64 h-dvh bg-[#0F172A] text-slate-300 flex flex-col overflow-hidden transition-transform duration-300 ease-in-out lg:translate-x-0 border-r border-white/[0.07] ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Brand / Logo */}
-        <div>
-          <div className="h-16 flex items-center justify-between px-6 border-b border-white/[0.08]">
+        <div className="h-16 shrink-0 flex items-center justify-between px-6 border-b border-white/[0.08]">
             <Link href="/admin" className="flex items-center gap-3 group">
               <div className="relative w-9 h-9 rounded-xl bg-white p-1 shadow-md flex items-center justify-center group-hover:scale-105 transition-transform overflow-hidden flex-shrink-0">
                 <Image
@@ -199,10 +199,13 @@ export default function AdminSidebar({
                 <X className="w-5 h-5" />
               </button>
             )}
-          </div>
+        </div>
 
-          {/* Navigation Links */}
-          <nav className="p-3 space-y-1 overflow-y-auto max-h-[calc(100vh-230px)]">
+        {/* Navigation Links */}
+        <nav
+          data-lenis-prevent
+          className="flex-1 min-h-0 p-3 space-y-1 overflow-y-auto overscroll-contain"
+        >
             {navigation.map((item) => {
               const isActive =
                 item.href === "/admin"
@@ -246,10 +249,9 @@ export default function AdminSidebar({
               );
             })}
           </nav>
-        </div>
 
         {/* Bottom Orders Sparkline Card & Brand Footnote */}
-        <div className="p-4 space-y-3 border-t border-white/[0.08]">
+        <div className="shrink-0 p-4 space-y-3 border-t border-white/[0.08]">
           <div className="p-3 rounded-xl bg-[#181B20] border border-white/[0.08] flex items-center justify-between shadow-inner">
             <div>
               <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
