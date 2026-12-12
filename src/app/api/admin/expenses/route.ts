@@ -5,19 +5,29 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category") || undefined;
-    const expenses = await getExpenses(category);
+    const month = searchParams.get("month") || undefined;
+    const startDate = searchParams.get("startDate") || undefined;
+    const endDate = searchParams.get("endDate") || undefined;
 
-    const totalExpense = expenses.reduce((sum, e) => sum + Number(e.amount), 0);
-    const plOverheadTotal = expenses
+    // Fetch all expenses for the selected period BEFORE category filtering so summary cards stay populated
+    const periodExpenses = await getExpenses(undefined, { month, startDate, endDate });
+
+    const totalExpense = periodExpenses.reduce((sum, e) => sum + Number(e.amount), 0);
+    const plOverheadTotal = periodExpenses
       .filter((e) => !isExpenseExcludedFromPL(e.category))
       .reduce((sum, e) => sum + Number(e.amount), 0);
-    const cashFlowOnlyTotal = expenses
+    const cashFlowOnlyTotal = periodExpenses
       .filter((e) => isExpenseExcludedFromPL(e.category))
       .reduce((sum, e) => sum + Number(e.amount), 0);
     const categoryTotals: Record<string, number> = {};
-    expenses.forEach((e) => {
+    periodExpenses.forEach((e) => {
       categoryTotals[e.category] = (categoryTotals[e.category] || 0) + Number(e.amount);
     });
+
+    const expenses =
+      category && category !== "all"
+        ? periodExpenses.filter((e) => e.category === category)
+        : periodExpenses;
 
     return NextResponse.json({
       success: true,
@@ -35,7 +45,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { category, amount, date, vendor, reference_no, notes, product_id } = body;
+    const { category, amount, date, vendor, reference_no, notes, product_id, paid_from } = body;
 
     if (!category || !amount || !date) {
       return NextResponse.json(
@@ -52,6 +62,7 @@ export async function POST(req: NextRequest) {
       reference_no,
       notes,
       product_id,
+      paid_from,
     });
 
     return NextResponse.json({ success: true, expense: newExpense });

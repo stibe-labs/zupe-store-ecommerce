@@ -71,7 +71,7 @@ function formatDbProduct(
 
   const priceNum = Number(p.price);
   const mrpNum = Number(p.mrp ?? p.price);
-  const costNum = Number(p.cost_price ?? defaultFound?.cost_price ?? Math.round(priceNum * 0.42));
+  const costNum = Number(p.cost_price ?? defaultFound?.cost_price ?? 0);
 
   // Determine real synced review stats from product_reviews (source of truth)
   const pid = String(p.id || "").toLowerCase().trim();

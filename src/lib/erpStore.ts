@@ -172,6 +172,7 @@ export interface ExpenseRecord {
   reference_no?: string;
   notes?: string;
   product_id?: string;
+  paid_from?: "Bank / UPI" | "Ad Account / Wallet" | string;
   created_by?: string;
   created_at?: string;
 }
@@ -598,7 +599,11 @@ export async function useRTOCredit(payload: {
 // ==========================================
 // 3. EXPENSES SERVICES
 // ==========================================
-export async function getExpenses(category?: string): Promise<ExpenseRecord[]> {
+export async function getExpenses(
+  category?: string,
+  options?: { month?: string; startDate?: string; endDate?: string }
+): Promise<ExpenseRecord[]> {
+  let rows: ExpenseRecord[] = [];
   try {
     let sql = "SELECT * FROM expenses WHERE 1=1";
     const params: any[] = [];
@@ -607,16 +612,41 @@ export async function getExpenses(category?: string): Promise<ExpenseRecord[]> {
       params.push(category);
     }
     sql += " ORDER BY date DESC, created_at DESC";
-    const rows = await executeD1Query<ExpenseRecord>(sql, params);
-    if (rows && rows.length > 0) return rows;
+    const d1Rows = await executeD1Query<ExpenseRecord>(sql, params);
+    if (d1Rows && d1Rows.length > 0) {
+      rows = d1Rows;
+    } else {
+      rows =
+        category && category !== "all"
+          ? inMemoryExpenses.filter((e) => e.category === category)
+          : [...inMemoryExpenses];
+    }
   } catch (err) {
     console.warn("D1 getExpenses fallback:", err);
+    rows =
+      category && category !== "all"
+        ? inMemoryExpenses.filter((e) => e.category === category)
+        : [...inMemoryExpenses];
   }
 
-  if (category && category !== "all") {
-    return inMemoryExpenses.filter((e) => e.category === category);
+  if (options?.month) {
+    const monthPrefix = options.month.trim();
+    rows = rows.filter((e) => (e.date || "").startsWith(monthPrefix));
   }
-  return inMemoryExpenses;
+  if (options?.startDate) {
+    const startMs = parseUtcMs(options.startDate);
+    if (!isNaN(startMs)) {
+      rows = rows.filter((e) => parseUtcMs(e.date) >= startMs);
+    }
+  }
+  if (options?.endDate) {
+    const endMs = parseUtcMs(options.endDate + (options.endDate.length <= 10 ? "T23:59:59.999Z" : ""));
+    if (!isNaN(endMs)) {
+      rows = rows.filter((e) => parseUtcMs(e.date) <= endMs);
+    }
+  }
+
+  return rows;
 }
 
 export async function addExpense(payload: {
@@ -627,7 +657,10 @@ export async function addExpense(payload: {
   reference_no?: string;
   notes?: string;
   product_id?: string;
+  paid_from?: "Bank / UPI" | "Ad Account / Wallet" | string;
 }): Promise<ExpenseRecord> {
+  const defaultPaidFrom =
+    payload.category === "Meta Ads" ? "Ad Account / Wallet" : "Bank / UPI";
   const newExp: ExpenseRecord = {
     id: `exp-${Date.now()}`,
     category: payload.category,
@@ -637,6 +670,7 @@ export async function addExpense(payload: {
     reference_no: payload.reference_no || "",
     notes: payload.notes || "",
     product_id: payload.product_id || "",
+    paid_from: payload.paid_from || defaultPaidFrom,
     created_by: "Admin",
     created_at: new Date().toISOString(),
   };
@@ -645,8 +679,8 @@ export async function addExpense(payload: {
 
   try {
     await executeD1Query(
-      `INSERT INTO expenses (id, category, amount, date, vendor, reference_no, notes, product_id, created_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO expenses (id, category, amount, date, vendor, reference_no, notes, product_id, paid_from, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         newExp.id,
         newExp.category,
@@ -656,15 +690,16 @@ export async function addExpense(payload: {
         newExp.reference_no,
         newExp.notes,
         newExp.product_id,
+        newExp.paid_from,
         newExp.created_by,
       ]
     );
   } catch (err) {
-    // Fallback insert if product_id column doesn't exist yet on older schemas
+    // Fallback insert if paid_from/product_id columns don't exist yet on older schemas
     try {
       await executeD1Query(
-        `INSERT INTO expenses (id, category, amount, date, vendor, reference_no, notes, created_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO expenses (id, category, amount, date, vendor, reference_no, notes, product_id, created_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           newExp.id,
           newExp.category,
@@ -673,11 +708,29 @@ export async function addExpense(payload: {
           newExp.vendor,
           newExp.reference_no,
           newExp.notes,
+          newExp.product_id,
           newExp.created_by,
         ]
       );
-    } catch (innerErr) {
-      console.warn("D1 addExpense error:", innerErr, err);
+    } catch {
+      try {
+        await executeD1Query(
+          `INSERT INTO expenses (id, category, amount, date, vendor, reference_no, notes, created_by)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            newExp.id,
+            newExp.category,
+            newExp.amount,
+            newExp.date,
+            newExp.vendor,
+            newExp.reference_no,
+            newExp.notes,
+            newExp.created_by,
+          ]
+        );
+      } catch (innerErr) {
+        console.warn("D1 addExpense error:", innerErr, err);
+      }
     }
   }
 
@@ -1053,9 +1106,37 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
 }): Promise<ERPOrder> {
   const count = inMemoryERPOrders.length;
   const total = Number(orderData.total_amount) || 0;
-  const prodCost = orderData.product_cost !== undefined
-    ? Number(orderData.product_cost)
-    : Math.round(total * 0.42);
+  let prodCost: number;
+  if (orderData.product_cost !== undefined) {
+    prodCost = Number(orderData.product_cost);
+  } else {
+    // Resolve real supplier cost (cost_price * quantity) from catalog items instead of a fixed 42% fallback
+    let catalogRows: { id: string; slug?: string; name?: string; cost_price?: number }[] = [];
+    try {
+      catalogRows = await executeD1Query<{ id: string; slug?: string; name?: string; cost_price?: number }>(
+        "SELECT id, slug, name, cost_price FROM products"
+      );
+    } catch {
+      catalogRows = [];
+    }
+    const items = Array.isArray(orderData.items) ? orderData.items : [];
+    prodCost = items.reduce((sum: number, it: any) => {
+      const qty = Math.max(1, Number(it.quantity || 1));
+      const directCost = it.cost_price ?? it.supplier_cost;
+      if (directCost !== undefined && directCost !== null && !isNaN(Number(directCost))) {
+        return sum + Number(directCost) * qty;
+      }
+      const pid = String(it.product_id || "").toLowerCase().trim();
+      const pName = String(it.product_name || it.name || "").toLowerCase().trim();
+      const matched = catalogRows.find(
+        (p) =>
+          (pid && (String(p.id).toLowerCase() === pid || String(p.slug || "").toLowerCase() === pid)) ||
+          (pName && String(p.name || "").toLowerCase() === pName)
+      );
+      return sum + (Number(matched?.cost_price) || 0) * qty;
+    }, 0);
+    prodCost = Number(prodCost.toFixed(2));
+  }
   const shipCost = orderData.shipping_cost !== undefined
     ? Number(orderData.shipping_cost)
     : 75;
@@ -1600,11 +1681,28 @@ export async function getDashboardKPIs(
     o.delivery_status !== "Cancelled" &&
     (o.delivery_status !== "Processing" || Boolean((o.shiprocket_awb || "").trim()));
 
-  // Delivered-Only Realized Revenue & COGS
+  // Delivered-Only Realized Revenue & Matched Costs (Avoid charging un-delivered orders' freight/fees against delivered sales)
   const totalSales = deliveredOrdList.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
   const productCosts = deliveredOrdList.reduce((sum, o) => sum + (Number(o.product_cost) || 0), 0);
   const shippingCosts = orders.filter(isOrderDispatched).reduce((sum, o) => sum + (Number(o.shipping_cost) || 0), 0);
+  const rtoOrdList = orders.filter(
+    (o) =>
+      o.delivery_status === "RTO Delivered" ||
+      o.delivery_status === "RTO Initiated" ||
+      o.delivery_status === "RTO In Transit" ||
+      o.status === "Returned"
+  );
   const rtoCharges = activeOrders.reduce((sum, o) => sum + (Number(o.rto_shipping_charge) || 0), 0);
+  const rtoLossCosts = rtoOrdList.reduce(
+    (sum, o) =>
+      sum +
+      (Number(o.shipping_cost) || 0) +
+      (Number(o.rto_shipping_charge) || 0) +
+      (Number(o.payment_gateway_fee) || 0) +
+      (Number(o.cod_remittance_fee) || 0) +
+      (Number(o.extra_cost) || 0),
+    0
+  );
   const paymentCharges = activeOrders.reduce(
     (sum, o) => sum + (Number(o.payment_gateway_fee) || 0) + (Number(o.cod_remittance_fee) || 0),
     0
@@ -1622,28 +1720,37 @@ export async function getDashboardKPIs(
     .filter((e) => e.category === "Inventory Purchase" || e.category === "Product cost")
     .reduce((sum, e) => sum + Number(e.amount), 0);
 
-  const grossProfit = totalSales - productCosts;
-  const netProfit = grossProfit - shippingCosts - rtoCharges - paymentCharges - extraCosts - adSpend - otherExpenses;
-
-  // Accurate Delivered Margin: delivered revenue minus delivered-order direct costs (avoid charging un-delivered orders' freight & full overhead solely against delivered sales)
+  // Delivered direct costs
   const deliveredShippingCosts = deliveredOrdList.reduce((sum, o) => sum + (Number(o.shipping_cost) || 0), 0);
   const deliveredPaymentCharges = deliveredOrdList.reduce(
     (sum, o) => sum + (Number(o.payment_gateway_fee) || 0) + (Number(o.cod_remittance_fee) || 0),
     0
   );
   const deliveredExtraCosts = deliveredOrdList.reduce((sum, o) => sum + (Number(o.extra_cost) || 0), 0);
-  const deliveredAttributedAds = deliveredOrdList.reduce((sum, o) => sum + (Number(o.ad_spend_attributed) || 0), 0);
-  const deliveredUnitProfit =
-    totalSales -
-    productCosts -
-    deliveredShippingCosts -
-    deliveredPaymentCharges -
-    deliveredExtraCosts -
-    deliveredAttributedAds;
-  const profitMargin = totalSales > 0 ? Number(((deliveredUnitProfit / totalSales) * 100).toFixed(1)) : 0;
+
+  const grossProfit = totalSales - productCosts;
+  // Realised Net Profit uses matched delivered orders + realized RTO losses + period overhead (consistent with Profit Margin %)
+  const netProfit = Number(
+    (
+      grossProfit -
+      deliveredShippingCosts -
+      deliveredPaymentCharges -
+      deliveredExtraCosts -
+      rtoLossCosts -
+      adSpend -
+      otherExpenses
+    ).toFixed(2)
+  );
+  const expectedProfit = Number(
+    orders
+      .filter((o) => o.delivery_status === "In Transit" || o.delivery_status === "Out for Delivery")
+      .reduce((sum, o) => sum + (Number(o.net_profit) || 0), 0)
+      .toFixed(2)
+  );
+  const profitMargin = totalSales > 0 ? Number(((netProfit / totalSales) * 100).toFixed(1)) : 0;
   const rtoPercentage = totalOrders > 0 ? (rtoOrders / totalOrders) * 100 : 0;
 
-  // Cash Flow Calculations (Single self-supplied store — avoid double-counting COGS + Inventory Purchase)
+  // Cash Flow Calculations (Respects paid_from so ad-account expenses don't double-count against wallet top-ups)
   const prepaidSettled = deliveredOrdList
     .filter((o) => !isCODOrder(o.payment_method) && (o.payment_status === "Completed" || o.payment_status === "Settled"))
     .reduce((s, o) => s + (Number(o.received_amount) || Number(o.total_amount) || 0), 0);
@@ -1655,14 +1762,25 @@ export async function getDashboardKPIs(
   const nonInventoryCashExpenses = cashOnlyExpenses - inventoryPurchaseExpenses;
   const effectiveInventoryOutflow =
     inventoryPurchaseExpenses > 0 ? inventoryPurchaseExpenses : activeOrdersCOGS;
+  const cashMetaAds = expenses
+    .filter((e) => e.category === "Meta Ads" && e.paid_from !== "Ad Account / Wallet")
+    .reduce((sum, e) => sum + Number(e.amount), 0);
+  const cashOtherExpenses = expenses
+    .filter(
+      (e) =>
+        e.category !== "Meta Ads" &&
+        !isExpenseExcludedFromPL(e.category) &&
+        e.paid_from !== "Ad Account / Wallet"
+    )
+    .reduce((sum, e) => sum + Number(e.amount), 0);
   const cashOutflow =
     effectiveInventoryOutflow +
     shippingCosts +
     rtoCharges +
     paymentCharges +
     extraCosts +
-    adSpend +
-    otherExpenses +
+    cashMetaAds +
+    cashOtherExpenses +
     nonInventoryCashExpenses;
   const netCashFlow = cashInflow - cashOutflow;
 
@@ -1912,6 +2030,7 @@ export async function getDashboardKPIs(
     otherExpenses,
     grossProfit,
     netProfit,
+    expectedProfit,
     profitMargin: Number(profitMargin.toFixed(1)),
     rtoPercentage: Number(rtoPercentage.toFixed(1)),
     pendingCODRemittance,
@@ -2004,6 +2123,7 @@ export async function ensureExtendedERPSchema(): Promise<void> {
     "ALTER TABLE orders ADD COLUMN order_group_id TEXT",
     "ALTER TABLE orders ADD COLUMN is_test INTEGER DEFAULT 0",
     "ALTER TABLE expenses ADD COLUMN product_id TEXT",
+    "ALTER TABLE expenses ADD COLUMN paid_from TEXT DEFAULT 'Bank / UPI'",
   ];
   for (const sql of alterOrders) {
     try {

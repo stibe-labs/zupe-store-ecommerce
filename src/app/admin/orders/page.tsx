@@ -71,6 +71,9 @@ function AdminOrdersContent() {
   const [editAdvanceMethod, setEditAdvanceMethod] = useState<string>("UPI to bank");
   const [editAdvanceUtr, setEditAdvanceUtr] = useState<string>("");
   const [editExtraCost, setEditExtraCost] = useState<string>("0");
+  const [editProductCost, setEditProductCost] = useState<string>("0");
+  const [editSupplierId, setEditSupplierId] = useState<string>("sup-a");
+  const [suppliersList, setSuppliersList] = useState<{ id: string; name: string; code?: string }[]>([]);
   const [sendingAdvLink, setSendingAdvLink] = useState<boolean>(false);
   const [advPaymentLinkUrl, setAdvPaymentLinkUrl] = useState<string | null>(null);
 
@@ -139,6 +142,18 @@ function AdminOrdersContent() {
   }, [orderToCancel]);
 
   // Lock background body scroll when order modal is open
+  // Fetch suppliers list for Order 360 supplier assignment
+  useEffect(() => {
+    fetch("/api/admin/suppliers")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.success && Array.isArray(d.suppliers)) {
+          setSuppliersList(d.suppliers);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
     if (selectedOrder) {
       const originalOverflow = document.body.style.overflow;
@@ -148,6 +163,18 @@ function AdminOrdersContent() {
       };
     }
   }, [selectedOrder]);
+
+  // Fetch suppliers list for Order 360 supplier assignment
+  useEffect(() => {
+    fetch("/api/admin/suppliers")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.success && Array.isArray(d.suppliers)) {
+          setSuppliersList(d.suppliers);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (selectedOrder) {
@@ -165,6 +192,8 @@ function AdminOrdersContent() {
       setEditAdvanceMethod(selectedOrder.advance_method || "UPI to bank");
       setEditAdvanceUtr(selectedOrder.advance_utr || "");
       setEditExtraCost(String(selectedOrder.extra_cost || 0));
+      setEditProductCost(String(selectedOrder.product_cost || 0));
+      setEditSupplierId(selectedOrder.supplier_id || "sup-a");
       setAdvPaymentLinkUrl(null);
       setOrderModalMsg(null);
 
@@ -206,6 +235,8 @@ function AdminOrdersContent() {
           advance_method: advNum > 0 ? editAdvanceMethod : undefined,
           advance_utr: advNum > 0 ? editAdvanceUtr : undefined,
           extra_cost: Number(editExtraCost) || 0,
+          product_cost: Number(editProductCost) || 0,
+          supplier_id: editSupplierId,
           expected_payout: expectedPay,
         }),
       });
@@ -1654,6 +1685,39 @@ function AdminOrdersContent() {
 
                     <div>
                       <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Product Cost (COGS ₹)
+                      </label>
+                      <input
+                        type="number"
+                        value={editProductCost}
+                        onChange={(e) => setEditProductCost(e.target.value)}
+                        className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Supplier
+                      </label>
+                      <select
+                        value={editSupplierId}
+                        onChange={(e) => setEditSupplierId(e.target.value)}
+                        className="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold"
+                      >
+                        {suppliersList.length > 0 ? (
+                          suppliersList.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name}{s.code ? ` (${s.code})` : ""}
+                            </option>
+                          ))
+                        ) : (
+                          <option value={editSupplierId || "sup-a"}>Default Supplier ({editSupplierId || "sup-a"})</option>
+                        )}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
                         Extra Cost (₹)
                       </label>
                       <input
@@ -1769,6 +1833,22 @@ function AdminOrdersContent() {
                   <span className="text-slate-500">Forward Shipping (Shiprocket):</span>
                   <span className="font-semibold text-slate-700">₹{selectedOrder.shipping_cost}</span>
                 </div>
+                {(Number(selectedOrder.extra_cost) || 0) > 0 && (
+                  <div className="flex justify-between py-1 border-b border-slate-100">
+                    <span className="text-slate-500">Extra Cost:</span>
+                    <span className="font-semibold text-slate-700">₹{selectedOrder.extra_cost}</span>
+                  </div>
+                )}
+                {((Number(selectedOrder.payment_gateway_fee) || 0) + (Number(selectedOrder.cod_remittance_fee) || 0)) > 0 && (
+                  <div className="flex justify-between py-1 border-b border-slate-100">
+                    <span className="text-slate-500">
+                      Payment Gateway / COD Fee{selectedOrder.payment_fee_estimated ? " (Est.)" : ""}:
+                    </span>
+                    <span className="font-semibold text-slate-700">
+                      ₹{Number(((Number(selectedOrder.payment_gateway_fee) || 0) + (Number(selectedOrder.cod_remittance_fee) || 0)).toFixed(2))}
+                    </span>
+                  </div>
+                )}
                 {selectedOrder.rto_shipping_charge > 0 && (
                   <div className="flex justify-between py-1 border-b border-slate-100">
                     <span className="text-slate-500">Reverse RTO Freight:</span>

@@ -37,6 +37,7 @@ export default function AdminExpensesPage() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [monthFilter, setMonthFilter] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [totalExpense, setTotalExpense] = useState(0);
   const [categoryTotals, setCategoryTotals] = useState<Record<string, number>>({});
@@ -53,6 +54,7 @@ export default function AdminExpensesPage() {
   const [referenceNo, setReferenceNo] = useState("");
   const [notes, setNotes] = useState("");
   const [productId, setProductId] = useState("");
+  const [paidFrom, setPaidFrom] = useState<"Bank / UPI" | "Ad Account / Wallet">("Ad Account / Wallet");
   const [productsList, setProductsList] = useState<{ id: string; name: string; sku?: string }[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
@@ -67,6 +69,7 @@ export default function AdminExpensesPage() {
     try {
       const url = new URL("/api/admin/expenses", window.location.origin);
       if (categoryFilter !== "all") url.searchParams.set("category", categoryFilter);
+      if (monthFilter) url.searchParams.set("month", monthFilter);
 
       const res = await fetch(url.toString());
       const data = await res.json();
@@ -85,7 +88,7 @@ export default function AdminExpensesPage() {
 
   useEffect(() => {
     fetchExpenses();
-  }, [categoryFilter]);
+  }, [categoryFilter, monthFilter]);
 
   useEffect(() => {
     fetch("/api/products")
@@ -131,6 +134,7 @@ export default function AdminExpensesPage() {
           reference_no: referenceNo.trim(),
           notes: notes.trim(),
           product_id: category === "Meta Ads" && productId ? productId : undefined,
+          paid_from: paidFrom,
         }),
       });
       const data = await res.json();
@@ -331,23 +335,47 @@ export default function AdminExpensesPage() {
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery("");
-                setCategoryFilter("all");
-              }}
-              disabled={searchQuery.trim() === "" && categoryFilter === "all"}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
-                searchQuery.trim() !== "" || categoryFilter !== "all"
-                  ? "bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer shadow-xs"
-                  : "bg-slate-100 text-slate-400 border border-slate-200/60 cursor-not-allowed opacity-60"
-              }`}
-              title="Reset all filters"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Filters</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1">
+                <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                <input
+                  type="month"
+                  value={monthFilter}
+                  onChange={(e) => setMonthFilter(e.target.value)}
+                  className="bg-transparent text-xs font-semibold text-slate-700 outline-none"
+                  title="Filter expenses by month"
+                />
+                {monthFilter && (
+                  <button
+                    type="button"
+                    onClick={() => setMonthFilter("")}
+                    className="text-[11px] font-bold text-slate-400 hover:text-slate-700 px-1"
+                    title="Show all months"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setCategoryFilter("all");
+                  setMonthFilter("");
+                }}
+                disabled={searchQuery.trim() === "" && categoryFilter === "all" && !monthFilter}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
+                  searchQuery.trim() !== "" || categoryFilter !== "all" || monthFilter !== ""
+                    ? "bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer shadow-xs"
+                    : "bg-slate-100 text-slate-400 border border-slate-200/60 cursor-not-allowed opacity-60"
+                }`}
+                title="Reset all filters"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset Filters</span>
+              </button>
+            </div>
           </div>
 
           {/* Expenses Table */}
@@ -458,7 +486,11 @@ export default function AdminExpensesPage() {
                 </label>
                 <select
                   value={category}
-                  onChange={(e) => setCategory(e.target.value as any)}
+                  onChange={(e) => {
+                    const nextCat = e.target.value as ExpenseRecord["category"];
+                    setCategory(nextCat);
+                    setPaidFrom(nextCat === "Meta Ads" ? "Ad Account / Wallet" : "Bank / UPI");
+                  }}
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
                 >
                   <option value="Meta Ads">Meta Ads (P&L Ad Spend)</option>
@@ -497,6 +529,20 @@ export default function AdminExpensesPage() {
                 </div>
               )}
 
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Paid From (Cash Flow Source)
+                </label>
+                <select
+                  value={paidFrom}
+                  onChange={(e) => setPaidFrom(e.target.value as "Bank / UPI" | "Ad Account / Wallet")}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
+                >
+                  <option value="Bank / UPI">Bank / UPI (Reduces Cash Balance)</option>
+                  <option value="Ad Account / Wallet">Ad Account / Wallet Balance (P&amp;L Only — Already Topped Up)</option>
+                </select>
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
@@ -524,6 +570,20 @@ export default function AdminExpensesPage() {
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Paid From (Cash Flow Source)
+                </label>
+                <select
+                  value={paidFrom}
+                  onChange={(e) => setPaidFrom(e.target.value as "Bank / UPI" | "Ad Account / Wallet")}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
+                >
+                  <option value="Bank / UPI">Bank / UPI (Reduces Cash Balance)</option>
+                  <option value="Ad Account / Wallet">Ad Account / Wallet Balance (P&amp;L Only — Already Topped Up)</option>
+                </select>
               </div>
 
               <div className="grid grid-cols-2 gap-3">

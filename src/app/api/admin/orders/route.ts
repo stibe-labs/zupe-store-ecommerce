@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { siteConfig } from "@/config/siteConfig";
-import { getERPOrders, updateERPOrder, createERPOrder, getOrderById } from "@/lib/erpStore";
+import { getERPOrders, updateERPOrder, createERPOrder, getOrderById, getExpenses, recalculateOrderNetProfit } from "@/lib/erpStore";
 import { updateStorefrontOrder } from "@/lib/orderStore";
 import { executeD1Query } from "@/lib/d1";
 import {
@@ -31,6 +31,54 @@ export async function GET(req: NextRequest) {
       search,
       whatsapp_status,
     });
+
+    // Dynamically compute per-product Meta Ads attribution:
+    // (Meta Ads expenses for that product) / (non-cancelled orders for that product), or 0 if none.
+    try {
+      const expenses = await getExpenses("Meta Ads");
+      const productAdSpend = new Map<string, number>();
+      for (const exp of expenses) {
+        if (exp.product_id) {
+          const k = exp.product_id.toLowerCase().trim();
+          productAdSpend.set(k, (productAdSpend.get(k) || 0) + (Number(exp.amount) || 0));
+        }
+      }
+      if (productAdSpend.size > 0) {
+        const productOrderCount = new Map<string, number>();
+        for (const o of orders) {
+          if (o.status === "Cancelled" || o.delivery_status === "Cancelled") continue;
+          const items = Array.isArray(o.items) ? o.items : [];
+          const seenKeys = new Set<string>();
+          for (const it of items) {
+            const pid = String(it.product_id || "").toLowerCase().trim();
+            if (pid && productAdSpend.has(pid) && !seenKeys.has(pid)) {
+              seenKeys.add(pid);
+              productOrderCount.set(pid, (productOrderCount.get(pid) || 0) + 1);
+            }
+          }
+        }
+        for (const o of orders) {
+          if (o.status === "Cancelled" || o.delivery_status === "Cancelled") continue;
+          const items = Array.isArray(o.items) ? o.items : [];
+          let attrAds = 0;
+          const seenKeys = new Set<string>();
+          for (const it of items) {
+            const pid = String(it.product_id || "").toLowerCase().trim();
+            if (pid && productAdSpend.has(pid) && !seenKeys.has(pid)) {
+              seenKeys.add(pid);
+              const count = productOrderCount.get(pid) || 1;
+              attrAds += (productAdSpend.get(pid) || 0) / count;
+            }
+          }
+          if (attrAds > 0) {
+            o.ad_spend_attributed = Number(attrAds.toFixed(2));
+            o.net_profit = recalculateOrderNetProfit(o);
+          }
+        }
+      }
+    } catch {
+      // Non-fatal if expenses query fails
+    }
 
     return NextResponse.json({ success: true, orders });
   } catch (err: any) {

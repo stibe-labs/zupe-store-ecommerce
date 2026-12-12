@@ -127,6 +127,7 @@ export default function AdminDashboardPage() {
     otherExpenses: number;
     grossProfit: number;
     netProfit: number;
+    expectedProfit?: number;
     profitMargin: number;
     rtoPercentage: number;
     pendingCODRemittance: number;
@@ -553,7 +554,7 @@ export default function AdminDashboardPage() {
               <div className="bg-white rounded-xl p-3 sm:p-3.5 border-2 border-emerald-500/30 bg-gradient-to-br from-white to-emerald-50/40 shadow-sm hover:border-emerald-500 transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold text-emerald-900 uppercase tracking-wider truncate">
-                    True Net Profit
+                    Realised Net Profit
                   </span>
                   <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center shadow-sm shrink-0">
                     <Sparkles className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -568,7 +569,9 @@ export default function AdminDashboardPage() {
                   <span className="font-bold text-emerald-800">
                     <AnimatedCounter value={kpis.profitMargin} decimals={1} suffix="% Margin" />
                   </span>
-                  <span className="text-slate-500 truncate">After all costs</span>
+                  <span className="text-slate-500 truncate">
+                    {kpis.expectedProfit ? `Exp. In-Transit: ₹${Math.round(kpis.expectedProfit).toLocaleString("en-IN")}` : "Delivered + RTO + Overhead"}
+                  </span>
                 </div>
               </div>
 
@@ -889,7 +892,7 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="p-3 bg-sky-50/60 rounded-xl border border-sky-100">
-                <span className="text-sky-700 block">Shiprocket Shipping</span>
+                <span className="text-sky-700 block">Shipping</span>
                 <span className="text-base font-bold text-sky-900 block mt-0.5">
                   <AnimatedCounter isCurrency value={kpis.shippingCosts} prefix="₹" />
                 </span>
