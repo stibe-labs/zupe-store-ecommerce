@@ -15,12 +15,12 @@ if (STORE_BASE_URL.includes("workers.dev") || !STORE_BASE_URL.startsWith("http")
 }
 
 // Template names - must match exactly what you created in Meta Business Manager
-const TEMPLATE_PREPAID = "vittaldigital_order_update";
-const TEMPLATE_COD = "vittaldigital_order_update";
-const TEMPLATE_VERIFY = "vittaldigital_order_verify";
+const TEMPLATE_PREPAID = "vittaldigital_prepaid_confirmed";
+const TEMPLATE_COD = "vittaldigital_cod_confirmed";
+const TEMPLATE_VERIFY = "vittaldigital_cod_verify";
 const TEMPLATE_UPDATE = "vittaldigital_order_update";
-const TEMPLATE_CANCEL_PREPAID = "vittaldigital_order_update";
-const TEMPLATE_CANCEL_COD = "vittaldigital_order_update";
+const TEMPLATE_CANCEL = "vittaldigital_order_cancelled";
+const TEMPLATE_ABANDONED_CART = "vittaldigital_abandoned_cart";
 const TEMPLATE_LANG = "en";
 
 export interface OrderConfirmationParams {
@@ -204,6 +204,17 @@ async function sendPreConfirmViaTemplate(
             },
           ],
         },
+        {
+          type: "button",
+          sub_type: "url",
+          index: "1",
+          parameters: [
+            {
+              type: "text",
+              text: cleanButtonOrderId,
+            },
+          ],
+        },
       ],
     },
   };
@@ -319,25 +330,25 @@ export async function sendOrderConfirmationWhatsApp(
   const paymentMethodLabel = paymentMethod === "cod" ? "Cash on Delivery" : "Prepaid Online";
 
   if (paymentMethod === "cod") {
-    // 1. For COD: Send approved Utility template 'zupe_order_cod_v2' which includes BOTH buttons:
-    // [Pay Online (Save Rs 30)] and [Track Order]
-    let codV2Sent = false;
+    // 1. For COD: Send 'vittaldigital_cod_confirmed' template (Buttons: Visit Store, Track Order)
+    let codTemplateSent = false;
     try {
-      codV2Sent = await sendViaCodV2Template(
+      codTemplateSent = await sendViaTemplate(
         apiUrl,
         token,
         digits,
+        "cod",
         firstName,
         displayOrderId,
         doorstepBalance,
         switchPrepaidAmount
       );
     } catch (err) {
-      console.warn("[WA Order Confirm] COD V2 template attempt:", err);
+      console.warn("[WA Order Confirm] COD template attempt:", err);
     }
 
-    // 2. If V2 template failed, fallback to generic confirmed utility template
-    if (!codV2Sent) {
+    // 2. Fallback to generic confirmed utility template
+    if (!codTemplateSent) {
       try {
         await sendViaConfirmedUtilityTemplate(
           apiUrl,
@@ -525,33 +536,20 @@ async function sendViaTemplate(
 ): Promise<boolean> {
   const templateName = paymentMethod === "cod" ? TEMPLATE_COD : TEMPLATE_PREPAID;
 
-  const bodyParams =
-    paymentMethod === "cod"
-      ? [
-          { type: "text", text: firstName },
-          { type: "text", text: orderId },
-          { type: "text", text: "Rs " + totalAmount.toLocaleString("en-IN") },
-          { type: "text", text: "Rs " + discountedAmount.toLocaleString("en-IN") },
-        ]
-      : [
-          { type: "text", text: firstName },
-          { type: "text", text: orderId },
-          { type: "text", text: "Rs " + totalAmount.toLocaleString("en-IN") },
-        ];
+  const bodyParams = [
+    { type: "text", text: firstName },
+    { type: "text", text: orderId },
+    { type: "text", text: "Rs " + totalAmount.toLocaleString("en-IN") },
+  ];
 
   const cleanButtonOrderId = (orderId || "").replace(/^#/, "");
   const trackButtonParam = { type: "text", text: cleanButtonOrderId };
 
-  const components: any[] =
-    paymentMethod === "cod"
-      ? [
-          { type: "body", parameters: bodyParams },
-          { type: "button", sub_type: "url", index: "1", parameters: [trackButtonParam] },
-        ]
-      : [
-          { type: "body", parameters: bodyParams },
-          { type: "button", sub_type: "url", index: "0", parameters: [trackButtonParam] },
-        ];
+  // Button index 0 = Visit Store (static URL), Button index 1 = Track Order (dynamic URL)
+  const components: any[] = [
+    { type: "body", parameters: bodyParams },
+    { type: "button", sub_type: "url", index: "1", parameters: [trackButtonParam] },
+  ];
 
   try {
     const res = await fetch(apiUrl, {
@@ -643,94 +641,51 @@ export async function sendOrderCancellationRefundWhatsApp(
 
   const firstName = customerName.split(" ")[0] || customerName;
 
-  // 1. Try official Meta utility template first (guaranteed delivery outside 24h window once approved)
-  if (isPrepaid && refundAmount) {
-    try {
-      const payload = {
-        messaging_product: "whatsapp",
-        recipient_type: "individual",
-        to: digits,
-        type: "template",
-        template: {
-          name: TEMPLATE_CANCEL_PREPAID,
-          language: { code: TEMPLATE_LANG },
-          components: [
-            {
-              type: "body",
-              parameters: [
-                { type: "text", text: firstName },
-                { type: "text", text: orderId },
-                { type: "text", text: `Rs ${refundAmount.toLocaleString("en-IN")}` },
-                { type: "text", text: refundId || "Initiated" },
-              ],
-            },
-          ],
-        },
-      };
+  const displayOrderId = orderId.startsWith("#") ? orderId : `#${orderId}`;
 
-      const res = await fetch(apiUrl, {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + apiToken,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(6000),
-      });
+  // 1. Try official Meta utility template 'vittaldigital_order_cancelled' (Button 0: Visit Store - static URL)
+  try {
+    const payload = {
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to: digits,
+      type: "template",
+      template: {
+        name: TEMPLATE_CANCEL,
+        language: { code: TEMPLATE_LANG },
+        components: [
+          {
+            type: "body",
+            parameters: [
+              { type: "text", text: firstName },
+              { type: "text", text: displayOrderId },
+            ],
+          },
+        ],
+      },
+    };
 
-      const data = (await res.json()) as any;
-      if (res.ok && data.messages?.length > 0) {
-        console.log(`✅ [WA Cancel] Official template '${TEMPLATE_CANCEL_PREPAID}' dispatched for order ${orderId} to ${digits}`);
-        return true;
-      }
-    } catch (tErr) {
-      // Non-fatal, proceed to text fallback
+    const res = await fetch(apiUrl, {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + apiToken,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(6000),
+    });
+
+    const data = (await res.json()) as any;
+    if (res.ok && data.messages?.length > 0) {
+      console.log(`✅ [WA Cancel] Official template '${TEMPLATE_CANCEL}' dispatched for order ${orderId} to ${digits}`);
+      return true;
     }
-  } else {
-    try {
-      const payload = {
-        messaging_product: "whatsapp",
-        recipient_type: "individual",
-        to: digits,
-        type: "template",
-        template: {
-          name: TEMPLATE_CANCEL_COD,
-          language: { code: TEMPLATE_LANG },
-          components: [
-            {
-              type: "body",
-              parameters: [
-                { type: "text", text: firstName },
-                { type: "text", text: orderId },
-              ],
-            },
-          ],
-        },
-      };
-
-      const res = await fetch(apiUrl, {
-        method: "POST",
-        headers: {
-          Authorization: "Bearer " + apiToken,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(6000),
-      });
-
-      const data = (await res.json()) as any;
-      if (res.ok && data.messages?.length > 0) {
-        console.log(`✅ [WA Cancel] Official template '${TEMPLATE_CANCEL_COD}' dispatched for order ${orderId} to ${digits}`);
-        return true;
-      }
-    } catch (tErr) {
-      // Non-fatal, proceed to text fallback
-    }
+  } catch (tErr) {
+    // Non-fatal, proceed to text fallback
   }
 
   // 2. Fallback to direct text message
   let body = "";
-  const displayOrderId = orderId.startsWith("#") ? orderId : `#${orderId}`;
   if (isPrepaid && refundAmount) {
     body =
       `🛍️ *${siteConfig.name} — Order Cancelled*\n\n` +
@@ -795,12 +750,12 @@ export async function sendAbandonedCartWhatsApp(
     : "👉 Tap here to complete your order in 1 click:";
 
   const body =
-    `Hi ${firstName}! We noticed you left some great items in your ${sectionName} at Turkiye Jam:\n\n` +
+    `Hi ${firstName}! We noticed you left some great items in your ${sectionName} at ${siteConfig.name}:\n\n` +
     `${itemLines}${more}\n\n` +
     `⚡ Currently this is a great price! Plus, if you order now, you get Free Delivery without any extra charges.\n\n` +
     `${actionText}\n${recoveryUrl}\n\n` +
     `Need any assistance? Just reply to this message!\n` +
-    `Turkiye Jam Team`;
+    `${siteConfig.name} Team`;
 
   const textSent = await sendWhatsAppTextMessage(apiUrl, apiToken, digits, body);
   if (textSent) {
@@ -824,7 +779,7 @@ export async function sendAbandonedCartWhatsApp(
         to: digits,
         type: "template",
         template: {
-          name: "zupe_abandoned_cart",
+          name: TEMPLATE_ABANDONED_CART,
           language: { code: TEMPLATE_LANG },
           components: [
             {
@@ -846,7 +801,7 @@ export async function sendAbandonedCartWhatsApp(
     });
     const data = (await res.json()) as any;
     if (res.ok && data.messages?.length > 0) {
-      console.log(`✅ [WA Abandoned Cart] Official template 'zupe_abandoned_cart' dispatched to ${digits}`);
+      console.log(`✅ [WA Abandoned Cart] Official template '${TEMPLATE_ABANDONED_CART}' dispatched to ${digits}`);
       return true;
     }
   } catch {}
