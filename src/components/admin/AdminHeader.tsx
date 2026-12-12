@@ -57,6 +57,14 @@ export default function AdminHeader({
 
   const [alerts, setAlerts] = useState<AdminAlert[]>([]);
   const [alertsLoading, setAlertsLoading] = useState(true);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+
+  useEffect(() => {
+    if (!onOpenMobile) return;
+    const handler = () => onOpenMobile();
+    window.addEventListener("zupe-open-mobile-sidebar", handler);
+    return () => window.removeEventListener("zupe-open-mobile-sidebar", handler);
+  }, [onOpenMobile]);
 
   const fetchAlerts = async () => {
     try {
@@ -115,15 +123,25 @@ export default function AdminHeader({
   ];
 
   return (
-    <header className="h-14 sm:h-16 bg-white border-b border-slate-200/80 sticky top-0 z-30 flex items-center justify-between px-3 sm:px-6">
+    <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+      <div className="h-14 sm:h-16 flex items-center justify-between px-3 sm:px-6">
       {/* Left: Mobile hamburger & Global Search */}
       <div className="flex items-center gap-2 sm:gap-3 flex-1 max-w-xl">
         <button
           onClick={onOpenMobile}
-          className="lg:hidden p-1.5 sm:p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+          className="lg:hidden p-1.5 sm:p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
           aria-label="Open sidebar"
         >
           <Menu className="w-5 h-5" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMobileSearchOpen((v) => !v)}
+          className="sm:hidden p-1.5 rounded-lg text-slate-500 hover:text-[#FF7A00] hover:bg-orange-50 transition-colors"
+          aria-label="Toggle search"
+        >
+          <Search className="w-4 h-4" />
         </button>
 
         <form onSubmit={handleSearch} className="relative w-full max-w-md hidden sm:block">
@@ -381,6 +399,45 @@ export default function AdminHeader({
           )}
         </div>
       </div>
+      </div>
+
+      {/* Expandable Mobile Search Bar */}
+      {mobileSearchOpen && (
+        <form
+          onSubmit={(e) => {
+            handleSearch(e);
+            setMobileSearchOpen(false);
+          }}
+          className="sm:hidden px-3 pb-2.5 pt-0.5 flex items-center gap-2 admin-animate-in"
+        >
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              autoFocus
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search orders, customers, AWB..."
+              className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+          <button
+            type="submit"
+            className="px-3 py-2 bg-[#FF7A00] text-white text-xs font-bold rounded-xl shrink-0"
+          >
+            Go
+          </button>
+        </form>
+      )}
     </header>
   );
 }

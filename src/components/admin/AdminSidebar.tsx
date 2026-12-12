@@ -27,6 +27,7 @@ import {
   Calculator,
   MessageCircle,
   Share2,
+  Menu,
 } from "lucide-react";
 
 interface AdminSidebarProps {
@@ -86,63 +87,95 @@ export default function AdminSidebar({
     }
   }, [mobileOpen]);
 
-  const navigation = [
-    { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  type NavItem = {
+    name: string;
+    href: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: string;
+    badgeColor?: string;
+    highlight?: boolean;
+  };
+
+  const navSections: Array<{ label: string; items: NavItem[] }> = [
     {
-      name: "Orders",
-      href: "/admin/orders",
-      icon: ShoppingBag,
-      badge: ordersCount > 0 ? String(ordersCount) : undefined,
+      label: "Operations",
+      items: [
+        { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
+        {
+          name: "Orders",
+          href: "/admin/orders",
+          icon: ShoppingBag,
+          badge: ordersCount > 0 ? String(ordersCount) : undefined,
+        },
+        {
+          name: "Shipments",
+          href: "/admin/shipments",
+          icon: Truck,
+          badge: ndrCount > 0 ? `${ndrCount} NDR` : undefined,
+          badgeColor: "bg-rose-500/20 text-rose-300 border border-rose-500/30",
+        },
+        {
+          name: "WhatsApp",
+          href: "/admin/whatsapp",
+          icon: MessageCircle,
+          badge: "Live",
+          badgeColor: "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30",
+        },
+        {
+          name: "Abandoned Carts",
+          href: "/admin/abandoned-carts",
+          icon: ShoppingCart,
+        },
+      ],
     },
     {
-      name: "WhatsApp",
-      href: "/admin/whatsapp",
-      icon: MessageCircle,
-      badge: "Live",
-      badgeColor: "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30",
+      label: "Money & Finance",
+      items: [
+        { name: "Payments", href: "/admin/payments", icon: CreditCard },
+        { name: "Expenses", href: "/admin/expenses", icon: DollarSign },
+        {
+          name: "RTO Refund Balance",
+          href: "/admin/rto-refund-balance",
+          icon: RotateCcw,
+          highlight: true,
+        },
+        { name: "Reports", href: "/admin/reports", icon: BarChart2 },
+        {
+          name: "Profit Studio",
+          href: "/admin/calculator",
+          icon: Calculator,
+          badge: "Calc",
+          badgeColor: "bg-orange-500/20 text-[#FF7A00] border border-orange-500/30",
+        },
+      ],
     },
     {
-      name: "Abandoned Carts",
-      href: "/admin/abandoned-carts",
-      icon: ShoppingCart,
+      label: "Catalog & CRM",
+      items: [
+        { name: "Products", href: "/admin/products", icon: Box },
+        { name: "Suppliers", href: "/admin/suppliers", icon: Users },
+        { name: "Customers", href: "/admin/customers", icon: UserCheck },
+      ],
     },
     {
-      name: "Influencer Orders",
-      href: "/admin/influencers",
-      icon: Share2,
-      badge: "Affiliate",
-      badgeColor: "bg-purple-500/20 text-purple-400 border border-purple-500/30",
+      label: "Growth & Storefront",
+      items: [
+        {
+          name: "Influencer Orders",
+          href: "/admin/influencers",
+          icon: Share2,
+          badge: "Affiliate",
+          badgeColor: "bg-purple-500/20 text-purple-400 border border-purple-500/30",
+        },
+        { name: "Promo Codes", href: "/admin/promo-codes", icon: Tag },
+        { name: "Social Proof", href: "/admin/reviews", icon: Sparkles },
+        { name: "Website Content", href: "/admin/website-content", icon: Palette },
+      ],
     },
     {
-      name: "Shipments",
-      href: "/admin/shipments",
-      icon: Truck,
-      badge: ndrCount > 0 ? `${ndrCount} NDR` : undefined,
-      badgeColor: "bg-rose-500/20 text-rose-300 border border-rose-500/30",
+      label: "System",
+      items: [{ name: "Settings", href: "/admin/settings", icon: Settings }],
     },
-    { name: "Products", href: "/admin/products", icon: Box },
-    { name: "Promo Codes", href: "/admin/promo-codes", icon: Tag },
-    { name: "Social Proof", href: "/admin/reviews", icon: Sparkles },
-    { name: "Website Content", href: "/admin/website-content", icon: Palette },
-    { name: "Suppliers", href: "/admin/suppliers", icon: Users },
-    { name: "Expenses", href: "/admin/expenses", icon: DollarSign },
-    { name: "Payments", href: "/admin/payments", icon: CreditCard },
-    {
-      name: "RTO Refund Balance",
-      href: "/admin/rto-refund-balance",
-      icon: RotateCcw,
-      highlight: true,
-    },
-    { name: "Reports", href: "/admin/reports", icon: BarChart2 },
-    {
-      name: "Profit Studio",
-      href: "/admin/calculator",
-      icon: Calculator,
-      badge: "Calc",
-      badgeColor: "bg-orange-500/20 text-[#FF7A00] border border-orange-500/30",
-    },
-    { name: "Customers", href: "/admin/customers", icon: UserCheck },
-    { name: "Settings", href: "/admin/settings", icon: Settings },
   ];
 
   return (
@@ -204,51 +237,64 @@ export default function AdminSidebar({
         {/* Navigation Links */}
         <nav
           data-lenis-prevent
-          className="flex-1 min-h-0 p-3 space-y-1 overflow-y-auto overscroll-contain"
+          className="flex-1 min-h-0 px-3 py-3 space-y-4 overflow-y-auto overscroll-contain"
         >
-            {navigation.map((item) => {
-              const isActive =
-                item.href === "/admin"
-                  ? pathname === "/admin"
-                  : pathname.startsWith(item.href);
+          {navSections.map((section) => (
+            <div key={section.label} className="space-y-1">
+              <p className="px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                {section.label}
+              </p>
+              <div className="space-y-0.5">
+                {section.items.map((item) => {
+                  const isActive =
+                    item.href === "/admin"
+                      ? pathname === "/admin"
+                      : pathname.startsWith(item.href);
 
-              return (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  onClick={onCloseMobile}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all group ${
-                    isActive
-                      ? "bg-gradient-to-r from-[#FF7A00] to-[#FF6B35] text-white shadow-md shadow-orange-500/25 font-semibold"
-                      : "text-slate-400 hover:text-white hover:bg-white/[0.06]"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <item.icon
-                      className={`w-4 h-4 transition-transform group-hover:scale-110 ${
-                        isActive ? "text-white" : "text-slate-400 group-hover:text-slate-200"
-                      }`}
-                    />
-                    <span>{item.name}</span>
-                  </div>
-
-                  {item.badge && (
-                    <span
-                      className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
-                        item.badgeColor
-                          ? item.badgeColor
-                          : isActive
-                          ? "bg-white/20 text-white"
-                          : "bg-white/10 text-slate-300"
+                  return (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      onClick={onCloseMobile}
+                      className={`flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-150 group ${
+                        isActive
+                          ? "bg-gradient-to-r from-[#FF7A00] to-[#FF9633] text-white shadow-md shadow-orange-500/25 font-semibold"
+                          : "text-slate-300/85 hover:text-white hover:bg-white/[0.06] hover:translate-x-0.5"
                       }`}
                     >
-                      {item.badge}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <item.icon
+                          className={`w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110 ${
+                            isActive
+                              ? "text-white"
+                              : item.highlight
+                              ? "text-[#FF7A00]"
+                              : "text-slate-400 group-hover:text-slate-200"
+                          }`}
+                        />
+                        <span className="truncate">{item.name}</span>
+                      </div>
+
+                      {item.badge && (
+                        <span
+                          className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold shrink-0 ${
+                            item.badgeColor
+                              ? item.badgeColor
+                              : isActive
+                              ? "bg-white/20 text-white"
+                              : "bg-white/10 text-slate-300"
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
 
         {/* Bottom Orders Sparkline Card & Brand Footnote */}
         <div className="shrink-0 p-4 space-y-3 border-t border-white/[0.08]">
@@ -305,6 +351,47 @@ export default function AdminSidebar({
           </div>
         </div>
       </aside>
+
+      {/* Mobile Bottom Quick-Dock (Thumb-friendly navigation on phones) */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0F172A]/95 backdrop-blur-md border-t border-white/10 px-2 py-1.5 flex items-center justify-around shadow-[0_-8px_24px_rgba(2,6,23,0.22)]">
+        {[
+          { label: "Home", href: "/admin", icon: LayoutDashboard },
+          { label: "Orders", href: "/admin/orders", icon: ShoppingBag, count: ordersCount },
+          { label: "Ship", href: "/admin/shipments", icon: Truck, alert: ndrCount > 0 },
+          { label: "Money", href: "/admin/payments", icon: CreditCard },
+        ].map((tab) => {
+          const active =
+            tab.href === "/admin" ? pathname === "/admin" : pathname.startsWith(tab.href);
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className={`relative flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold transition-all ${
+                active ? "text-[#FF7A00]" : "text-slate-400 hover:text-white"
+              }`}
+            >
+              <tab.icon className={`w-4 h-4 ${active ? "stroke-[2.5]" : ""}`} />
+              <span>{tab.label}</span>
+              {tab.count ? (
+                <span className="absolute -top-0.5 right-1.5 px-1 min-w-[16px] h-4 rounded-full bg-[#FF7A00] text-white text-[9px] font-bold flex items-center justify-center">
+                  {tab.count > 99 ? "99+" : tab.count}
+                </span>
+              ) : null}
+              {tab.alert ? (
+                <span className="absolute top-0.5 right-2.5 w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+              ) : null}
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent("zupe-open-mobile-sidebar"))}
+          className="flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-semibold text-slate-400 hover:text-white transition-all"
+        >
+          <Menu className="w-4 h-4" />
+          <span>Menu</span>
+        </button>
+      </div>
     </>
   );
 }

@@ -344,114 +344,137 @@ export default function AdminDashboardPage() {
 
         <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
           {/* Top Banner & Quick Sync */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm">
-            <div>
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
-                  Operations & Profit Command Center
-                </h1>
-                <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-orange-50 text-[#FF7A00] border border-orange-200">
-                  Live Edge Sync
-                </span>
-              </div>
-              <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5 sm:mt-1">
-                Live Zupestore orders, Shiprocket logistics tracking, COD remittance &amp; double-entry supplier credit ledger.
-              </p>
-              {syncStatus && (
-                <div className="mt-2 text-xs font-semibold text-[#FF7A00] flex items-center gap-1.5 animate-pulse">
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  <span>{syncStatus}</span>
-                </div>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
-              <button
-                onClick={triggerShiprocketSync}
-                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 border text-[11px] sm:text-sm font-semibold rounded-xl transition-all shadow-sm ${
-                  walletInfo.isLow
-                    ? "bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-800"
-                    : "bg-white hover:bg-slate-50 border-slate-200 text-slate-700"
-                }`}
-              >
-                <Truck className={`w-3.5 h-3.5 ${walletInfo.isLow ? "text-rose-600" : "text-orange-500"}`} />
-                <span>Sync Shiprocket</span>
-                {walletInfo.balance !== null && (
-                  <span
-                    className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                      walletInfo.isLow
-                        ? "bg-rose-600 text-white"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {walletInfo.isLow ? `Low ₹${walletInfo.balance.toFixed(0)}` : `₹${walletInfo.balance.toFixed(0)}`}
+          <div className="admin-animate-in relative overflow-hidden bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#FF7A00] via-[#FF9633] to-[#FFC107]" />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
+                    Operations &amp; Profit Command Center
+                  </h1>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-orange-50 text-[#FF7A00] border border-orange-200">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF7A00] animate-pulse" />
+                    Live Edge Sync
                   </span>
+                </div>
+                <p className="text-[11px] sm:text-sm text-slate-500 mt-1">
+                  Live Zupestore orders, Shiprocket logistics tracking, COD remittance &amp; double-entry supplier credit ledger.
+                </p>
+                {syncStatus && (
+                  <div className="mt-2 text-xs font-semibold text-[#FF7A00] flex items-center gap-1.5 animate-pulse">
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>{syncStatus}</span>
+                  </div>
                 )}
-              </button>
+              </div>
 
-              <Link
-                href="/admin/rto-refund-balance"
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#FF7A00] hover:bg-[#E66E00] text-white text-[11px] sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-orange-500/25"
-              >
-                <RotateCcw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-                <span>
-                  {loading ? (
-                    "RTO Balance (...)"
-                  ) : (
-                    <>
-                      RTO Balance (
-                      <AnimatedCounter isCurrency value={kpis.totalRTOBalance} prefix="₹" />
-                      )
-                    </>
-                  )}
-                </span>
-              </Link>
-            </div>
-          </div>
-
-          {/* Timeframe Selector Pills & Custom Date Range */}
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              {[
-                { id: "today", label: "Today" },
-                { id: "yesterday", label: "Yesterday" },
-                { id: "weekly", label: "This Week" },
-                { id: "monthly", label: "This Month" },
-                { id: "last_month", label: "Last Month" },
-                { id: "yearly", label: "This Year" },
-                { id: "all", label: "All Time" },
-                { id: "custom", label: "Custom Range" },
-              ].map((p) => (
+              <div className="flex flex-wrap items-center gap-2">
                 <button
-                  key={p.id}
-                  onClick={() => setTimeframe(p.id as any)}
-                  className={`px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all ${
-                    timeframe === p.id
-                      ? "bg-[#FF7A00] text-white shadow-sm shadow-orange-500/20"
-                      : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+                  onClick={triggerShiprocketSync}
+                  className={`inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 border text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm cursor-pointer ${
+                    walletInfo.isLow
+                      ? "bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-800"
+                      : "bg-white hover:bg-slate-50 border-slate-200 text-slate-700"
                   }`}
                 >
-                  {p.label}
+                  <Truck className={`w-3.5 h-3.5 ${walletInfo.isLow ? "text-rose-600" : "text-[#FF7A00]"}`} />
+                  <span>Sync Shiprocket</span>
+                  {walletInfo.balance !== null && (
+                    <span
+                      className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                        walletInfo.isLow
+                          ? "bg-rose-600 text-white"
+                          : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {walletInfo.isLow ? `Low ₹${walletInfo.balance.toFixed(0)}` : `₹${walletInfo.balance.toFixed(0)}`}
+                    </span>
+                  )}
                 </button>
-              ))}
+
+                <Link
+                  href="/admin/rto-refund-balance"
+                  className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 bg-gradient-to-r from-[#FF7A00] to-[#FF9633] hover:from-[#E66E00] hover:to-[#FF7A00] text-white text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-orange-500/25"
+                >
+                  <RotateCcw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+                  <span>
+                    {loading ? (
+                      "RTO Balance (...)"
+                    ) : (
+                      <>
+                        RTO Balance (
+                        <AnimatedCounter isCurrency value={kpis.totalRTOBalance} prefix="₹" />
+                        )
+                      </>
+                    )}
+                  </span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Timeframe Selector Pills & Custom Date Range */}
+            <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                {[
+                  { id: "today", label: "Today" },
+                  { id: "yesterday", label: "Yesterday" },
+                  { id: "weekly", label: "This Week" },
+                  { id: "monthly", label: "This Month" },
+                  { id: "last_month", label: "Last Month" },
+                  { id: "yearly", label: "This Year" },
+                  { id: "all", label: "All Time" },
+                  { id: "custom", label: "Custom" },
+                ].map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => setTimeframe(p.id as any)}
+                    className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      timeframe === p.id
+                        ? "bg-[#0F172A] text-white shadow-sm ring-2 ring-[#FF7A00]/30"
+                        : "bg-slate-50 border border-slate-200/80 text-slate-600 hover:bg-slate-100"
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Quick Workflows */}
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                {[
+                  { label: "Orders", href: "/admin/orders" },
+                  { label: "Payments", href: "/admin/payments" },
+                  { label: "Expenses", href: "/admin/expenses" },
+                  { label: "Shipments", href: "/admin/shipments" },
+                ].map((q) => (
+                  <Link
+                    key={q.href}
+                    href={q.href}
+                    className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-50/80 hover:bg-orange-100 text-[#E66E00] border border-orange-200/70 text-[11px] font-semibold transition-colors"
+                  >
+                    <span>{q.label}</span>
+                    <ArrowUpRight className="w-3 h-3" />
+                  </Link>
+                ))}
+              </div>
             </div>
 
             {timeframe === "custom" && (
-              <div className="flex flex-wrap items-center gap-2 bg-white px-3.5 py-1.5 rounded-xl border border-slate-200/90 shadow-sm text-xs">
+              <div className="mt-3 flex flex-wrap items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/90 text-xs">
                 <Calendar className="w-3.5 h-3.5 text-slate-400" />
                 <span className="font-semibold text-slate-500">From:</span>
                 <input
                   type="date"
                   value={customStartDate}
                   onChange={(e) => setCustomStartDate(e.target.value)}
-                  className="px-2 py-0.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium text-xs focus:outline-none focus:ring-1 focus:ring-[#FF7A00]"
+                  className="px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-700 font-medium text-xs focus:outline-none focus:ring-1 focus:ring-[#FF7A00]"
                 />
                 <span className="font-semibold text-slate-500">To:</span>
                 <input
                   type="date"
                   value={customEndDate}
                   onChange={(e) => setCustomEndDate(e.target.value)}
-                  className="px-2 py-0.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium text-xs focus:outline-none focus:ring-1 focus:ring-[#FF7A00]"
+                  className="px-2 py-1 bg-white border border-slate-200 rounded-lg text-slate-700 font-medium text-xs focus:outline-none focus:ring-1 focus:ring-[#FF7A00]"
                 />
                 <button
                   onClick={loadDashboardData}
@@ -463,207 +486,233 @@ export default function AdminDashboardPage() {
             )}
           </div>
 
-          {/* Awaiting WhatsApp Confirmation Alert Banner */}
-          {recentOrders.some((o) => o.whatsapp_confirm_status === "pending_whatsapp") && (
-            <div className="bg-gradient-to-r from-amber-50 to-orange-50 p-4 rounded-2xl border border-amber-200/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-100 border border-amber-200 text-amber-800 flex items-center justify-center shrink-0">
-                  <Clock className="w-5 h-5 animate-pulse" />
+          {/* TIER 1: NEEDS MY ACTION (Priority Action Center) */}
+          {(() => {
+            const pendingWaCount = recentOrders.filter((o) => o.whatsapp_confirm_status === "pending_whatsapp").length;
+            const hasActions =
+              pendingWaCount > 0 ||
+              kpis.ndrOrders > 0 ||
+              walletInfo.isLow ||
+              (kpis.pendingCODRemittance ?? 0) > 0;
+
+            if (!hasActions) {
+              return (
+                <div className="admin-animate-in flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 text-xs">
+                  <div className="flex items-center gap-2 text-emerald-800 font-semibold">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>All operational queues clear — no pending WhatsApp, NDR, or low-wallet alerts right now.</span>
+                  </div>
+                  <Link href="/admin/orders" className="text-emerald-700 font-bold hover:underline shrink-0">
+                    Open Orders →
+                  </Link>
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold text-amber-950 flex items-center gap-2">
-                    <span>
-                      {recentOrders.filter((o) => o.whatsapp_confirm_status === "pending_whatsapp").length} Order(s) Awaiting WhatsApp Confirmation
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 text-amber-900">
-                      Pending Action
-                    </span>
-                  </h3>
-                  <p className="text-xs text-amber-800 mt-0.5">
-                    Customers received the WhatsApp verification message. Pack & dispatch unlocks once customers tap "Confirm Order" or when you manually verify.
-                  </p>
+              );
+            }
+
+            return (
+              <section className="space-y-2.5 admin-animate-in">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#FF7A00] animate-pulse" />
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Needs My Action
+                    </h2>
+                  </div>
+                  <span className="text-[11px] text-slate-400 font-medium">Priority queue</span>
                 </div>
-              </div>
-              <Link
-                href="/admin/orders"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs shrink-0 self-start sm:self-center cursor-pointer"
-              >
-                <span>View Pending Orders</span>
-                <ChevronRight className="w-4 h-4" />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 admin-stagger">
+                  {pendingWaCount > 0 && (
+                    <Link
+                      href="/admin/orders"
+                      className="admin-card-interactive bg-gradient-to-br from-amber-50 to-orange-50/90 p-3.5 rounded-2xl border border-amber-200/90 flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-200 text-amber-800 flex items-center justify-center shrink-0">
+                          <Clock className="w-4 h-4 animate-pulse" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-amber-950 truncate">
+                            {pendingWaCount} Awaiting WA Confirm
+                          </p>
+                          <p className="text-[11px] text-amber-800 truncate">
+                            Verify before dispatch
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-amber-700 shrink-0" />
+                    </Link>
+                  )}
+
+                  {kpis.ndrOrders > 0 && (
+                    <Link
+                      href="/admin/shipments"
+                      className="admin-card-interactive bg-rose-50/80 p-3.5 rounded-2xl border border-rose-200/90 flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                          <AlertTriangle className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-rose-950 truncate">
+                            {kpis.ndrOrders} NDR Exception{kpis.ndrOrders > 1 ? "s" : ""}
+                          </p>
+                          <p className="text-[11px] text-rose-700 truncate">
+                            Reattempt or update courier
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-rose-600 shrink-0" />
+                    </Link>
+                  )}
+
+                  {walletInfo.isLow && (
+                    <button
+                      type="button"
+                      onClick={triggerShiprocketSync}
+                      className="admin-card-interactive text-left bg-rose-50/80 p-3.5 rounded-2xl border border-rose-200/90 flex items-center justify-between gap-3 cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                          <Wallet className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-rose-950 truncate">
+                            Shiprocket Wallet Low (₹{walletInfo.balance?.toFixed(0)})
+                          </p>
+                          <p className="text-[11px] text-rose-700 truncate">
+                            Below ₹{walletInfo.threshold} min threshold
+                          </p>
+                        </div>
+                      </div>
+                      <RefreshCw className="w-4 h-4 text-rose-600 shrink-0" />
+                    </button>
+                  )}
+
+                  {(kpis.pendingCODRemittance ?? 0) > 0 && (
+                    <Link
+                      href="/admin/payments"
+                      className="admin-card-interactive bg-white p-3.5 rounded-2xl border border-slate-200/90 flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-orange-50 text-[#FF7A00] flex items-center justify-center shrink-0">
+                          <CreditCard className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-slate-900 truncate">
+                            ₹{formatINR(kpis.pendingCODRemittance)} COD Pending
+                          </p>
+                          <p className="text-[11px] text-slate-500 truncate">
+                            Reconcile courier payouts
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-[#FF7A00] shrink-0" />
+                    </Link>
+                  )}
+                </div>
+              </section>
+            );
+          })()}
+
+          {/* TIER 2: MONEY & PROFIT OVERVIEW */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Money &amp; Profitability
+              </h2>
+              <Link href="/admin/payments" className="text-xs font-semibold text-[#FF7A00] hover:underline">
+                Payments &amp; Ledger →
               </Link>
             </div>
-          )}
 
-          {/* Executive Financial Top Row (Feature 8) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <Link
-              href="/admin/payments"
-              className="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 sm:p-5 border border-slate-800 shadow-sm hover:shadow-md transition-all flex items-center justify-between gap-3"
-            >
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
-                  Cash in Bank (Net Cash Position)
-                </span>
-                <p className="text-xl sm:text-2xl font-bold mt-1">
-                  {formatSignedINR(kpis.cashInBank ?? 0)}
-                </p>
-                <p className="text-[11px] text-slate-400 mt-0.5">
-                  Opening + period in/out (Bank only) →
-                </p>
-              </div>
-              <div className="w-10 h-10 rounded-xl bg-white/10 text-emerald-300 flex items-center justify-center shrink-0">
-                <Landmark className="w-5 h-5" />
-              </div>
-            </Link>
+            {/* Executive Financial Top Row */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 admin-stagger">
+              <Link
+                href="/admin/payments"
+                className="admin-card-interactive bg-gradient-to-br from-[#0F172A] to-[#1E293B] text-white rounded-2xl p-4 sm:p-5 border border-slate-800 shadow-sm flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300">
+                    Cash in Bank (Net Cash Position)
+                  </span>
+                  <p className="text-xl sm:text-2xl font-bold mt-1">
+                    {formatSignedINR(kpis.cashInBank ?? 0)}
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                    Opening + period in/out (Bank only) →
+                  </p>
+                </div>
+                <div className="w-10 h-10 rounded-xl bg-[#FF7A00]/15 text-[#FF7A00] flex items-center justify-center shrink-0">
+                  <Landmark className="w-5 h-5" />
+                </div>
+              </Link>
 
-            <Link
-              href="/admin/payments"
-              className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm hover:border-amber-200 transition-all flex items-center justify-between gap-3"
-            >
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  Total Receivable (COD)
-                </span>
-                <p className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
-                  ₹{formatINR(kpis.totalReceivable ?? 0)}
-                </p>
-                <p className="text-[11px] text-amber-700 font-medium mt-0.5">
-                  Supplier credit (not cash): ₹{formatINR(kpis.totalRTOBalance)}
-                </p>
-              </div>
-              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                <Wallet className="w-5 h-5" />
-              </div>
-            </Link>
+              <Link
+                href="/admin/payments"
+                className="admin-card-interactive bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm hover:border-amber-200 flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Total Receivable (COD)
+                  </span>
+                  <p className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                    ₹{formatINR(kpis.totalReceivable ?? 0)}
+                  </p>
+                  <p className="text-[11px] text-amber-700 font-medium mt-0.5 truncate">
+                    Supplier credit (not cash): ₹{formatINR(kpis.totalRTOBalance)}
+                  </p>
+                </div>
+                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                  <Wallet className="w-5 h-5" />
+                </div>
+              </Link>
 
-            <Link
-              href="/admin/reports"
-              className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm hover:border-emerald-200 transition-all flex items-center justify-between gap-3"
-            >
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  Realised Profit This Month
-                </span>
-                <p className={`text-xl sm:text-2xl font-bold mt-1 ${(kpis.realProfitThisMonth ?? 0) >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
-                  {formatSignedINR(kpis.realProfitThisMonth ?? 0)}
-                </p>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  Delivered orders only − period expenses
-                </p>
-              </div>
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${(kpis.realProfitThisMonth ?? 0) >= 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"}`}>
-                <TrendingUp className="w-5 h-5" />
-              </div>
-            </Link>
+              <Link
+                href="/admin/reports"
+                className="admin-card-interactive bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm hover:border-emerald-200 flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Realised Profit This Month
+                  </span>
+                  <p className={`text-xl sm:text-2xl font-bold mt-1 ${(kpis.realProfitThisMonth ?? 0) >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                    {formatSignedINR(kpis.realProfitThisMonth ?? 0)}
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                    Delivered orders only − period expenses
+                  </p>
+                </div>
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${(kpis.realProfitThisMonth ?? 0) >= 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"}`}>
+                  <TrendingUp className="w-5 h-5" />
+                </div>
+              </Link>
 
-            <Link
-              href="/admin/reports"
-              className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm hover:border-sky-200 transition-all flex items-center justify-between gap-3"
-            >
-              <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  Expected Profit
-                </span>
-                <p className={`text-xl sm:text-2xl font-bold mt-1 ${(kpis.expectedProfit ?? 0) >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
-                  {formatSignedINR(kpis.expectedProfit ?? 0)}
-                </p>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  Includes confirmed &amp; in-transit orders
-                </p>
-              </div>
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${(kpis.expectedProfit ?? 0) >= 0 ? "bg-sky-50 text-sky-600" : "bg-rose-50 text-rose-600"}`}>
-                <Sparkles className="w-5 h-5" />
-              </div>
-            </Link>
-          </div>
-
-          {/* Order Funnel KPI Cards (Module 1) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-            <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm hover:border-orange-200 transition-all">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                Total Orders
-              </span>
-              <p className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
-                <AnimatedCounter value={kpis.totalOrders} />
-              </p>
-              <span className="text-[11px] text-[#FF7A00] font-semibold flex items-center mt-1 truncate">
-                <ShoppingBag className="w-3 h-3 mr-1 shrink-0" /> ₹{formatINR(kpis.grossSales ?? kpis.totalSales)} Sales
-              </span>
+              <Link
+                href="/admin/reports"
+                className="admin-card-interactive bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm hover:border-sky-200 flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Expected Profit
+                  </span>
+                  <p className={`text-xl sm:text-2xl font-bold mt-1 ${(kpis.expectedProfit ?? 0) >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                    {formatSignedINR(kpis.expectedProfit ?? 0)}
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                    Includes confirmed &amp; in-transit orders
+                  </p>
+                </div>
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${(kpis.expectedProfit ?? 0) >= 0 ? "bg-sky-50 text-sky-600" : "bg-rose-50 text-rose-600"}`}>
+                  <Sparkles className="w-5 h-5" />
+                </div>
+              </Link>
             </div>
 
-            <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm hover:border-emerald-200 transition-all">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                Confirmed
-              </span>
-              <p className="text-xl sm:text-2xl font-bold text-emerald-600 mt-1">
-                <AnimatedCounter value={kpis.confirmedOrders} />
-              </p>
-              <span className="text-[11px] text-slate-500 font-medium mt-1 block">
-                Ready / Packed
-              </span>
-            </div>
-
-            <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm hover:border-sky-200 transition-all">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                Shipped
-              </span>
-              <p className="text-xl sm:text-2xl font-bold text-sky-700 mt-1">
-                <AnimatedCounter value={kpis.shippedOrders} />
-              </p>
-              <span className="text-[11px] text-slate-500 font-medium mt-1 block">
-                In Courier Transit
-              </span>
-            </div>
-
-            <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm hover:border-emerald-200 transition-all">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                Delivered
-              </span>
-              <p className="text-xl sm:text-2xl font-bold text-emerald-700 mt-1">
-                <AnimatedCounter value={kpis.deliveredOrders} />
-              </p>
-              <span className="text-[11px] text-emerald-600 font-semibold flex items-center mt-1">
-                <CheckCircle2 className="w-3 h-3 mr-1" />
-                <AnimatedCounter
-                  value={kpis.totalOrders > 0 ? (kpis.deliveredOrders / kpis.totalOrders) * 100 : 0}
-                  decimals={1}
-                  suffix="% Delivery"
-                />
-              </span>
-            </div>
-
-            <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm hover:border-amber-200 transition-all">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                NDR Orders
-              </span>
-              <p className="text-xl sm:text-2xl font-bold text-amber-600 mt-1">
-                <AnimatedCounter value={kpis.ndrOrders} />
-              </p>
-              <span className="text-[11px] text-amber-700 font-semibold flex items-center mt-1">
-                <AlertTriangle className="w-3 h-3 mr-1" /> Action Required
-              </span>
-            </div>
-
-            <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm hover:border-rose-200 transition-all">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                RTO Orders
-              </span>
-              <p className="text-xl sm:text-2xl font-bold text-rose-600 mt-1">
-                <AnimatedCounter value={kpis.rtoOrders} />
-              </p>
-              <span className="text-[11px] text-rose-600 font-semibold flex items-center mt-1">
-                <RotateCcw className="w-3 h-3 mr-1" />
-                <AnimatedCounter value={kpis.rtoPercentage} decimals={1} suffix="% RTO Rate" />
-              </span>
-            </div>
-          </div>
-
-          {/* Financial Intelligence: 2x2 KPI Cards (Left) + Compact Animated Bar Graph (Right) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-            {/* LEFT SIDE: 2x2 Primary Financial KPI Cards (col-span-5) */}
-            <div className="lg:col-span-5 grid grid-cols-2 gap-2.5 sm:gap-4">
-              {/* Card 1: Total Sales Revenue (Gross Booked + Delivered Split) */}
-              <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm hover:border-orange-300 transition-all flex flex-col justify-between">
+            {/* Period Sales & Margin Summary (4 Cards) */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 admin-stagger">
+              {/* Card 1: Total Sales Revenue */}
+              <div className="admin-card-interactive bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm hover:border-orange-300 flex flex-col justify-between">
                 <div className="flex items-center justify-between gap-1.5">
                   <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
                     Total Sales (All Orders)
@@ -688,7 +737,7 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* Card 2: Gross Profit */}
-              <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm hover:border-emerald-300 transition-all flex flex-col justify-between">
+              <div className="admin-card-interactive bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm hover:border-emerald-300 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
                     Gross Profit (Sales - COGS)
@@ -707,8 +756,8 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              {/* Card 3: Realised Profit (True Net Profit) */}
-              <div className="bg-white rounded-2xl p-3.5 sm:p-5 border-2 border-emerald-500/30 bg-gradient-to-br from-white to-emerald-50/40 shadow-sm hover:border-emerald-500 transition-all flex flex-col justify-between">
+              {/* Card 3: Realised Profit (True Net) */}
+              <div className="admin-card-interactive bg-white rounded-2xl p-3.5 sm:p-5 border-2 border-emerald-500/30 bg-gradient-to-br from-white to-emerald-50/40 shadow-sm hover:border-emerald-500 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] sm:text-[11px] font-bold text-emerald-900 uppercase tracking-wider truncate">
                     Realised Profit (True Net)
@@ -731,7 +780,7 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* Card 4: Pending COD Remittance */}
-              <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm hover:border-amber-300 transition-all flex flex-col justify-between">
+              <div className="admin-card-interactive bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm hover:border-amber-300 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
                     Pending COD Remittance
@@ -756,9 +805,331 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
             </div>
+          </section>
 
-            {/* RIGHT SIDE: Compact Animated Bar Graph (col-span-7) */}
-            <div className="lg:col-span-7 bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between space-y-3 overflow-hidden">
+          {/* TIER 3: ORDERS PIPELINE & LIVE OPERATIONS */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Orders &amp; Fulfillment Pipeline
+              </h2>
+              <Link href="/admin/orders" className="text-xs font-semibold text-[#FF7A00] hover:underline">
+                Manage All Orders →
+              </Link>
+            </div>
+
+            {/* Order Funnel KPI Cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5 admin-stagger">
+              <Link href="/admin/orders" className="admin-card-interactive bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm hover:border-orange-200">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  Total Orders
+                </span>
+                <p className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                  <AnimatedCounter value={kpis.totalOrders} />
+                </p>
+                <span className="text-[11px] text-[#FF7A00] font-semibold flex items-center mt-1 truncate">
+                  <ShoppingBag className="w-3 h-3 mr-1 shrink-0" /> ₹{formatINR(kpis.grossSales ?? kpis.totalSales)} Sales
+                </span>
+              </Link>
+
+              <Link href="/admin/orders" className="admin-card-interactive bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm hover:border-emerald-200">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  Confirmed
+                </span>
+                <p className="text-xl sm:text-2xl font-bold text-emerald-600 mt-1">
+                  <AnimatedCounter value={kpis.confirmedOrders} />
+                </p>
+                <span className="text-[11px] text-slate-500 font-medium mt-1 block">
+                  Ready / Packed
+                </span>
+              </Link>
+
+              <Link href="/admin/shipments" className="admin-card-interactive bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm hover:border-sky-200">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  Shipped
+                </span>
+                <p className="text-xl sm:text-2xl font-bold text-sky-700 mt-1">
+                  <AnimatedCounter value={kpis.shippedOrders} />
+                </p>
+                <span className="text-[11px] text-slate-500 font-medium mt-1 block">
+                  In Courier Transit
+                </span>
+              </Link>
+
+              <Link href="/admin/orders" className="admin-card-interactive bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm hover:border-emerald-200">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  Delivered
+                </span>
+                <p className="text-xl sm:text-2xl font-bold text-emerald-700 mt-1">
+                  <AnimatedCounter value={kpis.deliveredOrders} />
+                </p>
+                <span className="text-[11px] text-emerald-600 font-semibold flex items-center mt-1">
+                  <CheckCircle2 className="w-3 h-3 mr-1" />
+                  <AnimatedCounter
+                    value={kpis.totalOrders > 0 ? (kpis.deliveredOrders / kpis.totalOrders) * 100 : 0}
+                    decimals={1}
+                    suffix="% Delivery"
+                  />
+                </span>
+              </Link>
+
+              <Link href="/admin/shipments" className="admin-card-interactive bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm hover:border-amber-200">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  NDR Orders
+                </span>
+                <p className="text-xl sm:text-2xl font-bold text-amber-600 mt-1">
+                  <AnimatedCounter value={kpis.ndrOrders} />
+                </p>
+                <span className="text-[11px] text-amber-700 font-semibold flex items-center mt-1">
+                  <AlertTriangle className="w-3 h-3 mr-1" /> Action Required
+                </span>
+              </Link>
+
+              <Link href="/admin/rto-refund-balance" className="admin-card-interactive bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm hover:border-rose-200">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  RTO Orders
+                </span>
+                <p className="text-xl sm:text-2xl font-bold text-rose-600 mt-1">
+                  <AnimatedCounter value={kpis.rtoOrders} />
+                </p>
+                <span className="text-[11px] text-rose-600 font-semibold flex items-center mt-1">
+                  <RotateCcw className="w-3 h-3 mr-1" />
+                  <AnimatedCounter value={kpis.rtoPercentage} decimals={1} suffix="% RTO Rate" />
+                </span>
+              </Link>
+            </div>
+
+            {/* Recent Orders Snapshot (Mobile Cards + Desktop Table) */}
+            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+              <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                  <h3 className="font-bold text-slate-900 text-sm sm:text-base">
+                    Live Operations &amp; Order Flow
+                  </h3>
+                  <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+                    Synced in real time across Shopify, Shiprocket &amp; Cloudflare D1
+                  </p>
+                </div>
+
+                <Link
+                  href="/admin/orders"
+                  className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[#FF7A00] hover:text-[#E66E00] shrink-0"
+                >
+                  <span>View All</span>
+                  <ChevronRight className="w-4 h-4" />
+                </Link>
+              </div>
+
+              {/* Phone-Friendly Order Cards */}
+              <div className="md:hidden divide-y divide-slate-100">
+                {recentOrders.map((ord) => {
+                  const isCancelled =
+                    ord.delivery_status === "Cancelled" ||
+                    ord.status === "Cancelled" ||
+                    ord.whatsapp_confirm_status === "cancelled";
+                  const profit = isCancelled ? 0 : roundCurrency(ord.net_profit || 0);
+                  const isCodOrd =
+                    ord.payment_method === "COD" ||
+                    (ord.payment_method && ord.payment_method.toLowerCase().includes("cash"));
+
+                  return (
+                    <Link
+                      key={ord.id}
+                      href="/admin/orders"
+                      className="block p-3.5 hover:bg-slate-50/70 transition-colors"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-bold text-sm text-[#FF7A00]">
+                            {ord.shopify_order_id}
+                          </span>
+                          <span className="font-semibold text-xs text-slate-900 truncate">
+                            {ord.customer_name}
+                          </span>
+                        </div>
+                        <span
+                          className={`text-xs font-bold shrink-0 ${
+                            profit >= 0 ? "text-emerald-600" : "text-rose-600"
+                          }`}
+                        >
+                          {formatSignedINR(profit)}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 mt-1.5 text-[11px]">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span
+                            className={`px-1.5 py-0.5 rounded font-bold ${
+                              isCodOrd
+                                ? "bg-amber-50 text-amber-700 border border-amber-200"
+                                : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            }`}
+                          >
+                            {ord.payment_method}
+                          </span>
+                          <span className="text-slate-500 truncate">
+                            {ord.courier_partner || "Awaiting Dispatch"}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="font-bold text-slate-900">
+                            ₹{formatINR(ord.total_amount)}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-700">
+                            {ord.whatsapp_confirm_status === "pending_whatsapp"
+                              ? "Awaiting WA"
+                              : isCancelled
+                              ? "Cancelled"
+                              : ord.delivery_status || "Processing"}
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left text-xs sm:text-sm">
+                  <thead className="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/70">
+                    <tr>
+                      <th className="py-3 px-5">Order ID</th>
+                      <th className="py-3 px-4">Customer</th>
+                      <th className="py-3 px-4">Payment</th>
+                      <th className="py-3 px-4">Courier &amp; AWB</th>
+                      <th className="py-3 px-4">Delivery Status</th>
+                      <th className="py-3 px-4">Selling Price</th>
+                      <th className="py-3 px-4">Net Profit</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-medium">
+                    {recentOrders.map((ord) => (
+                      <tr key={ord.id} className="hover:bg-slate-50/70 transition-colors">
+                        <td className="py-3.5 px-5 font-bold text-[#FF7A00] whitespace-nowrap">
+                          {ord.shopify_order_id}
+                        </td>
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <p className="font-semibold text-slate-900">{ord.customer_name}</p>
+                          <div className="flex items-center gap-1.5 mt-0.5">
+                            <p className="text-[11px] text-slate-400">{ord.customer_phone}</p>
+                            {(() => {
+                              let itemsList: any[] = [];
+                              if (Array.isArray(ord.items)) itemsList = ord.items;
+                              else if (typeof ord.items === "string") {
+                                try { itemsList = JSON.parse(ord.items); } catch { itemsList = []; }
+                              }
+                              const hasBundle = itemsList.some((it) => (it.bundle_tier && Number(it.bundle_tier) > 1) || it.offer_label);
+                              if (!hasBundle) return null;
+                              return (
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-orange-100 text-[#E65100]">
+                                  ✨ Save More
+                                </span>
+                              );
+                            })()}
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold ${
+                              ord.payment_method === "COD" || (ord.payment_method && ord.payment_method.toLowerCase().includes("cash"))
+                                ? "bg-amber-50 text-amber-700 border border-amber-200"
+                                : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            }`}
+                          >
+                            {ord.payment_method}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <p className="font-semibold text-slate-800">{ord.courier_partner || "Awaiting Dispatch"}</p>
+                          <p className="text-[11px] text-slate-500 font-mono">{ord.shiprocket_awb || "AWB Pending"}</p>
+                        </td>
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          {ord.whatsapp_confirm_status === "pending_whatsapp" ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+                              <Clock className="w-3 h-3 text-amber-600" /> Awaiting WA
+                            </span>
+                          ) : (ord.whatsapp_confirm_status === "cancelled" || ord.delivery_status === "Cancelled" || ord.status === "Cancelled") ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                              <span className="w-1.5 h-1.5 rounded-full bg-rose-600" /> Cancelled
+                            </span>
+                          ) : ord.delivery_status === "Delivered" ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> Delivered
+                            </span>
+                          ) : ord.delivery_status === "In Transit" ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">
+                              <span className="w-1.5 h-1.5 rounded-full bg-sky-600" /> In Transit
+                            </span>
+                          ) : ord.delivery_status === "NDR" ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-600" /> NDR (Action)
+                            </span>
+                          ) : ord.delivery_status === "RTO Delivered" ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                              <span className="w-1.5 h-1.5 rounded-full bg-rose-600" /> RTO Delivered
+                            </span>
+                          ) : ord.delivery_status === "Out for Delivery" ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                              <span className="w-1.5 h-1.5 rounded-full bg-purple-600" /> Out for Delivery
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                              <span className="w-1.5 h-1.5 rounded-full bg-slate-500" /> Processing
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
+                          ₹{formatINR(ord.total_amount)}
+                        </td>
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          {(() => {
+                            const isCancelled =
+                              ord.delivery_status === "Cancelled" ||
+                              ord.status === "Cancelled" ||
+                              ord.whatsapp_confirm_status === "cancelled";
+                            const profit = isCancelled ? 0 : roundCurrency(ord.net_profit || 0);
+                            return (
+                              <span
+                                className={`font-bold ${
+                                  profit >= 0 ? "text-emerald-600" : "text-rose-600"
+                                }`}
+                              >
+                                {formatSignedINR(profit)}
+                              </span>
+                            );
+                          })()}
+                        </td>
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                          <Link
+                            href="/admin/orders"
+                            className="text-xs font-semibold text-[#FF7A00] hover:underline"
+                          >
+                            Details
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          {/* TIER 4: VELOCITY ANALYTICS & COST STRUCTURE */}
+          <section className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Velocity Analytics &amp; Cost Breakdown
+              </h2>
+              <Link href="/admin/reports" className="text-xs font-semibold text-[#FF7A00] hover:underline">
+                Full P&amp;L Reports →
+              </Link>
+            </div>
+
+            {/* Compact Animated Bar Graph */}
+            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between space-y-3 overflow-hidden">
               {/* Graph Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                 <div>
@@ -1035,203 +1406,56 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Operational Expenses Breakdown Bar */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
-            <h3 className="text-sm font-bold text-slate-900 mb-4">
-              Cost Structure Breakdown (
-              <AnimatedCounter
-                isCurrency
-                value={kpis.productCosts + kpis.shippingCosts + kpis.rtoCharges + kpis.adSpend + kpis.otherExpenses}
-                prefix="₹"
-              /> Total Outflow)
-            </h3>
+            {/* Operational Expenses Breakdown Bar */}
+            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm">
+              <h3 className="text-sm font-bold text-slate-900 mb-3.5">
+                Cost Structure Breakdown (
+                <AnimatedCounter
+                  isCurrency
+                  value={kpis.productCosts + kpis.shippingCosts + kpis.rtoCharges + kpis.adSpend + kpis.otherExpenses}
+                  prefix="₹"
+                /> Total Outflow)
+              </h3>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
-                <span className="text-slate-500 block">Product Costs (COGS)</span>
-                <span className="text-base font-bold text-slate-900 block mt-0.5">
-                  <AnimatedCounter isCurrency value={kpis.productCosts} prefix="₹" />
-                </span>
-              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3 text-xs">
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                  <span className="text-slate-500 block">Product Costs (COGS)</span>
+                  <span className="text-base font-bold text-slate-900 block mt-0.5">
+                    <AnimatedCounter isCurrency value={kpis.productCosts} prefix="₹" />
+                  </span>
+                </div>
 
-              <div className="p-3 bg-sky-50/60 rounded-xl border border-sky-100">
-                <span className="text-sky-700 block">Shipping</span>
-                <span className="text-base font-bold text-sky-900 block mt-0.5">
-                  <AnimatedCounter isCurrency value={kpis.shippingCosts} prefix="₹" />
-                </span>
-              </div>
+                <div className="p-3 bg-sky-50/60 rounded-xl border border-sky-100">
+                  <span className="text-sky-700 block">Shipping</span>
+                  <span className="text-base font-bold text-sky-900 block mt-0.5">
+                    <AnimatedCounter isCurrency value={kpis.shippingCosts} prefix="₹" />
+                  </span>
+                </div>
 
-              <div className="p-3 bg-rose-50/60 rounded-xl border border-rose-100">
-                <span className="text-rose-700 block">RTO Reverse Charges</span>
-                <span className="text-base font-bold text-rose-900 block mt-0.5">
-                  <AnimatedCounter isCurrency value={kpis.rtoCharges} prefix="₹" />
-                </span>
-              </div>
+                <div className="p-3 bg-rose-50/60 rounded-xl border border-rose-100">
+                  <span className="text-rose-700 block">RTO Reverse Charges</span>
+                  <span className="text-base font-bold text-rose-900 block mt-0.5">
+                    <AnimatedCounter isCurrency value={kpis.rtoCharges} prefix="₹" />
+                  </span>
+                </div>
 
-              <div className="p-3 bg-purple-50/60 rounded-xl border border-purple-100">
-                <span className="text-purple-700 block">Meta Ads Spend</span>
-                <span className="text-base font-bold text-purple-900 block mt-0.5">
-                  <AnimatedCounter isCurrency value={kpis.adSpend} prefix="₹" />
-                </span>
-              </div>
+                <div className="p-3 bg-purple-50/60 rounded-xl border border-purple-100">
+                  <span className="text-purple-700 block">Meta Ads Spend</span>
+                  <span className="text-base font-bold text-purple-900 block mt-0.5">
+                    <AnimatedCounter isCurrency value={kpis.adSpend} prefix="₹" />
+                  </span>
+                </div>
 
-              <div className="p-3 bg-amber-50/60 rounded-xl border border-amber-100">
-                <span className="text-amber-700 block">Software & Other</span>
-                <span className="text-base font-bold text-amber-900 block mt-0.5">
-                  <AnimatedCounter isCurrency value={kpis.otherExpenses} prefix="₹" />
-                </span>
+                <div className="p-3 bg-amber-50/60 rounded-xl border border-amber-100">
+                  <span className="text-amber-700 block">Software &amp; Other</span>
+                  <span className="text-base font-bold text-amber-900 block mt-0.5">
+                    <AnimatedCounter isCurrency value={kpis.otherExpenses} prefix="₹" />
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
-
-          {/* Recent Orders Snapshot */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between">
-              <div>
-                <h3 className="font-bold text-slate-900 text-base">
-                  Live Operations & Order Flow
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Synced in real time across Shopify, Shiprocket & Cloudflare D1
-                </p>
-              </div>
-
-              <Link
-                href="/admin/orders"
-                className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[#FF7A00] hover:text-[#E66E00]"
-              >
-                <span>View All Orders</span>
-                <ChevronRight className="w-4 h-4" />
-              </Link>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm">
-                <thead className="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/70">
-                  <tr>
-                    <th className="py-3 px-5">Order ID</th>
-                    <th className="py-3 px-4">Customer</th>
-                    <th className="py-3 px-4">Payment</th>
-                    <th className="py-3 px-4">Courier & AWB</th>
-                    <th className="py-3 px-4">Delivery Status</th>
-                    <th className="py-3 px-4">Selling Price</th>
-                    <th className="py-3 px-4">Net Profit</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 font-medium">
-                  {recentOrders.map((ord) => (
-                    <tr key={ord.id} className="hover:bg-slate-50/70">
-                      <td className="py-3.5 px-5 font-bold text-[#FF7A00] whitespace-nowrap">
-                        {ord.shopify_order_id}
-                      </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <p className="font-semibold text-slate-900">{ord.customer_name}</p>
-                        <div className="flex items-center gap-1.5 mt-0.5">
-                          <p className="text-[11px] text-slate-400">{ord.customer_phone}</p>
-                          {(() => {
-                            let itemsList: any[] = [];
-                            if (Array.isArray(ord.items)) itemsList = ord.items;
-                            else if (typeof ord.items === "string") {
-                              try { itemsList = JSON.parse(ord.items); } catch { itemsList = []; }
-                            }
-                            const hasBundle = itemsList.some((it) => (it.bundle_tier && Number(it.bundle_tier) > 1) || it.offer_label);
-                            if (!hasBundle) return null;
-                            return (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-orange-100 text-[#E65100]">
-                                ✨ Save More
-                              </span>
-                            );
-                          })()}
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold ${
-                            ord.payment_method === "COD" || (ord.payment_method && ord.payment_method.toLowerCase().includes("cash"))
-                              ? "bg-amber-50 text-amber-700 border border-amber-200"
-                              : "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          }`}
-                        >
-                          {ord.payment_method}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <p className="font-semibold text-slate-800">{ord.courier_partner || "Awaiting Dispatch"}</p>
-                        <p className="text-[11px] text-slate-500 font-mono">{ord.shiprocket_awb || "AWB Pending"}</p>
-                      </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        {ord.whatsapp_confirm_status === "pending_whatsapp" ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
-                            <Clock className="w-3 h-3 text-amber-600" /> Awaiting WA
-                          </span>
-                        ) : (ord.whatsapp_confirm_status === "cancelled" || ord.delivery_status === "Cancelled" || ord.status === "Cancelled") ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-600" /> Cancelled
-                          </span>
-                        ) : ord.delivery_status === "Delivered" ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> Delivered
-                          </span>
-                        ) : ord.delivery_status === "In Transit" ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">
-                            <span className="w-1.5 h-1.5 rounded-full bg-sky-600" /> In Transit
-                          </span>
-                        ) : ord.delivery_status === "NDR" ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-600" /> NDR (Action)
-                          </span>
-                        ) : ord.delivery_status === "RTO Delivered" ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-600" /> RTO Delivered
-                          </span>
-                        ) : ord.delivery_status === "Out for Delivery" ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
-                            <span className="w-1.5 h-1.5 rounded-full bg-purple-600" /> Out for Delivery
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-500" /> Processing
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
-                        ₹{formatINR(ord.total_amount)}
-                      </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        {(() => {
-                          const isCancelled =
-                            ord.delivery_status === "Cancelled" ||
-                            ord.status === "Cancelled" ||
-                            ord.whatsapp_confirm_status === "cancelled";
-                          const profit = isCancelled ? 0 : roundCurrency(ord.net_profit || 0);
-                          return (
-                            <span
-                              className={`font-bold ${
-                                profit >= 0 ? "text-emerald-600" : "text-rose-600"
-                              }`}
-                            >
-                              {formatSignedINR(profit)}
-                            </span>
-                          );
-                        })()}
-                      </td>
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                        <Link
-                          href="/admin/orders"
-                          className="text-xs font-semibold text-[#FF7A00] hover:underline"
-                        >
-                          Details
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          </section>
         </main>
       </div>
     </div>

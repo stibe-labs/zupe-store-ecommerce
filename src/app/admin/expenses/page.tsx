@@ -350,8 +350,8 @@ export default function AdminExpensesPage() {
           </div>
 
           {/* Period Date Filter */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5">
               {[
                 { id: "monthly", label: "This Month" },
                 { id: "last_month", label: "Last Month" },
@@ -362,9 +362,9 @@ export default function AdminExpensesPage() {
                 <button
                   key={p.id}
                   onClick={() => setTimeframe(p.id as any)}
-                  className={`px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all ${
+                  className={`shrink-0 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all ${
                     timeframe === p.id
-                      ? "bg-[#FF7A00] text-white shadow-sm shadow-orange-500/20"
+                      ? "bg-[#0F172A] text-white shadow-sm ring-2 ring-[#FF7A00]/30"
                       : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
                   }`}
                 >
@@ -400,7 +400,7 @@ export default function AdminExpensesPage() {
           </div>
 
           {/* Category Metric Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4 admin-stagger">
             {[
               { cat: "Meta Ads", label: "Meta Ads", color: "text-purple-600" },
               { cat: "Transfer (wallet / ad-account top-up)", label: "Transfers (Excluded P&L)", color: "text-indigo-600" },
@@ -416,7 +416,7 @@ export default function AdminExpensesPage() {
               <div
                 key={item.cat}
                 onClick={() => setCategoryFilter(categoryFilter === item.cat ? "all" : item.cat)}
-                className={`p-3 sm:p-4 rounded-2xl border transition-all cursor-pointer ${
+                className={`admin-card-interactive p-3 sm:p-4 rounded-2xl border transition-all cursor-pointer ${
                   categoryFilter === item.cat
                     ? "border-[#FF7A00] bg-white ring-2 ring-[#FF7A00]/20 shadow-md"
                     : "border-slate-200/90 bg-white hover:border-slate-300 shadow-sm"
