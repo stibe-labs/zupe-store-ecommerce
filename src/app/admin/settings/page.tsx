@@ -40,7 +40,8 @@ export default function AdminSettingsPage() {
   const [testEmailAddress, setTestEmailAddress] = useState("zupestoreonline@gmail.com");
   const [supportPhone, setSupportPhone] = useState("+91 97441 22853");
   const [currency, setCurrency] = useState("INR (₹)");
-  const [freeShippingThreshold, setFreeShippingThreshold] = useState("499");
+  const [freeShippingThreshold, setFreeShippingThreshold] = useState("500");
+  const [underThresholdShippingFee, setUnderThresholdShippingFee] = useState("19");
   const [standardShippingFee, setStandardShippingFee] = useState("49");
 
   // Razorpay
@@ -90,7 +91,8 @@ export default function AdminSettingsPage() {
           setSupportEmail(s.storeProfile.supportEmail || "zupestoreonline@gmail.com");
           setSupportPhone(s.storeProfile.supportPhone || "+91 97441 22853");
           setCurrency(s.storeProfile.currency || "INR (₹)");
-          setFreeShippingThreshold(String(s.storeProfile.freeShippingThreshold ?? 499));
+          setFreeShippingThreshold(String(s.storeProfile.freeShippingThreshold ?? 500));
+          setUnderThresholdShippingFee(String(s.storeProfile.underThresholdShippingFee ?? 19));
           setStandardShippingFee(String(s.storeProfile.standardShippingFee ?? 49));
         }
         if (s.razorpay) {
@@ -147,8 +149,9 @@ export default function AdminSettingsPage() {
         supportEmail: supportEmail.trim(),
         supportPhone: supportPhone.trim(),
         currency,
-        freeShippingThreshold: Number(freeShippingThreshold) || 499,
-        standardShippingFee: Number(standardShippingFee) || 49,
+        freeShippingThreshold: Number(freeShippingThreshold) || 500,
+        underThresholdShippingFee: Number(underThresholdShippingFee) >= 0 ? Number(underThresholdShippingFee) : 19,
+        standardShippingFee: Number(standardShippingFee) >= 0 ? Number(standardShippingFee) : 49,
       },
       shopify: {
         domain: "",
@@ -305,6 +308,7 @@ export default function AdminSettingsPage() {
         supportPhone,
         currency,
         freeShippingThreshold,
+        underThresholdShippingFee,
         standardShippingFee,
       },
       integrations: {
@@ -473,7 +477,7 @@ export default function AdminSettingsPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-1">
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1">
                       Store Currency
@@ -488,24 +492,39 @@ export default function AdminSettingsPage() {
 
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1">
-                      Free Shipping Min Order (₹)
+                      Order Threshold (₹)
                     </label>
                     <input
                       type="number"
                       value={freeShippingThreshold}
                       onChange={(e) => setFreeShippingThreshold(e.target.value)}
+                      placeholder="500"
                       className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
                     />
                   </div>
 
                   <div>
                     <label className="block font-semibold text-slate-700 mb-1">
-                      Standard Shipping Fee (₹)
+                      Under ₹{freeShippingThreshold || 500} Charge (₹)
+                    </label>
+                    <input
+                      type="number"
+                      value={underThresholdShippingFee}
+                      onChange={(e) => setUnderThresholdShippingFee(e.target.value)}
+                      placeholder="19"
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      ₹{freeShippingThreshold || 500} &amp; Above Charge (₹)
                     </label>
                     <input
                       type="number"
                       value={standardShippingFee}
                       onChange={(e) => setStandardShippingFee(e.target.value)}
+                      placeholder="49"
                       className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs"
                     />
                   </div>

@@ -165,10 +165,28 @@ export function QuickBuyAuthDrawer({
   const addressScrollRef = useRef<HTMLDivElement>(null);
   const otpInputRef = useRef<HTMLInputElement>(null);
 
-  // Sync initial payment method when opened
+  const [shippingFeeRules, setShippingFeeRules] = useState({
+    threshold: 500,
+    underFee: 19,
+    upperFee: 49,
+  });
+
+  // Sync initial payment method & shipping fee rules when opened
   useEffect(() => {
     if (isOpen) {
       setPaymentMethod(initialMethod === "cod" ? "cod" : "online");
+      fetch("/api/settings/shipping")
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && d.success) {
+            setShippingFeeRules({
+              threshold: Number(d.freeShippingThreshold ?? 500),
+              underFee: Number(d.underThresholdShippingFee ?? 19),
+              upperFee: Number(d.standardShippingFee ?? 49),
+            });
+          }
+        })
+        .catch(() => {});
     }
   }, [isOpen, initialMethod]);
 
@@ -423,7 +441,10 @@ export function QuickBuyAuthDrawer({
   const mrpSavings = Math.max(0, regularTotal - effectiveTotal);
   const couponDiscount = promoDiscount;
   const cartTotal = Math.max(1, effectiveTotal - couponDiscount);
-  const codFee = cartTotal < 500 ? 19 : 49;
+  const codFee =
+    cartTotal < shippingFeeRules.threshold
+      ? shippingFeeRules.underFee
+      : shippingFeeRules.upperFee;
 
   const isCod = paymentMethod === "cod";
   const grandTotal = isCod ? cartTotal + codFee : cartTotal;

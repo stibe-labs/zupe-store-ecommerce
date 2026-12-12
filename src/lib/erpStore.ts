@@ -2764,6 +2764,7 @@ export interface ERPIntegrationsSettings {
     supportPhone: string;
     currency: string;
     freeShippingThreshold: number;
+    underThresholdShippingFee?: number;
     standardShippingFee: number;
   };
   shopify: {
@@ -2817,7 +2818,8 @@ let inMemorySettings: ERPIntegrationsSettings = {
     supportEmail: "zupestoreonline@gmail.com",
     supportPhone: "+91 97441 22853",
     currency: "INR (₹)",
-    freeShippingThreshold: 499,
+    freeShippingThreshold: 500,
+    underThresholdShippingFee: 19,
     standardShippingFee: 49,
   },
   shopify: {
