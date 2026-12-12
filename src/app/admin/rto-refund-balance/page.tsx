@@ -257,7 +257,7 @@ export default function RTORefundBalancePage() {
       />
 
       {/* Main Content Area */}
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         {/* Top Header */}
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
@@ -266,15 +266,15 @@ export default function RTORefundBalancePage() {
         />
 
         {/* Page Body */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           {/* Header Row: Title, Subtitle & Action Buttons */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-emerald-100/80 text-emerald-600 flex items-center justify-center shadow-sm">
-                <RotateCcw className="w-6 h-6 stroke-[2.2]" />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-100/80 text-emerald-600 flex items-center justify-center shadow-sm">
+                <RotateCcw className="w-5 h-5 stroke-[2.2]" />
               </div>
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                   RTO Refund Balance
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -311,17 +311,17 @@ export default function RTORefundBalancePage() {
           </div>
 
           {/* 4 Top KPI Cards (Matching Image 3) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
             {/* Card 1: Total RTO Credits Added */}
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 hover:border-slate-300 transition-all">
-              <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100">
-                <RotateCcw className="w-4 h-4 sm:w-6 sm:h-6 stroke-[2.2]" />
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 hover:border-slate-300 transition-all">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100">
+                <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
               </div>
               <div className="min-w-0">
                 <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                   Total Credits Added
                 </p>
-                <p className="text-base sm:text-2xl font-bold text-slate-900 mt-0.5 tracking-tight truncate">
+                <p className="text-base sm:text-xl font-bold text-slate-900 mt-0.5 tracking-tight truncate">
                   ₹{metrics.totalCreditsAdded.toLocaleString("en-IN")}
                 </p>
                 <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 truncate">
@@ -331,15 +331,15 @@ export default function RTORefundBalancePage() {
             </div>
 
             {/* Card 2: Total Credits Used */}
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 hover:border-slate-300 transition-all">
-              <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-100">
-                <MinusCircle className="w-4 h-4 sm:w-6 sm:h-6 stroke-[2.2]" />
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 hover:border-slate-300 transition-all">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-100">
+                <MinusCircle className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
               </div>
               <div className="min-w-0">
                 <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                   Total Credits Used
                 </p>
-                <p className="text-base sm:text-2xl font-bold text-slate-900 mt-0.5 tracking-tight truncate">
+                <p className="text-base sm:text-xl font-bold text-slate-900 mt-0.5 tracking-tight truncate">
                   ₹{metrics.totalCreditsUsed.toLocaleString("en-IN")}
                 </p>
                 <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 truncate">
@@ -349,15 +349,15 @@ export default function RTORefundBalancePage() {
             </div>
 
             {/* Card 3: Available RTO Balance */}
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 hover:border-slate-300 transition-all">
-              <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-orange-50 text-[#002D62] flex items-center justify-center shrink-0 border border-orange-100">
-                <Wallet className="w-4 h-4 sm:w-6 sm:h-6 stroke-[2.2]" />
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 hover:border-slate-300 transition-all">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-orange-50 text-[#002D62] flex items-center justify-center shrink-0 border border-orange-100">
+                <Wallet className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
               </div>
               <div className="min-w-0">
                 <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                   Available Balance
                 </p>
-                <p className="text-base sm:text-2xl font-bold text-slate-900 mt-0.5 tracking-tight truncate">
+                <p className="text-base sm:text-xl font-bold text-slate-900 mt-0.5 tracking-tight truncate">
                   ₹{metrics.availableBalance.toLocaleString("en-IN")}
                 </p>
                 <div className="flex items-center gap-1 mt-0.5 text-[10px] sm:text-xs text-[#002D62] font-medium truncate">
@@ -368,15 +368,15 @@ export default function RTORefundBalancePage() {
             </div>
 
             {/* Card 4: Pending Supplier Credits */}
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 hover:border-slate-300 transition-all">
-              <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100">
-                <Clock className="w-4 h-4 sm:w-6 sm:h-6 stroke-[2.2]" />
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-sm flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 hover:border-slate-300 transition-all">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100">
+                <Clock className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
               </div>
               <div className="min-w-0">
                 <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                   Pending Credits
                 </p>
-                <p className="text-base sm:text-2xl font-bold text-slate-900 mt-0.5 tracking-tight truncate">
+                <p className="text-base sm:text-xl font-bold text-slate-900 mt-0.5 tracking-tight truncate">
                   ₹{metrics.pendingCredits.toLocaleString("en-IN")}
                 </p>
                 <p className="text-[10px] sm:text-xs text-slate-500 mt-0.5 truncate">
@@ -387,9 +387,9 @@ export default function RTORefundBalancePage() {
           </div>
 
           {/* 3 Visual & Analytical Cards (Matching Image 3) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4">
             {/* Chart 1: RTO Balance Overview (col-span-5) */}
-            <div className="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+            <div className="lg:col-span-5 bg-white rounded-xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-bold text-slate-900">
@@ -454,7 +454,7 @@ export default function RTORefundBalancePage() {
             </div>
 
             {/* Chart 2: Live Balance Breakdown (col-span-4) */}
-            <div className="lg:col-span-4 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+            <div className="lg:col-span-4 bg-white rounded-xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
               <h3 className="text-sm font-bold text-slate-900">
                 Account / Balance Breakdown
               </h3>
@@ -495,7 +495,7 @@ export default function RTORefundBalancePage() {
             </div>
 
             {/* Chart 3: RTO Status Breakdown (col-span-3) */}
-            <div className="lg:col-span-3 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+            <div className="lg:col-span-3 bg-white rounded-xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
               <h3 className="text-sm font-bold text-slate-900">RTO Status</h3>
 
               <div className="mt-4 space-y-3.5">
@@ -584,7 +584,7 @@ export default function RTORefundBalancePage() {
           </div>
 
           {/* Filters & Action Bar (Matching Image 3) */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
             {/* Search */}
             <div className="relative w-full md:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -664,21 +664,21 @@ export default function RTORefundBalancePage() {
           </div>
 
           {/* Ledger Table (Matching Image 3) */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                 <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                   <tr>
-                    <th className="py-3.5 px-4 sm:px-6">Date</th>
-                    <th className="py-3.5 px-4">Order ID</th>
-                    <th className="py-3.5 px-4">Supplier</th>
-                    <th className="py-3.5 px-4">Product</th>
-                    <th className="py-3.5 px-4">Type</th>
-                    <th className="py-3.5 px-4">Amount (₹)</th>
-                    <th className="py-3.5 px-4">Balance (₹)</th>
-                    <th className="py-3.5 px-4">Status</th>
-                    <th className="py-3.5 px-4">Used Against</th>
-                    <th className="py-3.5 px-4 text-right">Action</th>
+                    <th className="py-2.5 px-3 sm:px-4">Date</th>
+                    <th className="py-2.5 px-3">Order ID</th>
+                    <th className="py-2.5 px-3">Supplier</th>
+                    <th className="py-2.5 px-3">Product</th>
+                    <th className="py-2.5 px-3">Type</th>
+                    <th className="py-2.5 px-3">Amount (₹)</th>
+                    <th className="py-2.5 px-3">Balance (₹)</th>
+                    <th className="py-2.5 px-3">Status</th>
+                    <th className="py-2.5 px-3">Used Against</th>
+                    <th className="py-2.5 px-3 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">
@@ -694,19 +694,19 @@ export default function RTORefundBalancePage() {
                         key={row.id}
                         className="hover:bg-slate-50/70 transition-colors"
                       >
-                        <td className="py-3.5 px-4 sm:px-6 text-slate-600 whitespace-nowrap">
+                        <td className="py-2.5 px-3 sm:px-4 text-slate-600 whitespace-nowrap">
                           {row.date}
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-[#002D62] hover:underline cursor-pointer whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-bold text-[#002D62] hover:underline cursor-pointer whitespace-nowrap">
                           {row.order_id}
                         </td>
-                        <td className="py-3.5 px-4 text-slate-700 font-semibold whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-slate-700 font-semibold whitespace-nowrap">
                           {row.supplier_name || row.supplier_id}
                         </td>
-                        <td className="py-3.5 px-4 text-slate-900 font-medium max-w-[200px] truncate">
+                        <td className="py-2.5 px-3 text-slate-900 font-medium max-w-[200px] truncate">
                           {row.product_name}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-3 whitespace-nowrap">
                           {row.type === "RTO Credit" ? (
                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                               RTO Credit
@@ -718,16 +718,16 @@ export default function RTORefundBalancePage() {
                           )}
                         </td>
                         <td
-                          className={`py-3.5 px-4 font-bold whitespace-nowrap ${
+                          className={`py-2.5 px-3 font-bold whitespace-nowrap ${
                             row.amount > 0 ? "text-emerald-600" : "text-rose-600"
                           }`}
                         >
                           {row.amount > 0 ? `+${row.amount}` : row.amount}
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
                           {row.running_balance.toLocaleString("en-IN")}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-3 whitespace-nowrap">
                           {row.status === "Credited" && (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/70 text-emerald-700">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> Credited
@@ -749,7 +749,7 @@ export default function RTORefundBalancePage() {
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 text-slate-500 whitespace-nowrap font-medium">
+                        <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap font-medium">
                           {row.used_against_order_id ? (
                             <span className="text-[#002D62] font-semibold">
                               {row.used_against_order_id}

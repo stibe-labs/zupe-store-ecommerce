@@ -260,17 +260,17 @@ export default function AdminShipmentsPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={fetchOrders}
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                 Shiprocket Logistics & Consignments
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -302,7 +302,7 @@ export default function AdminShipmentsPage() {
           )}
 
           {/* Filters Bar */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
             <div className="relative w-full md:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -369,20 +369,20 @@ export default function AdminShipmentsPage() {
           </div>
 
           {/* Shipments List */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                 <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                   <tr>
-                    <th className="py-3.5 px-5">AWB Tracking #</th>
-                    <th className="py-3.5 px-4">Order ID</th>
-                    <th className="py-3.5 px-4">Courier</th>
-                    <th className="py-3.5 px-4">Recipient</th>
-                    <th className="py-3.5 px-4">Destination</th>
-                    <th className="py-3.5 px-4">Delivery Status</th>
-                    <th className="py-3.5 px-4">NDR Reason</th>
-                    <th className="py-3.5 px-4">Freight Fee</th>
-                    <th className="py-3.5 px-4 text-right">Action</th>
+                    <th className="py-2.5 px-3">AWB Tracking #</th>
+                    <th className="py-2.5 px-3">Order ID</th>
+                    <th className="py-2.5 px-3">Courier</th>
+                    <th className="py-2.5 px-3">Recipient</th>
+                    <th className="py-2.5 px-3">Destination</th>
+                    <th className="py-2.5 px-3">Delivery Status</th>
+                    <th className="py-2.5 px-3">NDR Reason</th>
+                    <th className="py-2.5 px-3">Freight Fee</th>
+                    <th className="py-2.5 px-3 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">
@@ -413,27 +413,27 @@ export default function AdminShipmentsPage() {
                   ) : (
                     filtered.map((item) => (
                     <tr key={item.id} className="hover:bg-slate-50/70">
-                      <td className="py-3.5 px-5 font-mono font-bold text-[#002D62] whitespace-nowrap">
+                      <td className="py-2.5 px-3 font-mono font-bold text-[#002D62] whitespace-nowrap">
                         {item.shiprocket_awb || "AWB-PENDING"}
                       </td>
-                      <td className="py-3.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                      <td className="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">
                         {item.shopify_order_id}
                       </td>
-                      <td className="py-3.5 px-4 font-semibold text-slate-800 whitespace-nowrap">
+                      <td className="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">
                         {item.courier_partner ? (
                           item.courier_partner
                         ) : (
                           <span className="text-slate-400 font-medium">Pending</span>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="py-2.5 px-3 whitespace-nowrap">
                         <p className="font-semibold text-slate-900">{item.customer_name}</p>
                         <p className="text-[11px] text-slate-400">{item.customer_phone}</p>
                       </td>
-                      <td className="py-3.5 px-4 text-slate-600 max-w-xs truncate">
+                      <td className="py-2.5 px-3 text-slate-600 max-w-xs truncate">
                         {item.shipping_address}
                       </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="py-2.5 px-3 whitespace-nowrap">
                         {item.delivery_status === "Delivered" ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
                             <CheckCircle2 className="w-3.5 h-3.5" /> Delivered
@@ -472,14 +472,14 @@ export default function AdminShipmentsPage() {
                           </span>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-600 text-xs">
+                      <td className="py-2.5 px-3 text-slate-600 text-xs">
                         {item.ndr_status !== "None" ? (
                           <span className="text-amber-700 font-semibold">{item.ndr_status}</span>
                         ) : (
                           "-"
                         )}
                       </td>
-                      <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
+                      <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
                         {Number(item.shipping_cost) > 0 ? (
                           `₹${item.shipping_cost}`
                         ) : (
@@ -488,7 +488,7 @@ export default function AdminShipmentsPage() {
                           </span>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           {(!item.shiprocket_awb || item.shiprocket_awb.includes("PENDING")) && (
                             <button
@@ -527,7 +527,7 @@ export default function AdminShipmentsPage() {
       {/* Shipment Update Modal */}
       {selectedShipment && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto overscroll-contain">
+          <div className="bg-white rounded-xl max-w-md w-full p-4 shadow-2xl border border-slate-200 space-y-3 max-h-[92vh] overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <h3 className="font-bold text-slate-900 text-base">

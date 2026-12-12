@@ -516,15 +516,15 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader onOpenMobile={() => setMobileSidebarOpen(true)} />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1500px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           {/* Studio Header Banner */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0A1612] via-[#0F241D] to-[#112A22] text-white p-6 sm:p-8 shadow-xl border border-emerald-900/60">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0A1612] via-[#0F241D] to-[#112A22] text-white p-4 sm:p-5 shadow-xl border border-emerald-900/60">
             <div className="absolute right-0 top-0 -mt-12 -mr-12 w-80 h-80 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none" />
-            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-2.5">
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="space-y-2">
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <span className="text-xs font-black tracking-widest uppercase text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-md border border-emerald-400/25">
                     {siteConfig.name.toUpperCase()}
@@ -534,7 +534,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                     Realized Accounting Engine
                   </span>
                 </div>
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+                <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-white">
                   Profit & Cash Flow Studio
                 </h1>
                 <p className="text-xs sm:text-sm text-emerald-100/80 max-w-2xl leading-relaxed">
@@ -578,7 +578,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
           </div>
 
           {/* Operational Guidance Notice */}
-          <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-4 sm:p-5 text-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+          <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3 sm:p-3.5 text-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-200 text-[#0B5D44] flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
                 <Info className="w-5 h-5" />
@@ -608,9 +608,9 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
           )}
 
           {/* MAIN 2-COLUMN STUDIO LAYOUT */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 items-start">
             {/* LEFT COLUMN: 📦 Batch Details (Inputs Card) - 6 Cols */}
-            <div className="lg:col-span-6 bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-sm space-y-6">
+            <div className="lg:col-span-6 bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                 <div className="min-w-0">
                   <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 whitespace-nowrap">
@@ -894,9 +894,9 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
             </div>
 
             {/* RIGHT COLUMN: 📊 Live Results & Financial Breakdown - 6 Cols */}
-            <div className="lg:col-span-6 space-y-6">
+            <div className="lg:col-span-6 space-y-3.5 sm:space-y-4">
               {/* Results Card */}
-              <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/90 shadow-sm space-y-6">
+              <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                   <div>
                     <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">

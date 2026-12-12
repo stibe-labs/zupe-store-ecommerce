@@ -962,7 +962,7 @@ function AdminOrdersContent() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={fetchOrders}
@@ -971,11 +971,11 @@ function AdminOrdersContent() {
           onRangeChange={(range) => setDateFilter(labelToDateFilter(range))}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                 Orders & Logistics Tracking
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -1028,7 +1028,7 @@ function AdminOrdersContent() {
           </div>
 
           {/* Filters Bar */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
             <div className="relative w-full md:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -1114,21 +1114,21 @@ function AdminOrdersContent() {
           </div>
 
           {/* Table */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
             <div className="overflow-x-auto min-h-[480px] pb-28">
               <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                 <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                   <tr>
-                    <th className="py-3.5 px-4 sm:px-6">Order ID</th>
-                    <th className="py-3.5 px-4">Date</th>
-                    <th className="py-3.5 px-4">Customer</th>
-                    <th className="py-3.5 px-4">Payment</th>
-                    <th className="py-3.5 px-4">Selling Price</th>
-                    <th className="py-3.5 px-4">COGS & Ship</th>
-                    <th className="py-3.5 px-4">Courier & AWB</th>
-                    <th className="py-3.5 px-4">Delivery Status</th>
-                    <th className="py-3.5 px-4">Net Profit</th>
-                    <th className="py-3.5 px-4 text-center">Actions</th>
+                    <th className="py-2.5 px-3 sm:px-4">Order ID</th>
+                    <th className="py-2.5 px-3">Date</th>
+                    <th className="py-2.5 px-3">Customer</th>
+                    <th className="py-2.5 px-3">Payment</th>
+                    <th className="py-2.5 px-3">Selling Price</th>
+                    <th className="py-2.5 px-3">COGS & Ship</th>
+                    <th className="py-2.5 px-3">Courier & AWB</th>
+                    <th className="py-2.5 px-3">Delivery Status</th>
+                    <th className="py-2.5 px-3">Net Profit</th>
+                    <th className="py-2.5 px-3 text-center">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">
@@ -1159,10 +1159,10 @@ function AdminOrdersContent() {
                   ) : (
                     orders.map((ord, idx) => (
                       <tr key={ord.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="py-3.5 px-4 sm:px-6 font-bold text-[#002D62] whitespace-nowrap">
+                        <td className="py-2.5 px-3 sm:px-4 font-bold text-[#002D62] whitespace-nowrap">
                           {ord.shopify_order_id}
                         </td>
-                        <td className="py-3.5 px-4 text-slate-500 whitespace-nowrap text-xs">
+                        <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap text-xs">
                           {ord.created_at ? (
                             (() => {
                               const raw = String(ord.created_at).trim();
@@ -1182,7 +1182,7 @@ function AdminOrdersContent() {
                             })()
                           ) : "-"}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-3 whitespace-nowrap">
                           <p className="font-semibold text-slate-900">{ord.customer_name}</p>
                           <a
                             href={`tel:${ord.customer_phone}`}
@@ -1237,7 +1237,7 @@ function AdminOrdersContent() {
                             );
                           })()}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-3 whitespace-nowrap">
                           <span
                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold ${
                               ord.payment_method === "COD" || (ord.payment_method && ord.payment_method.toLowerCase().includes("cash on delivery"))
@@ -1263,7 +1263,7 @@ function AdminOrdersContent() {
                             )}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
                           ₹{ord.total_amount}
                           {ord.advance_paid && ord.advance_paid > 0 && ord.advance_paid < ord.total_amount ? (
                             <span className="block text-[10px] font-semibold text-amber-800">
@@ -1271,13 +1271,13 @@ function AdminOrdersContent() {
                             </span>
                           ) : null}
                         </td>
-                        <td className="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-xs text-slate-500 whitespace-nowrap">
                           <span>Cost: ₹{ord.product_cost}</span>
                           <span className="block text-[11px] text-slate-400">
                             Ship: ₹{ord.shipping_cost}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-3 whitespace-nowrap">
                           {(ord.whatsapp_confirm_status === "cancelled" || ord.delivery_status === "Cancelled" || ord.status === "Cancelled") ? (
                             <div>
                               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200/80">
@@ -1315,7 +1315,7 @@ function AdminOrdersContent() {
                             </>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-3 whitespace-nowrap">
                           {(ord.whatsapp_confirm_status === "cancelled" || ord.delivery_status === "Cancelled" || ord.status === "Cancelled") ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
                               <X className="w-3.5 h-3.5" /> Cancelled
@@ -1381,7 +1381,7 @@ function AdminOrdersContent() {
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-3 whitespace-nowrap">
                           <span
                             className={`font-bold ${
                               ord.net_profit >= 0 ? "text-emerald-600" : "text-rose-600"
@@ -1390,7 +1390,7 @@ function AdminOrdersContent() {
                             {ord.net_profit >= 0 ? `+₹${ord.net_profit}` : `-₹${Math.abs(ord.net_profit)}`}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-center whitespace-nowrap">
                           <div className="relative inline-block text-left order-action-menu-container">
                             <button
                               type="button"
@@ -1559,7 +1559,7 @@ function AdminOrdersContent() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header (fixed at top) */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0 bg-white">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 shrink-0 bg-white">
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-slate-900 text-base">
                   Order 360° Management: {selectedOrder.shopify_order_id}
@@ -1579,7 +1579,7 @@ function AdminOrdersContent() {
 
             {/* Scrollable Form Body */}
             <div
-              className="p-6 overflow-y-auto overscroll-contain flex-1 min-h-0 space-y-4"
+              className="p-4 overflow-y-auto overscroll-contain flex-1 min-h-0 space-y-3"
               style={{ WebkitOverflowScrolling: "touch" }}
             >
               {orderModalMsg && (

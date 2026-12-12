@@ -170,17 +170,17 @@ export default function AdminCustomersPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={fetchCustomers}
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                 Customer Intelligence & LTV
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -199,12 +199,12 @@ export default function AdminCustomersPage() {
 
           {/* Customer KPI Cards */}
           {/* Customer KPI Cards: 2 per row on mobile */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
               <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
                 Total Customers
               </span>
-              <p className="text-lg sm:text-3xl font-bold text-slate-900 mt-1 sm:mt-2 tracking-tight truncate">
+              <p className="text-lg sm:text-2xl font-bold text-slate-900 mt-1 tracking-tight truncate">
                 {metrics.totalCustomers}
               </p>
               <span className="text-[10px] sm:text-xs text-slate-500 mt-1 block truncate">
@@ -212,11 +212,11 @@ export default function AdminCustomersPage() {
               </span>
             </div>
 
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
               <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
                 Repeat Buyer Rate
               </span>
-              <p className="text-lg sm:text-3xl font-bold text-[#002D62] mt-1 sm:mt-2 tracking-tight truncate">
+              <p className="text-lg sm:text-2xl font-bold text-[#002D62] mt-1 tracking-tight truncate">
                 {metrics.repeatRate}%
               </p>
               <span className="text-[10px] sm:text-xs text-slate-500 mt-1 block truncate">
@@ -224,11 +224,11 @@ export default function AdminCustomersPage() {
               </span>
             </div>
 
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
               <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
                 Average LTV
               </span>
-              <p className="text-lg sm:text-3xl font-bold text-emerald-600 mt-1 sm:mt-2 tracking-tight truncate">
+              <p className="text-lg sm:text-2xl font-bold text-emerald-600 mt-1 tracking-tight truncate">
                 ₹{metrics.avgLtv.toLocaleString("en-IN")}
               </p>
               <span className="text-[10px] sm:text-xs text-slate-500 mt-1 block truncate">
@@ -236,11 +236,11 @@ export default function AdminCustomersPage() {
               </span>
             </div>
 
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
               <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
                 Reliability
               </span>
-              <p className="text-lg sm:text-3xl font-bold text-emerald-700 mt-1 sm:mt-2 tracking-tight truncate">
+              <p className="text-lg sm:text-2xl font-bold text-emerald-700 mt-1 tracking-tight truncate">
                 {metrics.cleanCustomers} / {metrics.totalCustomers}
               </p>
               <span className="text-[10px] sm:text-xs text-emerald-700 font-semibold mt-1 block truncate">
@@ -250,7 +250,7 @@ export default function AdminCustomersPage() {
           </div>
 
           {/* Filters & Search */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
             <div className="relative w-full md:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -303,18 +303,18 @@ export default function AdminCustomersPage() {
           </div>
 
           {/* Customers Table */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                 <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                   <tr>
-                    <th className="py-3.5 px-5">Customer</th>
-                    <th className="py-3.5 px-4">Contact</th>
-                    <th className="py-3.5 px-4">Location</th>
-                    <th className="py-3.5 px-4">Total Orders</th>
-                    <th className="py-3.5 px-4">Lifetime Spend</th>
-                    <th className="py-3.5 px-4">Delivery Track Record</th>
-                    <th className="py-3.5 px-4 text-right">Actions</th>
+                    <th className="py-2.5 px-3">Customer</th>
+                    <th className="py-2.5 px-3">Contact</th>
+                    <th className="py-2.5 px-3">Location</th>
+                    <th className="py-2.5 px-3">Total Orders</th>
+                    <th className="py-2.5 px-3">Lifetime Spend</th>
+                    <th className="py-2.5 px-3">Delivery Track Record</th>
+                    <th className="py-2.5 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">
@@ -345,23 +345,23 @@ export default function AdminCustomersPage() {
                   ) : (
                     filtered.map((c) => (
                       <tr key={c.id} className="hover:bg-slate-50/70">
-                        <td className="py-3.5 px-5 font-bold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
                           {c.name}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-3 whitespace-nowrap">
                           <p className="font-semibold text-[#002D62]">{c.phone || "No phone"}</p>
                           <p className="text-[11px] text-slate-400">{c.email || "No email"}</p>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">
                           {c.city}
                         </td>
-                        <td className="py-3.5 px-4 font-semibold text-slate-800 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">
                           {c.ordersCount} orders
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
                           ₹{c.totalSpend.toLocaleString("en-IN")}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-3 whitespace-nowrap">
                           <span
                             className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                               c.rtoCount === 0
@@ -384,7 +384,7 @@ export default function AdminCustomersPage() {
                             )}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-right whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => setSelectedCustomer(c)}
@@ -406,7 +406,7 @@ export default function AdminCustomersPage() {
       {/* Customer 360° Profile Modal */}
       {selectedCustomer && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto overscroll-contain">
+          <div className="bg-white rounded-xl max-w-lg w-full p-4 shadow-2xl border border-slate-200 space-y-3 max-h-[92vh] overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-xl bg-orange-100 text-[#002D62] flex items-center justify-center font-bold text-base">

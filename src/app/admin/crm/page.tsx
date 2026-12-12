@@ -679,18 +679,18 @@ export default function AdminCRMPage() {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-56">
         <AdminHeader onOpenMobile={() => setMobileSidebarOpen(true)} />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           {/* Top Banner / Title */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
             <div>
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/25">
-                  <Target className="h-5 w-5" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/25">
+                  <Target className="h-4 w-4" />
                 </span>
-                <h1 className="text-2xl font-bold tracking-tight text-white">
+                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white">
                   CRM &amp; Meta Growth Center
                 </h1>
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/20">
@@ -781,17 +781,17 @@ export default function AdminCRMPage() {
           {/* TAB 1: EXECUTIVE OVERVIEW & KPI FUNNEL */}
           {/* ========================================================= */}
           {activeTab === "overview" && (
-            <div className="space-y-6 animate-in fade-in duration-200">
+            <div className="space-y-3.5 sm:space-y-4 animate-in fade-in duration-200">
               {/* Primary KPI Grid */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 sm:p-4 shadow-sm">
                   <div className="flex items-center justify-between text-slate-400 text-xs">
                     <span>Blended ROAS</span>
                     <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
                       <TrendingUp className="h-4 w-4" />
                     </span>
                   </div>
-                  <div className="text-2xl sm:text-3xl font-bold text-white mt-2">
+                  <div className="text-lg sm:text-xl font-bold text-white mt-1.5">
                     {metaMetrics.blendedRoas}x
                   </div>
                   <div className="text-[11px] text-emerald-400 mt-1 flex items-center gap-1">
@@ -799,14 +799,14 @@ export default function AdminCRMPage() {
                   </div>
                 </div>
 
-                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+                <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 sm:p-4 shadow-sm">
                   <div className="flex items-center justify-between text-slate-400 text-xs">
                     <span>Total Meta Ad Spend</span>
                     <span className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400">
                       <DollarSign className="h-4 w-4" />
                     </span>
                   </div>
-                  <div className="text-2xl sm:text-3xl font-bold text-white mt-2">
+                  <div className="text-lg sm:text-xl font-bold text-white mt-1.5">
                     ₹{metaMetrics.totalMetaSpend.toLocaleString()}
                   </div>
                   <div className="text-[11px] text-slate-400 mt-1">
@@ -814,14 +814,14 @@ export default function AdminCRMPage() {
                   </div>
                 </div>
 
-                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+                <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 sm:p-4 shadow-sm">
                   <div className="flex items-center justify-between text-slate-400 text-xs">
                     <span>Customer CAC</span>
                     <span className="p-1.5 rounded-lg bg-purple-500/10 text-purple-400">
                       <Users className="h-4 w-4" />
                     </span>
                   </div>
-                  <div className="text-2xl sm:text-3xl font-bold text-white mt-2">
+                  <div className="text-lg sm:text-xl font-bold text-white mt-1.5">
                     ₹{metaMetrics.cac.toLocaleString()}
                   </div>
                   <div className="text-[11px] text-slate-400 mt-1">
@@ -829,14 +829,14 @@ export default function AdminCRMPage() {
                   </div>
                 </div>
 
-                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+                <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 sm:p-4 shadow-sm">
                   <div className="flex items-center justify-between text-slate-400 text-xs">
                     <span>Hot Leads Pipeline</span>
                     <span className="p-1.5 rounded-lg bg-orange-500/10 text-orange-400">
                       <Flame className="h-4 w-4" />
                     </span>
                   </div>
-                  <div className="text-2xl sm:text-3xl font-bold text-white mt-2">
+                  <div className="text-lg sm:text-xl font-bold text-white mt-1.5">
                     ₹{leadStats.pipelineValue.toLocaleString()}
                   </div>
                   <div className="text-[11px] text-orange-400 mt-1">
@@ -846,10 +846,10 @@ export default function AdminCRMPage() {
               </div>
 
               {/* Lead Conversion Funnel */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-sm">
-                <div className="flex items-center justify-between mb-6">
+              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+                <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h2 className="text-base sm:text-lg font-bold text-white">
+                    <h2 className="text-sm sm:text-base font-bold text-white">
                       E-Commerce Conversion &amp; Lead Funnel
                     </h2>
                     <p className="text-xs text-slate-400 mt-0.5">
@@ -861,10 +861,10 @@ export default function AdminCRMPage() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                  <div className="bg-slate-800/50 border border-slate-700/70 rounded-2xl p-4">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <div className="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Stage 1: Awareness</span>
-                    <div className="text-xl font-bold text-white mt-1">
+                    <div className="text-lg font-bold text-white mt-1">
                       {metaMetrics.totalImpressions.toLocaleString()}
                     </div>
                     <p className="text-xs text-slate-400 mt-0.5">Ad Impressions (Meta)</p>
@@ -873,9 +873,9 @@ export default function AdminCRMPage() {
                     </div>
                   </div>
 
-                  <div className="bg-slate-800/50 border border-slate-700/70 rounded-2xl p-4">
+                  <div className="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Stage 2: Meta Ad Leads</span>
-                    <div className="text-xl font-bold text-white mt-1">
+                    <div className="text-lg font-bold text-white mt-1">
                       {leadStats.totalLeads} Leads
                     </div>
                     <p className="text-xs text-slate-400 mt-0.5">Ad Clicks &amp; Instant Forms</p>
@@ -884,9 +884,9 @@ export default function AdminCRMPage() {
                     </div>
                   </div>
 
-                  <div className="bg-slate-800/50 border border-slate-700/70 rounded-2xl p-4">
+                  <div className="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Stage 3: Engagement</span>
-                    <div className="text-xl font-bold text-white mt-1">
+                    <div className="text-lg font-bold text-white mt-1">
                       {leadStats.contactedLeads} Contacted
                     </div>
                     <p className="text-xs text-slate-400 mt-0.5">1-Click WhatsApp Follow-up</p>
@@ -895,9 +895,9 @@ export default function AdminCRMPage() {
                     </div>
                   </div>
 
-                  <div className="bg-slate-800/50 border border-slate-700/70 rounded-2xl p-4">
+                  <div className="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Stage 4: Converted Orders</span>
-                    <div className="text-xl font-bold text-white mt-1">
+                    <div className="text-lg font-bold text-white mt-1">
                       {metaMetrics.totalOrdersCount} Orders
                     </div>
                     <p className="text-xs text-slate-400 mt-0.5">Confirmed in D1 / ERP</p>
@@ -909,8 +909,8 @@ export default function AdminCRMPage() {
               </div>
 
               {/* Quick Actions & Recent Hot Leads */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4">
+                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-bold text-white flex items-center gap-2">
                       <Flame className="h-4 w-4 text-orange-400" />
@@ -962,7 +962,7 @@ export default function AdminCRMPage() {
                   </div>
                 </div>
 
-                <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-bold text-white flex items-center gap-2">
                       <Activity className="h-4 w-4 text-emerald-400" />
@@ -1058,7 +1058,7 @@ export default function AdminCRMPage() {
               </div>
 
               {/* Filter Bar */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+              <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex flex-col md:flex-row items-center justify-between gap-3">
                 <div className="relative w-full md:w-80">
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                   <input
@@ -1109,18 +1109,18 @@ export default function AdminCRMPage() {
               </div>
 
               {/* Leads Table */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-3xl overflow-hidden shadow-sm">
+              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs text-slate-300">
                     <thead className="bg-slate-800/60 border-b border-slate-700/80 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
                       <tr>
-                        <th className="px-5 py-3.5">Lead / Contact</th>
-                        <th className="px-4 py-3.5">Meta Attribution</th>
-                        <th className="px-4 py-3.5">Potential Deal</th>
-                        <th className="px-4 py-3.5">Score</th>
-                        <th className="px-4 py-3.5">Status</th>
-                        <th className="px-4 py-3.5">Notes</th>
-                        <th className="px-5 py-3.5 text-right">Direct Actions</th>
+                        <th className="px-3 py-2.5">Lead / Contact</th>
+                        <th className="px-3 py-2.5">Meta Attribution</th>
+                        <th className="px-3 py-2.5">Potential Deal</th>
+                        <th className="px-3 py-2.5">Score</th>
+                        <th className="px-3 py-2.5">Status</th>
+                        <th className="px-3 py-2.5">Notes</th>
+                        <th className="px-3 py-2.5 text-right">Direct Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800">
@@ -1148,7 +1148,7 @@ export default function AdminCRMPage() {
 
                           return (
                             <tr key={lead.id} className="hover:bg-slate-800/40 transition">
-                              <td className="px-5 py-3.5">
+                              <td className="px-3 py-2.5">
                                 <div className="font-semibold text-white">{lead.name}</div>
                                 <div className="font-mono text-slate-400 text-[11px] flex items-center gap-1.5 mt-0.5">
                                   <Phone className="h-3 w-3 text-slate-500" />
@@ -1161,7 +1161,7 @@ export default function AdminCRMPage() {
                                 )}
                               </td>
 
-                              <td className="px-4 py-3.5">
+                              <td className="px-3 py-2.5">
                                 <div className="flex flex-col gap-1">
                                   <span className="inline-flex items-center gap-1 w-fit px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
                                     <Sparkles className="h-2.5 w-2.5 text-indigo-400" />
@@ -1186,11 +1186,11 @@ export default function AdminCRMPage() {
                                 </div>
                               </td>
 
-                              <td className="px-4 py-3.5 font-bold text-emerald-400 text-sm">
+                              <td className="px-3 py-2.5 font-bold text-emerald-400 text-sm">
                                 ₹{lead.potential_value.toLocaleString()}
                               </td>
 
-                              <td className="px-4 py-3.5">
+                              <td className="px-3 py-2.5">
                                 <span
                                   className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                                     isHot
@@ -1204,7 +1204,7 @@ export default function AdminCRMPage() {
                                 </span>
                               </td>
 
-                              <td className="px-4 py-3.5">
+                              <td className="px-3 py-2.5">
                                 <select
                                   value={lead.status}
                                   onChange={(e) => handleUpdateLeadStatus(lead.id, e.target.value as any)}
@@ -1218,11 +1218,11 @@ export default function AdminCRMPage() {
                                 </select>
                               </td>
 
-                              <td className="px-4 py-3.5 text-slate-400 max-w-xs truncate text-[11px]">
+                              <td className="px-3 py-2.5 text-slate-400 max-w-xs truncate text-[11px]">
                                 {lead.notes || <span className="italic text-slate-600">No notes</span>}
                               </td>
 
-                              <td className="px-5 py-3.5 text-right">
+                              <td className="px-3 py-2.5 text-right">
                                 <div className="flex items-center justify-end gap-2">
                                   <button
                                     onClick={() => openWhatsAppModal(lead)}
@@ -1266,7 +1266,7 @@ export default function AdminCRMPage() {
           {activeTab === "customers" && (
             <div className="space-y-5 animate-in fade-in duration-200">
               {/* Customer Filters */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+              <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex flex-col md:flex-row items-center justify-between gap-3">
                 <div className="relative w-full md:w-80">
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                   <input
@@ -1301,18 +1301,18 @@ export default function AdminCRMPage() {
               </div>
 
               {/* Customers Table */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-3xl overflow-hidden shadow-sm">
+              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs text-slate-300">
                     <thead className="bg-slate-800/60 border-b border-slate-700/80 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
                       <tr>
-                        <th className="px-5 py-3.5">Customer Profile</th>
-                        <th className="px-4 py-3.5">Location</th>
-                        <th className="px-4 py-3.5">Orders</th>
-                        <th className="px-4 py-3.5">Lifetime Spend (LTV)</th>
-                        <th className="px-4 py-3.5">RTO History</th>
-                        <th className="px-4 py-3.5">Segment</th>
-                        <th className="px-5 py-3.5 text-right">Profile 360</th>
+                        <th className="px-3 py-2.5">Customer Profile</th>
+                        <th className="px-3 py-2.5">Location</th>
+                        <th className="px-3 py-2.5">Orders</th>
+                        <th className="px-3 py-2.5">Lifetime Spend (LTV)</th>
+                        <th className="px-3 py-2.5">RTO History</th>
+                        <th className="px-3 py-2.5">Segment</th>
+                        <th className="px-3 py-2.5 text-right">Profile 360</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800">
@@ -1335,26 +1335,26 @@ export default function AdminCRMPage() {
 
                           return (
                             <tr key={cust.id} className="hover:bg-slate-800/40 transition">
-                              <td className="px-5 py-3.5">
+                              <td className="px-3 py-2.5">
                                 <div className="font-semibold text-white">{cust.name}</div>
                                 <div className="font-mono text-slate-400 text-[11px] mt-0.5">
                                   {cust.phone}
                                 </div>
                               </td>
 
-                              <td className="px-4 py-3.5 text-slate-400">
+                              <td className="px-3 py-2.5 text-slate-400">
                                 {cust.city || "India"}
                               </td>
 
-                              <td className="px-4 py-3.5 font-bold text-white">
+                              <td className="px-3 py-2.5 font-bold text-white">
                                 {cust.ordersCount || 0} Order(s)
                               </td>
 
-                              <td className="px-4 py-3.5 font-bold text-emerald-400 text-sm">
+                              <td className="px-3 py-2.5 font-bold text-emerald-400 text-sm">
                                 ₹{(cust.totalSpend || 0).toLocaleString()}
                               </td>
 
-                              <td className="px-4 py-3.5">
+                              <td className="px-3 py-2.5">
                                 {hasRto ? (
                                   <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
                                     <AlertTriangle className="h-3 w-3" />
@@ -1365,7 +1365,7 @@ export default function AdminCRMPage() {
                                 )}
                               </td>
 
-                              <td className="px-4 py-3.5">
+                              <td className="px-3 py-2.5">
                                 {isVip ? (
                                   <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
                                     VIP
@@ -1381,7 +1381,7 @@ export default function AdminCRMPage() {
                                 )}
                               </td>
 
-                              <td className="px-5 py-3.5 text-right">
+                              <td className="px-3 py-2.5 text-right">
                                 <button
                                   onClick={() => handleSelectCustomer(cust)}
                                   className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition"
@@ -1404,9 +1404,9 @@ export default function AdminCRMPage() {
           {/* TAB 4: META AD SPENDS & CAMPAIGNS */}
           {/* ========================================================= */}
           {activeTab === "meta" && (
-            <div className="space-y-6 animate-in fade-in duration-200">
+            <div className="space-y-3.5 sm:space-y-4 animate-in fade-in duration-200">
               {/* Meta Integration Status & Actions Bar */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
                     <Target className="h-5 w-5" />
@@ -1528,8 +1528,8 @@ export default function AdminCRMPage() {
 
               {/* SUB-VIEW 1: CAMPAIGNS & DAILY SPEND TABLE */}
               {metaSubTab === "campaigns" && (
-                <div className="bg-slate-900/80 border border-slate-800 rounded-3xl overflow-hidden shadow-sm">
-                  <div className="p-5 border-b border-slate-800 flex items-center justify-between">
+                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+                  <div className="p-3.5 sm:p-4 border-b border-slate-800 flex items-center justify-between">
                     <h3 className="text-sm font-bold text-white flex items-center gap-2">
                       <BarChart2 className="h-4 w-4 text-indigo-400" />
                       Meta Ad Spend &amp; Campaign Performance Ledger
@@ -1543,14 +1543,14 @@ export default function AdminCRMPage() {
                     <table className="w-full text-left text-xs text-slate-300">
                       <thead className="bg-slate-800/60 border-b border-slate-700/80 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
                         <tr>
-                          <th className="px-5 py-3.5">Date</th>
-                          <th className="px-4 py-3.5">Campaign Name</th>
-                          <th className="px-4 py-3.5">Targeting / Adset</th>
-                          <th className="px-4 py-3.5">Ad Spend</th>
-                          <th className="px-4 py-3.5">Impressions</th>
-                          <th className="px-4 py-3.5">Clicks / CPC</th>
-                          <th className="px-4 py-3.5">Purchases</th>
-                          <th className="px-5 py-3.5 text-right">ROAS</th>
+                          <th className="px-3 py-2.5">Date</th>
+                          <th className="px-3 py-2.5">Campaign Name</th>
+                          <th className="px-3 py-2.5">Targeting / Adset</th>
+                          <th className="px-3 py-2.5">Ad Spend</th>
+                          <th className="px-3 py-2.5">Impressions</th>
+                          <th className="px-3 py-2.5">Clicks / CPC</th>
+                          <th className="px-3 py-2.5">Purchases</th>
+                          <th className="px-3 py-2.5 text-right">ROAS</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-800">
@@ -1563,18 +1563,18 @@ export default function AdminCRMPage() {
                         ) : (
                           campaigns.map((camp) => (
                             <tr key={camp.id} className="hover:bg-slate-800/40 transition">
-                              <td className="px-5 py-3.5 font-mono text-slate-400">{camp.date}</td>
-                              <td className="px-4 py-3.5 font-semibold text-white">{camp.campaign_name}</td>
-                              <td className="px-4 py-3.5 text-slate-400 text-[11px]">{camp.adset_name || "Advantage+ Pan-India"}</td>
-                              <td className="px-4 py-3.5 font-bold text-rose-400">₹{Number(camp.spend || 0).toFixed(2)}</td>
-                              <td className="px-4 py-3.5 text-slate-300">{Number(camp.impressions).toLocaleString()}</td>
-                              <td className="px-4 py-3.5 text-slate-300">
+                              <td className="px-3 py-2.5 font-mono text-slate-400">{camp.date}</td>
+                              <td className="px-3 py-2.5 font-semibold text-white">{camp.campaign_name}</td>
+                              <td className="px-3 py-2.5 text-slate-400 text-[11px]">{camp.adset_name || "Advantage+ Pan-India"}</td>
+                              <td className="px-3 py-2.5 font-bold text-rose-400">₹{Number(camp.spend || 0).toFixed(2)}</td>
+                              <td className="px-3 py-2.5 text-slate-300">{Number(camp.impressions).toLocaleString()}</td>
+                              <td className="px-3 py-2.5 text-slate-300">
                                 {camp.clicks} clicks <span className="text-slate-500 text-[10px]">(₹{Number(camp.cpc || 0).toFixed(2)})</span>
                               </td>
-                              <td className="px-4 py-3.5 font-semibold text-emerald-400">
+                              <td className="px-3 py-2.5 font-semibold text-emerald-400">
                                 {camp.purchases} (₹{Number(camp.purchase_value || 0).toLocaleString()})
                               </td>
-                              <td className="px-5 py-3.5 text-right font-bold text-indigo-400">
+                              <td className="px-3 py-2.5 text-right font-bold text-indigo-400">
                                 {camp.roas ? `${camp.roas}x` : "—"}
                               </td>
                             </tr>
@@ -1998,8 +1998,8 @@ export default function AdminCRMPage() {
                   </div>
 
                   {/* Captured Store Inbound Leads (Attributed Clickers) */}
-                  <div className="bg-slate-900/80 border border-slate-800 rounded-3xl overflow-hidden shadow-sm">
-                    <div className="p-5 border-b border-slate-800 flex items-center justify-between">
+                  <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+                    <div className="p-3.5 sm:p-4 border-b border-slate-800 flex items-center justify-between">
                       <div>
                         <h4 className="text-sm font-bold text-white flex items-center gap-2">
                           <MessageSquare className="h-4 w-4 text-emerald-400" />
@@ -2024,12 +2024,12 @@ export default function AdminCRMPage() {
                       <table className="w-full text-left text-xs text-slate-300">
                         <thead className="bg-slate-800/60 border-b border-slate-700/80 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
                           <tr>
-                            <th className="px-5 py-3.5">Customer / Lead</th>
-                            <th className="px-4 py-3.5">Phone Number</th>
-                            <th className="px-4 py-3.5">Source Campaign</th>
-                            <th className="px-4 py-3.5">Value</th>
-                            <th className="px-4 py-3.5">Status</th>
-                            <th className="px-5 py-3.5 text-right">Quick Action</th>
+                            <th className="px-3 py-2.5">Customer / Lead</th>
+                            <th className="px-3 py-2.5">Phone Number</th>
+                            <th className="px-3 py-2.5">Source Campaign</th>
+                            <th className="px-3 py-2.5">Value</th>
+                            <th className="px-3 py-2.5">Status</th>
+                            <th className="px-3 py-2.5 text-right">Quick Action</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-800">
@@ -2042,18 +2042,18 @@ export default function AdminCRMPage() {
                           ) : (
                             leads.map((lead) => (
                               <tr key={lead.id} className="hover:bg-slate-800/40 transition">
-                                <td className="px-5 py-3.5 font-semibold text-white">{lead.name || "Inbound Visitor"}</td>
-                                <td className="px-4 py-3.5 font-mono text-slate-300">{lead.phone}</td>
-                                <td className="px-4 py-3.5 text-indigo-400 text-[11px]">
+                                <td className="px-3 py-2.5 font-semibold text-white">{lead.name || "Inbound Visitor"}</td>
+                                <td className="px-3 py-2.5 font-mono text-slate-300">{lead.phone}</td>
+                                <td className="px-3 py-2.5 text-indigo-400 text-[11px]">
                                   Meta Ad: {lead.source || "website Leads Campaign"}
                                 </td>
-                                <td className="px-4 py-3.5 font-bold text-white">₹{(Number(lead.potential_value) || 0).toLocaleString("en-IN")}</td>
-                                <td className="px-4 py-3.5">
+                                <td className="px-3 py-2.5 font-bold text-white">₹{(Number(lead.potential_value) || 0).toLocaleString("en-IN")}</td>
+                                <td className="px-3 py-2.5">
                                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
                                     {lead.status || "new"}
                                   </span>
                                 </td>
-                                <td className="px-5 py-3.5 text-right">
+                                <td className="px-3 py-2.5 text-right">
                                   <button
                                     onClick={() => openWhatsAppModal(lead)}
                                     className="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-semibold border border-emerald-500/30 transition flex items-center gap-1.5 ml-auto"
@@ -2078,10 +2078,10 @@ export default function AdminCRMPage() {
           {/* TAB 5: PIXEL & CAPI DIAGNOSTICS */}
           {/* ========================================================= */}
           {activeTab === "pixel" && (
-            <div className="space-y-6 animate-in fade-in duration-200">
+            <div className="space-y-3.5 sm:space-y-4 animate-in fade-in duration-200">
               {/* Pixel Health Status */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5 mb-5">
+              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3.5 mb-3.5">
                   <div>
                     <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
                       <Activity className="h-5 w-5 text-emerald-400" />
@@ -2130,8 +2130,8 @@ export default function AdminCRMPage() {
               </div>
 
               {/* Event Stream Log */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-3xl overflow-hidden shadow-sm">
-                <div className="p-5 border-b border-slate-800 flex items-center justify-between">
+              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+                <div className="p-3.5 sm:p-4 border-b border-slate-800 flex items-center justify-between">
                   <h3 className="text-sm font-bold text-white flex items-center gap-2">
                     <Activity className="h-4 w-4 text-emerald-400" />
                     Live Event Stream &amp; CAPI Dispatch Log
@@ -2148,12 +2148,12 @@ export default function AdminCRMPage() {
                   <table className="w-full text-left text-xs text-slate-300">
                     <thead className="bg-slate-800/60 border-b border-slate-700/80 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
                       <tr>
-                        <th className="px-5 py-3.5">Event Name</th>
-                        <th className="px-4 py-3.5">Event ID</th>
-                        <th className="px-4 py-3.5">Source</th>
-                        <th className="px-4 py-3.5">Payload Preview</th>
-                        <th className="px-4 py-3.5">Status</th>
-                        <th className="px-5 py-3.5 text-right">Timestamp</th>
+                        <th className="px-3 py-2.5">Event Name</th>
+                        <th className="px-3 py-2.5">Event ID</th>
+                        <th className="px-3 py-2.5">Source</th>
+                        <th className="px-3 py-2.5">Payload Preview</th>
+                        <th className="px-3 py-2.5">Status</th>
+                        <th className="px-3 py-2.5 text-right">Timestamp</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800">
@@ -2172,23 +2172,23 @@ export default function AdminCRMPage() {
                       ) : (
                         pixelEvents.map((evt) => (
                           <tr key={evt.id} className="hover:bg-slate-800/40 transition">
-                            <td className="px-5 py-3.5 font-bold text-white flex items-center gap-2">
+                            <td className="px-3 py-2.5 font-bold text-white flex items-center gap-2">
                               <span className="h-2 w-2 rounded-full bg-emerald-400" />
                               {evt.event_name}
                             </td>
-                            <td className="px-4 py-3.5 font-mono text-slate-400 text-[11px]">{evt.event_id}</td>
-                            <td className="px-4 py-3.5 capitalize text-slate-300">
+                            <td className="px-3 py-2.5 font-mono text-slate-400 text-[11px]">{evt.event_id}</td>
+                            <td className="px-3 py-2.5 capitalize text-slate-300">
                               {evt.event_source.replace("_", " ")}
                             </td>
-                            <td className="px-4 py-3.5 text-slate-400 font-mono text-[10px] max-w-xs truncate">
+                            <td className="px-3 py-2.5 text-slate-400 font-mono text-[10px] max-w-xs truncate">
                               {evt.payload}
                             </td>
-                            <td className="px-4 py-3.5">
+                            <td className="px-3 py-2.5">
                               <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                                 {evt.status}
                               </span>
                             </td>
-                            <td className="px-5 py-3.5 text-right text-slate-500 text-[11px]">
+                            <td className="px-3 py-2.5 text-right text-slate-500 text-[11px]">
                               {evt.created_at}
                             </td>
                           </tr>
@@ -2205,10 +2205,10 @@ export default function AdminCRMPage() {
           {/* TAB 6: UNIFIED CRM & MARKETING SETTINGS HUB */}
           {/* ========================================================= */}
           {activeTab === "settings" && (
-            <div className="space-y-6 animate-in fade-in duration-200">
+            <div className="space-y-3.5 sm:space-y-4 animate-in fade-in duration-200">
               {/* Header Box */}
-              <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5 mb-6">
+              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3.5 mb-4">
                   <div className="flex items-center gap-3">
                     <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
                       <Settings className="h-6 w-6" />
@@ -2245,7 +2245,7 @@ export default function AdminCRMPage() {
                   {/* =================================================== */}
                   {/* SECTION 1: META MARKETING API & AD ACCOUNT */}
                   {/* =================================================== */}
-                  <div className="bg-slate-800/40 border border-slate-700/80 rounded-2xl p-5 sm:p-6 space-y-4">
+                  <div className="bg-slate-800/40 border border-slate-700/80 rounded-xl p-3.5 sm:p-4 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700/60 pb-4">
                       <div className="flex items-center gap-2.5">
                         <Target className="h-5 w-5 text-indigo-400" />
@@ -2325,7 +2325,7 @@ export default function AdminCRMPage() {
                   {/* =================================================== */}
                   {/* SECTION 2: META PIXEL & CONVERSIONS API (CAPI) */}
                   {/* =================================================== */}
-                  <div className="bg-slate-800/40 border border-slate-700/80 rounded-2xl p-5 sm:p-6 space-y-4">
+                  <div className="bg-slate-800/40 border border-slate-700/80 rounded-xl p-3.5 sm:p-4 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700/60 pb-4">
                       <div className="flex items-center gap-2.5">
                         <Activity className="h-5 w-5 text-emerald-400" />
@@ -2399,7 +2399,7 @@ export default function AdminCRMPage() {
                   {/* =================================================== */}
                   {/* SECTION 3: WHATSAPP CLOUD API & CRM CONNECT */}
                   {/* =================================================== */}
-                  <div className="bg-slate-800/40 border border-slate-700/80 rounded-2xl p-5 sm:p-6 space-y-4">
+                  <div className="bg-slate-800/40 border border-slate-700/80 rounded-xl p-3.5 sm:p-4 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700/60 pb-4">
                       <div className="flex items-center gap-2.5">
                         <MessageSquare className="h-5 w-5 text-emerald-400" />

@@ -580,22 +580,22 @@ export default function AdminReviewsPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={fetchReviews}
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           {/* Top Title & Action Buttons */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
                 <span className="p-1.5 rounded-lg bg-orange-100 text-[#002D62]">
                   <Sparkles className="w-5 h-5 fill-current" />
                 </span>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                   Social Proof Hub
                 </h1>
               </div>
@@ -645,17 +645,17 @@ export default function AdminReviewsPage() {
             </div>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-3.5 sm:space-y-4">
 
           {/* KPI Analytics Cards */}
           {/* KPI Analytics Cards: 2 per row on mobile */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
               <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
                 Total Reviews
               </span>
-              <div className="flex items-baseline justify-between mt-1 sm:mt-2">
-                <p className="text-lg sm:text-3xl font-bold text-slate-900 tracking-tight truncate">
+              <div className="flex items-baseline justify-between mt-1">
+                <p className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight truncate">
                   {reviews.length}
                 </p>
                 <span className="inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-bold text-emerald-600 bg-emerald-50 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">
@@ -667,14 +667,14 @@ export default function AdminReviewsPage() {
               </span>
             </div>
 
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
               <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
                 Average Rating
               </span>
-              <div className="flex items-baseline justify-between mt-1 sm:mt-2">
-                <p className="text-lg sm:text-3xl font-bold text-amber-500 tracking-tight flex items-center gap-1">
+              <div className="flex items-baseline justify-between mt-1">
+                <p className="text-lg sm:text-2xl font-bold text-amber-500 tracking-tight flex items-center gap-1">
                   <span>{metrics.avgRating}</span>
-                  <Star className="w-4 h-4 sm:w-6 sm:h-6 fill-current" />
+                  <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
                 </p>
                 <span className="text-[9px] sm:text-[11px] font-bold text-slate-500 truncate">
                   {reviews.filter((r) => r.rating === 5).length} 5-Star
@@ -685,12 +685,12 @@ export default function AdminReviewsPage() {
               </span>
             </div>
 
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
               <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
                 Imports
               </span>
-              <div className="flex items-baseline justify-between mt-1 sm:mt-2">
-                <p className="text-lg sm:text-3xl font-bold text-blue-600 tracking-tight truncate">
+              <div className="flex items-baseline justify-between mt-1">
+                <p className="text-lg sm:text-2xl font-bold text-blue-600 tracking-tight truncate">
                   {reviews.filter((r) => ["amazon", "flipkart", "meesho"].includes((r.source || "").toLowerCase())).length}
                 </p>
                 <span className="inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-bold text-blue-700 bg-blue-50 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">
@@ -702,12 +702,12 @@ export default function AdminReviewsPage() {
               </span>
             </div>
 
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
               <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
                 Verified Orders
               </span>
-              <div className="flex items-baseline justify-between mt-1 sm:mt-2">
-                <p className="text-lg sm:text-3xl font-bold text-emerald-600 tracking-tight truncate">
+              <div className="flex items-baseline justify-between mt-1">
+                <p className="text-lg sm:text-2xl font-bold text-emerald-600 tracking-tight truncate">
                   {reviews.filter((r) => !r.source || r.source === "storefront").length}
                 </p>
                 <span className="inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">
@@ -721,7 +721,7 @@ export default function AdminReviewsPage() {
           </div>
 
           {/* Search & Filter Toolbar */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-xs flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
             <div className="relative flex-1 min-w-[240px]">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -779,8 +779,8 @@ export default function AdminReviewsPage() {
           </div>
 
           {/* Reviews Table / List */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-            <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
+            <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <MessageSquare className="w-4 h-4 text-slate-500" />
                 <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -823,13 +823,13 @@ export default function AdminReviewsPage() {
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="bg-slate-50/80 border-b border-slate-200/70 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
-                      <th className="py-3.5 px-4">Product</th>
-                      <th className="py-3.5 px-4">Reviewer</th>
-                      <th className="py-3.5 px-4">Rating</th>
-                      <th className="py-3.5 px-4">Review & Comment</th>
-                      <th className="py-3.5 px-4">Source</th>
-                      <th className="py-3.5 px-4">Date</th>
-                      <th className="py-3.5 px-4 text-right">Actions</th>
+                      <th className="py-2.5 px-3">Product</th>
+                      <th className="py-2.5 px-3">Reviewer</th>
+                      <th className="py-2.5 px-3">Rating</th>
+                      <th className="py-2.5 px-3">Review & Comment</th>
+                      <th className="py-2.5 px-3">Source</th>
+                      <th className="py-2.5 px-3">Date</th>
+                      <th className="py-2.5 px-3 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -838,7 +838,7 @@ export default function AdminReviewsPage() {
                       return (
                         <tr key={rev.id} className="hover:bg-slate-50/50 transition-colors">
                           {/* Product */}
-                          <td className="py-3 px-4 max-w-[220px]">
+                          <td className="py-2.5 px-3 max-w-[220px]">
                             <div className="flex items-center gap-3">
                               <div className="w-10 h-10 rounded-xl bg-slate-100 overflow-hidden relative shrink-0 border border-slate-200/60">
                                 <Image
@@ -861,7 +861,7 @@ export default function AdminReviewsPage() {
                           </td>
 
                           {/* Reviewer */}
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             <p className="font-bold text-slate-900">{rev.userName}</p>
                             {rev.orderId ? (
                               <span className="text-[10px] text-emerald-600 font-mono block">
@@ -875,7 +875,7 @@ export default function AdminReviewsPage() {
                           </td>
 
                           {/* Rating */}
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             <div className="flex items-center gap-1 text-amber-400">
                               {[...Array(5)].map((_, i) => (
                                 <Star
@@ -892,7 +892,7 @@ export default function AdminReviewsPage() {
                           </td>
 
                           {/* Comment & Photos */}
-                          <td className="py-3 px-4 max-w-[340px]">
+                          <td className="py-2.5 px-3 max-w-[340px]">
                             {rev.title && (
                               <p className="font-bold text-slate-800 text-xs mb-0.5 truncate">
                                 {rev.title}
@@ -924,12 +924,12 @@ export default function AdminReviewsPage() {
                           </td>
 
                           {/* Source */}
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             {renderSourceBadge(rev.source)}
                           </td>
 
                           {/* Date */}
-                          <td className="py-3 px-4 whitespace-nowrap text-slate-400 text-[11px]">
+                          <td className="py-2.5 px-3 whitespace-nowrap text-slate-400 text-[11px]">
                             {rev.createdAt
                               ? new Date(rev.createdAt).toLocaleDateString("en-IN", {
                                   day: "numeric",
@@ -940,7 +940,7 @@ export default function AdminReviewsPage() {
                           </td>
 
                           {/* Actions */}
-                          <td className="py-3 px-4 whitespace-nowrap text-right">
+                          <td className="py-2.5 px-3 whitespace-nowrap text-right">
                             <div className="flex items-center justify-end gap-1">
                               <Link
                                 href={`/products/${prodInfo.slug}#reviews`}

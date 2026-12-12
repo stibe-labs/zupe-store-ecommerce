@@ -604,7 +604,7 @@ export default function WebsiteContentPage() {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-64 overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-56 overflow-hidden">
         {/* Header */}
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
@@ -613,15 +613,15 @@ export default function WebsiteContentPage() {
         />
 
         {/* Scrollable Container */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 overflow-y-auto px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           {/* Top Title Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200/80 shadow-xs">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="p-2 rounded-xl bg-[#E6F4EF] text-[#074230]">
-                  <Sparkles className="w-5 h-5 stroke-[2.2]" />
+                  <Sparkles className="w-4 h-4 stroke-[2.2]" />
                 </span>
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 font-mograph">
+                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-neutral-900 font-mograph">
                   Website Content & Store Customizer
                 </h1>
               </div>
@@ -829,12 +829,12 @@ export default function WebsiteContentPage() {
                     <table className="w-full text-left text-xs sm:text-sm font-mograph">
                       <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] font-extrabold uppercase tracking-wider">
                         <tr>
-                          <th className="py-3 px-4">Category Name</th>
-                          <th className="py-3 px-4">Query / Slug</th>
-                          <th className="py-3 px-4 text-center">In Navbar</th>
-                          <th className="py-3 px-4 text-center">In Home Pills</th>
-                          <th className="py-3 px-4 text-center">Status</th>
-                          <th className="py-3 px-4 text-right">Actions</th>
+                          <th className="py-2.5 px-3">Category Name</th>
+                          <th className="py-2.5 px-3">Query / Slug</th>
+                          <th className="py-2.5 px-3 text-center">In Navbar</th>
+                          <th className="py-2.5 px-3 text-center">In Home Pills</th>
+                          <th className="py-2.5 px-3 text-center">Status</th>
+                          <th className="py-2.5 px-3 text-right">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
@@ -846,7 +846,7 @@ export default function WebsiteContentPage() {
                           return (
                             <tr key={cat.id} className={`hover:bg-slate-50/70 transition-colors ${isAll ? "bg-blue-50/20" : ""}`}>
                               {/* Name + Icon preview */}
-                              <td className="py-3.5 px-4">
+                              <td className="py-2.5 px-3">
                                   <div className="flex items-center gap-3">
                                     <div
                                       className={`w-12 h-12 ${shapeClass} flex items-center justify-center font-bold text-xs overflow-hidden shadow-xs shrink-0 border border-slate-200/80 ${

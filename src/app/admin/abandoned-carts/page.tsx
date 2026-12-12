@@ -310,8 +310,8 @@ export default function AbandonedCartsAdminPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      {/* Main Container with lg:pl-64 to clear fixed sidebar */}
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      {/* Main Container with lg:pl-56 to clear fixed sidebar */}
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         {/* Header */}
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
@@ -319,7 +319,7 @@ export default function AbandonedCartsAdminPage() {
           isRefreshing={refreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           {/* Toast Notification */}
           {toastMessage && (
             <div
@@ -345,7 +345,7 @@ export default function AbandonedCartsAdminPage() {
                 <ShoppingCart className="w-6 h-6 stroke-[2.2]" />
               </div>
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
                   Abandoned Carts &amp; Back-Out Recovery
                   <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
                     Live Real-Time
@@ -386,82 +386,82 @@ export default function AbandonedCartsAdminPage() {
           </div>
 
           {/* 4 KPI Summary Cards (2 per row on mobile) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
             {/* Card 1: Potential Recoverable Revenue */}
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex items-center justify-between hover:border-slate-300 transition-all">
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-sm flex items-center justify-between hover:border-slate-300 transition-all">
               <div className="min-w-0">
                 <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                   Recoverable
                 </p>
-                <div className="text-base sm:text-2xl font-extrabold text-slate-900 mt-0.5 sm:mt-1 truncate">
+                <div className="text-base sm:text-xl font-extrabold text-slate-900 mt-0.5 truncate">
                   ₹{stats.potentialRevenue.toLocaleString("en-IN")}
                 </div>
                 <div className="text-[10px] sm:text-[11px] text-amber-600 font-medium mt-0.5 truncate">
                   {stats.abandonedCount} unrecovered
                 </div>
               </div>
-              <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100 ml-2">
-                <TrendingUp className="w-4 h-4 sm:w-6 sm:h-6 stroke-[2.2]" />
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100 ml-2">
+                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
               </div>
             </div>
 
             {/* Card 2: Recovered Revenue */}
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex items-center justify-between hover:border-slate-300 transition-all">
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-sm flex items-center justify-between hover:border-slate-300 transition-all">
               <div className="min-w-0">
                 <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                   Recovered
                 </p>
-                <div className="text-base sm:text-2xl font-extrabold text-slate-900 mt-0.5 sm:mt-1 truncate">
+                <div className="text-base sm:text-xl font-extrabold text-slate-900 mt-0.5 truncate">
                   ₹{stats.recoveredRevenue.toLocaleString("en-IN")}
                 </div>
                 <div className="text-[10px] sm:text-[11px] text-emerald-600 font-medium mt-0.5 truncate">
                   {stats.recoveredCount} orders done
                 </div>
               </div>
-              <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100 ml-2">
-                <CheckCircle2 className="w-4 h-4 sm:w-6 sm:h-6 stroke-[2.2]" />
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100 ml-2">
+                <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
               </div>
             </div>
 
             {/* Card 3: Captured Sessions */}
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex items-center justify-between hover:border-slate-300 transition-all">
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-sm flex items-center justify-between hover:border-slate-300 transition-all">
               <div className="min-w-0">
                 <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                   Captured Carts
                 </p>
-                <div className="text-base sm:text-2xl font-extrabold text-slate-900 mt-0.5 sm:mt-1 truncate">
+                <div className="text-base sm:text-xl font-extrabold text-slate-900 mt-0.5 truncate">
                   {stats.totalCount}
                 </div>
                 <div className="text-[10px] sm:text-[11px] text-slate-500 font-medium mt-0.5 truncate">
                   Phone captured
                 </div>
               </div>
-              <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100 ml-2">
-                <ShoppingCart className="w-4 h-4 sm:w-6 sm:h-6 stroke-[2.2]" />
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100 ml-2">
+                <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
               </div>
             </div>
 
             {/* Card 4: Recovery Conversion Rate */}
-            <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex items-center justify-between hover:border-slate-300 transition-all">
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-sm flex items-center justify-between hover:border-slate-300 transition-all">
               <div className="min-w-0">
                 <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                   Recovery Rate
                 </p>
-                <div className="text-base sm:text-2xl font-extrabold text-slate-900 mt-0.5 sm:mt-1 truncate">
+                <div className="text-base sm:text-xl font-extrabold text-slate-900 mt-0.5 truncate">
                   {stats.recoveryRate}%
                 </div>
                 <div className="text-[10px] sm:text-[11px] text-purple-600 font-medium mt-0.5 truncate">
                   Cart to order
                 </div>
               </div>
-              <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 border border-purple-100 ml-2">
-                <Sparkles className="w-4 h-4 sm:w-6 sm:h-6 stroke-[2.2]" />
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 border border-purple-100 ml-2">
+                <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
               </div>
             </div>
           </div>
 
           {/* Active Automation Conditions & Template Reference Banner */}
-          <div className="bg-gradient-to-r from-emerald-50/80 via-teal-50/60 to-blue-50/80 border border-emerald-200/90 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
+          <div className="bg-gradient-to-r from-emerald-50/80 via-teal-50/60 to-blue-50/80 border border-emerald-200/90 rounded-xl p-3.5 sm:p-4 shadow-xs space-y-3">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
@@ -531,7 +531,7 @@ export default function AbandonedCartsAdminPage() {
           </div>
 
           {/* Filter Bar & Search */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
             {/* Search Input (Matching Orders page search) */}
             <div className="relative w-full md:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -612,7 +612,7 @@ export default function AbandonedCartsAdminPage() {
           </div>
 
           {/* Checkouts Table (Matching Orders Page Table Design) */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               {loading ? (
                 <div className="py-20 text-center">
@@ -621,7 +621,7 @@ export default function AbandonedCartsAdminPage() {
                 </div>
               ) : filteredCheckouts.length === 0 ? (
                 <div className="py-20 px-4 text-center">
-                  <div className="w-16 h-16 rounded-3xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 mx-auto mb-4">
+                  <div className="w-16 h-16 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 mx-auto mb-4">
                     <ShoppingBag className="w-8 h-8 opacity-40" />
                   </div>
                   <h3 className="text-base font-bold text-slate-900 mb-1">No Abandoned Carts Found</h3>
@@ -635,13 +635,13 @@ export default function AbandonedCartsAdminPage() {
                 <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                   <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     <tr>
-                      <th className="py-3.5 px-4 sm:px-6">Customer</th>
-                      <th className="py-3.5 px-4">Products &amp; Cart</th>
-                      <th className="py-3.5 px-4">Value</th>
-                      <th className="py-3.5 px-4">Abandoned</th>
-                      <th className="py-3.5 px-4">Status</th>
-                      <th className="py-3.5 px-4">WhatsApp Messages</th>
-                      <th className="py-3.5 px-4 text-right">Actions</th>
+                      <th className="py-2.5 px-3 sm:px-4">Customer</th>
+                      <th className="py-2.5 px-3">Products &amp; Cart</th>
+                      <th className="py-2.5 px-3">Value</th>
+                      <th className="py-2.5 px-3">Abandoned</th>
+                      <th className="py-2.5 px-3">Status</th>
+                      <th className="py-2.5 px-3">WhatsApp Messages</th>
+                      <th className="py-2.5 px-3 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 font-medium">
@@ -660,7 +660,7 @@ export default function AbandonedCartsAdminPage() {
                           onClick={() => setSelectedCheckout(c)}
                         >
                           {/* Customer Column */}
-                          <td className="py-3.5 px-4 sm:px-6">
+                          <td className="py-2.5 px-3 sm:px-4">
                             <div className="flex items-center gap-2">
                               <span className="font-bold text-slate-900">
                                 {c.customer_name || "Guest Customer"}
@@ -688,7 +688,7 @@ export default function AbandonedCartsAdminPage() {
                           </td>
 
                           {/* Products Column */}
-                          <td className="py-3 px-4">
+                          <td className="py-2.5 px-3">
                             <div className="space-y-1.5 min-w-[200px] max-w-[320px]">
                               {c.items && c.items.length > 0 ? (
                                 c.items.slice(0, 3).map((it, idx) => {
@@ -732,14 +732,14 @@ export default function AbandonedCartsAdminPage() {
                           </td>
 
                           {/* Value Column */}
-                          <td className="py-3.5 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             <span className="font-extrabold text-slate-900 text-sm">
                               ₹{c.total_amount.toLocaleString("en-IN")}
                             </span>
                           </td>
 
                           {/* Abandoned Time */}
-                          <td className="py-3.5 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             <span className="text-slate-800 font-semibold block text-xs">
                               {formatRelativeTime(c.created_at)}
                             </span>
@@ -753,7 +753,7 @@ export default function AbandonedCartsAdminPage() {
                           </td>
 
                           {/* Status Badge */}
-                          <td className="py-3.5 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             {isRecovered ? (
                               <div>
                                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -780,7 +780,7 @@ export default function AbandonedCartsAdminPage() {
                           </td>
 
                           {/* WhatsApp Messages Sent */}
-                          <td className="py-3.5 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             {c.whatsapp_sent_count > 0 ? (
                               <div>
                                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -800,7 +800,7 @@ export default function AbandonedCartsAdminPage() {
 
                           {/* Action Buttons */}
                           <td
-                            className="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap"
+                            className="py-2.5 px-3 sm:px-4 text-right whitespace-nowrap"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <div className="flex items-center justify-end gap-1.5">
@@ -878,7 +878,7 @@ export default function AbandonedCartsAdminPage() {
               onClick={() => setSelectedCheckout(null)}
             >
               <div
-                className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl relative text-slate-800"
+                className="bg-white border border-slate-200 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-4 shadow-2xl relative text-slate-800"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between pb-4 border-b border-slate-200">

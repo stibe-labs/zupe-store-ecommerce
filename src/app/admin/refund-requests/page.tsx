@@ -170,18 +170,18 @@ export default function AdminRefundRequestsPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={fetchRequests}
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                 Customer Refund Requests
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -199,40 +199,40 @@ export default function AdminRefundRequestsPage() {
           </div>
 
           {/* KPI Summary Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-sm">
               <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Pending Review
               </span>
-              <p className="text-2xl font-bold text-amber-600 mt-1">{summary.pendingCount}</p>
+              <p className="text-xl font-bold text-amber-600 mt-1">{summary.pendingCount}</p>
               <span className="text-[11px] text-slate-500 mt-1 block">
                 ₹{summary.pendingAmount.toLocaleString("en-IN")} awaiting payout
               </span>
             </div>
 
-            <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-sm">
               <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Approved
               </span>
-              <p className="text-2xl font-bold text-emerald-600 mt-1">{summary.approvedCount}</p>
+              <p className="text-xl font-bold text-emerald-600 mt-1">{summary.approvedCount}</p>
               <span className="text-[11px] text-slate-500 mt-1 block">Ready for UPI payout</span>
             </div>
 
-            <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-sm">
               <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Refunded
               </span>
-              <p className="text-2xl font-bold text-purple-700 mt-1">{summary.refundedCount}</p>
+              <p className="text-xl font-bold text-purple-700 mt-1">{summary.refundedCount}</p>
               <span className="text-[11px] text-purple-600 font-semibold mt-1 block">
                 ₹{summary.refundedAmount.toLocaleString("en-IN")} transferred
               </span>
             </div>
 
-            <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+            <div className="bg-white rounded-xl p-3 sm:p-3.5 border border-slate-200/90 shadow-sm">
               <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Total Requests
               </span>
-              <p className="text-2xl font-bold text-slate-900 mt-1">{summary.total}</p>
+              <p className="text-xl font-bold text-slate-900 mt-1">{summary.total}</p>
               <span className="text-[11px] text-slate-500 mt-1 block">
                 {summary.rejectedCount} declined
               </span>
@@ -240,7 +240,7 @@ export default function AdminRefundRequestsPage() {
           </div>
 
           {/* Search & Filter Bar */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
             <div className="relative w-full md:w-96">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -278,7 +278,7 @@ export default function AdminRefundRequestsPage() {
           </div>
 
           {/* Requests Table */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
             {loading ? (
               <div className="p-12 text-center text-sm text-slate-500">
                 Loading refund requests...
@@ -298,14 +298,14 @@ export default function AdminRefundRequestsPage() {
                 <table className="w-full text-left text-xs sm:text-sm">
                   <thead className="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/80">
                     <tr>
-                      <th className="py-3.5 px-4">Order</th>
-                      <th className="py-3.5 px-4">Customer</th>
-                      <th className="py-3.5 px-4">Products</th>
-                      <th className="py-3.5 px-4">Paid Amount</th>
-                      <th className="py-3.5 px-4">UPI ID</th>
-                      <th className="py-3.5 px-4">Cancellation Reason</th>
-                      <th className="py-3.5 px-4">Status</th>
-                      <th className="py-3.5 px-4 text-right">Action</th>
+                      <th className="py-2.5 px-3">Order</th>
+                      <th className="py-2.5 px-3">Customer</th>
+                      <th className="py-2.5 px-3">Products</th>
+                      <th className="py-2.5 px-3">Paid Amount</th>
+                      <th className="py-2.5 px-3">UPI ID</th>
+                      <th className="py-2.5 px-3">Cancellation Reason</th>
+                      <th className="py-2.5 px-3">Status</th>
+                      <th className="py-2.5 px-3 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -321,7 +321,7 @@ export default function AdminRefundRequestsPage() {
                           className="hover:bg-slate-50/70 transition-colors cursor-pointer"
                           onClick={() => openDetailModal(req)}
                         >
-                          <td className="py-3.5 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             <span className="font-mono font-bold text-slate-900 block">
                               {req.display_order_id || req.order_id}
                             </span>
@@ -334,17 +334,17 @@ export default function AdminRefundRequestsPage() {
                               })}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             <p className="font-semibold text-slate-900">{req.customer_name}</p>
                             <p className="text-[11px] text-slate-500 font-mono">{req.customer_phone}</p>
                           </td>
-                          <td className="py-3.5 px-4 max-w-[220px]">
+                          <td className="py-2.5 px-3 max-w-[220px]">
                             <p className="text-xs font-medium text-slate-700 truncate" title={prodSummary}>
                               {prodSummary}
                             </p>
                             <span className="text-[10px] text-slate-400">{req.payment_method}</span>
                           </td>
-                          <td className="py-3.5 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             <span className="font-extrabold text-slate-900">
                               ₹{Number(req.paid_amount || 0).toLocaleString("en-IN")}
                             </span>
@@ -354,7 +354,7 @@ export default function AdminRefundRequestsPage() {
                               </span>
                             )}
                           </td>
-                          <td className="py-3.5 px-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                          <td className="py-2.5 px-3 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#E8F3EC] border border-[#0B5D44]/20">
                               <span className="font-mono text-xs font-bold text-[#0A2E22]">
                                 {req.upi_id}
@@ -373,17 +373,17 @@ export default function AdminRefundRequestsPage() {
                               </button>
                             </div>
                           </td>
-                          <td className="py-3.5 px-4 max-w-[200px]">
+                          <td className="py-2.5 px-3 max-w-[200px]">
                             <p className="text-xs text-slate-600 truncate" title={req.cancellation_reason || "Not provided"}>
                               {req.cancellation_reason?.trim() ? req.cancellation_reason : "—"}
                             </p>
                           </td>
-                          <td className="py-3.5 px-4 whitespace-nowrap">
+                          <td className="py-2.5 px-3 whitespace-nowrap">
                             <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold ${badge.classes}`}>
                               {badge.label}
                             </span>
                           </td>
-                          <td className="py-3.5 px-4 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                          <td className="py-2.5 px-3 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                             <button
                               type="button"
                               onClick={() => openDetailModal(req)}
@@ -415,7 +415,7 @@ export default function AdminRefundRequestsPage() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="px-6 py-4 bg-gradient-to-r from-[#0A2E22] via-[#0B221A] to-[#0A2E22] text-white flex items-center justify-between gap-4">
+            <div className="px-4 py-3 bg-gradient-to-r from-[#0A2E22] via-[#0B221A] to-[#0A2E22] text-white flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-[#0B5D44]/60 border border-[#34D399]/30 flex items-center justify-center text-[#6EE7B7]">
                   <Wallet className="w-5 h-5" />
@@ -439,7 +439,7 @@ export default function AdminRefundRequestsPage() {
             </div>
 
             {/* Scrollable Body */}
-            <div className="p-6 space-y-5 overflow-y-auto">
+            <div className="p-4 space-y-4 overflow-y-auto">
               {/* Customer & Refund Form Submission Card */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Submitted Form Details */}

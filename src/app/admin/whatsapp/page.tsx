@@ -17,12 +17,12 @@ function AdminWhatsAppContent() {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-64 h-screen overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-56 h-screen overflow-hidden">
         {/* Admin Header */}
         <AdminHeader onOpenMobile={() => setMobileSidebarOpen(true)} />
 
         {/* WhatsApp Web Experience */}
-        <main className="flex-1 p-2 sm:p-3 overflow-hidden flex flex-col min-h-0">
+        <main className="flex-1 p-1.5 sm:p-2 overflow-hidden flex flex-col min-h-0">
           <WhatsAppLayout />
         </main>
       </div>

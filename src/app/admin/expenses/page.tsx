@@ -201,18 +201,18 @@ export default function AdminExpensesPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={() => fetchExpenses(true)}
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <main className="flex-1 px-2 sm:px-3 py-2.5 sm:py-3 w-full space-y-3 sm:space-y-3.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                   Operating Expenses & Ad Spend
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-50 text-[#002D62] border border-orange-200">
@@ -253,7 +253,7 @@ export default function AdminExpensesPage() {
           </div>
 
           {/* Category Metric Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
             {[
               { cat: "Meta Ads", color: "text-purple-600", badge: "P&L Ad Spend" },
               { cat: "Software/subscriptions", color: "text-amber-600", badge: "P&L Overhead" },
@@ -272,7 +272,7 @@ export default function AdminExpensesPage() {
               <div
                 key={item.cat}
                 onClick={() => setCategoryFilter(categoryFilter === item.cat ? "all" : item.cat)}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer ${
+                className={`p-3 rounded-xl border transition-all cursor-pointer ${
                   categoryFilter === item.cat
                     ? "border-[#FF7A00] bg-white ring-2 ring-[#FF7A00]/20 shadow-md"
                     : "border-slate-200/90 bg-white hover:border-slate-300 shadow-sm"
@@ -298,7 +298,7 @@ export default function AdminExpensesPage() {
           </div>
 
           {/* Search Filter Bar */}
-          <div className="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="bg-white p-3 rounded-xl border border-slate-200/90 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-3 w-full sm:w-96">
               <Search className="w-4 h-4 text-slate-400 ml-1.5" />
               <input
@@ -338,19 +338,19 @@ export default function AdminExpensesPage() {
           </div>
 
           {/* Expenses Table */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm text-slate-700">
                 <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                   <tr>
-                    <th className="py-3.5 px-4 sm:px-6">Date</th>
-                    <th className="py-3.5 px-4">Category</th>
-                    <th className="py-3.5 px-4">Amount (₹)</th>
-                    <th className="py-3.5 px-4">Vendor / Payee</th>
-                    <th className="py-3.5 px-4">Invoice / Ref #</th>
-                    <th className="py-3.5 px-4">Notes</th>
-                    <th className="py-3.5 px-4">Logged By</th>
-                    <th className="py-3.5 px-4 text-right">Actions</th>
+                    <th className="py-2.5 px-3 sm:px-4">Date</th>
+                    <th className="py-2.5 px-3">Category</th>
+                    <th className="py-2.5 px-3">Amount (₹)</th>
+                    <th className="py-2.5 px-3">Vendor / Payee</th>
+                    <th className="py-2.5 px-3">Invoice / Ref #</th>
+                    <th className="py-2.5 px-3">Notes</th>
+                    <th className="py-2.5 px-3">Logged By</th>
+                    <th className="py-2.5 px-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium">
@@ -370,24 +370,24 @@ export default function AdminExpensesPage() {
                   ) : (
                     filteredExpenses.map((exp) => (
                       <tr key={exp.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="py-3.5 px-4 sm:px-6 whitespace-nowrap text-slate-600 font-mono">
+                        <td className="py-2.5 px-3 sm:px-4 whitespace-nowrap text-slate-600 font-mono">
                           {exp.date}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-2.5 px-3 whitespace-nowrap">
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
                             {exp.category}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
                           ₹{exp.amount.toLocaleString("en-IN")}
                         </td>
-                        <td className="py-3.5 px-4 font-semibold text-slate-800 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">
                           {exp.vendor || "-"}
                         </td>
-                        <td className="py-3.5 px-4 font-mono text-[#002D62] whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-mono text-[#002D62] whitespace-nowrap">
                           {exp.reference_no || "-"}
                         </td>
-                        <td className="py-3.5 px-4 text-slate-600 max-w-xs truncate">
+                        <td className="py-2.5 px-3 text-slate-600 max-w-xs truncate">
                           <div>{exp.notes || "-"}</div>
                           {exp.product_name && (
                             <span className="inline-block mt-0.5 px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">
@@ -395,10 +395,10 @@ export default function AdminExpensesPage() {
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap text-slate-400">
+                        <td className="py-2.5 px-3 whitespace-nowrap text-slate-400">
                           {exp.created_by || "Admin"}
                         </td>
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-right whitespace-nowrap">
                           <button
                             onClick={() => setExpenseToDelete(exp)}
                             title="Delete this expense"
@@ -420,7 +420,7 @@ export default function AdminExpensesPage() {
       {/* Add Expense Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto overscroll-contain">
+          <div className="bg-white rounded-xl max-w-lg w-full p-4 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="font-bold text-slate-900 text-base">
                 Record Business Expense
