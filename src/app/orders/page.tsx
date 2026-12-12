@@ -687,7 +687,7 @@ function OrdersPageContent() {
   const getStatusBadge = (status: OrderRecord["order_status"], waStatus?: string) => {
     if (waStatus === "cancelled" || status === "cancelled") {
       return (
-        <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-[42px] sm:min-h-[44px] rounded-xl text-[10px] sm:text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/80 whitespace-nowrap w-full sm:w-auto tracking-tight select-none">
+        <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[34px] sm:min-h-[36px] rounded-lg text-[10.5px] sm:text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/80 whitespace-nowrap w-full sm:w-auto tracking-tight select-none">
           <XCircle className="w-3.5 h-3.5 shrink-0" />
           <span>Cancelled</span>
         </span>
@@ -697,7 +697,7 @@ function OrdersPageContent() {
     if (waStatus === "pending_whatsapp") {
       return (
         <span
-          className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-[42px] sm:min-h-[44px] rounded-xl text-[9.5px] sm:text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-300/80 w-full sm:w-auto tracking-tight transition-all duration-300 hover:scale-[1.02] hover:-translate-y-0.5 hover:shadow-xs hover:border-amber-400 select-none cursor-default leading-tight text-center"
+          className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[34px] sm:min-h-[36px] rounded-lg text-[10px] sm:text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-300/80 w-full sm:w-auto tracking-tight transition-all duration-200 hover:border-amber-400 select-none cursor-default leading-tight text-center"
           title="Awaiting customer confirmation on WhatsApp"
         >
           {/* Pulsing live amber ping dot */}
@@ -741,14 +741,14 @@ function OrdersPageContent() {
     <div className="min-h-screen bg-[#F4F7FA] text-[#171C24] flex flex-col justify-between font-sans">
       <Navbar />
 
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-16 flex-1 w-full">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-slate-200">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-12 flex-1 w-full">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black font-display text-[#061B2B] tracking-tight whitespace-nowrap">
+            <h1 className="text-xl sm:text-2xl font-black font-display text-[#061B2B] tracking-tight whitespace-nowrap">
               My Orders
             </h1>
-            <p className="text-xs text-slate-600 mt-1">
-              Track packages, check shipping updates, rate & review delivered purchases
+            <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
+              Track packages, check shipping updates, rate &amp; review delivered purchases
             </p>
           </div>
 
@@ -895,7 +895,7 @@ function OrdersPageContent() {
             </div>
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-4">
             {orders.map((ord) => {
               const isDelivered =
                 (ord.order_status || "").toLowerCase() === "delivered" ||
@@ -981,10 +981,10 @@ function OrdersPageContent() {
               return (
                 <div
                   key={ord.id}
-                  className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8"
+                  className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-5"
                 >
                   {/* Header row */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200 mb-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200 mb-3.5">
                     <div>
                       <span className="text-[10px] text-stone-500 uppercase font-bold block">Order Reference</span>
                       <span className="font-mono text-sm font-bold text-stone-900">{ord.id}</span>
@@ -1024,7 +1024,7 @@ function OrdersPageContent() {
                       {getStatusBadge(isDelivered ? "delivered" : ord.order_status, ord.whatsapp_confirm_status)}
 
                       {/* Payment Method Badge */}
-                      <span className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] sm:min-h-[44px] rounded-xl text-[10.5px] sm:text-xs font-bold bg-stone-100 text-stone-800 border-2 border-stone-800 whitespace-nowrap tracking-tight select-none">
+                      <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[34px] sm:min-h-[36px] rounded-lg text-[10.5px] sm:text-xs font-bold bg-stone-100 text-stone-800 border border-stone-300 whitespace-nowrap tracking-tight select-none">
                         <ShoppingBag className="w-3.5 h-3.5 text-stone-600 shrink-0" />
                         <span>{isCod ? "Cash on Delivery" : (ord.payment_method || "Prepaid Online")}</span>
                       </span>
@@ -1033,7 +1033,7 @@ function OrdersPageContent() {
                       {ord.order_status !== "cancelled" && (
                         <Link
                           href={`/order-tracking?query=${encodeURIComponent(ord.id)}`}
-                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] sm:min-h-[44px] rounded-xl text-[10.5px] sm:text-xs font-bold tracking-tight bg-white hover:bg-slate-50 text-[#061B2B] border border-slate-300 shadow-xs transition-all duration-300 hover:scale-[1.02] whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[34px] sm:min-h-[36px] rounded-lg text-[10.5px] sm:text-xs font-bold tracking-tight bg-white hover:bg-slate-50 text-[#061B2B] border border-slate-300 shadow-2xs transition-all duration-200 whitespace-nowrap"
                         >
                           <Truck className="w-3.5 h-3.5 shrink-0" />
                           <span>Track Package</span>
@@ -1045,10 +1045,10 @@ function OrdersPageContent() {
                         <button
                           type="button"
                           onClick={() => handleOpenReviewModal(ord, rawItems[0])}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] sm:min-h-[44px] rounded-xl text-[10.5px] sm:text-xs font-black tracking-tight bg-[#27AAE1] hover:bg-[#1D96CA] text-white shadow-xs transition-all duration-300 hover:scale-[1.02] cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[34px] sm:min-h-[36px] rounded-lg text-[10.5px] sm:text-xs font-black tracking-tight bg-[#27AAE1] hover:bg-[#1D96CA] text-white shadow-2xs transition-all duration-200 cursor-pointer whitespace-nowrap"
                         >
                           <Star className="w-3.5 h-3.5 fill-current shrink-0" />
-                          <span>Rate & Review</span>
+                          <span>Rate &amp; Review</span>
                         </button>
                       )}
                     </div>
@@ -1335,7 +1335,7 @@ function OrdersPageContent() {
                     )}
 
                   {/* Items list */}
-                  <div className="space-y-4">
+                  <div className="space-y-2.5">
                     {rawItems.map((it: any, idx: number) => {
                       const itemKey = `${ord.id}_${it.product_id || it.name}`;
                       const hasReviewed = reviewedItems[itemKey];
@@ -1347,13 +1347,13 @@ function OrdersPageContent() {
                       return (
                         <div
                           key={idx}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3 rounded-2xl bg-gray-50/70 border border-gray-100/80"
+                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-2.5 rounded-xl bg-gray-50/80 border border-gray-100"
                         >
-                          <div className="flex items-center gap-4 flex-1 min-w-0">
+                          <div className="flex items-center gap-3 flex-1 min-w-0">
                             {it.image ? (
                               <Link
                                 href={productTargetLink}
-                                className="relative w-16 h-16 rounded-xl bg-white border border-gray-200 overflow-hidden shrink-0 group"
+                                className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white border border-gray-200 overflow-hidden shrink-0 group"
                               >
                                 <Image
                                   src={it.image}
@@ -1431,7 +1431,7 @@ function OrdersPageContent() {
                   </div>
 
                   {/* Order Summary Breakdown matching Checkout */}
-                  <div className="mt-4 pt-3 border-t border-dashed border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-gray-600 gap-2 bg-gray-50/70 px-4 py-3 rounded-2xl">
+                  <div className="mt-3 pt-2.5 border-t border-dashed border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-gray-600 gap-2 bg-gray-50/70 px-3.5 py-2.5 rounded-xl">
                     <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-gray-500">
                       <span>Items Subtotal: <strong className="text-gray-900">₹{productSubtotal.toLocaleString()}</strong></span>
                       <span>•</span>
@@ -1463,7 +1463,7 @@ function OrdersPageContent() {
 
                   {/* Switch COD Order to Prepaid & Save ₹49 Banner */}
                   {isCod && !isCancelled && !isDelivered && (
-                    <div className="mt-4 p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="mt-2.5 p-3 rounded-xl bg-emerald-50/90 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                       <div className="flex items-start sm:items-center gap-2.5">
                         <div className="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
                           <Zap className="w-4 h-4" />
@@ -1503,7 +1503,7 @@ function OrdersPageContent() {
                   )}
 
                   {/* Shipping address footer */}
-                  <div className="mt-4 pt-3 border-t border-gray-100 flex flex-col sm:flex-row justify-between text-xs text-gray-500 gap-2">
+                  <div className="mt-3 pt-2.5 border-t border-gray-100 flex flex-col sm:flex-row justify-between text-[11px] text-gray-500 gap-1.5">
                     <span>
                       Ship to: {ord.shipping_address}
                       {ord.city ? `, ${ord.city}` : ""}
