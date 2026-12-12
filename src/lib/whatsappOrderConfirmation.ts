@@ -733,22 +733,19 @@ export async function sendOrderCancellationRefundWhatsApp(
   const displayOrderId = orderId.startsWith("#") ? orderId : `#${orderId}`;
   if (isPrepaid && refundAmount) {
     body =
-      `🛍️ *Turkiye Jam — Order Cancelled & Refund Initiated*\n\n` +
-      `Hi ${firstName}! Your order *${displayOrderId}* has been successfully cancelled.\n\n` +
-      `💰 *Refund Amount:* Rs ${refundAmount.toLocaleString("en-IN")}\n` +
-      `💳 *Refund Reference:* ${refundId || "Initiated via Razorpay"}\n` +
-      `⚡ *Payment Source:* Released back to your original payment method (UPI / Card / Netbanking)\n\n` +
-      `⏱️ *Expected Credit Timeline:*\n` +
-      `• UPI (GPay, PhonePe, Paytm): Usually credited within 2 to 4 hours (or up to 24 hours depending on the issuing bank)\n` +
-      `• Debit / Credit Cards / Netbanking: Credited within 2 to 4 business days\n\n` +
-      `Thank you for shopping with Turkiye Jam!`;
+      `🛍️ *${siteConfig.name} — Order Cancelled*\n\n` +
+      `Hi ${firstName}! Your order *${displayOrderId}* has been cancelled before dispatch.\n\n` +
+      `💰 *Eligible Refund Amount:* Rs ${refundAmount.toLocaleString("en-IN")}\n` +
+      `📝 *Next Step:* Please open *My Orders* on ${siteConfig.url}/orders and click *Refund Request* to submit your UPI ID.\n\n` +
+      `⏱️ Our team verifies and transfers refunds via UPI within 1–2 business days.\n\n` +
+      `Thank you for shopping with ${siteConfig.name}!`;
   } else {
     body =
-      `🛍️ *Turkiye Jam — Order Cancelled*\n\n` +
+      `🛍️ *${siteConfig.name} — Order Cancelled*\n\n` +
       `Hi ${firstName}! Your Cash on Delivery order *${displayOrderId}* has been successfully cancelled.\n\n` +
       `📦 *Status:* Shipment cancelled. No payment will be collected at your doorstep.\n\n` +
       `If you need any assistance or wish to re-order, we are always here to help.\n\n` +
-      `Thank you,\nTurkiye Jam Team`;
+      `Thank you,\n${siteConfig.name} Team`;
   }
 
   await sendWhatsAppTextMessage(apiUrl, apiToken, digits, body);

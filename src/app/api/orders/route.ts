@@ -127,10 +127,12 @@ export async function GET(req: NextRequest) {
 
         return {
           id: o.id,
+          shopify_order_id: o.shopify_order_id,
           customer_name: o.customer_name,
           customer_email: o.guest_email || "",
           customer_phone: o.customer_phone,
           total_amount: finalTotal,
+          advance_paid: Number((o as any).advance_paid ?? o.advance_amount ?? 0),
           discount_amount: (o as any).discount_amount || 0,
           shipping_address: o.shipping_address,
           city: "",

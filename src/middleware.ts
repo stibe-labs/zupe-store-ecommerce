@@ -76,6 +76,7 @@ export async function middleware(req: NextRequest) {
       "suppliers",
       "expenses",
       "payments",
+      "refund-requests",
       "rto-refund-balance",
       "reports",
       "calculator",

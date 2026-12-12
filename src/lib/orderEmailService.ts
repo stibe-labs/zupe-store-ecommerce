@@ -613,37 +613,27 @@ export async function sendOrderCancellationEmail(
   const cleanEmail = customerEmail.trim().toLowerCase();
   const firstName = (customerName || "Valued Customer").trim().split(" ")[0] || "there";
 
+  const ordersPageUrl = `${STORE_BASE_URL}/orders`;
+
   const refundDetailsHtml = isPrepaid
     ? `
-      <div style="background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
-        <div style="font-size: 15px; font-weight: 800; color: #065f46; margin-bottom: 8px;">
-          ✓ Full Refund Initiated: ₹${totalAmount.toLocaleString("en-IN")}
+      <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+        <div style="font-size: 15px; font-weight: 800; color: #1e3a8a; margin-bottom: 8px;">
+          Eligible for Refund: ₹${totalAmount.toLocaleString("en-IN")}
         </div>
-        <div style="font-size: 13px; color: #047857; line-height: 1.6;">
-          Your refund of <strong>₹${totalAmount.toLocaleString("en-IN")}</strong> has been processed to your original payment method.
+        <div style="font-size: 13px; color: #1e40af; line-height: 1.6;">
+          Your prepaid order has been cancelled before dispatch. To receive your refund of <strong>₹${totalAmount.toLocaleString("en-IN")}</strong> directly to your UPI account, please submit a <strong>Refund Request</strong> with your UPI ID from your My Orders page.
         </div>
-        <table style="width: 100%; margin-top: 12px; font-size: 12px; border-top: 1px dashed #a7f3d0; padding-top: 12px;">
-          ${
-            refundId
-              ? `<tr>
-                  <td style="color: #047857; padding: 4px 0; font-weight: 600;">Refund Reference:</td>
-                  <td style="color: #065f46; font-family: monospace; font-weight: 700; text-align: right;">${refundId}</td>
-                </tr>`
-              : ""
-          }
-          ${
-            paymentId
-              ? `<tr>
-                  <td style="color: #047857; padding: 4px 0; font-weight: 600;">Payment ID:</td>
-                  <td style="color: #065f46; font-family: monospace; font-weight: 700; text-align: right;">${paymentId}</td>
-                </tr>`
-              : ""
-          }
-        </table>
-        <div style="margin-top: 14px; background: #ffffff; border: 1px solid #d1fae5; border-radius: 10px; padding: 12px; font-size: 12px; color: #065f46; line-height: 1.6;">
-          <div style="font-weight: 800; color: #047857; margin-bottom: 4px;">⏱️ Expected Credit Timeline:</div>
-          <div>• <strong>UPI (GPay, PhonePe, Paytm):</strong> Usually credited within <strong>2 to 4 hours</strong> (or up to 24 hours depending on the issuing bank).</div>
-          <div style="margin-top: 3px;">• <strong>Debit / Credit Cards / Netbanking:</strong> Credited within <strong>2 to 4 business days</strong>.</div>
+        <div style="margin-top: 14px; background: #ffffff; border: 1px solid #dbeafe; border-radius: 10px; padding: 12px; font-size: 12px; color: #1e3a8a; line-height: 1.6;">
+          <div style="font-weight: 800; color: #1d4ed8; margin-bottom: 4px;">Next Steps for Your Refund:</div>
+          <div>1. Open <a href="${ordersPageUrl}" style="color: #27AAE1; font-weight: 700; text-decoration: none;">My Orders</a> and click <strong>Refund Request</strong> on order <strong>#${orderId}</strong>.</div>
+          <div style="margin-top: 3px;">2. Enter your active <strong>UPI ID</strong> (e.g., name@okaxis, phone@ybl).</div>
+          <div style="margin-top: 3px;">3. Our team verifies and transfers refunds within <strong>1 to 2 business days</strong>.</div>
+        </div>
+        <div style="margin-top: 14px; text-align: center;">
+          <a href="${ordersPageUrl}" target="_blank" style="display: inline-block; padding: 10px 22px; background-color: #1d4ed8; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 13px; border-radius: 8px;">
+            Submit Refund Request →
+          </a>
         </div>
       </div>
     `
@@ -744,12 +734,10 @@ Your order #${orderId} has been cancelled.
 
 ${
   isPrepaid
-    ? `FULL REFUND INITIATED:
-Refund Amount: ₹${totalAmount.toLocaleString("en-IN")}
-${refundId ? `Refund Reference: ${refundId}\n` : ""}${paymentId ? `Payment ID: ${paymentId}\n` : ""}
-EXPECTED CREDIT TIMELINE:
-• UPI (GPay, PhonePe, Paytm): Usually credited within 2 to 4 hours (or up to 24 hours depending on the issuing bank).
-• Debit / Credit Cards / Netbanking: Credited within 2 to 4 business days.`
+    ? `ELIGIBLE FOR REFUND (₹${totalAmount.toLocaleString("en-IN")}):
+Your prepaid order was cancelled before dispatch.
+To receive your refund directly via UPI, please visit ${ordersPageUrl}, click "Refund Request" on order #${orderId}, and submit your UPI ID.
+Refunds are processed within 1 to 2 business days after verification.`
     : `CASH ON DELIVERY ORDER CANCELLED:
 Your Cash on Delivery order has been successfully cancelled. No doorstep payment will be collected.`
 }
@@ -763,7 +751,9 @@ ${STORE_BASE_URL}
   try {
     const res = await sendEmail({
       to: cleanEmail,
-      subject: `Order #${orderId} Cancelled & Refund Initiated — ${siteConfig.name}`,
+      subject: isPrepaid
+        ? `Order #${orderId} Cancelled — Submit Refund Request — ${siteConfig.name}`
+        : `Order #${orderId} Cancelled — ${siteConfig.name}`,
       html,
       text: textBody,
     });

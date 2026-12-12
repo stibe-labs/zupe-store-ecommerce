@@ -26,11 +26,31 @@ import {
   RotateCcw,
   RefreshCw,
   Check,
+  Wallet,
+  MessageCircle,
+  FileCheck2,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
 import { OrderRecord, OrderItem } from "@/lib/orderStore";
+import { siteConfig } from "@/config/siteConfig";
+
+interface CustomerRefundRequest {
+  id: string;
+  order_id: string;
+  display_order_id: string | null;
+  paid_amount: number;
+  upi_id: string;
+  cancellation_reason: string | null;
+  status: "pending" | "under_review" | "approved" | "refunded" | "rejected";
+  admin_notes: string | null;
+  transaction_ref: string | null;
+  created_at: string;
+  reviewed_at: string | null;
+}
+
+const UPI_ID_REGEX = /^[\w.\-]{2,}@[a-zA-Z]{2,}$/;
 
 function OrdersPageContent() {
   const { user, isAuthenticated, openAuthModal } = useAuth();
@@ -150,9 +170,20 @@ function OrdersPageContent() {
   const [reviewSuccess, setReviewSuccess] = useState<boolean>(false);
   const [reviewedItems, setReviewedItems] = useState<Record<string, { rating: number; title?: string }>>({});
 
-  // Lock background body and HTML scroll when review modal is open
+  // Refund Request State
+  const [refundRequestsMap, setRefundRequestsMap] = useState<Record<string, CustomerRefundRequest>>({});
+  const [refundModalOrder, setRefundModalOrder] = useState<{
+    order: OrderRecord;
+    refundableAmount: number;
+  } | null>(null);
+  const [refundUpiId, setRefundUpiId] = useState<string>("");
+  const [refundReason, setRefundReason] = useState<string>("");
+  const [refundSubmitting, setRefundSubmitting] = useState<boolean>(false);
+  const [refundError, setRefundError] = useState<string | null>(null);
+
+  // Lock background body and HTML scroll when review or refund modal is open
   useEffect(() => {
-    if (reviewModalItem) {
+    if (reviewModalItem || refundModalOrder) {
       const origBody = document.body.style.overflow;
       const origHtml = document.documentElement.style.overflow;
       document.body.style.overflow = "hidden";
@@ -166,7 +197,7 @@ function OrdersPageContent() {
         document.documentElement.classList.remove("modal-open");
       };
     }
-  }, [reviewModalItem]);
+  }, [reviewModalItem, refundModalOrder]);
 
   // Reusable order fetching with silent background sync option
   const fetchOrders = useCallback(
@@ -237,6 +268,38 @@ function OrdersPageContent() {
           if (hasOrdersChanged() || prevOrdersRef.current.length === 0) {
             prevOrdersRef.current = data.orders;
             setOrders(data.orders);
+          }
+
+          // Also refresh refund requests for fetched orders
+          try {
+            const idsToQuery = Array.from(
+              new Set(
+                data.orders.flatMap((o: any) =>
+                  [o.id, o.shopify_order_id].filter(Boolean)
+                )
+              )
+            );
+            if (idsToQuery.length > 0) {
+              const rrRes = await fetch(
+                `/api/refund-requests?orderIds=${encodeURIComponent(idsToQuery.join(","))}`,
+                { cache: "no-store" }
+              );
+              const rrData = await rrRes.json();
+              if (rrData.success && Array.isArray(rrData.requests)) {
+                const nextMap: Record<string, CustomerRefundRequest> = {};
+                for (const reqItem of rrData.requests as CustomerRefundRequest[]) {
+                  if (reqItem.order_id && !nextMap[reqItem.order_id]) {
+                    nextMap[reqItem.order_id] = reqItem;
+                  }
+                  if (reqItem.display_order_id && !nextMap[reqItem.display_order_id]) {
+                    nextMap[reqItem.display_order_id] = reqItem;
+                  }
+                }
+                setRefundRequestsMap(nextMap);
+              }
+            }
+          } catch (rrErr) {
+            console.warn("Failed to fetch refund requests:", rrErr);
           }
         }
       } catch (err) {
@@ -403,7 +466,6 @@ function OrdersPageContent() {
                   ...o,
                   order_status: "cancelled",
                   whatsapp_confirm_status: "cancelled",
-                  payment_status: data.refund ? ("refunded" as any) : o.payment_status,
                 }
               : o
           )
@@ -425,6 +487,73 @@ function OrdersPageContent() {
       alert(e.message || "Network error while cancelling order.");
     } finally {
       setCancellingOrderId(null);
+    }
+  };
+
+  const handleOpenRefundModal = (order: OrderRecord, refundableAmount: number) => {
+    setRefundModalOrder({ order, refundableAmount });
+    setRefundUpiId("");
+    setRefundReason("");
+    setRefundError(null);
+  };
+
+  const handleSubmitRefundRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!refundModalOrder) return;
+
+    const cleanUpi = refundUpiId.trim();
+    if (!cleanUpi) {
+      setRefundError("Please enter your UPI ID to receive your refund.");
+      return;
+    }
+    if (!UPI_ID_REGEX.test(cleanUpi)) {
+      setRefundError("Invalid UPI ID format. Example: name@okaxis or 9876543210@ybl");
+      return;
+    }
+
+    setRefundSubmitting(true);
+    setRefundError(null);
+    try {
+      const res = await fetch("/api/refund-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: refundModalOrder.order.id,
+          upiId: cleanUpi,
+          reason: refundReason.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setRefundError(data.error || "Failed to submit refund request.");
+        if (data.request) {
+          setRefundRequestsMap((prev) => ({
+            ...prev,
+            [refundModalOrder.order.id]: data.request,
+            ...(data.request.display_order_id
+              ? { [data.request.display_order_id]: data.request }
+              : {}),
+          }));
+        }
+        return;
+      }
+
+      const createdReq: CustomerRefundRequest = data.request;
+      setRefundRequestsMap((prev) => ({
+        ...prev,
+        [createdReq.order_id]: createdReq,
+        ...(createdReq.display_order_id
+          ? { [createdReq.display_order_id]: createdReq }
+          : {}),
+      }));
+      setRefundModalOrder(null);
+      setCancelSuccessMsg(
+        `Refund request submitted for ${createdReq.display_order_id || createdReq.order_id}. Our team will transfer ₹${Number(createdReq.paid_amount || 0).toLocaleString("en-IN")} to ${createdReq.upi_id} within 1–2 business days.`
+      );
+    } catch (err: any) {
+      setRefundError(err.message || "Network error while submitting refund request.");
+    } finally {
+      setRefundSubmitting(false);
     }
   };
 
@@ -674,6 +803,14 @@ function OrdersPageContent() {
                 ];
               }
 
+              const isCancelled =
+                (ord.order_status || "").toLowerCase() === "cancelled" ||
+                (ord.whatsapp_confirm_status || "").toLowerCase() === "cancelled" ||
+                ((ord as any).status || "").toLowerCase() === "cancelled" ||
+                ((ord as any).delivery_status || "").toLowerCase() === "cancelled";
+
+              const advancePaid = Number((ord as any).advance_paid ?? (ord as any).advance_amount ?? 0);
+
               const isRefunded =
                 ord.payment_status === "refunded" ||
                 (ord as any).payment_status === "Refunded";
@@ -681,7 +818,9 @@ function OrdersPageContent() {
               const isPaid =
                 !isRefunded &&
                 (ord.payment_status === "paid" ||
-                 Boolean(ord.payment_method && ord.payment_method.toLowerCase().includes("prepaid")));
+                 (ord as any).payment_status === "Completed" ||
+                 Boolean(ord.payment_method && (ord.payment_method.toLowerCase().includes("prepaid") || ord.payment_method.toLowerCase().includes("online") || ord.payment_method.toLowerCase().includes("razorpay"))) ||
+                 advancePaid > 0);
 
               const isCod =
                 !isPaid &&
@@ -701,6 +840,16 @@ function OrdersPageContent() {
               } else if ((isPaid || isRefunded) && displayedTotal <= 0 && productSubtotal > 0) {
                 displayedTotal = productSubtotal;
               }
+
+              const refundReq =
+                refundRequestsMap[ord.id] ||
+                ((ord as any).shopify_order_id ? refundRequestsMap[(ord as any).shopify_order_id] : undefined);
+              const refundableAmount =
+                (ord.payment_method?.toLowerCase().includes("cod") ||
+                  ord.payment_method?.toLowerCase().includes("cash on delivery")) &&
+                advancePaid > 0
+                  ? advancePaid
+                  : displayedTotal;
 
               return (
                 <div
@@ -728,9 +877,9 @@ function OrdersPageContent() {
                       <span className="text-base font-black text-[#061B2B]">
                         ₹{displayedTotal.toLocaleString()}
                       </span>
-                      {isRefunded ? (
+                      {isRefunded || refundReq?.status === "refunded" ? (
                         <span className="text-[10px] text-purple-700 font-bold block">
-                          Refunded to Source
+                          Refund Completed
                         </span>
                       ) : isCod ? (
                         <span className="text-[10px] text-stone-500 font-medium block">
@@ -747,10 +896,10 @@ function OrdersPageContent() {
                       {/* Status Badge (e.g. Processing, In Transit, Delivered) */}
                       {getStatusBadge(isDelivered ? "delivered" : ord.order_status, ord.whatsapp_confirm_status)}
 
-                      {/* Cash on Delivery Badge */}
+                      {/* Payment Method Badge */}
                       <span className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] sm:min-h-[44px] rounded-xl text-[10.5px] sm:text-xs font-bold bg-stone-100 text-stone-800 border-2 border-stone-800 whitespace-nowrap tracking-tight select-none">
                         <ShoppingBag className="w-3.5 h-3.5 text-stone-600 shrink-0" />
-                        <span>Cash on Delivery</span>
+                        <span>{isCod ? "Cash on Delivery" : (ord.payment_method || "Prepaid Online")}</span>
                       </span>
 
                       {/* Track Package Button */}
@@ -778,26 +927,117 @@ function OrdersPageContent() {
                     </div>
                   </div>
 
-                  {/* Automated Refund Alert Banner on Card */}
-                  {isRefunded && (
-                    <div className="mb-6 p-4 rounded-2xl bg-purple-50 border border-purple-200 text-purple-950 flex items-start gap-3 shadow-xs">
-                      <div className="w-9 h-9 rounded-full bg-purple-100 border border-purple-200 text-purple-700 flex items-center justify-center shrink-0">
-                        <RotateCcw className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-extrabold text-purple-900">
-                            Automated Refund Initiated (₹{displayedTotal.toLocaleString()})
-                          </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-200 text-purple-900">
-                            Razorpay Instant
-                          </span>
+                  {/* Refund Status Banners for Cancelled Prepaid/Paid Orders */}
+                  {isCancelled && (isRefunded || isPaid || Boolean(refundReq)) && (
+                    <>
+                      {/* 1. Refund Completed */}
+                      {(isRefunded || refundReq?.status === "refunded") ? (
+                        <div className="mb-6 p-4 rounded-2xl bg-purple-50 border border-purple-200 text-purple-950 flex items-start gap-3 shadow-xs">
+                          <div className="w-9 h-9 rounded-full bg-purple-100 border border-purple-200 text-purple-700 flex items-center justify-center shrink-0">
+                            <FileCheck2 className="w-4 h-4" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-xs font-extrabold text-purple-900">
+                                Refund Completed (₹{Number(refundReq?.paid_amount || refundableAmount || displayedTotal).toLocaleString("en-IN")})
+                              </span>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-200 text-purple-900">
+                                Transferred via UPI
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-purple-800 mt-1 leading-relaxed">
+                              Your refund of <strong>₹{Number(refundReq?.paid_amount || refundableAmount || displayedTotal).toLocaleString("en-IN")}</strong> has been transferred
+                              {refundReq?.upi_id ? (
+                                <> to UPI ID <strong className="font-mono">{refundReq.upi_id}</strong></>
+                              ) : null}
+                              .
+                            </p>
+                            {refundReq?.transaction_ref && (
+                              <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-purple-200 text-[11px] text-purple-900">
+                                <span className="font-semibold">UTR / Ref:</span>
+                                <span className="font-mono font-bold">{refundReq.transaction_ref}</span>
+                              </div>
+                            )}
+                          </div>
                         </div>
-                        <p className="text-[11px] text-purple-800 mt-0.5">
-                          Your order was cancelled before dispatch. The full payment of <strong>₹{displayedTotal.toLocaleString()}</strong> has been initiated back to your original payment method (UPI / Card). Expected credit within 2 to 4 hours for UPI or 2 to 4 business days for Cards.
-                        </p>
-                      </div>
-                    </div>
+                      ) : refundReq && ["pending", "under_review", "approved"].includes(refundReq.status) ? (
+                        /* 2. Active Refund Request */
+                        <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex items-start gap-3 shadow-xs">
+                          <div className="w-9 h-9 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
+                            <Clock className="w-4 h-4" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-xs font-extrabold text-emerald-900">
+                                {refundReq.status === "approved"
+                                  ? "Refund Approved — Transferring Shortly"
+                                  : "Refund Request Under Review"}
+                              </span>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900 capitalize">
+                                {refundReq.status.replace("_", " ")}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-emerald-800 mt-1 leading-relaxed">
+                              Refund of <strong>₹{Number(refundReq.paid_amount || refundableAmount).toLocaleString("en-IN")}</strong> requested to UPI ID{" "}
+                              <strong className="font-mono">{refundReq.upi_id}</strong>. Transfers are completed within{" "}
+                              <strong>1–2 business days</strong>.{" "}
+                              <Link href="/returns" className="underline font-bold hover:text-emerald-950">
+                                View Refund Policy
+                              </Link>
+                            </p>
+                            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                              <a
+                                href={`https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(
+                                  `Hi ${siteConfig.name} Support, I submitted a refund request for cancelled order ${ord.id} (₹${Number(
+                                    refundReq.paid_amount || refundableAmount
+                                  ).toLocaleString("en-IN")}) to UPI ID: ${refundReq.upi_id}. Please share an update.`
+                                )}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-white text-[11px] font-bold shadow-2xs transition-colors"
+                              >
+                                <MessageCircle className="w-3.5 h-3.5" />
+                                <span>Share on WhatsApp</span>
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        /* 3. No Request Yet (or Previously Rejected) */
+                        <div className="mb-6 p-4 rounded-2xl bg-sky-50 border border-sky-200 text-sky-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                          <div className="flex items-start gap-3">
+                            <div className="w-9 h-9 rounded-full bg-sky-100 border border-sky-200 text-sky-700 flex items-center justify-center shrink-0">
+                              <Wallet className="w-4 h-4" />
+                            </div>
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-extrabold text-sky-950">
+                                  Eligible for Refund (₹{Number(refundableAmount || displayedTotal).toLocaleString("en-IN")})
+                                </span>
+                                {refundReq?.status === "rejected" && (
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
+                                    Previous Request Declined
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-[11px] text-sky-800 mt-0.5 leading-relaxed">
+                                {refundReq?.status === "rejected" && refundReq.admin_notes
+                                  ? `Note from team: ${refundReq.admin_notes}. You can submit a corrected UPI ID below.`
+                                  : "Your prepaid order was cancelled before dispatch. Submit your UPI ID to receive your manual refund within 1–2 business days."}
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenRefundModal(ord, refundableAmount || displayedTotal)}
+                            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#061B2B] hover:bg-[#0D2C44] text-white text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            <span>Refund Request</span>
+                          </button>
+                        </div>
+                      )}
+                    </>
                   )}
 
                   {/* WhatsApp Verification Alert Banner on Card (Slim, Tap to Expand/Collapse) */}
@@ -864,7 +1104,7 @@ function OrdersPageContent() {
                                   </span>
                                 ) : (
                                   <span className="text-emerald-800 font-medium">
-                                    Full ₹{displayedTotal} refund to original payment source (UPI 2-4 hrs, Cards 2-4 days).
+                                    After cancelling, click &quot;Refund Request&quot; on this order to submit your UPI ID for a ₹{refundableAmount} manual refund (1–2 business days).
                                   </span>
                                 )}
                               </div>
@@ -925,7 +1165,7 @@ function OrdersPageContent() {
                                 </span>
                               ) : (
                                 <span className="block text-emerald-900 font-medium text-[11px] mt-0.5">
-                                  ✓ Full refund of <strong>₹{displayedTotal}</strong> will be initiated to your original payment method. Expected timeline: UPI within 2–4 hours, Cards/Netbanking within 2–4 days.
+                                  ✓ Paid online? After cancelling, click <strong>Refund Request</strong> on this order to submit your UPI ID for your ₹{refundableAmount} refund (1–2 business days).
                                 </span>
                               )}
                             </div>
@@ -1410,6 +1650,117 @@ function OrdersPageContent() {
                   )}
                 </form>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Refund Request Modal */}
+      {refundModalOrder && (
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/50 backdrop-blur-xs"
+          onClick={() => !refundSubmitting && setRefundModalOrder(null)}
+        >
+          <div className="flex min-h-full items-center justify-center p-4">
+            <div
+              className="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-gray-100 overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="bg-[#061B2B] px-6 py-4 flex items-center justify-between text-white">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
+                    <Wallet className="w-4 h-4 text-[#FED000]" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-black tracking-tight">Submit Refund Request</h3>
+                    <p className="text-[11px] text-slate-300 font-mono">
+                      {refundModalOrder.order.id}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => !refundSubmitting && setRefundModalOrder(null)}
+                  className="p-1.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  aria-label="Close modal"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmitRefundRequest} className="p-6 space-y-4">
+                <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700 block">
+                      Refundable Amount
+                    </span>
+                    <span className="text-lg font-black text-[#061B2B]">
+                      ₹{Number(refundModalOrder.refundableAmount || 0).toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white border border-sky-200 text-sky-800">
+                    1–2 Business Days
+                  </span>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-800 mb-1.5">
+                    Your UPI ID <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={refundUpiId}
+                    onChange={(e) => {
+                      setRefundUpiId(e.target.value);
+                      if (refundError) setRefundError(null);
+                    }}
+                    placeholder="e.g. name@okaxis or 9876543210@ybl"
+                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-900 focus:outline-none focus:border-[#27AAE1] focus:bg-white transition-colors"
+                  />
+                  <p className="text-[11px] text-gray-500 mt-1">
+                    Please double-check your UPI ID. Our finance team will transfer the refund directly to this UPI handle.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-800 mb-1.5">
+                    Cancellation / Refund Reason <span className="text-gray-400 font-normal">(Optional)</span>
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={refundReason}
+                    onChange={(e) => setRefundReason(e.target.value)}
+                    placeholder="e.g. Ordered by mistake, changed delivery plan, etc."
+                    className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium text-gray-900 focus:outline-none focus:border-[#27AAE1] focus:bg-white transition-colors resize-none"
+                  />
+                </div>
+
+                {refundError && (
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
+                    <span>{refundError}</span>
+                  </div>
+                )}
+
+                <div className="pt-2 border-t border-gray-100 flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    disabled={refundSubmitting}
+                    onClick={() => setRefundModalOrder(null)}
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={refundSubmitting || !refundUpiId.trim()}
+                    className="px-5 py-2.5 rounded-xl text-xs font-black text-white bg-[#061B2B] hover:bg-[#0D2C44] disabled:opacity-50 transition-all cursor-pointer shadow-xs"
+                  >
+                    {refundSubmitting ? "Submitting..." : "Submit Refund Request"}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>

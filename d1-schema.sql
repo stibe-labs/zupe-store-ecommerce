@@ -292,5 +292,35 @@ CREATE TABLE IF NOT EXISTS meta_events_log (
 CREATE INDEX IF NOT EXISTS idx_meta_events_name ON meta_events_log(event_name);
 CREATE INDEX IF NOT EXISTS idx_meta_events_time ON meta_events_log(created_at);
 
+-- Refund Requests (Manual UPI Payout Workflow)
+CREATE TABLE IF NOT EXISTS refund_requests (
+    id TEXT PRIMARY KEY,
+    order_id TEXT NOT NULL,
+    display_order_id TEXT,
+    customer_name TEXT,
+    customer_phone TEXT,
+    customer_email TEXT,
+    shipping_address TEXT,
+    payment_method TEXT,
+    payment_status TEXT,
+    total_amount REAL DEFAULT 0,
+    paid_amount REAL DEFAULT 0,
+    razorpay_payment_id TEXT,
+    razorpay_order_id TEXT,
+    items TEXT,
+    upi_id TEXT NOT NULL,
+    cancellation_reason TEXT,
+    status TEXT DEFAULT 'pending',
+    admin_notes TEXT,
+    transaction_ref TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_refund_requests_order_id ON refund_requests(order_id);
+CREATE INDEX IF NOT EXISTS idx_refund_requests_display_order_id ON refund_requests(display_order_id);
+CREATE INDEX IF NOT EXISTS idx_refund_requests_status ON refund_requests(status);
+CREATE INDEX IF NOT EXISTS idx_refund_requests_phone ON refund_requests(customer_phone);
+
+
 
 

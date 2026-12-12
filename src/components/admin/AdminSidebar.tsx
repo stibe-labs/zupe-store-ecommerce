@@ -41,14 +41,18 @@ export default function AdminSidebar({
 
   const [ordersCount, setOrdersCount] = useState<number>(0);
   const [ndrCount, setNdrCount] = useState<number>(0);
+  const [refundPendingCount, setRefundPendingCount] = useState<number>(0);
   const [totalOrders, setTotalOrders] = useState<number | null>(null);
   const [monthlyMargin, setMonthlyMargin] = useState<number | null>(null);
 
   useEffect(() => {
     const fetchSidebarBadges = async () => {
       try {
-        const res = await fetch("/api/admin/dashboard/stats?timeframe=monthly");
-        const data = await res.json();
+        const [statsRes, refundRes] = await Promise.all([
+          fetch("/api/admin/dashboard/stats?timeframe=monthly"),
+          fetch("/api/admin/refund-requests", { cache: "no-store" }),
+        ]);
+        const data = await statsRes.json();
         if (data.success && data.kpis) {
           setOrdersCount(data.kpis.totalOrders || 0);
           setNdrCount(data.kpis.ndrOrders || 0);
@@ -59,12 +63,18 @@ export default function AdminSidebar({
             setMonthlyMargin(null);
           }
         }
+        const refundData = await refundRes.json();
+        if (refundData.success && refundData.summary) {
+          setRefundPendingCount(Number(refundData.summary.pendingCount || 0));
+        }
       } catch (err) {
         console.warn("Failed to fetch sidebar metrics:", err);
       }
     };
 
     fetchSidebarBadges();
+    const intervalId = setInterval(fetchSidebarBadges, 30000);
+    return () => clearInterval(intervalId);
   }, []);
 
   // Lock body scroll when mobile sidebar is open
@@ -123,6 +133,14 @@ export default function AdminSidebar({
     { name: "Website Content", href: "/admin/website-content", icon: Palette },
     { name: "Expenses", href: "/admin/expenses", icon: DollarSign },
     { name: "Payments", href: "/admin/payments", icon: CreditCard },
+    {
+      name: "Refund Requests",
+      href: "/admin/refund-requests",
+      icon: RotateCcw,
+      badge: refundPendingCount > 0 ? String(refundPendingCount) : undefined,
+      badgeColor: "bg-amber-500/20 text-amber-300 border border-amber-500/30",
+      highlight: refundPendingCount > 0,
+    },
     {
       name: "RTO Refund Balance",
       href: "/admin/rto-refund-balance",
