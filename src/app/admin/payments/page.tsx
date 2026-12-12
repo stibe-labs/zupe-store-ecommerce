@@ -391,20 +391,20 @@ export default function AdminPaymentsPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={fetchRemittances}
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <main className="flex-1 p-2.5 sm:p-4 lg:p-5 max-w-[1520px] w-full mx-auto space-y-3 sm:space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
             <div>
-              <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight">
                 Payments & Settlement Ledger
               </h1>
-              <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5">
+              <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
                 Track Shiprocket COD payouts, direct supplier COD settlements, and Razorpay online receipts (Full Prepaid + ₹19/₹49 COD advances).
               </p>
             </div>

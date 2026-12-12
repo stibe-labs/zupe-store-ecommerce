@@ -418,26 +418,26 @@ export default function AdminPromoCodesPage() {
       <AdminSidebar mobileOpen={mobileSidebarOpen} onCloseMobile={() => setMobileSidebarOpen(false)} />
 
       {/* Main Container */}
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={() => fetchCoupons(true)}
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
+        <main className="flex-1 p-2.5 sm:p-4 lg:p-5 max-w-[1520px] w-full mx-auto space-y-3 sm:space-y-4">
           {/* Header Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-slate-200/80">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pb-2 border-b border-slate-200/80">
             <div>
-              <div className="flex items-center gap-2 sm:gap-2.5">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600 shadow-sm shrink-0">
-                  <Tag className="w-4 h-4 sm:w-5 sm:h-5" />
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600 shadow-sm shrink-0">
+                  <Tag className="w-4 h-4" />
                 </div>
                 <div>
-                  <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
+                  <h1 className="text-base sm:text-xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
                     Promo Codes & Discounts
                   </h1>
-                  <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5">
+                  <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
                     Configure promotional coupons, expiration limits, and product-specific deals.
                   </p>
                 </div>

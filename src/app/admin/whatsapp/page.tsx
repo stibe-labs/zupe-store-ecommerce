@@ -449,7 +449,7 @@ export default function WhatsAppAdminPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col flex-1 h-screen max-h-screen overflow-hidden">
+      <div className="lg:pl-56 flex flex-col flex-1 h-screen max-h-screen overflow-hidden">
         {/* Admin Header */}
         <div className="flex-shrink-0 z-30">
           <AdminHeader

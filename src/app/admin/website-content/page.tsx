@@ -729,7 +729,7 @@ export default function WebsiteContentPage() {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-64 overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-56 overflow-hidden">
         {/* Header */}
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
@@ -738,19 +738,19 @@ export default function WebsiteContentPage() {
         />
 
         {/* Scrollable Container */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden min-w-0 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden min-w-0 p-2.5 sm:p-4 lg:p-5 max-w-[1520px] w-full mx-auto space-y-3 sm:space-y-4">
           {/* Top Title Bar */}
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4 bg-white p-3.5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs">
-            <div className="space-y-1 min-w-0">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3 bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs">
+            <div className="space-y-0.5 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="p-1.5 sm:p-2 rounded-xl bg-orange-50 text-[#FF7A00] shrink-0">
-                  <Palette className="w-4 h-4 sm:w-5 sm:h-5" />
+                <span className="p-1.5 rounded-xl bg-orange-50 text-[#FF7A00] shrink-0">
+                  <Palette className="w-4 h-4" />
                 </span>
-                <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-slate-900 font-display">
+                <h1 className="text-base sm:text-xl font-bold tracking-tight text-slate-900 font-display">
                   Website Content & Store Customizer
                 </h1>
               </div>
-              <p className="text-[11px] sm:text-sm text-slate-500">
+              <p className="text-[11px] sm:text-xs text-slate-500">
                 Super Admin portal to manage hero promotional banners and categories across mobile & web in real-time.
               </p>
             </div>

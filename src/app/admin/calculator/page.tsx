@@ -560,12 +560,12 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader onOpenMobile={() => setMobileSidebarOpen(true)} />
 
-        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1500px] w-full mx-auto space-y-4 sm:space-y-6">
+        <main className="flex-1 p-2.5 sm:p-4 lg:p-5 max-w-[1440px] w-full mx-auto space-y-3 sm:space-y-4">
           {/* Studio Header Banner */}
-          <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-slate-950 via-[#132238] to-[#1c2d47] text-white p-4 sm:p-8 shadow-xl border border-slate-800">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-950 via-[#132238] to-[#1c2d47] text-white p-3.5 sm:p-5 shadow-xl border border-slate-800">
             <div className="absolute right-0 top-0 -mt-10 -mr-10 w-80 h-80 rounded-full bg-[#FF7A00]/10 blur-3xl pointer-events-none" />
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
               <div className="space-y-1.5 sm:space-y-2">
@@ -578,10 +578,10 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                     Realized Accounting Engine
                   </span>
                 </div>
-                <h1 className="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+                <h1 className="text-lg sm:text-2xl font-extrabold tracking-tight text-white">
                   Profit & Cash Flow Studio
                 </h1>
-                <p className="text-[11px] sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+                <p className="text-[11px] sm:text-xs text-slate-300 max-w-2xl leading-relaxed">
                   Know your true bottom-line profit, bank cash movement, and wholesale supplier credit — batch by batch with instant recalculation.
                 </p>
               </div>

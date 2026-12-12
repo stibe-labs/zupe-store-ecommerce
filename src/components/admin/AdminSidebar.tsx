@@ -191,19 +191,19 @@ export default function AdminSidebar({
       {/* Sidebar Container */}
       <aside
         data-lenis-prevent
-        className={`fixed inset-y-0 left-0 z-50 w-64 h-dvh bg-[#0F172A] text-slate-300 flex flex-col overflow-hidden transition-transform duration-300 ease-in-out lg:translate-x-0 border-r border-white/[0.07] ${
+        className={`fixed inset-y-0 left-0 z-50 w-56 h-dvh bg-[#0F172A] text-slate-300 flex flex-col overflow-hidden transition-transform duration-300 ease-in-out lg:translate-x-0 border-r border-white/[0.07] ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Brand / Logo */}
-        <div className="h-16 shrink-0 flex items-center justify-between px-6 border-b border-white/[0.08]">
-            <Link href="/admin" className="flex items-center gap-3 group">
-              <div className="relative w-9 h-9 rounded-xl bg-white p-1 shadow-md flex items-center justify-center group-hover:scale-105 transition-transform overflow-hidden flex-shrink-0">
+        <div className="h-14 shrink-0 flex items-center justify-between px-4 border-b border-white/[0.08]">
+            <Link href="/admin" className="flex items-center gap-2.5 group">
+              <div className="relative w-8 h-8 rounded-lg bg-white p-1 shadow-md flex items-center justify-center group-hover:scale-105 transition-transform overflow-hidden flex-shrink-0">
                 <Image
                   src="/zupe-logo.webp"
                   alt="Zupe Store"
-                  width={34}
-                  height={34}
+                  width={30}
+                  height={30}
                   className="object-contain w-full h-full"
                   priority
                 />
@@ -213,13 +213,13 @@ export default function AdminSidebar({
                   <Image
                     src="/zupe-label-white.png"
                     alt="Zupestore"
-                    width={115}
-                    height={28}
-                    className="h-6 w-auto object-contain"
+                    width={100}
+                    height={24}
+                    className="h-5 w-auto object-contain"
                     priority
                   />
                 </div>
-                <span className="text-[10px] uppercase tracking-widest text-slate-400 font-semibold mt-0.5">
+                <span className="text-[9px] uppercase tracking-widest text-slate-400 font-semibold mt-0.5">
                   Admin Panel
                 </span>
               </div>
@@ -237,11 +237,11 @@ export default function AdminSidebar({
         {/* Navigation Links */}
         <nav
           data-lenis-prevent
-          className="flex-1 min-h-0 px-3 py-3 space-y-4 overflow-y-auto overscroll-contain"
+          className="flex-1 min-h-0 px-2.5 py-2.5 space-y-3 overflow-y-auto overscroll-contain"
         >
           {navSections.map((section) => (
-            <div key={section.label} className="space-y-1">
-              <p className="px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+            <div key={section.label} className="space-y-0.5">
+              <p className="px-2.5 text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">
                 {section.label}
               </p>
               <div className="space-y-0.5">
@@ -256,15 +256,15 @@ export default function AdminSidebar({
                       key={item.name}
                       href={item.href}
                       onClick={onCloseMobile}
-                      className={`flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-150 group ${
+                      className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 group ${
                         isActive
                           ? "bg-gradient-to-r from-[#FF7A00] to-[#FF9633] text-white shadow-md shadow-orange-500/25 font-semibold"
                           : "text-slate-300/85 hover:text-white hover:bg-white/[0.06] hover:translate-x-0.5"
                       }`}
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
                         <item.icon
-                          className={`w-4 h-4 shrink-0 transition-transform duration-150 group-hover:scale-110 ${
+                          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 group-hover:scale-110 ${
                             isActive
                               ? "text-white"
                               : item.highlight
@@ -297,23 +297,23 @@ export default function AdminSidebar({
         </nav>
 
         {/* Bottom Orders Sparkline Card & Brand Footnote */}
-        <div className="shrink-0 p-4 space-y-3 border-t border-white/[0.08]">
-          <div className="p-3 rounded-xl bg-[#181B20] border border-white/[0.08] flex items-center justify-between shadow-inner">
+        <div className="shrink-0 p-3 space-y-2 border-t border-white/[0.08]">
+          <div className="p-2.5 rounded-xl bg-[#181B20] border border-white/[0.08] flex items-center justify-between shadow-inner">
             <div>
-              <p className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+              <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
                 Total Live Orders
               </p>
-              <div className="flex items-center gap-2 mt-0.5">
-                <span className="text-base font-bold text-white">
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="text-sm font-bold text-white">
                   {metricsLoading ? "..." : totalOrders.toLocaleString()}
                 </span>
                 {!metricsLoading && deliveredOrdersCount > 0 && (
                   <span
-                    className={`text-xs font-medium flex items-center ${
+                    className={`text-[11px] font-medium flex items-center ${
                       profitMargin >= 0 ? "text-emerald-400" : "text-rose-400"
                     }`}
                   >
-                    <TrendingUp className="w-3 h-3 mr-0.5" /> {profitMargin}% delivered margin
+                    <TrendingUp className="w-3 h-3 mr-0.5" /> {profitMargin}% margin
                   </span>
                 )}
               </div>

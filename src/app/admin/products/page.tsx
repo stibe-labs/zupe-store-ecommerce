@@ -1701,21 +1701,21 @@ export default function AdminProductsPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={fetchProducts}
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
+        <main className="flex-1 p-2.5 sm:p-4 lg:p-5 max-w-[1520px] w-full mx-auto space-y-3 sm:space-y-4">
           {/* Header & Add Button */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
             <div>
-              <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight">
                 Products & Multi-Angle Catalog
               </h1>
-              <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5">
+              <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
                 Manage dropship SKUs, assigned suppliers, default order costs, and net margins after shipping &amp; payment fees.
               </p>
             </div>
@@ -1730,8 +1730,8 @@ export default function AdminProductsPage() {
           </div>
 
           {/* Catalog KPI Cards: 2 per row on mobile */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
-            <div className="bg-white rounded-2xl p-3 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+            <div className="bg-white rounded-2xl p-2.5 sm:p-3.5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
               <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
                 Total Products
               </span>

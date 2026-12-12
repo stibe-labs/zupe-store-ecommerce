@@ -503,7 +503,7 @@ export default function RTORefundBalancePage() {
       />
 
       {/* Main Content Area */}
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         {/* Top Header */}
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
@@ -512,18 +512,18 @@ export default function RTORefundBalancePage() {
         />
 
         {/* Page Body */}
-        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
+        <main className="flex-1 p-2.5 sm:p-4 lg:p-5 max-w-[1520px] w-full mx-auto space-y-3 sm:space-y-4">
           {/* Header Row: Title, Subtitle & Action Buttons */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-            <div className="flex items-center gap-2.5 sm:gap-3.5">
-              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-emerald-100/80 text-emerald-600 flex items-center justify-center shadow-sm shrink-0">
-                <RotateCcw className="w-4 h-4 sm:w-6 sm:h-6 stroke-[2.2]" />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-100/80 text-emerald-600 flex items-center justify-center shadow-sm shrink-0">
+                <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
               </div>
               <div>
-                <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight">
                   RTO Refund Balance
                 </h1>
-                <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5">
+                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
                   Manage supplier credits from returned orders and track usage.
                 </p>
               </div>

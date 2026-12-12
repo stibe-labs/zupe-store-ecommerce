@@ -326,7 +326,7 @@ export default function AbandonedCartsAdminPage() {
       />
 
       {/* Main Container with lg:pl-64 to clear fixed sidebar */}
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         {/* Header */}
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
@@ -334,7 +334,7 @@ export default function AbandonedCartsAdminPage() {
           isRefreshing={refreshing}
         />
 
-        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
+        <main className="flex-1 p-2.5 sm:p-4 lg:p-5 max-w-[1520px] w-full mx-auto space-y-3 sm:space-y-4">
           {/* Toast Notification */}
           {toastMessage && (
             <div
@@ -360,13 +360,13 @@ export default function AbandonedCartsAdminPage() {
                 <ShoppingCart className="w-4 h-4 sm:w-6 sm:h-6 stroke-[2.2]" />
               </div>
               <div>
-                <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+                <h1 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight flex flex-wrap items-center gap-1.5 sm:gap-2">
                   Abandoned Carts &amp; Back-Out Recovery
-                  <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
                     Live Real-Time
                   </span>
                 </h1>
-                <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5">
+                <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
                   Auto-captures customer mobile numbers on checkout exit &amp; dispatches automated WhatsApp recovery links.
                 </p>
               </div>

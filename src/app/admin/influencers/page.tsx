@@ -525,7 +525,7 @@ export default function AdminInfluencersPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={() => {
@@ -535,22 +535,22 @@ export default function AdminInfluencersPage() {
           isRefreshing={refreshing}
         />
 
-        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
+        <main className="flex-1 p-2.5 sm:p-4 lg:p-5 max-w-[1520px] w-full mx-auto space-y-3 sm:space-y-4">
           {/* TOP BAR / TITLE */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <div className="p-1.5 sm:p-2 bg-purple-50 rounded-xl text-purple-600 border border-purple-100 shadow-2xs shrink-0">
-                  <Share2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                <div className="p-1.5 bg-purple-50 rounded-xl text-purple-600 border border-purple-100 shadow-2xs shrink-0">
+                  <Share2 className="w-4 h-4" />
                 </div>
-                <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight">
                   Influencer Orders
                 </h1>
-                <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                <span className="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
                   Affiliate
                 </span>
               </div>
-              <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5 sm:mt-1">
+              <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
                 Track clicks and orders from creator bio/story links and settle pending commissions with 1-click payouts.
               </p>
             </div>

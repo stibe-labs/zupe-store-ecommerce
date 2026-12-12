@@ -124,7 +124,7 @@ export default function AdminHeader({
 
   return (
     <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
-      <div className="h-14 sm:h-16 flex items-center justify-between px-3 sm:px-6">
+      <div className="h-12 sm:h-14 flex items-center justify-between px-3 sm:px-5">
       {/* Left: Mobile hamburger & Global Search */}
       <div className="flex items-center gap-2 sm:gap-3 flex-1 max-w-xl">
         <button
@@ -151,7 +151,7 @@ export default function AdminHeader({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search orders, customers, AWB..."
-            className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] transition-all"
+            className="w-full pl-9 pr-8 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00] transition-all"
           />
           {searchQuery && (
             <button
@@ -341,10 +341,10 @@ export default function AdminHeader({
             onClick={() => setShowAdminUserDropdown(!showAdminUserDropdown)}
             className="flex items-center gap-2 hover:opacity-80 transition-opacity"
           >
-            <div className="w-8 h-8 rounded-full bg-[#0F172A] text-[#FF7A00] font-extrabold flex items-center justify-center text-xs shadow-sm ring-2 ring-[#FF7A00]/30">
+            <div className="w-7 h-7 rounded-full bg-[#0F172A] text-[#FF7A00] font-extrabold flex items-center justify-center text-xs shadow-sm ring-2 ring-[#FF7A00]/30">
               Z
             </div>
-            <span className="text-xs sm:text-sm font-semibold text-slate-800 hidden md:inline">
+            <span className="text-xs font-semibold text-slate-800 hidden md:inline">
               Administrator
             </span>
             <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden md:inline" />

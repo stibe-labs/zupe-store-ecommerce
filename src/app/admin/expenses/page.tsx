@@ -298,25 +298,25 @@ export default function AdminExpensesPage() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
+      <div className="lg:pl-56 flex flex-col min-h-screen">
         <AdminHeader
           onOpenMobile={() => setMobileSidebarOpen(true)}
           onRefresh={() => fetchExpenses(true)}
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto space-y-4 sm:space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <main className="flex-1 p-2.5 sm:p-4 lg:p-5 max-w-[1520px] w-full mx-auto space-y-3 sm:space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight">
                   Operating Expenses & Ad Spend
                 </h1>
-                <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-orange-50 text-[#FF7A00] border border-orange-200">
+                <span className="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-orange-50 text-[#FF7A00] border border-orange-200">
                   Total: ₹{totalExpense.toLocaleString("en-IN")}
                 </span>
               </div>
-              <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5">
+              <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
                 Record and audit Meta Ads, courier fees, subscriptions, and overhead costs with live P&L impact.
               </p>
             </div>
@@ -416,7 +416,7 @@ export default function AdminExpensesPage() {
               <div
                 key={item.cat}
                 onClick={() => setCategoryFilter(categoryFilter === item.cat ? "all" : item.cat)}
-                className={`admin-card-interactive p-3 sm:p-4 rounded-2xl border transition-all cursor-pointer ${
+                className={`admin-card-interactive p-2.5 sm:p-3.5 rounded-2xl border transition-all cursor-pointer ${
                   categoryFilter === item.cat
                     ? "border-[#FF7A00] bg-white ring-2 ring-[#FF7A00]/20 shadow-md"
                     : "border-slate-200/90 bg-white hover:border-slate-300 shadow-sm"
@@ -425,7 +425,7 @@ export default function AdminExpensesPage() {
                 <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider block truncate">
                   {item.label}
                 </span>
-                <p className={`text-base sm:text-xl font-bold mt-1 ${item.color}`}>
+                <p className={`text-sm sm:text-lg font-bold mt-0.5 ${item.color}`}>
                   ₹{cardTotal.toLocaleString("en-IN")}
                 </p>
                 <span className="text-[10px] text-slate-400 mt-0.5 sm:mt-1 block truncate">
