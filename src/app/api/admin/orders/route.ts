@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   getERPOrders,
+  getERPOrdersWithMetrics,
+  recalculateAllOrdersCOGS,
   updateERPOrder,
   createERPOrder,
   getOrderById,
@@ -36,7 +38,7 @@ export async function GET(req: NextRequest) {
     const search = searchParams.get("search") || undefined;
     const whatsapp_status = searchParams.get("whatsapp_status") || undefined;
 
-    const orders = await getERPOrders({
+    const orders = await getERPOrdersWithMetrics({
       delivery_status,
       payment_method,
       courier_partner,
@@ -70,7 +72,10 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    return NextResponse.json({ success: true, order: updated });
+    const enrichedList = await getERPOrdersWithMetrics();
+    const enrichedOrder = enrichedList.find((o) => o.id === updated.id) || updated;
+
+    return NextResponse.json({ success: true, order: enrichedOrder });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }
@@ -79,6 +84,11 @@ export async function PATCH(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+
+    if (body.action === "recalculate_cogs") {
+      const result = await recalculateAllOrdersCOGS();
+      return NextResponse.json({ success: true, ...result });
+    }
 
     // ========================================================
     // ACTION 1: RESEND WHATSAPP CONFIRM / CANCEL BUTTONS

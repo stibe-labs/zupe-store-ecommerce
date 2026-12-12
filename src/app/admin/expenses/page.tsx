@@ -31,6 +31,13 @@ export default function AdminExpensesPage() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [products, setProducts] = useState<{ id: string; name: string }[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [timeframe, setTimeframe] = useState<"monthly" | "last_month" | "yearly" | "all" | "custom">("monthly");
+  const [customStartDate, setCustomStartDate] = useState(
+    new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]
+  );
+  const [customEndDate, setCustomEndDate] = useState(
+    new Date().toISOString().split("T")[0]
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [totalExpense, setTotalExpense] = useState(0);
   const [categoryTotals, setCategoryTotals] = useState<Record<string, number>>({});
@@ -41,6 +48,7 @@ export default function AdminExpensesPage() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingExpense, setEditingExpense] = useState<ExpenseRecord | null>(null);
   const [category, setCategory] = useState<ExpenseRecord["category"]>("Meta Ads");
+  const [paidFrom, setPaidFrom] = useState<"Bank" | "Ad-account balance">("Ad-account balance");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
   const [vendor, setVendor] = useState("");
@@ -67,6 +75,11 @@ export default function AdminExpensesPage() {
     try {
       const url = new URL("/api/admin/expenses", window.location.origin);
       if (categoryFilter !== "all") url.searchParams.set("category", categoryFilter);
+      url.searchParams.set("timeframe", timeframe);
+      if (timeframe === "custom") {
+        url.searchParams.set("startDate", customStartDate);
+        url.searchParams.set("endDate", customEndDate);
+      }
 
       const res = await fetch(url.toString());
       const data = await res.json();
@@ -85,7 +98,7 @@ export default function AdminExpensesPage() {
 
   useEffect(() => {
     fetchExpenses();
-  }, [categoryFilter]);
+  }, [categoryFilter, timeframe]);
 
   useEffect(() => {
     fetch("/api/admin/suppliers")
@@ -141,6 +154,7 @@ export default function AdminExpensesPage() {
   const openNewExpenseModal = () => {
     setEditingExpense(null);
     setCategory("Meta Ads");
+    setPaidFrom("Ad-account balance");
     setAmount("");
     setDate(new Date().toISOString().split("T")[0]);
     setVendor("");
@@ -153,6 +167,10 @@ export default function AdminExpensesPage() {
   const openEditExpenseModal = (exp: ExpenseRecord) => {
     setEditingExpense(exp);
     setCategory(exp.category);
+    setPaidFrom(
+      exp.paid_from ||
+        (exp.category === "Meta Ads" ? "Ad-account balance" : "Bank")
+    );
     setAmount(String(exp.amount ?? ""));
     setDate((exp.date || "").slice(0, 10) || new Date().toISOString().split("T")[0]);
     setVendor(exp.vendor || "");
@@ -197,6 +215,7 @@ export default function AdminExpensesPage() {
           reference_no: referenceNo.trim(),
           notes: notes.trim(),
           product_id: category === "Meta Ads" ? productId.trim() : "",
+          paid_from: paidFrom,
         }),
       });
       const data = await res.json();
@@ -328,6 +347,56 @@ export default function AdminExpensesPage() {
                 <span>Add Expense</span>
               </button>
             </div>
+          </div>
+
+          {/* Period Date Filter */}
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              {[
+                { id: "monthly", label: "This Month" },
+                { id: "last_month", label: "Last Month" },
+                { id: "yearly", label: "This Year" },
+                { id: "all", label: "All Time" },
+                { id: "custom", label: "Custom Range" },
+              ].map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => setTimeframe(p.id as any)}
+                  className={`px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all ${
+                    timeframe === p.id
+                      ? "bg-[#FF7A00] text-white shadow-sm shadow-orange-500/20"
+                      : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            {timeframe === "custom" && (
+              <div className="flex flex-wrap items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-slate-200/90 shadow-sm text-xs">
+                <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                <span className="font-semibold text-slate-500">From:</span>
+                <input
+                  type="date"
+                  value={customStartDate}
+                  onChange={(e) => setCustomStartDate(e.target.value)}
+                  className="px-2 py-0.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium text-xs"
+                />
+                <span className="font-semibold text-slate-500">To:</span>
+                <input
+                  type="date"
+                  value={customEndDate}
+                  onChange={(e) => setCustomEndDate(e.target.value)}
+                  className="px-2 py-0.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-700 font-medium text-xs"
+                />
+                <button
+                  onClick={() => fetchExpenses(true)}
+                  className="px-3 py-1 bg-[#FF7A00] hover:bg-[#E66E00] text-white rounded-lg font-semibold text-xs"
+                >
+                  Apply
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Category Metric Cards */}
@@ -522,6 +591,7 @@ export default function AdminExpensesPage() {
                   onChange={(e) => {
                     const nextCat = e.target.value as ExpenseRecord["category"];
                     setCategory(nextCat);
+                    setPaidFrom(nextCat === "Meta Ads" ? "Ad-account balance" : "Bank");
                     if (
                       (nextCat === "Supplier payment" || nextCat === "RTO charges") &&
                       suppliers.length > 0 &&
@@ -620,6 +690,20 @@ export default function AdminExpensesPage() {
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Paid From (Cash Impact)
+                </label>
+                <select
+                  value={paidFrom}
+                  onChange={(e) => setPaidFrom(e.target.value as "Bank" | "Ad-account balance")}
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FF7A00]/20 focus:border-[#FF7A00]"
+                >
+                  <option value="Bank">Bank (Reduces Cash in Bank)</option>
+                  <option value="Ad-account balance">Ad-account balance (P&amp;L only, does not reduce Bank cash)</option>
+                </select>
               </div>
 
               {category === "Meta Ads" && (

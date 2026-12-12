@@ -203,6 +203,7 @@ export default function AdminDashboardPage() {
     totalReceivable?: number;
     allPendingCOD?: number;
     realProfitThisMonth?: number;
+    expectedProfit?: number;
     shiprocketWalletMin?: number;
     productChartData?: Array<{
       name: string;
@@ -240,6 +241,7 @@ export default function AdminDashboardPage() {
     totalReceivable: 0,
     allPendingCOD: 0,
     realProfitThisMonth: 0,
+    expectedProfit: 0,
     shiprocketWalletMin: 300,
     productChartData: [],
     chartData: [],
@@ -493,7 +495,7 @@ export default function AdminDashboardPage() {
           )}
 
           {/* Executive Financial Top Row (Feature 8) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <Link
               href="/admin/payments"
               className="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 sm:p-5 border border-slate-800 shadow-sm hover:shadow-md transition-all flex items-center justify-between gap-3"
@@ -506,7 +508,7 @@ export default function AdminDashboardPage() {
                   {formatSignedINR(kpis.cashInBank ?? 0)}
                 </p>
                 <p className="text-[11px] text-slate-400 mt-0.5">
-                  Reconcile opening &amp; bank close in Payments →
+                  Opening + period in/out (Bank only) →
                 </p>
               </div>
               <div className="w-10 h-10 rounded-xl bg-white/10 text-emerald-300 flex items-center justify-center shrink-0">
@@ -520,13 +522,13 @@ export default function AdminDashboardPage() {
             >
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  Total Receivable (COD + RTO Credit)
+                  Total Receivable (COD)
                 </span>
                 <p className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
                   ₹{formatINR(kpis.totalReceivable ?? 0)}
                 </p>
                 <p className="text-[11px] text-amber-700 font-medium mt-0.5">
-                  COD ₹{formatINR(kpis.allPendingCOD ?? 0)} • RTO ₹{formatINR(kpis.totalRTOBalance)}
+                  Supplier credit (not cash): ₹{formatINR(kpis.totalRTOBalance)}
                 </p>
               </div>
               <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
@@ -540,17 +542,37 @@ export default function AdminDashboardPage() {
             >
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  Real Profit This Month
+                  Realised Profit This Month
                 </span>
                 <p className={`text-xl sm:text-2xl font-bold mt-1 ${(kpis.realProfitThisMonth ?? 0) >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                   {formatSignedINR(kpis.realProfitThisMonth ?? 0)}
                 </p>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  After COGS, freight, RTO, gateway fees &amp; ads
+                  Delivered orders only − period expenses
                 </p>
               </div>
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${(kpis.realProfitThisMonth ?? 0) >= 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"}`}>
                 <TrendingUp className="w-5 h-5" />
+              </div>
+            </Link>
+
+            <Link
+              href="/admin/reports"
+              className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm hover:border-sky-200 transition-all flex items-center justify-between gap-3"
+            >
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Expected Profit
+                </span>
+                <p className={`text-xl sm:text-2xl font-bold mt-1 ${(kpis.expectedProfit ?? 0) >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                  {formatSignedINR(kpis.expectedProfit ?? 0)}
+                </p>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Includes confirmed &amp; in-transit orders
+                </p>
+              </div>
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${(kpis.expectedProfit ?? 0) >= 0 ? "bg-sky-50 text-sky-600" : "bg-rose-50 text-rose-600"}`}>
+                <Sparkles className="w-5 h-5" />
               </div>
             </Link>
           </div>
@@ -685,26 +707,26 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              {/* Card 3: True Net Profit */}
+              {/* Card 3: Realised Profit (True Net Profit) */}
               <div className="bg-white rounded-2xl p-3.5 sm:p-5 border-2 border-emerald-500/30 bg-gradient-to-br from-white to-emerald-50/40 shadow-sm hover:border-emerald-500 transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] sm:text-[11px] font-bold text-emerald-900 uppercase tracking-wider truncate">
-                    True Net Profit
+                    Realised Profit (True Net)
                   </span>
                   <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center shadow-sm shrink-0">
                     <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
                   </div>
                 </div>
                 <div className="my-1.5 sm:my-2">
-                  <p className="text-base sm:text-2xl font-black text-emerald-700 tracking-tight">
-                    <AnimatedCounter isCurrency value={kpis.netProfit} prefix="₹" />
+                  <p className={`text-base sm:text-2xl font-black tracking-tight ${(kpis.netProfit ?? 0) >= 0 ? "text-emerald-700" : "text-rose-600"}`}>
+                    {formatSignedINR(kpis.netProfit ?? 0)}
                   </p>
                 </div>
                 <div className="flex items-center justify-between text-[10px] sm:text-[11px]">
                   <span className="font-bold text-emerald-800">
                     <AnimatedCounter value={kpis.profitMargin} decimals={1} suffix="% Margin" />
                   </span>
-                  <span className="text-slate-500 truncate">After all costs</span>
+                  <span className="text-slate-500 truncate">Delivered only</span>
                 </div>
               </div>
 
@@ -1035,7 +1057,7 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="p-3 bg-sky-50/60 rounded-xl border border-sky-100">
-                <span className="text-sky-700 block">Shiprocket Shipping</span>
+                <span className="text-sky-700 block">Shipping</span>
                 <span className="text-base font-bold text-sky-900 block mt-0.5">
                   <AnimatedCounter isCurrency value={kpis.shippingCosts} prefix="₹" />
                 </span>

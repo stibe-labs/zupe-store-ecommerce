@@ -370,11 +370,12 @@ export async function processShopifyOrder(shopifyOrder: any): Promise<{
     unit_price: Number(it.price || 0),
   }));
 
-  // Initial dropshipping unit economics
-  const productCost = Math.round(totalAmount * 0.42);
-  const forwardShipping = shippingCharged > 0 ? shippingCharged : 75;
-  const adSpendAttributed = Math.round(totalAmount * 0.15);
-  const netProfit = roundCurrency(totalAmount - productCost - forwardShipping - adSpendAttributed);
+  // Initial dropshipping unit economics (use product catalog supplier_cost, 0 ad spend until attributed)
+  const { resolveOrderProductCostFromCatalog } = await import("@/lib/erpStore");
+  const productCost = await resolveOrderProductCostFromCatalog(items);
+  const forwardShipping = shippingCharged > 0 ? shippingCharged : 0;
+  const adSpendAttributed = 0;
+  const netProfit = roundCurrency(totalAmount - productCost - forwardShipping);
 
   // Status mapping
   let orderStatus = "Processing";

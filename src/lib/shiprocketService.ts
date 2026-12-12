@@ -1311,7 +1311,7 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
       const creditAmount =
         targetOrder.product_cost && targetOrder.product_cost > 0
           ? targetOrder.product_cost
-          : Math.round(targetOrder.total_amount * 0.42);
+          : 0;
 
       const supplierId = targetOrder.supplier_id || "sup-a";
       const productName =

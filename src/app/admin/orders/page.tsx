@@ -98,9 +98,12 @@ function AdminOrdersContent() {
   const [editSupplierOrderId, setEditSupplierOrderId] = useState<string>("");
   const [editAdminNote, setEditAdminNote] = useState<string>("");
   const [editPayoutOwner, setEditPayoutOwner] = useState<string>("shiprocket");
+  const [editSupplierId, setEditSupplierId] = useState<string>("");
+  const [editProductCost, setEditProductCost] = useState<string>("0");
   const [editSupplierQuote, setEditSupplierQuote] = useState<string>("0");
   const [editExtraCost, setEditExtraCost] = useState<string>("0");
   const [editOrderSource, setEditOrderSource] = useState<string>("Website");
+  const [suppliersList, setSuppliersList] = useState<Array<{ id: string; name: string; code?: string; cod_collector?: string }>>([]);
   const [pickupLocations, setPickupLocations] = useState<string[]>(["jv ecom", "A2K SUPPLY", "RAPID DEALER"]);
   const [defaultPickupLocation, setDefaultPickupLocation] = useState<string>("jv ecom");
   const [editPickupLocation, setEditPickupLocation] = useState<string>("jv ecom");
@@ -218,6 +221,14 @@ function AdminOrdersContent() {
         .finally(() => setIsFetchingCatalog(false));
     };
     loadCatalog();
+    fetch("/api/admin/suppliers")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.suppliers)) {
+          setSuppliersList(data.suppliers);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -535,6 +546,8 @@ function AdminOrdersContent() {
       setEditSupplierOrderId(selectedOrder.supplier_order_id || "");
       setEditAdminNote(selectedOrder.admin_note || "");
       setEditPayoutOwner(selectedOrder.payout_owner || getOrderPaymentBreakdown(selectedOrder as any).codPayoutOwner);
+      setEditSupplierId(selectedOrder.supplier_id || "");
+      setEditProductCost(String(Number(selectedOrder.product_cost) || 0));
       setEditSupplierQuote(String(Number(selectedOrder.supplier_quote) || 0));
       setEditExtraCost(String(Number(selectedOrder.extra_cost) || 0));
       setEditOrderSource(selectedOrder.order_source || "Website");
@@ -572,6 +585,8 @@ function AdminOrdersContent() {
           supplier_order_id: editSupplierOrderId.trim(),
           admin_note: editAdminNote.trim(),
           payout_owner: editPayoutOwner,
+          supplier_id: editSupplierId || undefined,
+          product_cost: Number(editProductCost) || 0,
           supplier_quote: Number(editSupplierQuote) || 0,
           extra_cost: Number(editExtraCost) || 0,
           order_source: editOrderSource,
@@ -2770,7 +2785,37 @@ function AdminOrdersContent() {
                     />
                   </div>
 
-                  <div className="sm:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-orange-100">
+                  <div className="sm:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2 border-t border-orange-100">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Supplier
+                      </label>
+                      <select
+                        value={editSupplierId}
+                        onChange={(e) => {
+                          const nextSupId = e.target.value;
+                          setEditSupplierId(nextSupId);
+                          const sup = suppliersList.find((s) => s.id === nextSupId);
+                          if (sup?.cod_collector) {
+                            setEditPayoutOwner(
+                              sup.cod_collector === "direct_upi"
+                                ? "direct_to_me"
+                                : sup.cod_collector === "supplier_courier"
+                                  ? "supplier"
+                                  : "shiprocket"
+                            );
+                          }
+                        }}
+                        className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800"
+                      >
+                        {!editSupplierId && <option value="">Select Supplier</option>}
+                        {suppliersList.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                     <div>
                       <label className="block text-[11px] font-bold text-slate-600 mb-1">
                         Payout Owner
@@ -2787,11 +2832,25 @@ function AdminOrdersContent() {
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Product Cost (COGS) (₹)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        value={editProductCost}
+                        onChange={(e) => setEditProductCost(e.target.value)}
+                        className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
                         Supplier Quote (₹)
                       </label>
                       <input
                         type="number"
                         min={0}
+                        step="0.01"
                         value={editSupplierQuote}
                         onChange={(e) => setEditSupplierQuote(e.target.value)}
                         className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800"
@@ -2804,6 +2863,7 @@ function AdminOrdersContent() {
                       <input
                         type="number"
                         min={0}
+                        step="0.01"
                         value={editExtraCost}
                         onChange={(e) => setEditExtraCost(e.target.value)}
                         className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-800"
@@ -2881,6 +2941,18 @@ function AdminOrdersContent() {
                   <span className="text-slate-500">Product Supplier Cost (COGS):</span>
                   <span className="font-semibold text-slate-700">₹{formatINR(selectedOrder.product_cost)}</span>
                 </div>
+                {Number(selectedOrder.extra_cost || 0) > 0 && (
+                  <div className="flex justify-between py-1 border-b border-slate-100">
+                    <span className="text-slate-500">Extra Cost:</span>
+                    <span className="font-semibold text-slate-700">₹{formatINR(selectedOrder.extra_cost)}</span>
+                  </div>
+                )}
+                {Number(selectedOrder.razorpay_fee || 0) > 0 && (
+                  <div className="flex justify-between py-1 border-b border-slate-100">
+                    <span className="text-slate-500">Razorpay Gateway Fee:</span>
+                    <span className="font-semibold text-slate-700">₹{formatINR(selectedOrder.razorpay_fee)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between py-1 border-b border-slate-100">
                   <span className="text-slate-500">
                     Forward Shipping (Shiprocket):
