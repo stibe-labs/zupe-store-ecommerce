@@ -231,7 +231,13 @@ export async function createRefundRequest(
   const orderId = (input.order_id || "").trim();
   const displayOrderId = (input.display_order_id || orderId).trim();
 
-  // Duplicate prevention: allow re-submit only if previous request was rejected
+  const REFUND_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+  const nowIso = new Date().toISOString();
+
+  // Duplicate & 24-hour cooldown check:
+  // - If refunded: never allow re-submit
+  // - If rejected: allow immediate re-submit
+  // - If pending/under_review/approved: block for 24h; after 24h allow re-request by updating timestamp
   const existingRows = await executeD1Query<any>(
     `SELECT * FROM refund_requests
      WHERE (order_id = ? OR display_order_id = ? OR order_id = ? OR display_order_id = ?)
@@ -241,15 +247,6 @@ export async function createRefundRequest(
     [orderId, orderId, displayOrderId, displayOrderId]
   );
 
-  if (existingRows && existingRows.length > 0) {
-    return {
-      success: false,
-      duplicate: true,
-      request: normalizeRow(existingRows[0]),
-      error: "A refund request for this order is already active.",
-    };
-  }
-
   const memExisting = inMemoryRefundRequests.find(
     (r) =>
       (r.order_id === orderId ||
@@ -258,17 +255,62 @@ export async function createRefundRequest(
         r.display_order_id === displayOrderId) &&
       r.status !== "rejected"
   );
-  if (memExisting) {
-    return {
-      success: false,
-      duplicate: true,
-      request: memExisting,
-      error: "A refund request for this order is already active.",
+
+  const existingReq =
+    existingRows && existingRows.length > 0
+      ? normalizeRow(existingRows[0])
+      : memExisting;
+
+  if (existingReq) {
+    if (existingReq.status === "refunded") {
+      return {
+        success: false,
+        duplicate: true,
+        request: existingReq,
+        error: "This order has already been marked as refunded.",
+      };
+    }
+
+    const createdMs = new Date(existingReq.created_at).getTime();
+    const elapsedMs = Number.isNaN(createdMs) ? 0 : Date.now() - createdMs;
+
+    if (elapsedMs < REFUND_COOLDOWN_MS) {
+      return {
+        success: false,
+        duplicate: true,
+        request: existingReq,
+        error:
+          "Refund already requested within the last 24 hours. You can request again after 24 hours if not yet refunded.",
+      };
+    }
+
+    // 24 hours have passed and still not refunded -> refresh request with updated UPI/reason & new 24h cooldown
+    const updatedUpi = input.upi_id.trim();
+    const updatedReason = input.cancellation_reason?.trim() || existingReq.cancellation_reason;
+    const refreshedRecord: RefundRequestRecord = {
+      ...existingReq,
+      upi_id: updatedUpi,
+      cancellation_reason: updatedReason ?? null,
+      status: "pending",
+      created_at: nowIso,
+      reviewed_at: null,
     };
+
+    await executeD1Query(
+      `UPDATE refund_requests
+       SET upi_id = ?, cancellation_reason = ?, status = 'pending', created_at = ?, reviewed_at = NULL
+       WHERE id = ?`,
+      [updatedUpi, updatedReason ?? null, nowIso, existingReq.id]
+    );
+
+    inMemoryRefundRequests = inMemoryRefundRequests.map((r) =>
+      r.id === existingReq.id ? refreshedRecord : r
+    );
+
+    return { success: true, request: refreshedRecord };
   }
 
   const id = `rr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-  const nowIso = new Date().toISOString();
   const itemsArray = Array.isArray(input.items) ? input.items : [];
   const itemsJson = JSON.stringify(itemsArray);
 
