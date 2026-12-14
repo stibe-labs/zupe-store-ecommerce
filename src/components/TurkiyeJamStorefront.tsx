@@ -871,29 +871,35 @@ export function VittalDigitalStorefront({
     return resolved.length > 0 ? resolved : FEATURED_DEALS.map((f) => ({ ...f, rating: 0, reviews: "0" }));
   }, [showcaseConfig, products]);
 
+  // Trending tab state (drives Trending This Week product selection)
+  const [activeTrendTab, setActiveTrendTab] = useState("Best Seller");
+
   // Resolve Showcase 2: Trending This Week (Left 4 + Right 4 + Center Big Card)
   const { trendingLeftCards, trendingRightCards, customSpotlightProduct } = useMemo(() => {
+    const mapProductToSmallCard = (p: Product) => {
+      const livePrice = Number(p.offer_price || p.price) || 0;
+      const mrp = p.mrp && p.mrp > livePrice ? p.mrp : Math.round(livePrice * 1.25);
+      const discount = mrp > livePrice ? Math.round(((mrp - livePrice) / mrp) * 100) : 15;
+      return {
+        id: p.id,
+        name: p.name,
+        price: livePrice,
+        mrp,
+        discount,
+        rating: (p.review_count ?? 0) > 0 ? Number(Number(p.rating || 0).toFixed(1)) : 0,
+        reviews: Number(p.review_count ?? 0).toLocaleString("en-IN"),
+        image: p.poster_image || "/vittal-digital-logo.png",
+      };
+    };
+
     const normalizeSmallCard = (id: string) => {
       const p = products.find((item) => item.id === id || item.slug === id);
-      if (p) {
-        const mrp = p.mrp && p.mrp > p.price ? p.mrp : Math.round(p.price * 1.25);
-        const discount = mrp > p.price ? Math.round(((mrp - p.price) / mrp) * 100) : 15;
-        return {
-          id: p.id,
-          name: p.name,
-          price: p.price,
-          mrp,
-          discount,
-          rating: (p.review_count ?? 0) > 0 ? Number(Number(p.rating || 0).toFixed(1)) : 0,
-          reviews: Number(p.review_count ?? 0).toLocaleString("en-IN"),
-          image: p.poster_image || "/vittal-digital-logo.png",
-        };
-      }
-        const fallback =
-          TRENDING_LEFT.find((item) => item.id === id) ||
-          TRENDING_RIGHT.find((item) => item.id === id) ||
-          null;
-        return fallback ? { ...fallback, rating: 0, reviews: "0" } : null;
+      if (p) return mapProductToSmallCard(p);
+      const fallback =
+        TRENDING_LEFT.find((item) => item.id === id) ||
+        TRENDING_RIGHT.find((item) => item.id === id) ||
+        null;
+      return fallback ? { ...fallback, rating: 0, reviews: "0" } : null;
     };
 
     const rawTrendingIds = showcaseConfig?.trendingProductIds;
@@ -910,6 +916,42 @@ export function VittalDigitalStorefront({
       }
     }
 
+    if (activeTrendTab === "Sales" && products.length > 0) {
+      const byDiscount = [...products]
+        .map(mapProductToSmallCard)
+        .sort((a, b) => b.discount - a.discount)
+        .slice(0, 8);
+      if (byDiscount.length >= 8) {
+        leftCards = byDiscount.slice(0, 4);
+        rightCards = byDiscount.slice(4, 8);
+      }
+    } else if (activeTrendTab === "Featured" && products.length > 0) {
+      const featuredIds = [
+        "hp-victus-15",
+        "iphone-15-128",
+        "airpods-pro-2",
+        "galaxy-tab-s9-124",
+        "lg-ultragear-27",
+        "jbl-charge-5",
+        "dualsense-ps5",
+        "smart-watch-pro",
+      ];
+      const featCards = featuredIds
+        .map((id) => products.find((p) => p.id === id || p.slug === id))
+        .filter((x): x is Product => Boolean(x))
+        .map(mapProductToSmallCard);
+      if (featCards.length >= 8) {
+        leftCards = featCards.slice(0, 4);
+        rightCards = featCards.slice(4, 8);
+      }
+    } else if (activeTrendTab === "New Products" && products.length > 0) {
+      const newest = [...products].reverse().slice(0, 8).map(mapProductToSmallCard);
+      if (newest.length >= 8) {
+        leftCards = newest.slice(0, 4);
+        rightCards = newest.slice(4, 8);
+      }
+    }
+
     const spotlightId = showcaseConfig?.trendingSpotlightProductId?.trim();
     const resolvedSpotlight =
       spotlightId && spotlightId !== "airpods-max-pink"
@@ -921,7 +963,7 @@ export function VittalDigitalStorefront({
       trendingRightCards: rightCards,
       customSpotlightProduct: resolvedSpotlight,
     };
-  }, [showcaseConfig, products]);
+  }, [showcaseConfig, products, activeTrendTab]);
 
   // Resolve Showcase 3: Explore All Products
   const exploreDisplayProducts = useMemo(() => {
@@ -948,10 +990,8 @@ export function VittalDigitalStorefront({
     return () => clearInterval(midTimer);
   }, [midPromoCards.length]);
 
-  // Countdown timer state matching reference: [06] : [15] : [48]
-  const [timeLeft, setTimeLeft] = useState({ hours: 6, minutes: 15, seconds: 48 });
-  // Trending tab state
-  const [activeTrendTab, setActiveTrendTab] = useState("Best Seller");
+  // Countdown timer anchored to fixed end-of-day timestamp (persists across refresh & ends at 00:00:00)
+  const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0 });
   // Local quick wishlist tracker
   const [localWishlist, setLocalWishlist] = useState<Set<string>>(new Set());
 
@@ -978,15 +1018,23 @@ export function VittalDigitalStorefront({
     return () => clearInterval(spotlightTimer);
   }, [isSpotlightPaused]);
 
-  // Countdown timer
+  // Countdown timer to fixed end-of-day deadline (survives refreshes, stops cleanly at zero)
   useEffect(() => {
+    const computeRemaining = () => {
+      const now = new Date();
+      const endOfDay = new Date(now);
+      endOfDay.setHours(23, 59, 59, 999);
+      const diffSec = Math.max(0, Math.floor((endOfDay.getTime() - now.getTime()) / 1000));
+      return {
+        hours: Math.floor(diffSec / 3600),
+        minutes: Math.floor((diffSec % 3600) / 60),
+        seconds: diffSec % 60,
+      };
+    };
+
+    setTimeLeft(computeRemaining());
     const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev.seconds > 0) return { ...prev, seconds: prev.seconds - 1 };
-        if (prev.minutes > 0) return { ...prev, minutes: prev.minutes - 1, seconds: 59 };
-        if (prev.hours > 0) return { hours: prev.hours - 1, minutes: 59, seconds: 59 };
-        return { hours: 6, minutes: 15, seconds: 48 };
-      });
+      setTimeLeft(computeRemaining());
     }, 1000);
     return () => clearInterval(timer);
   }, []);
