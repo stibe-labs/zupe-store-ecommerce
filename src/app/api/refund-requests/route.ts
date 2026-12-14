@@ -47,10 +47,8 @@ export async function GET(req: NextRequest) {
       const { requests } = await listRefundRequests({
         orderIds: orderIds.length > 0 ? orderIds : undefined,
         orderId,
-        phone: uPhone || undefined,
-        email: uEmail || undefined,
       });
-      // Further filter by authenticated owner's email or last-10 phone so arbitrary orderIds cannot leak other users' requests
+      // Filter by authenticated owner's email OR last-10 phone so synthetic login emails still match by phone
       const owned = requests.filter((r) => {
         const rEmail = (r.customer_email || "").toLowerCase().trim();
         const rPhone = (r.customer_phone || "").replace(/\D/g, "").slice(-10);
