@@ -28,9 +28,12 @@ export function CartDrawer() {
     hasOutOfStockItems,
   } = useCart();
 
-  const shippingProgress = Math.min(100, (subtotal / freeShippingThreshold) * 100);
+  const shippingProgress =
+    subtotal >= freeShippingThreshold
+      ? 100
+      : Math.min(99, Math.floor((subtotal / freeShippingThreshold) * 100));
 
-  // Freeze background scroll when Cart Drawer is open
+  // Freeze background scroll & close on Escape when Cart Drawer is open
   React.useEffect(() => {
     if (isOpen) {
       const origBody = document.body.style.overflow;
@@ -39,7 +42,14 @@ export function CartDrawer() {
       document.documentElement.style.overflow = "hidden";
       document.body.classList.add("modal-open");
       document.documentElement.classList.add("modal-open");
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") {
+          closeCart();
+        }
+      };
+      window.addEventListener("keydown", onKeyDown);
       return () => {
+        window.removeEventListener("keydown", onKeyDown);
         document.body.style.overflow = origBody;
         document.documentElement.style.overflow = origHtml;
         document.body.classList.remove("modal-open");
@@ -64,6 +74,9 @@ export function CartDrawer() {
           {/* Drawer */}
           <motion.div
             data-lenis-prevent
+            role="dialog"
+            aria-modal="true"
+            aria-label="Shopping Cart"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
@@ -191,7 +204,10 @@ export function CartDrawer() {
                                 {item.name}
                               </p>
                             </Link>
-                            <p className="text-xs text-slate-500 mt-0.5">{item.category || "Electronics"}</p>
+                            <p className="text-xs text-slate-500 mt-0.5">
+                              {item.category || "Electronics"}
+                              {item.color ? ` · Color: ${item.color}` : ""}
+                            </p>
                             {isOutOfStock ? (
                               <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-700 border border-red-200">
                                 ⚠️ Out of Stock
@@ -219,7 +235,7 @@ export function CartDrawer() {
                               {/* Quantity Controls */}
                               <div className="flex items-center bg-white rounded-lg border border-slate-200 shadow-xs">
                                 <button
-                                  onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                  onClick={() => updateQuantity(item.id, item.quantity - 1, item.color)}
                                   className="p-1 hover:bg-slate-100 rounded-l-lg transition-colors text-slate-600"
                                   aria-label="Decrease quantity"
                                 >
@@ -229,7 +245,7 @@ export function CartDrawer() {
                                   {item.quantity}
                                 </span>
                                 <button
-                                  onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                  onClick={() => updateQuantity(item.id, item.quantity + 1, item.color)}
                                   className="p-1 hover:bg-slate-100 rounded-r-lg transition-colors text-slate-600"
                                   aria-label="Increase quantity"
                                 >
@@ -238,7 +254,7 @@ export function CartDrawer() {
                               </div>
 
                               <button
-                                onClick={() => removeFromCart(item.id)}
+                                onClick={() => removeFromCart(item.id, item.color)}
                                 className="p-1.5 hover:bg-red-50 rounded-lg text-slate-400 hover:text-red-500 transition-colors"
                                 aria-label="Remove item"
                               >

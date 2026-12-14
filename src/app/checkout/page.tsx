@@ -784,6 +784,52 @@ function CheckoutContent() {
       setPromoError('Promo code "VITTAL5" is valid on UPI payments only.');
     }
   }, [isCod, appliedPromo]);
+
+  // Automatically recalculate active promo discount when cart items/subtotal change (TC-050)
+  useEffect(() => {
+    if (!appliedPromo || subtotal <= 0) return;
+    let active = true;
+    fetch("/api/promo-codes/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        code: appliedPromo,
+        subtotal,
+        paymentMethod,
+        customerPhone: phone.trim(),
+        customerEmail: email.trim(),
+        items: cart.map((c) => ({
+          id: c.id,
+          name: c.name,
+          price:
+            c.bundle_tier && c.bundle_tier > 1 && c.bundle_total
+              ? Math.round(c.bundle_total / c.quantity)
+              : c.price,
+          quantity: c.quantity,
+        })),
+      }),
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (!active) return;
+        if (data.valid && data.discount > 0) {
+          setPromoDiscount(data.discount);
+          setPromoSuccess(
+            data.message || `🎉 Code ${appliedPromo} applied! ₹${data.discount} discount added.`
+          );
+          setPromoError(null);
+        } else {
+          setPromoDiscount(0);
+          setAppliedPromo(null);
+          setPromoSuccess(null);
+          if (data.error) setPromoError(data.error);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [appliedPromo, subtotal, paymentMethod, cart.length]);
   const shippingFee = subtotal >= 2999 ? 0 : isCod ? 49 : 0;
   const codAdvance = 0;
   const totalItemCount = cart.reduce((sum, it) => sum + it.quantity, 0);
@@ -1027,8 +1073,8 @@ function CheckoutContent() {
       return;
     }
     const cleanPin = postalCode.replace(/\D/g, "");
-    if (!cleanPin || cleanPin.length < 6) {
-      setErrorMessage("Please enter a valid 6-digit PIN code.");
+    if (!cleanPin || !/^[1-9]\d{5}$/.test(cleanPin)) {
+      setErrorMessage("Please enter a valid 6-digit Indian PIN code.");
       const el = document.getElementById("pincode-input");
       if (el) {
         el.focus();
@@ -2902,8 +2948,12 @@ function CheckoutContent() {
                         <span className="flex items-center gap-1.5">
                           Delivery Charge <Truck className="w-3.5 h-3.5 text-slate-400" />
                         </span>
-                        <span className={`font-semibold ${isCod ? "text-slate-900" : "text-emerald-600"}`}>
-                          {isCod ? "+₹49 (2–4 Days Express)" : "FREE (Prepaid Express)"}
+                        <span className={`font-semibold ${shippingFee > 0 ? "text-slate-900" : "text-emerald-600"}`}>
+                          {shippingFee > 0
+                            ? "+₹49 (2–4 Days Express)"
+                            : isCod
+                            ? "FREE (Order ≥ ₹2,999)"
+                            : "FREE (Prepaid Express)"}
                         </span>
                       </div>
                     </div>
@@ -3232,8 +3282,12 @@ function CheckoutContent() {
                   <span className="flex items-center gap-1.5">
                     Delivery Charge <Truck className="w-3.5 h-3.5 text-slate-400" />
                   </span>
-                  <span className={`font-semibold ${isCod ? "text-slate-900" : "text-emerald-600"}`}>
-                    {isCod ? "+₹49 (2–4 Days Express)" : "FREE (Prepaid Express)"}
+                  <span className={`font-semibold ${shippingFee > 0 ? "text-slate-900" : "text-emerald-600"}`}>
+                    {shippingFee > 0
+                      ? "+₹49 (2–4 Days Express)"
+                      : isCod
+                      ? "FREE (Order ≥ ₹2,999)"
+                      : "FREE (Prepaid Express)"}
                   </span>
                 </div>
               </div>

@@ -352,11 +352,21 @@ export function ProductDetailClient() {
       const matchedColor = activeProduct.colors.find(
         (c) => c.name.toLowerCase() === selectedColor.toLowerCase()
       );
+      if (matchedColor?.image) {
+        const extraColorImgs = (matchedColor.images || []).filter(
+          (img) => img && img !== matchedColor.image
+        );
+        const filteredBase = baseGallery.filter((img) => {
+          // Avoid leaving Pink spotlight photo as first/active image when viewing Silver/Black variant
+          if (matchedColor.name.toLowerCase() !== "pink" && img.includes("airpods-max-spotlight")) {
+            return false;
+          }
+          return true;
+        });
+        return Array.from(new Set([matchedColor.image, ...extraColorImgs, ...filteredBase].filter(Boolean)));
+      }
       if (matchedColor?.images && matchedColor.images.length > 0) {
         return Array.from(new Set(matchedColor.images.filter(Boolean)));
-      }
-      if (matchedColor?.image) {
-        return Array.from(new Set([matchedColor.image, ...baseGallery]));
       }
     }
 

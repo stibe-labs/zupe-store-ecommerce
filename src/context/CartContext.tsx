@@ -54,8 +54,8 @@ interface CartContextType {
     }
   ) => boolean;
   addItem: (product: any, quantity?: number, options?: any) => boolean;
-  updateQuantity: (productId: string, quantity: number) => void;
-  removeFromCart: (productId: string) => void;
+  updateQuantity: (productId: string, quantity: number, color?: string) => void;
+  removeFromCart: (productId: string, color?: string) => void;
   clearCart: () => void;
   totalItems: number;
   subtotal: number;
@@ -149,11 +149,23 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
 
       try {
-        const res = await fetch(`/api/cart?userId=${encodeURIComponent(user.id)}`);
+        const localUserKey = `zp_user_cart_${user.id}`;
+        const res = await fetch(`/api/cart?userId=${encodeURIComponent(user.id)}`, { cache: "no-store" });
         const data = await res.json();
         let remoteItems: CartItem[] = [];
-        if (data.success && Array.isArray(data.items)) {
+        if (data.success && Array.isArray(data.items) && data.items.length > 0) {
           remoteItems = data.items;
+        } else {
+          // Fallback to user-scoped localStorage cache if D1/API returned empty across cold start
+          try {
+            const localSaved = localStorage.getItem(localUserKey);
+            if (localSaved) {
+              const parsedLocal = JSON.parse(localSaved);
+              if (Array.isArray(parsedLocal) && parsedLocal.length > 0) {
+                remoteItems = parsedLocal;
+              }
+            }
+          } catch {}
         }
 
         let merged = [...remoteItems];
@@ -165,7 +177,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
             const guestItems = JSON.parse(savedGuestCart);
             if (Array.isArray(guestItems)) {
               for (const gItem of guestItems) {
-                const idx = merged.findIndex((m) => m.id === gItem.id);
+                const idx = merged.findIndex(
+                  (m) =>
+                    m.id === gItem.id &&
+                    (m.color || "").toLowerCase() === (gItem.color || "").toLowerCase()
+                );
                 if (idx > -1) {
                   merged[idx].quantity += gItem.quantity;
                 } else {
@@ -243,19 +259,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    const timer = setTimeout(async () => {
-      try {
-        await fetch("/api/cart", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ userId: user.id, items: cart }),
-        });
-      } catch (e) {
-        console.warn("Failed to persist cart:", e);
-      }
-    }, 400);
+    const localUserKey = `zp_user_cart_${user.id}`;
+    try {
+      localStorage.setItem(localUserKey, JSON.stringify(cart));
+    } catch {}
 
-    return () => clearTimeout(timer);
+    // Flush immediately with keepalive so reloads never drop the latest cart update
+    fetch("/api/cart", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: user.id, items: cart }),
+      keepalive: true,
+    }).catch((e) => {
+      console.warn("Failed to persist cart:", e);
+    });
   }, [cart, isInitialized, user]);
 
   // Sync abandoned cart session for identified users (logged in or previously entered phone)
@@ -353,7 +370,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const finalBundleTotal = product.bundle_total || (isBundleTier ? (finalPrice * quantity) : undefined);
 
     setCart((prevCart) => {
-      const existingIdx = prevCart.findIndex((item) => item.id === product.id);
+      const targetColor = (product.color || "").toLowerCase().trim();
+      const existingIdx = prevCart.findIndex(
+        (item) =>
+          item.id === product.id &&
+          (targetColor === "" || (item.color || "").toLowerCase().trim() === "" || (item.color || "").toLowerCase().trim() === targetColor)
+      );
       if (existingIdx > -1) {
         const updated = [...prevCart];
         const newQty = options?.overrideQuantity || product.bundle_tier
@@ -403,14 +425,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     return true;
   };
 
-  const updateQuantity = (productId: string, quantity: number) => {
+  const updateQuantity = (productId: string, quantity: number, color?: string) => {
     if (quantity <= 0) {
-      removeFromCart(productId);
+      removeFromCart(productId, color);
       return;
     }
+    const normColor = (color || "").toLowerCase().trim();
     setCart((prev) =>
       prev.map((item) => {
-        if (item.id === productId) {
+        const sameColor = !normColor || (item.color || "").toLowerCase().trim() === normColor;
+        if (item.id === productId && sameColor) {
           // If item has bundle_tiers configuration, dynamically match tier for new quantity
           if (item.bundle_tiers && Array.isArray(item.bundle_tiers.tiers)) {
             const activeTiers = item.bundle_tiers.tiers.filter((t: any) => t.enabled !== false);
@@ -465,14 +489,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
-  const removeFromCart = (productId: string) => {
-    setCart((prev) => prev.filter((item) => item.id !== productId));
+  const removeFromCart = (productId: string, color?: string) => {
+    const normColor = (color || "").toLowerCase().trim();
+    setCart((prev) =>
+      prev.filter((item) => {
+        if (item.id !== productId) return true;
+        if (!normColor) return false;
+        return (item.color || "").toLowerCase().trim() !== normColor;
+      })
+    );
   };
 
   const clearCart = () => {
     setCart([]);
     try {
       localStorage.removeItem(GUEST_CART_KEY);
+      if (user?.id) {
+        localStorage.removeItem(`zp_user_cart_${user.id}`);
+      }
     } catch (e) {}
   };
 

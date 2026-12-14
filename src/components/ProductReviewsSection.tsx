@@ -128,14 +128,22 @@ export function ProductReviewsSection({
     }
   }, [productId]);
 
-  // Lock background scroll when review modal or lightbox is open
+  // Lock background scroll & close on Escape when review modal or lightbox is open
   useEffect(() => {
     if (writeModalOpen || Boolean(lightboxData)) {
       document.body.classList.add("modal-open");
       document.documentElement.classList.add("modal-open");
       const prevBodyOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") {
+          setWriteModalOpen(false);
+          setLightboxData(null);
+        }
+      };
+      window.addEventListener("keydown", onKeyDown);
       return () => {
+        window.removeEventListener("keydown", onKeyDown);
         document.body.classList.remove("modal-open");
         document.documentElement.classList.remove("modal-open");
         document.body.style.overflow = prevBodyOverflow;
@@ -615,6 +623,9 @@ export function ProductReviewsSection({
       {writeModalOpen && (
         <div 
           data-lenis-prevent
+          role="dialog"
+          aria-modal="true"
+          aria-label="Write a Product Review"
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-hidden"
           onClick={(e) => {
             if (e.target === e.currentTarget) setWriteModalOpen(false);

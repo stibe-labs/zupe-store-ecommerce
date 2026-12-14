@@ -4,6 +4,18 @@ import { executeD1Query } from "@/lib/d1";
 // In-memory cart fallback by userId
 const userCarts = new Map<string, any[]>();
 
+async function ensureUserCartsTable() {
+  try {
+    await executeD1Query(`
+      CREATE TABLE IF NOT EXISTS user_carts (
+        user_id TEXT PRIMARY KEY,
+        cart_data TEXT NOT NULL,
+        updated_at TEXT
+      )
+    `);
+  } catch {}
+}
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
@@ -12,6 +24,8 @@ export async function GET(req: NextRequest) {
     if (!userId) {
       return NextResponse.json({ success: true, items: [] });
     }
+
+    await ensureUserCartsTable();
 
     // Try D1
     try {
@@ -44,6 +58,8 @@ export async function POST(req: NextRequest) {
     }
 
     userCarts.set(userId, items || []);
+
+    await ensureUserCartsTable();
 
     // Sync to D1 if table exists
     try {
