@@ -100,7 +100,9 @@ function CheckoutContent() {
   // Buy Now isolation: keep existing cart items untouched when mode=buy_now
   const [buyNowItem, setBuyNowItem] = useState<any | null>(null);
   useEffect(() => {
-    if (searchParams.get("mode") === "buy_now") {
+    const isBuyNowParam = searchParams.get("mode") === "buy_now";
+    const isFastrrBounce = searchParams.get("attributes[fastrr_redirect]") === "1";
+    if (isBuyNowParam || (isFastrrBounce && rawCart.length === 0)) {
       try {
         const stored = sessionStorage.getItem("vittal_buy_now_item");
         if (stored) {
@@ -110,9 +112,9 @@ function CheckoutContent() {
     } else {
       setBuyNowItem(null);
     }
-  }, [searchParams]);
+  }, [searchParams, rawCart.length]);
 
-  const isBuyNowMode = searchParams.get("mode") === "buy_now" && Boolean(buyNowItem);
+  const isBuyNowMode = Boolean(buyNowItem);
   const cart = isBuyNowMode ? [buyNowItem] : rawCart;
   const subtotal = isBuyNowMode
     ? Number(buyNowItem.bundle_total || Number(buyNowItem.price || 0) * Number(buyNowItem.quantity || 1))

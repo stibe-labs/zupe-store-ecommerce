@@ -588,20 +588,23 @@ function ProductsContent() {
   };
 
   const handleBuyNow = (product: Product) => {
-    addItem(product, 1);
+    const price = product.offer_price || product.price;
+    const buyNowPayload = {
+      id: product.id,
+      slug: product.slug || product.id,
+      name: product.name,
+      subtitle: product.subtitle,
+      category: product.category || "Electronics",
+      price,
+      mrp: product.mrp,
+      original_price: price,
+      poster_image: product.poster_image,
+      quantity: 1,
+    };
     try {
-      launchFastrrCheckout([
-        {
-          id: product.id,
-          name: product.name,
-          price: product.price,
-          quantity: 1,
-          image: product.poster_image,
-        },
-      ]);
-    } catch {
-      router.push(`/checkout?productId=${product.id}&qty=1`);
-    }
+      sessionStorage.setItem("vittal_buy_now_item", JSON.stringify(buyNowPayload));
+    } catch {}
+    router.push(`/checkout?mode=buy_now&productId=${encodeURIComponent(product.id)}`);
   };
 
   const handleToggleWishlist = (e: React.MouseEvent, product: Product) => {

@@ -1088,36 +1088,30 @@ export function VittalDigitalStorefront({
 
   const handleBuyNow = (product: Product | VittalDigitalProduct) => {
     const variantId = product.id;
-    const price = product.price;
+    const slug = "slug" in product ? product.slug : variantId;
+    const price = ("offer_price" in product && product.offer_price) ? product.offer_price : product.price;
     const name = product.name;
     const image =
       "poster_image" in product ? product.poster_image : product.image;
 
-    addItem(
-      {
-        id: variantId,
-        slug: "slug" in product ? product.slug : variantId,
-        name,
-        price,
-        mrp: product.mrp,
-        offer_price: price,
-        stock_count: 50,
-        poster_image: image,
-        in_stock: 1,
-        category: "category" in product ? product.category : "Electronics",
-        tagline: "100% Genuine Product",
-        description: "",
-      },
-      1
-    );
+    const buyNowPayload = {
+      id: variantId,
+      slug,
+      name,
+      subtitle: "subtitle" in product ? product.subtitle : undefined,
+      category: "category" in product ? product.category : "Electronics",
+      price,
+      mrp: product.mrp,
+      original_price: price,
+      poster_image: image,
+      quantity: 1,
+    };
 
     try {
-      launchFastrrCheckout([
-        { id: variantId, name, price, quantity: 1, image },
-      ]);
-    } catch {
-      router.push(`/checkout?productId=${variantId}&qty=1`);
-    }
+      sessionStorage.setItem("vittal_buy_now_item", JSON.stringify(buyNowPayload));
+    } catch {}
+
+    router.push(`/checkout?mode=buy_now&productId=${encodeURIComponent(variantId)}`);
   };
 
   const scrollCategories = (dir: "left" | "right") => {

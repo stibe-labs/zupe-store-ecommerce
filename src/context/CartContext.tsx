@@ -376,6 +376,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           item.id === product.id &&
           (targetColor === "" || (item.color || "").toLowerCase().trim() === "" || (item.color || "").toLowerCase().trim() === targetColor)
       );
+      let nextCart: CartItem[];
       if (existingIdx > -1) {
         const updated = [...prevCart];
         const newQty = options?.overrideQuantity || product.bundle_tier
@@ -396,9 +397,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           offer_label: product.offer_label !== undefined ? product.offer_label : updated[existingIdx].offer_label,
           bundle_tiers: product.bundle_tiers !== undefined ? product.bundle_tiers : updated[existingIdx].bundle_tiers,
         };
-        return updated;
+        nextCart = updated;
       } else {
-        return [
+        nextCart = [
           ...prevCart,
           {
             id: product.id,
@@ -420,6 +421,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           },
         ];
       }
+
+      // Synchronously persist to localStorage so immediate navigations never drop the item
+      try {
+        const storageKey = user ? `zp_user_cart_${user.id}` : GUEST_CART_KEY;
+        localStorage.setItem(storageKey, JSON.stringify(nextCart));
+      } catch {}
+
+      return nextCart;
     });
 
     return true;
