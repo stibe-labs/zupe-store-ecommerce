@@ -673,6 +673,46 @@ function OrdersPageContent() {
           ? { [createdReq.display_order_id]: createdReq }
           : {}),
       }));
+
+      // Build complete WhatsApp refund message and open WhatsApp in parallel
+      const targetOrd = refundModalOrder.order;
+      const ordItems: any[] = Array.isArray(targetOrd.items) ? targetOrd.items : [];
+      const itemsText = ordItems
+        .map(
+          (it: any) =>
+            `• ${it.name || it.product_name || "Product"} (Qty: ${it.quantity || 1}) - ₹${Number(
+              it.price ?? it.unit_price ?? 0
+            ).toLocaleString("en-IN")}`
+        )
+        .join("\n");
+      const reasonText = refundReason.trim();
+      const waMessage = [
+        `*Refund Request — ${siteConfig.name}*`,
+        ``,
+        `*Order ID:* ${createdReq.display_order_id || createdReq.order_id}`,
+        `*Customer:* ${targetOrd.customer_name || user?.name || "Customer"}`,
+        `*Phone:* ${targetOrd.customer_phone || user?.phone || "N/A"}`,
+        `*Payment Mode:* ${targetOrd.payment_method || "Prepaid"}`,
+        `*Refund Amount:* ₹${Number(
+          createdReq.paid_amount || refundModalOrder.refundableAmount || 0
+        ).toLocaleString("en-IN")}`,
+        `*UPI ID:* ${cleanUpi}`,
+        reasonText ? `*Cancellation Reason:* ${reasonText}` : null,
+        itemsText ? `\n*Order Items:*\n${itemsText}` : null,
+        ``,
+        `Please process this refund request. Thank you!`,
+      ]
+        .filter((line) => line !== null)
+        .join("\n");
+
+      try {
+        window.open(
+          `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(waMessage)}`,
+          "_blank",
+          "noopener,noreferrer"
+        );
+      } catch {}
+
       setRefundModalOrder(null);
       setCancelSuccessMsg(
         `Refund request submitted for ${createdReq.display_order_id || createdReq.order_id}. Our team will transfer ₹${Number(createdReq.paid_amount || 0).toLocaleString("en-IN")} to ${createdReq.upi_id} within 1–2 business days.`
@@ -1054,8 +1094,8 @@ function OrdersPageContent() {
                     </div>
                   </div>
 
-                  {/* Refund Status Banners for Cancelled Prepaid/Paid Orders */}
-                  {isCancelled && (isRefunded || isPaid || Boolean(refundReq)) && (
+                  {/* Refund Status Banners for Cancelled Orders */}
+                  {isCancelled && (
                     <>
                       {/* 1. Refund Completed */}
                       {(isRefunded || refundReq?.status === "refunded") ? (
@@ -1115,9 +1155,29 @@ function OrdersPageContent() {
                             <div className="mt-2.5 flex flex-wrap items-center gap-2">
                               <a
                                 href={`https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(
-                                  `Hi ${siteConfig.name} Support, I submitted a refund request for cancelled order ${ord.id} (₹${Number(
-                                    refundReq.paid_amount || refundableAmount
-                                  ).toLocaleString("en-IN")}) to UPI ID: ${refundReq.upi_id}. Please share an update.`
+                                  [
+                                    `*Refund Request — ${siteConfig.name}*`,
+                                    ``,
+                                    `*Order ID:* ${ord.id}`,
+                                    `*Customer:* ${ord.customer_name || user?.name || "Customer"}`,
+                                    `*Phone:* ${ord.customer_phone || user?.phone || "N/A"}`,
+                                    `*Payment Mode:* ${ord.payment_method || (isPaid ? "Prepaid" : "Cash on Delivery")}`,
+                                    `*Refund Amount:* ₹${Number(refundReq.paid_amount || refundableAmount || displayedTotal).toLocaleString("en-IN")}`,
+                                    `*UPI ID:* ${refundReq.upi_id}`,
+                                    refundReq.cancellation_reason ? `*Cancellation Reason:* ${refundReq.cancellation_reason}` : null,
+                                    rawItems.length > 0
+                                      ? `\n*Order Items:*\n${rawItems
+                                          .map(
+                                            (it: any) =>
+                                              `• ${it.name || it.product_name || "Product"} (Qty: ${it.quantity || 1}) - ₹${Number(
+                                                it.price ?? it.unit_price ?? 0
+                                              ).toLocaleString("en-IN")}`
+                                          )
+                                          .join("\n")}`
+                                      : null,
+                                  ]
+                                    .filter((l) => l !== null)
+                                    .join("\n")
                                 )}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
@@ -1150,7 +1210,9 @@ function OrdersPageContent() {
                               <p className="text-[11px] text-sky-800 mt-0.5 leading-relaxed">
                                 {refundReq?.status === "rejected" && refundReq.admin_notes
                                   ? `Note from team: ${refundReq.admin_notes}. You can submit a corrected UPI ID below.`
-                                  : "Your prepaid order was cancelled before dispatch. Submit your UPI ID to receive your manual refund within 1–2 business days."}
+                                  : isPaid
+                                  ? "Your prepaid order was cancelled before dispatch. Submit your UPI ID to receive your manual refund within 1–2 business days."
+                                  : "Your order was cancelled. Submit your UPI ID below if you need a refund (processed within 1–2 business days)."}
                               </p>
                             </div>
                           </div>

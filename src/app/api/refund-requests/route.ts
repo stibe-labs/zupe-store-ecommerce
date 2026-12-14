@@ -187,25 +187,6 @@ export async function POST(req: NextRequest) {
       paymentMethodLower.includes("cash on delivery") ||
       paymentMethodLower === "cod";
 
-    const isPrepaidOrPaid =
-      paymentMethodLower.includes("prepaid") ||
-      paymentMethodLower.includes("online") ||
-      paymentMethodLower.includes("razorpay") ||
-      paymentMethodLower.includes("upi") ||
-      paymentStatusLower === "paid" ||
-      paymentStatusLower === "completed" ||
-      advancePaid > 0;
-
-    if (!isPrepaidOrPaid || (isCodMethod && advancePaid <= 0 && paymentStatusLower !== "paid" && paymentStatusLower !== "completed")) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Only prepaid or online-paid orders are eligible for a refund request.",
-        },
-        { status: 400 }
-      );
-    }
-
     const paidAmount =
       isCodMethod && advancePaid > 0
         ? advancePaid
@@ -217,7 +198,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: "No refundable paid amount found for this order.",
+          error: "No refundable amount found for this order.",
         },
         { status: 400 }
       );
