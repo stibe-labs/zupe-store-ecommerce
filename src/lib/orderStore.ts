@@ -83,7 +83,16 @@ export async function createOrder(order: OrderRecord): Promise<OrderRecord> {
       advance_amount: advPaid,
       advance_method: advPaid > 0 ? "Razorpay link" : undefined,
       expected_payout: computedExpectedPayout,
-      shipping_address: `${order.shipping_address}, ${order.city} ${order.postal_code}`,
+      shipping_address: (() => {
+        const base = (order.shipping_address || "").trim();
+        const pin = (order.postal_code || "").trim();
+        const cityStr = (order.city || "").trim();
+        if (pin && base.includes(pin)) return base;
+        if (cityStr && base.toLowerCase().includes(cityStr.toLowerCase())) {
+          return pin ? `${base} - ${pin}` : base;
+        }
+        return [base, cityStr, pin].filter(Boolean).join(", ");
+      })(),
       payment_method: order.payment_method === "Credit Card" ? "Prepaid" : order.payment_method,
       payment_status: order.payment_status === "paid" ? "Completed" : "Pending",
       status: order.order_status === "shipped" ? "In Transit" : "Processing",

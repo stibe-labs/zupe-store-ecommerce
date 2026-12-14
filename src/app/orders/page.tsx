@@ -1490,7 +1490,7 @@ function OrdersPageContent() {
                         type="button"
                         disabled={switchingOrderId === ord.id}
                         onClick={() => handleSwitchToPrepaid(ord)}
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-black shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
+                        className="btn-shimmer inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-black shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
                       >
                         <Zap className="w-3.5 h-3.5" />
                         <span>

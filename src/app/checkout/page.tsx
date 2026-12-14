@@ -130,7 +130,14 @@ function CheckoutContent() {
 
   // Contact & Delivery state
   const [phone, setPhone] = useState(() => cleanPhoneDigits(user?.phone || ""));
-  const [name, setName] = useState(() => (user?.name && !user.name.startsWith("Customer ") ? user.name : ""));
+  const [name, setName] = useState(() => {
+    if (user?.name && !user.name.startsWith("Customer ")) return user.name;
+    if (typeof window !== "undefined") {
+      const savedName = localStorage.getItem("zupe_checkout_name");
+      if (savedName && !savedName.startsWith("Customer ")) return savedName;
+    }
+    return "";
+  });
   // Customer must type their real email address manually
   const [email, setEmail] = useState("");
   const [marketingConsent, setMarketingConsent] = useState(true);
@@ -352,7 +359,7 @@ function CheckoutContent() {
           ) {
             setEmail(chk.customer_email);
           }
-          if (chk.shipping_address) setAddress(chk.shipping_address);
+          if (chk.shipping_address) setAddress(cleanRepeatedAddress(chk.shipping_address));
           if (chk.city) setCity(chk.city);
           if (chk.postal_code) setPostalCode(chk.postal_code);
 
@@ -502,22 +509,43 @@ function CheckoutContent() {
     }
   }, [searchParams, cart.length, addToCart]);
 
-  // 100% Cash on Delivery
-  useEffect(() => {
-    setPaymentMethod("cod");
-  }, []);
+  // Default payment method is Prepaid (Razorpay) as initialized in useState("prepaid")
 
   // Populate user data if logged in (phone and real name only - no default email)
   useEffect(() => {
     if (user) {
-      if (!name && user.name && !user.name.startsWith("Customer ")) {
-        setName(user.name);
+      if (!name) {
+        if (user.name && !user.name.startsWith("Customer ")) {
+          setName(user.name);
+        } else {
+          try {
+            const cachedName = localStorage.getItem("zupe_checkout_name");
+            if (cachedName && !cachedName.startsWith("Customer ")) {
+              setName(cachedName);
+            }
+          } catch {}
+        }
       }
       if (!phone && user.phone) {
         setPhone(cleanPhoneDigits(user.phone));
       }
     }
   }, [user, name, phone]);
+
+  const cleanRepeatedAddress = (raw: string): string => {
+    if (!raw) return "";
+    const parts = raw.split(",").map((p) => p.trim()).filter(Boolean);
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const part of parts) {
+      const norm = part.toLowerCase().replace(/\s+/g, " ");
+      if (!seen.has(norm)) {
+        seen.add(norm);
+        out.push(part);
+      }
+    }
+    return out.join(", ");
+  };
 
   // Hydrate saved addresses
   useEffect(() => {
@@ -538,7 +566,7 @@ function CheckoutContent() {
               setName(defaultAddr.recipient_name);
             }
             if (defaultAddr.phone) setPhone(cleanPhoneDigits(defaultAddr.phone));
-            setAddress(defaultAddr.street || "");
+            setAddress(cleanRepeatedAddress(defaultAddr.street || ""));
             setCity(defaultAddr.city || "");
             setState(defaultAddr.state || "");
             setPostalCode(defaultAddr.postal_code || "");
@@ -564,7 +592,7 @@ function CheckoutContent() {
               setName(defaultAddr.recipient_name);
             }
             if (defaultAddr.phone) setPhone(cleanPhoneDigits(defaultAddr.phone));
-            setAddress(defaultAddr.street || "");
+            setAddress(cleanRepeatedAddress(defaultAddr.street || ""));
             setCity(defaultAddr.city || "");
             setState(defaultAddr.state || "");
             setPostalCode(defaultAddr.postal_code || "");
@@ -612,7 +640,7 @@ function CheckoutContent() {
       setName(addr.recipient_name);
     }
     if (addr.phone) setPhone(cleanPhoneDigits(addr.phone));
-    setAddress(addr.street || "");
+    setAddress(cleanRepeatedAddress(addr.street || ""));
     setCity(addr.city || "");
     setState(addr.state || "");
     setPostalCode(addr.postal_code || "");
@@ -994,7 +1022,12 @@ function CheckoutContent() {
             normalizeAddressKey(a.street, a.postal_code || a.postalCode) === targetNormKey
         );
 
-        if (existingMatch && !isUsingNewAddress) {
+        const needsNameFix =
+          existingMatch &&
+          name.trim() &&
+          (!existingMatch.recipient_name || existingMatch.recipient_name.startsWith("Customer "));
+
+        if (existingMatch && !isUsingNewAddress && !needsNameFix) {
           return;
         }
 
@@ -1004,14 +1037,14 @@ function CheckoutContent() {
           user_id: user?.id,
           recipient_name: name.trim(),
           phone: phone.trim(),
-          street: address.trim(),
+          street: cleanRepeatedAddress(address.trim()),
           city: city.trim(),
           state: state.trim(),
           postal_code: postalCode.trim(),
           country: "India",
-          is_default: savedAddresses.length === 0,
-          tag: "Home",
-          created_at: new Date().toISOString(),
+          is_default: existingMatch ? existingMatch.is_default : savedAddresses.length === 0,
+          tag: existingMatch?.tag || "Home",
+          created_at: existingMatch?.created_at || new Date().toISOString(),
         };
 
         const otherAddresses = savedAddresses.filter((a: any) => a.id !== newAddr.id);
@@ -1027,8 +1060,22 @@ function CheckoutContent() {
           body: JSON.stringify(newAddr),
         });
       }
-      if (user && phone.trim() && (!user?.phone || user.phone !== phone.trim())) {
-        await updateUserProfile({ phone: phone.trim() });
+      if (name.trim()) {
+        try {
+          localStorage.setItem("zupe_checkout_name", name.trim());
+        } catch {}
+      }
+      if (user) {
+        const profilePatch: Record<string, string> = {};
+        if (phone.trim() && (!user.phone || user.phone !== phone.trim())) {
+          profilePatch.phone = phone.trim();
+        }
+        if (name.trim() && (!user.name || user.name.startsWith("Customer "))) {
+          profilePatch.name = name.trim();
+        }
+        if (Object.keys(profilePatch).length > 0) {
+          await updateUserProfile(profilePatch);
+        }
       }
     } catch (e) {
       console.warn("Failed to sync address on frontend:", e);
@@ -1186,7 +1233,7 @@ function CheckoutContent() {
       customer_name: name.trim(),
       customer_email: email.trim() || undefined,
       customer_phone: phone.trim().startsWith("+91") ? phone.trim() : `+91 ${phone.trim()}`,
-      shipping_address: address.trim(),
+      shipping_address: cleanRepeatedAddress(address.trim()),
       city: state ? `${city.trim()}, ${state.trim()}` : city.trim(),
       postal_code: postalCode.trim(),
       total_amount: grandTotal,
