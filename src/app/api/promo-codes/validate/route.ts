@@ -7,7 +7,7 @@ export const revalidate = 0;
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { code, subtotal, items } = body;
+    const { code, subtotal, items, paymentMethod, customerPhone, customerEmail } = body;
 
     if (!code || typeof code !== "string" || !code.trim()) {
       return NextResponse.json(
@@ -19,7 +19,11 @@ export async function POST(req: NextRequest) {
     const subtotalNum = Number(subtotal) || 0;
     const itemsList = Array.isArray(items) ? items : [];
 
-    const result = await validateCoupon(code, subtotalNum, itemsList);
+    const result = await validateCoupon(code, subtotalNum, itemsList, {
+      paymentMethod,
+      customerPhone,
+      customerEmail,
+    });
 
     if (!result.valid) {
       return NextResponse.json(

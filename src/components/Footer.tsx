@@ -49,7 +49,7 @@ export function Footer() {
     { label: "Email: support@vittaldigital.com", href: "mailto:support@vittaldigital.com" },
     { label: "Shipping & Delivery", href: "/shipping-and-delivery" },
     { label: "Returns & Refunds", href: "/return" },
-    { label: "Warranty & Coverage", href: "/#reviews" },
+    { label: "Warranty & Coverage", href: "/terms-and-conditions#warranty-support" },
     { label: "WhatsApp Concierge", href: `https://wa.me/${siteConfig.whatsappNumber}` },
   ];
 

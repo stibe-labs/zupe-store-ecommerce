@@ -16,30 +16,36 @@ export async function GET(req: NextRequest) {
     const userId = searchParams.get("userId") || undefined;
     const phone = searchParams.get("phone") || auth.user?.phone || undefined;
 
-    if (!auth.authenticated || !auth.user) {
-      if (!queryEmail && !phone && !userId) {
+    if (!auth.isAdmin && (!auth.authenticated || !auth.user)) {
+      return NextResponse.json(
+        { success: false, error: "Authentication required" },
+        { status: 401 }
+      );
+    }
+
+    const userEmailNorm = (auth.user?.email || "").toLowerCase().trim();
+    const userPhone10 = (auth.user?.phone || "").replace(/\D/g, "").slice(-10);
+
+    if (!auth.isAdmin && auth.user) {
+      if ((queryEmail && queryEmail !== userEmailNorm) || (userId && userId !== auth.user.id)) {
         return NextResponse.json(
-          { success: false, error: "Authentication, email, or phone required" },
-          { status: 401 }
+          { success: false, error: "Forbidden: Cannot access addresses of another user" },
+          { status: 403 }
+        );
+      }
+      if (searchParams.get("phone") && userPhone10 && searchParams.get("phone")!.replace(/\D/g, "").slice(-10) !== userPhone10) {
+        return NextResponse.json(
+          { success: false, error: "Forbidden: Cannot access addresses of another user" },
+          { status: 403 }
         );
       }
     }
 
-    const targetEmail =
-      auth.isAdmin && queryEmail
-        ? queryEmail
-        : auth.user?.email
-        ? auth.user.email
-        : queryEmail || "";
+    const targetEmail = auth.isAdmin ? (queryEmail || "") : userEmailNorm;
+    const targetUserId = auth.isAdmin ? userId : auth.user?.id;
+    const targetPhone = auth.isAdmin ? phone : (auth.user?.phone || undefined);
 
-    if (!auth.isAdmin && auth.user && queryEmail && queryEmail !== auth.user.email) {
-      return NextResponse.json(
-        { success: false, error: "Forbidden: Cannot access addresses of another user" },
-        { status: 403 }
-      );
-    }
-
-    const addresses = await getUserAddresses(targetEmail, userId || auth.user?.id, phone);
+    const addresses = await getUserAddresses(targetEmail, targetUserId, targetPhone);
     return NextResponse.json({ success: true, addresses });
   } catch (err: any) {
     return NextResponse.json(
@@ -52,6 +58,9 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const auth = await getAuthenticatedUser(req);
+    if (!auth.isAdmin && (!auth.authenticated || !auth.user)) {
+      return NextResponse.json({ success: false, error: "Authentication required" }, { status: 401 });
+    }
     const body = await req.json();
     const {
       id,
@@ -113,6 +122,9 @@ export async function POST(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   try {
     const auth = await getAuthenticatedUser(req);
+    if (!auth.isAdmin && (!auth.authenticated || !auth.user)) {
+      return NextResponse.json({ success: false, error: "Authentication required" }, { status: 401 });
+    }
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
     const email = searchParams.get("email");
@@ -146,6 +158,9 @@ export async function DELETE(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   try {
     const auth = await getAuthenticatedUser(req);
+    if (!auth.isAdmin && (!auth.authenticated || !auth.user)) {
+      return NextResponse.json({ success: false, error: "Authentication required" }, { status: 401 });
+    }
     const body = await req.json();
     const { id, email, action } = body;
 

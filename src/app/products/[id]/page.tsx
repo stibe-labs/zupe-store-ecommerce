@@ -218,6 +218,11 @@ export default function ProductDetailPage() {
   useEffect(() => {
     let isMounted = true;
     const targetProduct = resolveProduct(idOrSlug);
+    const canonicalSlug = targetProduct.slug || targetProduct.id;
+    const rawIdLower = decodeURIComponent(idOrSlug || "").trim().toLowerCase();
+    if (canonicalSlug && rawIdLower && rawIdLower !== canonicalSlug.toLowerCase() && rawIdLower !== targetProduct.id.toLowerCase()) {
+      router.replace(`/products/${encodeURIComponent(canonicalSlug)}`);
+    }
     if (isMounted) {
       setProduct(targetProduct);
       setSelectedImageIndex(0);
@@ -392,19 +397,22 @@ export default function ProductDetailPage() {
 
   const handleBuyNow = () => {
     if (!activeProduct) return;
-    addToCart(
-      {
-        id: activeProduct.id,
-        name: activeProduct.name,
-        subtitle: activeProduct.subtitle,
-        category: activeProduct.category,
-        price: activeProduct.offer_price || activeProduct.price,
-        mrp: activeProduct.mrp,
-        poster_image: currentDisplayImage,
-        color: selectedColor,
-      },
-      quantity
-    );
+    const buyNowPayload = {
+      id: activeProduct.id,
+      slug: activeProduct.slug || activeProduct.id,
+      name: activeProduct.name,
+      subtitle: activeProduct.subtitle,
+      category: activeProduct.category,
+      price: activeProduct.offer_price || activeProduct.price,
+      mrp: activeProduct.mrp,
+      original_price: activeProduct.offer_price || activeProduct.price,
+      poster_image: currentDisplayImage,
+      color: selectedColor,
+      quantity,
+    };
+    try {
+      sessionStorage.setItem("vittal_buy_now_item", JSON.stringify(buyNowPayload));
+    } catch {}
 
     // Track Meta Pixel & CAPI InitiateCheckout
     try {
@@ -418,7 +426,7 @@ export default function ProductDetailPage() {
       });
     } catch {}
 
-    router.push("/checkout");
+    router.push("/checkout?mode=buy_now");
   };
 
   const handleShare = () => {

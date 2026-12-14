@@ -106,6 +106,23 @@ export const SEED_COUPONS: Coupon[] = [
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   },
+  {
+    id: "promo_vittal5",
+    code: "VITTAL5",
+    description: "5% instant discount on UPI payments (valid once per customer)",
+    discount_type: "PERCENTAGE",
+    discount_value: 5,
+    min_order_amount: 0,
+    max_discount_amount: null,
+    expires_at: null,
+    usage_limit: null,
+    usage_count: 0,
+    is_active: true,
+    applicable_type: "ALL",
+    applicable_products: [],
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
 ];
 
 let inMemoryCoupons: Coupon[] = [...SEED_COUPONS];
@@ -424,20 +441,82 @@ export async function incrementCouponUsage(code: string): Promise<void> {
 export async function validateCoupon(
   rawCode: string,
   subtotal: number,
-  items: ValidationItem[] = []
+  items: ValidationItem[] = [],
+  options?: {
+    paymentMethod?: string;
+    customerPhone?: string;
+    customerEmail?: string;
+  }
 ): Promise<ValidationResult> {
   const code = (rawCode || "").trim().toUpperCase();
   if (!code) {
     return { valid: false, discount: 0, error: "Please enter a valid promo code." };
   }
 
-  const coupon = await getCouponByCode(code);
+  let coupon = await getCouponByCode(code);
+  if (!coupon) {
+    // Ensure newly added SEED_COUPONS (like VITTAL5) are available even on existing D1 tables
+    const seedMatch = SEED_COUPONS.find((s) => s.code.toUpperCase() === code);
+    if (seedMatch) {
+      coupon = { ...seedMatch };
+    }
+  }
   if (!coupon) {
     return {
       valid: false,
       discount: 0,
       error: `Promo code "${code}" is invalid or does not exist.`,
     };
+  }
+
+  // VITTAL5: UPI-only and once-per-customer enforcement
+  if (coupon.code === "VITTAL5") {
+    const pm = (options?.paymentMethod || "").toLowerCase().trim();
+    const isCodOrCard =
+      pm === "cod" ||
+      pm.includes("cash on delivery") ||
+      pm === "card" ||
+      pm.includes("credit") ||
+      pm.includes("debit") ||
+      pm === "netbanking" ||
+      pm === "emi";
+    if (isCodOrCard) {
+      return {
+        valid: false,
+        discount: 0,
+        error: `Promo code "VITTAL5" is valid on UPI payments only.`,
+      };
+    }
+
+    const phoneDigits = (options?.customerPhone || "").replace(/\D/g, "").slice(-10);
+    const emailClean = (options?.customerEmail || "").toLowerCase().trim();
+    if (phoneDigits.length === 10 || emailClean) {
+      try {
+        const clauses: string[] = [];
+        const params: any[] = [];
+        if (phoneDigits.length === 10) {
+          clauses.push("customer_phone LIKE ?");
+          params.push(`%${phoneDigits}%`);
+        }
+        if (emailClean) {
+          clauses.push("LOWER(guest_email) = ?");
+          params.push(emailClean);
+        }
+        const prevRows = await executeD1Query<{ id: string }>(
+          `SELECT id FROM orders WHERE UPPER(promo_code) = 'VITTAL5' AND status != 'Cancelled' AND (${clauses.join(" OR ")}) LIMIT 1`,
+          params
+        );
+        if (prevRows && prevRows.length > 0) {
+          return {
+            valid: false,
+            discount: 0,
+            error: `Promo code "VITTAL5" can only be used once per customer.`,
+          };
+        }
+      } catch {
+        // Non-fatal if column/query unavailable
+      }
+    }
   }
 
   // 1. Active Check

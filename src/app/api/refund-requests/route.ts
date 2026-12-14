@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { executeD1Query } from "@/lib/d1";
 import { getOrderById } from "@/lib/erpStore";
 import { getStorefrontOrderById } from "@/lib/orderStore";
+import { getAuthenticatedUser } from "@/lib/userAuth";
 import {
   createRefundRequest,
   listRefundRequests,
@@ -14,6 +15,14 @@ const UPI_REGEX = /^[\w.\-]{2,}@[a-zA-Z]{2,}$/;
 
 export async function GET(req: NextRequest) {
   try {
+    const auth = await getAuthenticatedUser(req);
+    if (!auth.isAdmin && (!auth.authenticated || !auth.user)) {
+      return NextResponse.json(
+        { success: false, error: "Authentication required" },
+        { status: 401 }
+      );
+    }
+
     const { searchParams } = new URL(req.url);
     const orderIdsParam = searchParams.get("orderIds") || "";
     const orderId = searchParams.get("orderId") || undefined;
@@ -24,6 +33,31 @@ export async function GET(req: NextRequest) {
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
+
+    if (!auth.isAdmin && auth.user) {
+      const uEmail = (auth.user.email || "").toLowerCase().trim();
+      const uPhone = (auth.user.phone || "").replace(/\D/g, "").slice(-10);
+      if (email && uEmail && email.toLowerCase().trim() !== uEmail) {
+        return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
+      }
+      if (phone && uPhone && phone.replace(/\D/g, "").slice(-10) !== uPhone) {
+        return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
+      }
+
+      const { requests } = await listRefundRequests({
+        orderIds: orderIds.length > 0 ? orderIds : undefined,
+        orderId,
+        phone: uPhone || undefined,
+        email: uEmail || undefined,
+      });
+      // Further filter by authenticated owner's email or last-10 phone so arbitrary orderIds cannot leak other users' requests
+      const owned = requests.filter((r) => {
+        const rEmail = (r.customer_email || "").toLowerCase().trim();
+        const rPhone = (r.customer_phone || "").replace(/\D/g, "").slice(-10);
+        return (uEmail && rEmail === uEmail) || (uPhone && rPhone === uPhone);
+      });
+      return NextResponse.json({ success: true, requests: owned });
+    }
 
     if (orderIds.length === 0 && !orderId && !phone && !email) {
       return NextResponse.json({ success: true, requests: [] });
@@ -94,6 +128,24 @@ export async function POST(req: NextRequest) {
         { success: false, error: "Order not found." },
         { status: 404 }
       );
+    }
+
+    const auth = await getAuthenticatedUser(req);
+    if (!auth.isAdmin) {
+      if (!auth.authenticated || !auth.user) {
+        return NextResponse.json({ success: false, error: "Authentication required" }, { status: 401 });
+      }
+      const uEmail = (auth.user.email || "").toLowerCase().trim();
+      const uPhone = (auth.user.phone || "").replace(/\D/g, "").slice(-10);
+      const oEmail = String(ord.guest_email || ord.customer_email || "").toLowerCase().trim();
+      const oPhone = String(ord.customer_phone || "").replace(/\D/g, "").slice(-10);
+      const isOwner =
+        (ord.user_id && ord.user_id === auth.user.id) ||
+        (uEmail && oEmail === uEmail) ||
+        (uPhone && oPhone === uPhone);
+      if (!isOwner) {
+        return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
+      }
     }
 
     const statusCandidates = [

@@ -2,6 +2,51 @@ import { NextRequest, NextResponse } from "next/server";
 import { getERPOrders, ERPOrder } from "@/lib/erpStore";
 import { getOrders, OrderRecord } from "@/lib/orderStore";
 import { siteConfig } from "@/config/siteConfig";
+import { getAuthenticatedUser } from "@/lib/userAuth";
+
+function maskTrackingOrderPII(ord: ERPOrder): ERPOrder {
+  const rawName = String(ord.customer_name || "Customer").trim();
+  const maskedName = rawName.length > 1 ? `${rawName[0]}***` : "Customer";
+  const phoneDigits = String(ord.customer_phone || "").replace(/\D/g, "");
+  const maskedPhone = phoneDigits.length >= 4 ? `******${phoneDigits.slice(-4)}` : "Verified";
+  const addrParts = String(ord.shipping_address || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const maskedAddr = addrParts.length >= 2 ? addrParts.slice(-2).join(", ") : "India";
+
+  const cloned: any = {
+    ...ord,
+    customer_name: maskedName,
+    customer_phone: maskedPhone,
+    guest_email: "",
+    shipping_address: maskedAddr,
+    razorpay_payment_id: undefined,
+    razorpay_order_id: undefined,
+    whatsapp_confirm_token: undefined,
+  };
+  return cloned as ERPOrder;
+}
+
+function isCallerVerifiedForOrder(
+  auth: Awaited<ReturnType<typeof getAuthenticatedUser>>,
+  ord: ERPOrder,
+  queryLower: string,
+  queryDigits: string
+): boolean {
+  if (auth.isAdmin) return true;
+  const oEmail = (ord.guest_email || (ord as any).customer_email || "").toLowerCase().trim();
+  const oPhone10 = (ord.customer_phone || "").replace(/\D/g, "").slice(-10);
+
+  if (auth.authenticated && auth.user) {
+    const uEmail = (auth.user.email || "").toLowerCase().trim();
+    const uPhone10 = (auth.user.phone || "").replace(/\D/g, "").slice(-10);
+    if ((uEmail && oEmail && uEmail === oEmail) || (uPhone10 && oPhone10 && uPhone10 === oPhone10)) {
+      return true;
+    }
+  }
+  // If caller looked up by matching full email or 10-digit phone, they already possess that identifier
+  if (oEmail && queryLower === oEmail) return true;
+  if (oPhone10 && queryDigits.length >= 10 && queryDigits.slice(-10) === oPhone10) return true;
+  return false;
+}
 
 export async function GET(req: NextRequest) {
   try {
@@ -28,7 +73,9 @@ export async function GET(req: NextRequest) {
     const cleanNoOrd = cleanNoHash.replace(/^ord_/, "");
     const digitsOnly = query.replace(/\D/g, "");
 
-    // 1. Check ERP Orders
+    const auth = await getAuthenticatedUser(req);
+
+    // 1. Check ERP Orders (exact ID / AWB / email / full-phone match only; no loose substring fuzzing)
     const erpOrders = await getERPOrders();
 
     const matchedErp = erpOrders.filter((o) => {
@@ -38,14 +85,13 @@ export async function GET(req: NextRequest) {
       const oIdClean = oId.replace(/^ord_/, "");
       const awb = (o.shiprocket_awb || "").toLowerCase();
       const email = (o.guest_email || "").toLowerCase();
-      const phoneDigits = (o.customer_phone || "").replace(/\D/g, "");
+      const phone10 = (o.customer_phone || "").replace(/\D/g, "").slice(-10);
 
       if (oId === qLower || oIdClean === cleanNoOrd || oIdClean === cleanNoHash) return true;
-      if (qLower.length >= 6 && (oId.includes(qLower) || oIdClean.includes(cleanNoOrd))) return true;
       if (shopifyId === qLower || shopifyClean === cleanNoHash || shopifyClean === cleanNoOrd) return true;
-      if (awb && (awb === qLower || awb.includes(qLower) || (digitsOnly.length >= 5 && awb.includes(digitsOnly)))) return true;
+      if (awb && awb === qLower) return true;
       if (email && email === qLower) return true;
-      if (digitsOnly.length >= 7 && phoneDigits.includes(digitsOnly)) return true;
+      if (phone10 && digitsOnly.length >= 10 && digitsOnly.slice(-10) === phone10) return true;
 
       return false;
     });
@@ -135,12 +181,16 @@ export async function GET(req: NextRequest) {
         }
       }
 
+      const sanitizedErp = matchedErp.map((ord) =>
+        isCallerVerifiedForOrder(auth, ord, qLower, digitsOnly) ? ord : maskTrackingOrderPII(ord)
+      );
+
       return NextResponse.json(
         {
           success: true,
           source: "erp",
-          order: target,
-          orders: matchedErp,
+          order: sanitizedErp[0],
+          orders: sanitizedErp,
           live_tracking: liveTracking,
           checked_at: new Date().toISOString(),
         },
@@ -152,18 +202,17 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // 2. Check Storefront Orders Fallback
+    // 2. Check Storefront Orders Fallback (exact ID / email / full 10-digit phone only)
     const storefrontOrders = getOrders();
     const matchedStorefront = storefrontOrders.filter((o) => {
       const oId = (o.id || "").toLowerCase();
       const oIdClean = oId.replace(/^ord_/, "");
       const email = (o.customer_email || "").toLowerCase();
-      const phoneDigits = (o.customer_phone || "").replace(/\D/g, "");
+      const phone10 = (o.customer_phone || "").replace(/\D/g, "").slice(-10);
 
       if (oId === qLower || oIdClean === cleanNoOrd || oIdClean === cleanNoHash) return true;
-      if (qLower.length >= 6 && (oId.includes(qLower) || oIdClean.includes(cleanNoOrd))) return true;
       if (email && email === qLower) return true;
-      if (digitsOnly.length >= 7 && phoneDigits.includes(digitsOnly)) return true;
+      if (phone10 && digitsOnly.length >= 10 && digitsOnly.slice(-10) === phone10) return true;
 
       return false;
     });
@@ -239,11 +288,15 @@ export async function GET(req: NextRequest) {
         target.courier_partner = "";
       }
 
+      const sanitizedStorefront = mappedOrders.map((ord) =>
+        isCallerVerifiedForOrder(auth, ord, qLower, digitsOnly) ? ord : maskTrackingOrderPII(ord)
+      );
+
       return NextResponse.json({
         success: true,
         source: "storefront",
-        order: target,
-        orders: mappedOrders,
+        order: sanitizedStorefront[0],
+        orders: sanitizedStorefront,
         live_tracking: liveTracking,
       });
     }

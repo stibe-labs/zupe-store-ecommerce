@@ -486,6 +486,11 @@ export function VittalDigitalStorefront({
     return () => window.removeEventListener("storage", resolveName);
   }, [user?.name]);
 
+  const products =
+    initialProducts && initialProducts.length > 0
+      ? initialProducts
+      : DEFAULT_PRODUCTS;
+
   // Combined product list for "Still Looking For These?" (recently viewed + top purchased suggestions >= 8 items)
   const stillLookingProducts = useMemo(() => {
     const list: Array<{
@@ -532,8 +537,8 @@ export function VittalDigitalStorefront({
         id: "smart-watch-pro",
         slug: "smart-watch-pro",
         name: "Smart Watch Pro AMOLED",
-        price: 5999,
-        mrp: 7999,
+        price: 6990,
+        mrp: 9990,
         image: "/vittal/smart-watch-pro.png",
         badge: "Trending",
       },
@@ -565,8 +570,8 @@ export function VittalDigitalStorefront({
         badge: "Fast Charge",
       },
       {
-        id: "galaxy-tab-s9",
-        slug: "galaxy-tab-s9",
+        id: "galaxy-tab-s9-124",
+        slug: "galaxy-tab-s9-124",
         name: "Samsung Galaxy Tab S9 (12.4\")",
         price: 64999,
         mrp: 81999,
@@ -574,20 +579,20 @@ export function VittalDigitalStorefront({
         badge: "Flagship",
       },
       {
-        id: "victus-15",
-        slug: "victus-15",
+        id: "hp-victus-15",
+        slug: "hp-victus-15",
         name: "HP Victus 15 Gaming Laptop",
-        price: 58990,
-        mrp: 74990,
-        image: "/vittal/products/victus-15.jpg",
+        price: 74990,
+        mrp: 99990,
+        image: "/vittal/products/hp-victus.jpg",
         badge: "Best Deal",
       },
       {
-        id: "sony-wh1000xm5",
-        slug: "sony-wh1000xm5",
-        name: "Sony WH-1000XM5 ANC",
-        price: 26990,
-        mrp: 34990,
+        id: "airpods-max-pink",
+        slug: "airpods-max-pink",
+        name: "Apple AirPods Max",
+        price: 59990,
+        mrp: 69990,
         image: "/vittal/products/airpods-max-black-stage-trans.png",
       },
       {
@@ -611,13 +616,26 @@ export function VittalDigitalStorefront({
     for (const p of topPurchased) {
       if (list.length >= 10) break;
       if (!seen.has(p.id) && !seen.has(p.slug)) {
+        const live = products.find((lp) => lp.id === p.id || lp.slug === p.id);
         seen.add(p.id);
-        list.push(p);
+        list.push(
+          live
+            ? {
+                id: live.id,
+                slug: live.slug || live.id,
+                name: live.name,
+                price: Number(live.offer_price || live.price) || p.price,
+                mrp: Number(live.mrp) || p.mrp,
+                image: live.poster_image || p.image,
+                badge: live.badge || p.badge,
+              }
+            : p
+        );
       }
     }
 
     return list;
-  }, [recentlyViewedItems]);
+  }, [recentlyViewedItems, products]);
 
   // Carousel ref & auto-slide state
   const stillLookingTrackRef = useRef<HTMLDivElement>(null);
@@ -667,11 +685,6 @@ export function VittalDigitalStorefront({
 
     return () => clearInterval(timer);
   }, [isStillLookingHovered, scrollStillLookingNext]);
-
-  const products =
-    initialProducts && initialProducts.length > 0
-      ? initialProducts
-      : DEFAULT_PRODUCTS;
 
   const syncedCategories = useSyncedStoreCategories();
   const visiblePillCategories = useMemo(
@@ -823,23 +836,26 @@ export function VittalDigitalStorefront({
     fetchCollectionBanner();
   }, []);
 
-  // Resolve Showcase 1: Today's Featured Deals
+  // Resolve Showcase 1: Today's Featured Deals (always prefer live products for consistent prices & real reviews)
   const featuredDealCards = useMemo(() => {
-    const ids = showcaseConfig?.featuredDealsProductIds;
-    if (!Array.isArray(ids) || ids.length === 0) {
-      return FEATURED_DEALS;
-    }
+    const ids =
+      Array.isArray(showcaseConfig?.featuredDealsProductIds) &&
+      showcaseConfig.featuredDealsProductIds.length > 0
+        ? showcaseConfig.featuredDealsProductIds
+        : FEATURED_DEALS.map((f) => f.id);
+
     const resolved = ids
       .map((id) => {
         const p = products.find((item) => item.id === id || item.slug === id);
         if (p) {
-          const mrp = p.mrp && p.mrp > p.price ? p.mrp : Math.round(p.price * 1.25);
-          const discount = mrp > p.price ? Math.round(((mrp - p.price) / mrp) * 100) : 0;
+          const livePrice = Number(p.offer_price || p.price) || 0;
+          const mrp = p.mrp && p.mrp > livePrice ? p.mrp : Math.round(livePrice * 1.25);
+          const discount = mrp > livePrice ? Math.round(((mrp - livePrice) / mrp) * 100) : 0;
           return {
             id: p.id,
             slug: p.slug || p.id,
             name: p.name,
-            price: p.price,
+            price: livePrice,
             mrp,
             discount,
             rating: (p.review_count ?? 0) > 0 ? Number(Number(p.rating || 0).toFixed(1)) : 0,
@@ -848,11 +864,11 @@ export function VittalDigitalStorefront({
           };
         }
         const fallback = FEATURED_DEALS.find((f) => f.id === id);
-        return fallback ? { ...fallback, slug: fallback.id } : null;
+        return fallback ? { ...fallback, slug: fallback.id, rating: 0, reviews: "0" } : null;
       })
       .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
-    return resolved.length > 0 ? resolved : FEATURED_DEALS;
+    return resolved.length > 0 ? resolved : FEATURED_DEALS.map((f) => ({ ...f, rating: 0, reviews: "0" }));
   }, [showcaseConfig, products]);
 
   // Resolve Showcase 2: Trending This Week (Left 4 + Right 4 + Center Big Card)
@@ -873,11 +889,11 @@ export function VittalDigitalStorefront({
           image: p.poster_image || "/vittal-digital-logo.png",
         };
       }
-      return (
-        TRENDING_LEFT.find((item) => item.id === id) ||
-        TRENDING_RIGHT.find((item) => item.id === id) ||
-        null
-      );
+        const fallback =
+          TRENDING_LEFT.find((item) => item.id === id) ||
+          TRENDING_RIGHT.find((item) => item.id === id) ||
+          null;
+        return fallback ? { ...fallback, rating: 0, reviews: "0" } : null;
     };
 
     const rawTrendingIds = showcaseConfig?.trendingProductIds;
@@ -1941,7 +1957,7 @@ export function VittalDigitalStorefront({
               <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between bg-white">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <Link href={`/product/${currentSpotlight.slug}`}>
+                    <Link href={`/products/${currentSpotlight.slug}`}>
                       <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug hover:text-blue-600 transition-colors">
                         {currentSpotlight.name}
                       </h3>
@@ -1953,15 +1969,27 @@ export function VittalDigitalStorefront({
                   <p className="text-xs text-slate-500 font-medium mb-2">
                     {currentSpotlight.sub}
                   </p>
-                  <div className="flex items-center gap-1 mb-3">
-                    <Star className="w-3.5 h-3.5 fill-[#FFBE00] text-[#FFBE00]" />
-                    <span className="text-xs font-bold text-slate-800">
-                      {currentSpotlight.rating}
-                    </span>
-                    <span className="text-[11px] text-slate-400">
-                      ({currentSpotlight.reviews})
-                    </span>
-                  </div>
+                  {(() => {
+                    const liveSpot = products.find(
+                      (p) => p.id === currentSpotlight.slug || p.slug === currentSpotlight.slug
+                    );
+                    const spotRating =
+                      liveSpot && (liveSpot.review_count ?? 0) > 0
+                        ? Number(liveSpot.rating || 0).toFixed(1)
+                        : "0.0";
+                    const spotReviews = liveSpot ? (liveSpot.review_count ?? 0) : 0;
+                    return (
+                      <div className="flex items-center gap-1 mb-3">
+                        <Star className="w-3.5 h-3.5 fill-[#FFBE00] text-[#FFBE00]" />
+                        <span className="text-xs font-bold text-slate-800">
+                          {spotRating}
+                        </span>
+                        <span className="text-[11px] text-slate-400">
+                          ({spotReviews})
+                        </span>
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 <div className="flex items-center justify-between gap-3 pt-3.5 border-t border-slate-100">

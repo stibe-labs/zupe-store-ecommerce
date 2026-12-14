@@ -85,10 +85,10 @@ function CheckoutContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const {
-    cart,
+    cart: rawCart,
     addToCart,
-    subtotal,
-    savings,
+    subtotal: rawSubtotal,
+    savings: rawSavings,
     clearCart,
     removeFromCart,
     freeShippingThreshold,
@@ -96,6 +96,34 @@ function CheckoutContent() {
     hasOutOfStockItems,
     checkCartStock,
   } = useCart();
+
+  // Buy Now isolation: keep existing cart items untouched when mode=buy_now
+  const [buyNowItem, setBuyNowItem] = useState<any | null>(null);
+  useEffect(() => {
+    if (searchParams.get("mode") === "buy_now") {
+      try {
+        const stored = sessionStorage.getItem("vittal_buy_now_item");
+        if (stored) {
+          setBuyNowItem(JSON.parse(stored));
+        }
+      } catch {}
+    } else {
+      setBuyNowItem(null);
+    }
+  }, [searchParams]);
+
+  const isBuyNowMode = searchParams.get("mode") === "buy_now" && Boolean(buyNowItem);
+  const cart = isBuyNowMode ? [buyNowItem] : rawCart;
+  const subtotal = isBuyNowMode
+    ? Number(buyNowItem.bundle_total || Number(buyNowItem.price || 0) * Number(buyNowItem.quantity || 1))
+    : rawSubtotal;
+  const savings = isBuyNowMode
+    ? Math.max(
+        0,
+        (Number(buyNowItem.mrp || buyNowItem.price || 0) - Number(buyNowItem.price || 0)) *
+          Number(buyNowItem.quantity || 1)
+      )
+    : rawSavings;
   const { user, isLoading: authLoading, updateUserProfile } = useAuth();
 
   // Contact & Delivery state
@@ -181,6 +209,9 @@ function CheckoutContent() {
         body: JSON.stringify({
           code,
           subtotal,
+          paymentMethod,
+          customerPhone: phone.trim(),
+          customerEmail: email.trim(),
           items: cart.map((c) => ({
             id: c.id,
             name: c.name,
@@ -745,6 +776,14 @@ function CheckoutContent() {
   // Cash on delivery: ₹190 Extra (3-7 Days Delivery Time)
   // Prepaid: ₹60 Extra (1-2 Days Fast Delivery Time)
   const isCod = paymentMethod === "cod";
+  useEffect(() => {
+    if (isCod && appliedPromo === "VITTAL5") {
+      setPromoDiscount(0);
+      setAppliedPromo(null);
+      setPromoSuccess(null);
+      setPromoError('Promo code "VITTAL5" is valid on UPI payments only.');
+    }
+  }, [isCod, appliedPromo]);
   const shippingFee = isCod ? 49 : 0;
   const codAdvance = 0;
   const totalItemCount = cart.reduce((sum, it) => sum + it.quantity, 0);
@@ -1161,7 +1200,13 @@ function CheckoutContent() {
         );
       } catch {}
 
-      clearCart();
+      if (isBuyNowMode) {
+        try {
+          sessionStorage.removeItem("vittal_buy_now_item");
+        } catch {}
+      } else {
+        clearCart();
+      }
       if (paidMethod === "cod") {
         try {
           localStorage.setItem("zupe_last_cod_order_id", createdId);
@@ -1187,6 +1232,11 @@ function CheckoutContent() {
             amount: grandTotal,
             receipt: `rcpt_${Date.now()}`,
             items: orderPayload.items,
+            promo_code: appliedPromo || undefined,
+            payment_method: paymentMethod,
+            customer_phone: orderPayload.customer_phone,
+            customer_email: orderPayload.customer_email,
+            order_payload: orderPayload,
             notes: {
               customer_name: orderPayload.customer_name,
               customer_phone: orderPayload.customer_phone,

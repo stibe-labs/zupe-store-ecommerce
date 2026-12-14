@@ -24,20 +24,30 @@ export async function GET(req: NextRequest) {
       targetEmail = requestedEmail || undefined;
       targetPhone = requestedPhone || undefined;
     } else if (auth.authenticated && auth.user) {
-      // Authenticated customer can view their own orders
-      targetEmail = auth.user.email || requestedEmail || undefined;
-      targetPhone = (auth.user.phone ? auth.user.phone.replace(/\D/g, "") : "") || requestedPhone || undefined;
-      targetUserId = auth.user.id;
-    } else {
-      // Unauthenticated caller must provide an email or phone (e.g. guest order lookup)
-      if (!requestedEmail && !requestedPhone) {
+      // Check if customer explicitly requested a different user's email or phone (IDOR protection)
+      const userEmailNorm = (auth.user.email || "").toLowerCase().trim();
+      const userPhone10 = (auth.user.phone || "").replace(/\D/g, "").slice(-10);
+      if (requestedEmail && userEmailNorm && requestedEmail !== userEmailNorm) {
         return NextResponse.json(
-          { success: false, error: "Authentication or phone/email required to view order history" },
-          { status: 401 }
+          { success: false, error: "Forbidden: Cannot view another customer's orders" },
+          { status: 403 }
         );
       }
-      targetEmail = requestedEmail;
-      targetPhone = requestedPhone;
+      if (requestedPhone && userPhone10 && requestedPhone.slice(-10) !== userPhone10) {
+        return NextResponse.json(
+          { success: false, error: "Forbidden: Cannot view another customer's orders" },
+          { status: 403 }
+        );
+      }
+      // Authenticated customer can only view their own orders
+      targetEmail = userEmailNorm || undefined;
+      targetPhone = userPhone10 || undefined;
+      targetUserId = auth.user.id;
+    } else {
+      return NextResponse.json(
+        { success: false, error: "Authentication required to view order history" },
+        { status: 401 }
+      );
     }
 
     const storefrontOrders = await getOrdersAsync(targetEmail, targetPhone, targetUserId);
@@ -208,6 +218,7 @@ export async function POST(req: NextRequest) {
       postal_code,
       total_amount,
       discount_amount,
+      promo_code,
       payment_method,
       items,
       user_id,
@@ -216,6 +227,31 @@ export async function POST(req: NextRequest) {
     if (!customer_name || !shipping_address || !items || items.length === 0) {
       return NextResponse.json(
         { success: false, error: "Missing required order information" },
+        { status: 400 }
+      );
+    }
+
+    // 0. Authoritative Server-Side Price & Coupon Computation (Reject client amount tampering)
+    const { computeAuthoritativeOrderTotal } = await import("@/lib/checkoutPricing");
+    const pricing = await computeAuthoritativeOrderTotal({
+      items,
+      paymentMethod: payment_method || "Cash on Delivery",
+      promoCode: promo_code,
+      customerPhone: customer_phone,
+      customerEmail: customer_email,
+    });
+    if (!pricing.valid || pricing.grandTotal <= 0) {
+      return NextResponse.json(
+        { success: false, error: pricing.error || "Invalid order items or promo code." },
+        { status: 400 }
+      );
+    }
+    if (typeof total_amount === "number" && Math.abs(total_amount - pricing.grandTotal) > 1) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Order amount mismatch detected (expected ₹${pricing.grandTotal}). Please refresh checkout.`,
+        },
         { status: 400 }
       );
     }
@@ -279,19 +315,27 @@ export async function POST(req: NextRequest) {
       shipping_address,
       city: city || "",
       postal_code: postal_code || "",
-      total_amount: Number(total_amount),
-      discount_amount: Number(discount_amount || 0),
+      total_amount: pricing.grandTotal,
+      discount_amount: pricing.discountAmount,
+      promo_code: pricing.appliedPromo,
       payment_method: payment_method || (isCod ? "Cash on Delivery" : "Prepaid"),
       payment_status: isCod ? "pending" : "paid",
       order_status: "processing",
       whatsapp_confirm_status: "pending_whatsapp",
       whatsapp_confirm_token: confirmToken,
       whatsapp_token_used: false,
-      items,
+      items: pricing.normalizedItems,
       created_at: new Date().toISOString(),
     };
 
     await createOrder(newOrder);
+
+    if (pricing.appliedPromo) {
+      try {
+        const { incrementCouponUsage } = await import("@/lib/couponStore");
+        await incrementCouponUsage(pricing.appliedPromo);
+      } catch {}
+    }
 
     // Automatically sync delivery address and phone to customer profile
     try {

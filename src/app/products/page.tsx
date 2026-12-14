@@ -298,8 +298,8 @@ function ProductsContent() {
   const initialCat = searchParams.get("category") || "All";
   const initialSearch = searchParams.get("search") || searchParams.get("q") || "";
 
-  const [products, setProducts] = useState<Product[]>(() => getCachedClientProductsSync() || []);
-  const [catalogLoading, setCatalogLoading] = useState<boolean>(() => !getCachedClientProductsSync());
+  const [products, setProducts] = useState<Product[]>(() => getCachedClientProductsSync() || DEFAULT_PRODUCTS);
+  const [catalogLoading, setCatalogLoading] = useState<boolean>(false);
   const storeCategories = useSyncedStoreCategories();
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCat);
   const [searchQuery, setSearchQuery] = useState(initialSearch);
@@ -1308,18 +1308,42 @@ function ProductsContent() {
   );
 }
 
+function StaticCatalogFallback() {
+  return (
+    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+      <Navbar />
+      <main className="max-w-[1680px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex-1">
+        <h1 className="text-2xl font-black text-slate-900 mb-6">All Electronics &amp; Gadgets</h1>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+          {DEFAULT_PRODUCTS.map((p) => (
+            <Link
+              key={p.id}
+              href={`/products/${p.slug || p.id}`}
+              className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between"
+            >
+              <img
+                src={p.poster_image || "/vittal-digital-logo.png"}
+                alt={p.name}
+                className="w-full aspect-square object-contain rounded-xl bg-slate-50 mb-3"
+              />
+              <div>
+                <h2 className="text-sm font-bold text-slate-900 line-clamp-2">{p.name}</h2>
+                <p className="text-base font-black text-slate-900 mt-1">
+                  ₹{(p.offer_price || p.price).toLocaleString("en-IN")}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
 export default function ProductsPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center font-sans">
-          <div className="flex flex-col items-center gap-3">
-            <div className="w-10 h-10 border-4 border-[#061B2B] border-t-transparent rounded-full animate-spin" />
-            <p className="text-sm font-bold text-slate-700">Loading catalog...</p>
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<StaticCatalogFallback />}>
       <ProductsContent />
     </Suspense>
   );

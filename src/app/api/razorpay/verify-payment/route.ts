@@ -40,6 +40,23 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Idempotency: prevent duplicate orders if already created by double-click or Razorpay webhook
+    try {
+      const { executeD1Query } = await import("@/lib/d1");
+      const existingByPay = await executeD1Query<any>(
+        `SELECT * FROM orders WHERE razorpay_payment_id = ? OR razorpay_order_id = ? LIMIT 1`,
+        [razorpay_payment_id, razorpay_order_id]
+      );
+      if (existingByPay && existingByPay.length > 0 && !order_payload.is_cod_switch) {
+        return NextResponse.json({
+          success: true,
+          order: existingByPay[0],
+          paymentId: razorpay_payment_id,
+          alreadyProcessed: true,
+        });
+      }
+    } catch {}
+
     // Handle switching an existing Cash on Delivery order to Prepaid
     if (order_payload.is_cod_switch && order_payload.existing_order_id) {
       const existingOrderId = order_payload.existing_order_id;
@@ -245,6 +262,33 @@ export async function POST(req: NextRequest) {
       : (payment_method || "Online Payment");
     const orderPaymentStatus = isCodPartial ? "pending" : "paid";
 
+    // Recompute authoritative total on the server so tampered payloads cannot underpay
+    let authoritativeTotal = Number(total_amount);
+    let authoritativeDiscount = Number(discount_amount || 0);
+    let authoritativeItems = items || [];
+    let authoritativePromo = promo_code || undefined;
+
+    if (!isCodPartial && Array.isArray(items) && items.length > 0) {
+      const { computeAuthoritativeOrderTotal } = await import("@/lib/checkoutPricing");
+      const pricing = await computeAuthoritativeOrderTotal({
+        items,
+        paymentMethod: orderPaymentMethod,
+        promoCode: promo_code,
+        customerPhone: customer_phone,
+        customerEmail: customer_email,
+      });
+      if (!pricing.valid) {
+        return NextResponse.json(
+          { success: false, error: pricing.error || "Order pricing verification failed." },
+          { status: 400 }
+        );
+      }
+      authoritativeTotal = pricing.grandTotal;
+      authoritativeDiscount = pricing.discountAmount;
+      authoritativeItems = pricing.normalizedItems;
+      authoritativePromo = pricing.appliedPromo;
+    }
+
     const orderId = `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
     const confirmToken = `tok_${Math.random().toString(36).substring(2, 10)}${Date.now().toString(36)}`;
     const newOrder: OrderRecord = {
@@ -256,16 +300,16 @@ export async function POST(req: NextRequest) {
       shipping_address: shipping_address || "",
       city: city || "",
       postal_code: postal_code || "",
-      total_amount: Number(total_amount),
-      discount_amount: Number(discount_amount || 0),
-      promo_code: promo_code || undefined,
+      total_amount: authoritativeTotal,
+      discount_amount: authoritativeDiscount,
+      promo_code: authoritativePromo,
       payment_method: orderPaymentMethod,
       payment_status: orderPaymentStatus,
       order_status: isCodPartial ? "processing" : "shipped",
       whatsapp_confirm_status: isCodPartial ? "pending_whatsapp" : "confirmed",
       whatsapp_confirm_token: confirmToken,
       whatsapp_token_used: !isCodPartial,
-      items: items || [],
+      items: authoritativeItems,
       created_at: new Date().toISOString(),
     };
 

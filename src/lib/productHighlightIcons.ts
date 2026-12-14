@@ -101,6 +101,24 @@ export function getDefaultHighlightsForCategory(
       { icon: "credit-card", label: "USB-C Fast Charging Interface" },
     ];
   }
+  if (
+    name.includes("power bank") ||
+    name.includes("powerbank") ||
+    name.includes("charger") ||
+    name.includes("charging") ||
+    name.includes("adapter") ||
+    name.includes("cable") ||
+    cat.includes("gadget") ||
+    cat.includes("accessor")
+  ) {
+    return [
+      { icon: "battery", label: "High-Density Lithium Polymer Cell" },
+      { icon: "zap", label: "22.5W Super-Fast PD & QC Output" },
+      { icon: "tv", label: "Smart Digital LED Percentage Display" },
+      { icon: "credit-card", label: "Dual USB-A + Bidirectional USB-C Ports" },
+      { icon: "shield", label: "Multi-Layer Surge & Thermal Protection" },
+    ];
+  }
   return [
     { icon: "volume", label: "Active Noise Cancellation" },
     { icon: "radio", label: "Personalized Spatial Audio" },
@@ -172,6 +190,28 @@ export function getDefaultSpotlightForCategory(
         { icon: "zap", label: "Adaptive Triggers" },
         { icon: "battery", label: "Rechargeable Battery" },
         { icon: "radio", label: "Ultra-Low Latency" },
+      ],
+    };
+  }
+  if (
+    name.includes("power bank") ||
+    name.includes("powerbank") ||
+    name.includes("charger") ||
+    name.includes("charging") ||
+    name.includes("adapter") ||
+    name.includes("cable") ||
+    cat.includes("gadget") ||
+    cat.includes("accessor")
+  ) {
+    return {
+      title: "Engineered For",
+      highlight: "Rapid Portable Power",
+      desc: `${displayName} delivers multi-device fast charging, intelligent thermal regulation, and compact pocket portability for travel and daily backup.`,
+      pills: [
+        { icon: "battery", label: "High-Density Cell" },
+        { icon: "zap", label: "22.5W Fast PD Output" },
+        { icon: "shield", label: "Surge Protection" },
+        { icon: "credit-card", label: "USB-C Bidirectional" },
       ],
     };
   }
