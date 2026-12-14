@@ -161,6 +161,28 @@ export async function findOrCreateWhatsAppUserAsync({
   return { user: newUser, isNew: true };
 }
 
+export async function updateUserPasswordAsync(
+  email: string,
+  newPasswordHash: string
+): Promise<boolean> {
+  const normalized = email.toLowerCase().trim();
+  const cached = inMemoryUsers.get(normalized);
+  if (cached) {
+    cached.password_hash = newPasswordHash;
+    inMemoryUsers.set(normalized, cached);
+  }
+  try {
+    await executeD1Query(`UPDATE users SET password_hash = ? WHERE LOWER(email) = ?`, [
+      newPasswordHash,
+      normalized,
+    ]);
+    return true;
+  } catch (err) {
+    console.warn("D1 updateUserPassword error:", err);
+    return Boolean(cached);
+  }
+}
+
 export async function updateUserAsync(
   email: string,
   updates: { name?: string; phone?: string }

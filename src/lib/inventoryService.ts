@@ -1,4 +1,4 @@
-import { executeD1Query } from "@/lib/d1";
+import { executeD1Query, executeD1Run } from "@/lib/d1";
 import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
 
 export interface StockChangeItem {
@@ -149,6 +149,92 @@ export async function validateOrderStock(
   }
 
   return { valid: true, outOfStockItems: [] };
+}
+
+/**
+ * Atomically reserve & decrement stock in D1 (WHERE stock_count >= qty AND in_stock = 1).
+ * Rolls back partial decrements if a concurrent buyer already claimed the last unit.
+ */
+export async function reserveStockAtomic(
+  items: StockChangeItem[]
+): Promise<{ success: boolean; error?: string }> {
+  if (!items || !Array.isArray(items) || items.length === 0) {
+    return { success: true };
+  }
+
+  const decremented: StockChangeItem[] = [];
+
+  for (const it of items) {
+    const qty = Math.max(1, Number(it.quantity || 1));
+    const targetId = (it.product_id || (it as any).id || "").toLowerCase().trim();
+    const targetName = (it.name || (it as any).product_name || "").toLowerCase().trim();
+
+    const matchedProduct = DEFAULT_PRODUCTS.find(
+      (p) =>
+        p.id.toLowerCase() === targetId ||
+        p.slug.toLowerCase() === targetId ||
+        (targetName && p.name.toLowerCase().includes(targetName)) ||
+        (targetName && targetName.includes(p.name.toLowerCase()))
+    );
+
+    const searchKey = matchedProduct?.id || it.product_id || (it as any).id || "";
+    const searchSlug = matchedProduct?.slug || searchKey;
+
+    if (searchKey || searchSlug) {
+      // Check if product exists in D1 first so catalog-only items don't false-fail
+      const existingD1 = await executeD1Query<{ id: string; stock_count: number }>(
+        `SELECT id, stock_count FROM products WHERE id = ? OR slug = ? LIMIT 1`,
+        [searchKey, searchSlug]
+      );
+      if (existingD1 && existingD1.length > 0) {
+        const res = await executeD1Run(
+          `UPDATE products
+           SET stock_count = stock_count - ?,
+               in_stock = CASE WHEN (stock_count - ?) <= 0 THEN 0 ELSE 1 END
+           WHERE (id = ? OR slug = ?) AND stock_count >= ? AND in_stock = 1`,
+          [qty, qty, searchKey, searchSlug, qty]
+        );
+        if (res.success && res.changes === 0) {
+          // Concurrent oversell prevented -> roll back earlier decremented items
+          if (decremented.length > 0) {
+            await restockInventory(decremented);
+          }
+          return {
+            success: false,
+            error: `Sorry, "${matchedProduct?.name || it.name || searchKey}" just went out of stock.`,
+          };
+        }
+      }
+    }
+
+    // Update runtime memory override cleanly
+    if (matchedProduct) {
+      const pId = matchedProduct.id.toLowerCase();
+      const pSlug = matchedProduct.slug.toLowerCase();
+      const cur = memoryStockOverrides.has(pId)
+        ? memoryStockOverrides.get(pId)!.stock_count
+        : Number(matchedProduct.stock_count ?? 50);
+      if (cur < qty) {
+        if (decremented.length > 0) {
+          await restockInventory(decremented);
+        }
+        return {
+          success: false,
+          error: `Sorry, "${matchedProduct.name}" does not have enough stock remaining.`,
+        };
+      }
+      const nextStock = Math.max(0, cur - qty);
+      const nextInStock = nextStock > 0 ? 1 : 0;
+      matchedProduct.stock_count = nextStock;
+      matchedProduct.in_stock = nextInStock;
+      memoryStockOverrides.set(pId, { stock_count: nextStock, in_stock: nextInStock });
+      memoryStockOverrides.set(pSlug, { stock_count: nextStock, in_stock: nextInStock });
+    }
+
+    decremented.push({ product_id: searchKey, name: matchedProduct?.name || it.name, quantity: qty });
+  }
+
+  return { success: true };
 }
 
 /**

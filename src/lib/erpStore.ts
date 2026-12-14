@@ -1281,8 +1281,8 @@ export async function createERPOrder(orderData: Partial<ERPOrder> & {
     console.warn("D1 createERPOrder warning:", err);
   }
 
-  // Atomically decrement inventory in D1 and runtime memory
-  if (newOrder.items && newOrder.items.length > 0) {
+  // Atomically decrement inventory in D1 and runtime memory (unless already reserved atomically by caller)
+  if (!(orderData as any).stock_already_reserved && newOrder.items && newOrder.items.length > 0) {
     try {
       await decrementInventory(
         newOrder.items.map((it: any) => ({

@@ -179,7 +179,7 @@ export async function computeAuthoritativeOrderTotal(params: {
 
   const pmLower = (params.paymentMethod || "").toLowerCase();
   const isCod = pmLower === "cod" || pmLower.includes("cash on delivery");
-  const shippingFee = isCod ? 49 : 0;
+  const shippingFee = subtotal >= 2999 ? 0 : isCod ? 49 : 0;
 
   let discountAmount = 0;
   let appliedPromo: string | undefined;

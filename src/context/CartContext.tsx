@@ -75,7 +75,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
   const [outOfStockItemIds, setOutOfStockItemIds] = useState<string[]>([]);
-  const FREE_SHIPPING_THRESHOLD = 1499;
+  const FREE_SHIPPING_THRESHOLD = 2999;
   const GUEST_CART_KEY = "zp_guest_cart";
 
   const checkCartStock = async (): Promise<string[]> => {

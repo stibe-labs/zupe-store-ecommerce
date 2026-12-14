@@ -106,8 +106,9 @@ export async function createOrder(order: OrderRecord): Promise<OrderRecord> {
         bundle_total: it.bundle_total,
         offer_label: it.offer_label,
       })),
+      stock_already_reserved: Boolean((order as any).stock_already_reserved),
       created_at: order.created_at,
-    });
+    } as any);
     if (erpOrder && erpOrder.shopify_order_id) {
       (order as any).shopify_order_id = erpOrder.shopify_order_id;
     }

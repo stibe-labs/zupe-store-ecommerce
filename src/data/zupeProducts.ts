@@ -1077,7 +1077,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     slug: "wireless-earbuds",
     name: "Wireless Earbuds",
     subtitle: "Active Noise Cancellation (ANC) True Wireless",
-    category: "Headphones & Earbuds",
+    category: "Audio & Headphones",
     subcategory: "True Wireless",
     tagline: "Feel Every Beat. Your world. Better sound.",
     description: "Hybrid 42dB Active Noise Cancellation (ANC), 36-hour total playback, high-definition 11mm dynamic drivers, and IPX5 sweat resistance.",

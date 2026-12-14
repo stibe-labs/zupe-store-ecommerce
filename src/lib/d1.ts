@@ -132,3 +132,55 @@ export async function executeD1Query<T = any>(
 
   return null;
 }
+
+export async function executeD1Run(
+  query: string,
+  params: any[] = []
+): Promise<{ success: boolean; changes: number }> {
+  const db = await getD1Database();
+  if (db && typeof db.prepare === "function") {
+    try {
+      const stmt = db.prepare(query);
+      const boundStmt = params.length > 0 ? stmt.bind(...params) : stmt;
+      const res = await boundStmt.run();
+      return {
+        success: res?.success !== false,
+        changes: Number(res?.meta?.changes ?? 0),
+      };
+    } catch (err) {
+      console.warn("D1 direct run failed:", err);
+    }
+  }
+
+  const accountId =
+    process.env.CLOUDFLARE_ACCOUNT_ID || "4eed09d0032a07881825f4e926cb997f";
+  const databaseId =
+    process.env.CLOUDFLARE_D1_DATABASE_ID || "ff60b17f-319d-42b6-9ff7-2ce4684a91d7";
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN || getLocalCloudflareToken();
+
+  if (databaseId && apiToken && accountId) {
+    try {
+      const url = `https://api.cloudflare.com/client/v4/accounts/${accountId}/d1/database/${databaseId}/query`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ sql: query, params }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const meta = json?.result?.[0]?.meta;
+        return {
+          success: Boolean(json?.success),
+          changes: Number(meta?.changes ?? 0),
+        };
+      }
+    } catch (err) {
+      console.warn("D1 REST run failed:", err);
+    }
+  }
+
+  return { success: false, changes: 0 };
+}

@@ -71,6 +71,8 @@ export function ProductReviewsSection({
   const [formName, setFormName] = useState("");
   const [formPhotos, setFormPhotos] = useState<string[]>([]);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [eligibleNotice, setEligibleNotice] = useState<string | null>(null);
   const [votedHelpful, setVotedHelpful] = useState<Set<string>>(new Set());
 
   // Freeze background scrolling when review modal is open
@@ -162,51 +164,61 @@ export function ProductReviewsSection({
   };
 
   const handleOpenWriteReview = async () => {
-    // 1. If user is logged in, auto-fill name and check if they have a verified order in the background
-    if (user) {
-      if (user.name && !formName) {
-        setFormName(user.name);
-      } else if (!formName && user.email) {
-        const emailName = user.email.split("@")[0];
-        setFormName(emailName.charAt(0).toUpperCase() + emailName.slice(1));
-      }
+    setSubmitError(null);
+    setEligibleNotice(null);
 
-      // If not yet verified in this session, try to attach their orderId
-      if (!verifiedOrder) {
-        try {
-          const query = new URLSearchParams({
-            productId,
-            productName: productName || "",
-            email: user.email || "",
-            phone: user.phone || "",
+    if (!user) {
+      setEligibleNotice("Please sign in with your buyer account to review this product.");
+      setWriteModalOpen(true);
+      return;
+    }
+
+    if (user.name && !formName) {
+      setFormName(user.name);
+    } else if (!formName && user.email) {
+      const emailName = user.email.split("@")[0];
+      setFormName(emailName.charAt(0).toUpperCase() + emailName.slice(1));
+    }
+
+    let verified = Boolean(verifiedOrder);
+    if (!verified) {
+      try {
+        const query = new URLSearchParams({
+          productId,
+          productName: productName || "",
+          email: user.email || "",
+          phone: user.phone || "",
+        });
+
+        const res = await fetch(`/api/reviews/verify-buyer?${query.toString()}`);
+        const data = await res.json();
+
+        if (data.success && data.isVerified) {
+          verified = true;
+          setVerifiedOrder({
+            orderId: data.orderId,
+            customerName: data.customerName || user.name || "",
+            customerEmail: data.customerEmail || user.email || "",
           });
-
-          const res = await fetch(`/api/reviews/verify-buyer?${query.toString()}`);
-          const data = await res.json();
-
-          if (data.success && data.isVerified) {
-            setVerifiedOrder({
-              orderId: data.orderId,
-              customerName: data.customerName || user.name || "",
-              customerEmail: data.customerEmail || user.email || "",
-            });
-            if (data.customerName || user.name) {
-              setFormName(data.customerName || user.name || "");
-            }
+          if (data.customerName || user.name) {
+            setFormName(data.customerName || user.name || "");
           }
-        } catch (err) {
-          console.warn("Could not check buyer verification:", err);
         }
+      } catch (err) {
+        console.warn("Could not check buyer verification:", err);
       }
     }
 
-    // 2. Everyone can rate and review! Smoothly open review form without any gating popup
+    if (!verified) {
+      setEligibleNotice("Only verified buyers who have purchased this product can submit a review.");
+    }
     setWriteModalOpen(true);
   };
 
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formComment.trim()) return;
+    setSubmitError(null);
 
     setSubmitting(true);
     try {
@@ -222,12 +234,12 @@ export function ProductReviewsSection({
           title: formTitle.trim(),
           comment: formComment.trim(),
           images: formPhotos,
-          verifiedPurchase: true,
+          verifiedPurchase: Boolean(verifiedOrder),
         }),
       });
 
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         setSubmitSuccess(true);
         // Refresh reviews list
         await fetchReviews();
@@ -239,9 +251,12 @@ export function ProductReviewsSection({
           setFormPhotos([]);
           setFormRating(5);
         }, 1800);
+      } else {
+        setSubmitError(data.error || "Only verified buyers can submit a review for this product.");
       }
     } catch (err) {
       console.error("Failed to submit review:", err);
+      setSubmitError("Unable to submit review right now.");
     } finally {
       setSubmitting(false);
     }
@@ -613,7 +628,7 @@ export function ProductReviewsSection({
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0 bg-white">
               <div>
                 <h3 className="text-base font-bold text-gray-900">Write a Product Review</h3>
-                <p className="text-xs text-gray-500">Share your experience with verified Turkiye Jam shoppers</p>
+                <p className="text-xs text-gray-500">Share your experience with Vittal Digital shoppers</p>
               </div>
               <button
                 onClick={() => setWriteModalOpen(false)}
@@ -642,6 +657,11 @@ export function ProductReviewsSection({
                 </div>
               ) : (
                 <>
+                  {(eligibleNotice || submitError) && (
+                    <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                      {submitError || eligibleNotice}
+                    </div>
+                  )}
                   {/* Product Mini Header */}
                   <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-2xl border border-gray-100">
                     {productImage && (

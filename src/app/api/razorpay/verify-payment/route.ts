@@ -211,8 +211,9 @@ export async function POST(req: NextRequest) {
       promo_code,
     } = order_payload;
 
+    let stockAlreadyReserved = false;
     if (items && Array.isArray(items) && items.length > 0) {
-      const { validateOrderStock } = await import("@/lib/inventoryService");
+      const { validateOrderStock, reserveStockAtomic } = await import("@/lib/inventoryService");
       const stockValidation = await validateOrderStock(items);
       if (!stockValidation.valid) {
         return NextResponse.json(
@@ -224,6 +225,17 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
+      const reserveRes = await reserveStockAtomic(items);
+      if (!reserveRes.success) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: reserveRes.error || "Payment received, but the item just went out of stock. Our team will contact you for a refund.",
+          },
+          { status: 409 }
+        );
+      }
+      stockAlreadyReserved = true;
     }
 
     const cleanPhone = (customer_phone || "").replace(/\D/g, "");
@@ -316,6 +328,7 @@ export async function POST(req: NextRequest) {
     // Attach razorpay payment reference
     (newOrder as any).razorpay_order_id = razorpay_order_id;
     (newOrder as any).razorpay_payment_id = razorpay_payment_id;
+    (newOrder as any).stock_already_reserved = stockAlreadyReserved;
     if (isCodPartial) {
       const advance = Number(order_payload?.advance_amount) || 10;
       (newOrder as any).advance_paid = advance;

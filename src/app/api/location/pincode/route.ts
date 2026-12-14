@@ -10,8 +10,73 @@ interface PincodeLookupResult {
   district: string;
   state: string;
   location: string;
+  zone: "metro" | "standard" | "remote";
+  deliveryDaysMin: number;
+  deliveryDaysMax: number;
+  deliveryEtaText: string;
   postOffices?: string[];
   error?: string;
+}
+
+function computeDeliveryEstimate(
+  pincode: string,
+  state?: string,
+  city?: string
+): { zone: "metro" | "standard" | "remote"; deliveryDaysMin: number; deliveryDaysMax: number; deliveryEtaText: string } {
+  const pin = (pincode || "").trim();
+  const st = (state || "").toLowerCase();
+  const ct = (city || "").toLowerCase();
+
+  const remoteStates = [
+    "arunachal",
+    "assam",
+    "manipur",
+    "meghalaya",
+    "mizoram",
+    "nagaland",
+    "sikkim",
+    "tripura",
+    "jammu",
+    "kashmir",
+    "ladakh",
+    "himachal",
+    "uttarakhand",
+    "andaman",
+    "lakshadweep",
+  ];
+  const isRemotePin =
+    pin.startsWith("79") ||
+    pin.startsWith("18") ||
+    pin.startsWith("19") ||
+    pin.startsWith("744") ||
+    pin.startsWith("682");
+
+  if (remoteStates.some((rs) => st.includes(rs)) || isRemotePin) {
+    return {
+      zone: "remote",
+      deliveryDaysMin: 7,
+      deliveryDaysMax: 8,
+      deliveryEtaText: "7-8 business days",
+    };
+  }
+
+  const metroPrefixes = ["110", "400", "401", "560", "600", "500", "700", "411", "380", "122", "201"];
+  const metroCities = ["delhi", "mumbai", "bengaluru", "bangalore", "chennai", "hyderabad", "kolkata", "pune", "ahmedabad", "gurugram", "noida"];
+  if (metroPrefixes.some((p) => pin.startsWith(p)) || metroCities.some((mc) => ct.includes(mc))) {
+    return {
+      zone: "metro",
+      deliveryDaysMin: 5,
+      deliveryDaysMax: 6,
+      deliveryEtaText: "5-6 business days",
+    };
+  }
+
+  return {
+    zone: "standard",
+    deliveryDaysMin: 5,
+    deliveryDaysMax: 7,
+    deliveryEtaText: "5-7 business days",
+  };
 }
 
 async function lookupIndiaPost(cleanPin: string): Promise<PincodeLookupResult | null> {
@@ -50,6 +115,8 @@ async function lookupIndiaPost(cleanPin: string): Promise<PincodeLookupResult | 
           ? `${city || state} - ${cleanPin}`
           : `Pincode ${cleanPin}`;
 
+      const eta = computeDeliveryEstimate(cleanPin, state, city);
+
       return {
         success: true,
         pincode: cleanPin,
@@ -57,6 +124,7 @@ async function lookupIndiaPost(cleanPin: string): Promise<PincodeLookupResult | 
         district: city,
         state,
         location,
+        ...eta,
         postOffices,
       };
     }
@@ -124,6 +192,7 @@ export async function GET(req: NextRequest) {
       }
 
       if (cfCountry === "IN" && (cfCity || cfRegion)) {
+        const eta = computeDeliveryEstimate(cfPostal, cfRegion, cfCity);
         const location =
           cfCity && cfRegion
             ? `${cfCity}, ${cfRegion}${cfPostal ? ` - ${cfPostal}` : ""}`
@@ -135,6 +204,7 @@ export async function GET(req: NextRequest) {
           district: cfCity,
           state: cfRegion,
           location,
+          ...eta,
         });
       }
 

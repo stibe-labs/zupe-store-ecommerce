@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyOTP } from "@/lib/otpService";
+import { verifyOTPAsync } from "@/lib/otpService";
 import { saveUser, findUserByEmailAsync } from "@/lib/userStore";
 import { createUserSessionToken, USER_COOKIE_NAME } from "@/lib/userAuth";
+import { hashPassword, validatePasswordStrength } from "@/lib/passwordUtils";
 
 export interface UserSession {
   id: string;
@@ -21,8 +22,24 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Verify OTP
-    const otpResult = verifyOTP(email, otp);
+    const emailTrim = String(email).toLowerCase().trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrim)) {
+      return NextResponse.json(
+        { success: false, error: "Please enter a valid email address" },
+        { status: 400 }
+      );
+    }
+
+    const pwCheck = validatePasswordStrength(String(password));
+    if (!pwCheck.valid) {
+      return NextResponse.json(
+        { success: false, error: pwCheck.error },
+        { status: 400 }
+      );
+    }
+
+    // Verify OTP (D1 + memory, single-use)
+    const otpResult = await verifyOTPAsync(emailTrim, otp);
     if (!otpResult.valid) {
       return NextResponse.json(
         { success: false, error: otpResult.message },
@@ -31,7 +48,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Check if user already exists
-    const existing = await findUserByEmailAsync(email);
+    const existing = await findUserByEmailAsync(emailTrim);
     if (existing) {
       return NextResponse.json(
         { success: false, error: "An account with this email already exists" },
@@ -39,15 +56,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Create new user
+    // Create new user with scrypt-salted hash
     const userId = `usr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    const simpleHash = Buffer.from(password).toString("base64");
+    const secureHash = hashPassword(String(password));
 
     await saveUser({
       id: userId,
-      name,
-      email: email.toLowerCase().trim(),
-      password_hash: simpleHash,
+      name: String(name).trim(),
+      email: emailTrim,
+      password_hash: secureHash,
       phone: "",
       created_at: new Date().toISOString(),
     });

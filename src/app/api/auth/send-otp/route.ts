@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { generateOTP } from "@/lib/otpService";
+import { generateOTPAsync } from "@/lib/otpService";
 import { sendEmail } from "@/lib/mailer";
 
 export async function POST(req: NextRequest) {
@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "Email is required" }, { status: 400 });
     }
 
-    const otp = generateOTP(email);
+    const otp = await generateOTPAsync(email);
     console.log(`\n🔑 OTP for ${email}: ${otp}\n`);
 
     const companyEmail = process.env.SMTP_USER || "support@vittaldigital.com";
@@ -53,14 +53,15 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // If email service credentials are not yet configured or had an issue,
-    // return OTP to the client so registration is NEVER blocked.
-    return NextResponse.json({
-      success: true,
-      emailSent: false,
-      otp,
-      message: `Verification code: ${otp} (Email setup pending: ${emailResult.error || "Please set SMTP_PASS"})`,
-    });
+    // Never expose plaintext OTP in HTTP response
+    return NextResponse.json(
+      {
+        success: false,
+        emailSent: false,
+        error: "Unable to send verification email right now. Please try WhatsApp sign-in or retry shortly.",
+      },
+      { status: 500 }
+    );
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }

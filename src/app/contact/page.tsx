@@ -36,6 +36,7 @@ export default function ContactPage() {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText("support@vittaldigital.com");
@@ -43,13 +44,43 @@ export default function ContactPage() {
     setTimeout(() => setCopiedEmail(false), 2500);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+    setSubmitError(null);
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      setSubmitError("Please enter a valid email address.");
+      return;
+    }
+    const cleanPhone = formData.phone.replace(/\D/g, "");
+    if (cleanPhone.length < 10 || cleanPhone.length > 13) {
+      setSubmitError("Please enter a valid 10-digit phone number.");
+      return;
+    }
+    if (formData.message.trim().length < 5 || formData.message.length > 2000) {
+      setSubmitError("Message must be between 5 and 2000 characters.");
+      return;
+    }
+
     setIsSubmitting(true);
-    setTimeout(() => {
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setIsSubmitted(true);
+      } else {
+        setSubmitError(data.error || "Unable to submit inquiry. Please try again.");
+      }
+    } catch {
+      setSubmitError("Network error while sending inquiry. Please try WhatsApp below.");
+    } finally {
       setIsSubmitting(false);
-      setIsSubmitted(true);
-    }, 600);
+    }
   };
 
   const handleWhatsAppSend = () => {
@@ -248,6 +279,11 @@ export default function ContactPage() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3">
+                {submitError && (
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                    {submitError}
+                  </div>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -332,11 +368,15 @@ export default function ContactPage() {
                   <textarea
                     required
                     rows={4}
+                    maxLength={2000}
                     placeholder="Please describe your query in detail..."
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#061B2B] transition-all resize-none"
                   />
+                  <div className="text-[10px] text-slate-400 text-right mt-0.5">
+                    {formData.message.length} / 2000 characters
+                  </div>
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">

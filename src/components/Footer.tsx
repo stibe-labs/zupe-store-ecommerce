@@ -37,7 +37,7 @@ export function Footer() {
     { label: "Tablets", href: "/products?category=Tablets" },
     { label: "Smartwatches", href: "/products?category=Smartwatches" },
     { label: "Speakers", href: "/products?category=Speakers" },
-    { label: "Headphones & Earbuds", href: "/products?category=Headphones+%26+Earbuds" },
+    { label: "Audio & Headphones", href: "/products?category=Audio+%26+Headphones" },
     { label: "Smartphones", href: "/products?category=Smartphones" },
     { label: "Gaming & Accessories", href: "/products?category=Gaming+%26+Accessories" },
     { label: "Smart Gadgets", href: "/products?category=Smart+Gadgets" },

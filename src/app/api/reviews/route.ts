@@ -149,8 +149,72 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Buyer verification: Must have valid orderId, or be an authenticated admin, or have verified order
-    const isVerified = Boolean(orderId || auth.isAdmin || verifiedPurchase);
+    // Enforce Buyer Eligibility: guests (401) and non-buyers (403) cannot submit reviews
+    if (!auth.isAdmin) {
+      if (!auth.authenticated || !auth.user) {
+        return NextResponse.json(
+          { success: false, error: "Please sign in with your buyer account to submit a product review." },
+          { status: 401 }
+        );
+      }
+
+      // Verify caller actually purchased this product
+      let isVerifiedBuyer = false;
+      try {
+        const { executeD1Query } = await import("@/lib/d1");
+        const uEmail = (auth.user.email || "").toLowerCase().trim();
+        const uPhone10 = (auth.user.phone || "").replace(/\D/g, "").slice(-10);
+        const pidLower = String(productId || "").toLowerCase().trim();
+
+        const clauses: string[] = [];
+        const qParams: any[] = [];
+        if (orderId) {
+          clauses.push("id = ?");
+          qParams.push(orderId);
+        }
+        if (uEmail) {
+          clauses.push("LOWER(guest_email) = ?");
+          qParams.push(uEmail);
+        }
+        if (uPhone10.length === 10) {
+          clauses.push("customer_phone LIKE ?");
+          qParams.push(`%${uPhone10}%`);
+        }
+
+        if (clauses.length > 0) {
+          const orderRows = await executeD1Query<{ items: string; status: string }>(
+            `SELECT items, status FROM orders WHERE status != 'Cancelled' AND (${clauses.join(" OR ")})`,
+            qParams
+          );
+          if (Array.isArray(orderRows)) {
+            for (const row of orderRows) {
+              let itemsList: any[] = [];
+              try {
+                itemsList = typeof row.items === "string" ? JSON.parse(row.items) : row.items || [];
+              } catch {}
+              if (
+                itemsList.some((it: any) => {
+                  const itId = String(it.product_id || it.id || "").toLowerCase().trim();
+                  return itId === pidLower || (pidLower && itId.includes(pidLower));
+                })
+              ) {
+                isVerifiedBuyer = true;
+                break;
+              }
+            }
+          }
+        }
+      } catch {}
+
+      if (!isVerifiedBuyer) {
+        return NextResponse.json(
+          { success: false, error: "Only verified buyers who purchased this product can write a review." },
+          { status: 403 }
+        );
+      }
+    }
+
+    const isVerified = true;
 
     const safeRating = Math.max(1, Math.min(5, Math.round(Number(rating) || 5)));
     const cleanComment = String(comment).replace(/<[^>]*>/g, "").trim();

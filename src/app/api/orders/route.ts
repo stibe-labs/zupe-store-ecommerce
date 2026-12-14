@@ -256,8 +256,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 1. Authoritative Stock Verification: strictly block out-of-stock purchases
-    const { validateOrderStock } = await import("@/lib/inventoryService");
+    // 1. Authoritative Stock Verification & Atomic Reservation (prevents concurrent last-unit oversell)
+    const { validateOrderStock, reserveStockAtomic } = await import("@/lib/inventoryService");
     const stockValidation = await validateOrderStock(items);
     if (!stockValidation.valid) {
       return NextResponse.json(
@@ -267,6 +267,13 @@ export async function POST(req: NextRequest) {
           outOfStockItems: stockValidation.outOfStockItems,
         },
         { status: 400 }
+      );
+    }
+    const reserveRes = await reserveStockAtomic(items);
+    if (!reserveRes.success) {
+      return NextResponse.json(
+        { success: false, error: reserveRes.error || "Item just went out of stock." },
+        { status: 409 }
       );
     }
 
@@ -327,6 +334,7 @@ export async function POST(req: NextRequest) {
       items: pricing.normalizedItems,
       created_at: new Date().toISOString(),
     };
+    (newOrder as any).stock_already_reserved = true;
 
     await createOrder(newOrder);
 

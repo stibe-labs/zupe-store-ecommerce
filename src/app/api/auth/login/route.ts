@@ -9,6 +9,7 @@ import {
   createUserSessionToken,
   USER_COOKIE_NAME,
 } from "@/lib/userAuth";
+import { verifyPassword, checkRateLimit, resetRateLimit } from "@/lib/passwordUtils";
 
 export async function POST(req: NextRequest) {
   try {
@@ -22,6 +23,19 @@ export async function POST(req: NextRequest) {
     }
 
     const normEmail = (email || "").toLowerCase().trim();
+    const clientIp = (req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
+    const rlKey = `login:${normEmail}:${clientIp}`;
+    const rl = await checkRateLimit(rlKey, 8, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Too many failed login attempts. Please try again in ${Math.ceil((rl.retryAfterSec || 900) / 60)} minutes.`,
+        },
+        { status: 429 }
+      );
+    }
+
     const configuredAdminEmail = (process.env.ADMIN_EMAIL || "admin@vittaldigital.com").toLowerCase().trim();
 
     // 1. Check if email matches SuperAdmin email
@@ -76,7 +90,7 @@ export async function POST(req: NextRequest) {
         return res;
       } else {
         return NextResponse.json(
-          { success: false, error: "Invalid admin credentials" },
+          { success: false, error: "Invalid email or password" },
           { status: 401 }
         );
       }
@@ -84,20 +98,14 @@ export async function POST(req: NextRequest) {
 
     // 2. Otherwise, check standard customer account
     const user = await findUserByEmailAsync(email);
-    if (!user) {
+    if (!user || !verifyPassword(password, user.password_hash)) {
       return NextResponse.json(
-        { success: false, error: "No account found with this email" },
-        { status: 404 }
-      );
-    }
-
-    const inputHash = Buffer.from(password).toString("base64");
-    if (user.password_hash !== inputHash) {
-      return NextResponse.json(
-        { success: false, error: "Invalid password" },
+        { success: false, error: "Invalid email or password" },
         { status: 401 }
       );
     }
+
+    await resetRateLimit(rlKey);
 
     const session = {
       id: user.id,
