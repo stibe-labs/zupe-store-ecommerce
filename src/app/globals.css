@@ -1172,6 +1172,24 @@ body[style*="overflow: hidden"] {
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.12);
 }
 
+/* Order Confirmation 3D Twist Tick Animation */
+@keyframes tick-3d-twist {
+  0%, 15% {
+    transform: perspective(600px) rotateY(0deg) rotateX(0deg) scale(1);
+  }
+  45% {
+    transform: perspective(600px) rotateY(180deg) rotateX(8deg) scale(1.06);
+  }
+  75%, 100% {
+    transform: perspective(600px) rotateY(360deg) rotateX(0deg) scale(1);
+  }
+}
+
+.animate-tick-3d-twist {
+  transform-style: preserve-3d;
+  animation: tick-3d-twist 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 
 
 

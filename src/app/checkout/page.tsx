@@ -1738,12 +1738,12 @@ function CheckoutContent() {
         </header>
 
         <main className="w-full max-w-md mx-auto py-6 sm:py-8 px-4 text-center">
-          {/* Compact Visual Status Icon */}
+          {/* Compact Visual Status Icon (3D Twist) */}
           <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: "spring", damping: 16 }}
-            className="w-14 h-14 mx-auto mb-3.5 rounded-full flex items-center justify-center shadow-md bg-emerald-50 text-emerald-600 shadow-emerald-500/15 border border-emerald-100"
+            initial={{ scale: 0, rotateY: -180 }}
+            animate={{ scale: 1, rotateY: 0 }}
+            transition={{ type: "spring", damping: 14, stiffness: 180 }}
+            className="w-14 h-14 mx-auto mb-3.5 rounded-full flex items-center justify-center shadow-md bg-emerald-50 text-emerald-600 shadow-emerald-500/15 border border-emerald-100 animate-tick-3d-twist"
           >
             <CheckCircle2 className="w-7 h-7" />
           </motion.div>

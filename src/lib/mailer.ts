@@ -26,22 +26,23 @@ export async function sendEmail({
   replyTo,
   attachments,
 }: SendEmailOptions): Promise<{ success: boolean; error?: string }> {
-  const companyEmail = process.env.SMTP_USER || "support@vittaldigital.com";
+  const smtpUser = process.env.SMTP_USER || "no-reply@vittaldigital.com";
+  const senderEmail = process.env.SMTP_FROM || "no-reply@vittaldigital.com";
   const rawPass = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || "";
   const smtpPass = rawPass.replace(/\s+/g, "");
-  const fromAddress = from || `"Vittal Digital" <${companyEmail}>`;
-  const replyToAddress = replyTo || companyEmail;
+  const fromAddress = from || `"Vittal Digital" <${senderEmail}>`;
+  const replyToAddress = replyTo || process.env.SMTP_REPLY_TO || "support@vittaldigital.com";
 
   // 1. Check for SMTP if password is provided
   if (smtpPass) {
     try {
       const port = Number(process.env.SMTP_PORT) || 465;
       const transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST || "mail.stibe.in",
+        host: process.env.SMTP_HOST || "webmail.stibe.in",
         port,
         secure: port === 465,
         auth: {
-          user: companyEmail,
+          user: smtpUser,
           pass: smtpPass,
         },
         connectionTimeout: 10000,
@@ -81,7 +82,7 @@ export async function sendEmail({
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          sender: { name: "Turkiye Jam", email: companyEmail },
+          sender: { name: "Vittal Digital", email: senderEmail },
           to: [{ email: to }],
           subject,
           htmlContent: html,
@@ -103,7 +104,7 @@ export async function sendEmail({
   const resendApiKey = process.env.RESEND_API_KEY;
   if (resendApiKey) {
     try {
-      const fromEmail = process.env.EMAIL_FROM || `Turkiye Jam <${companyEmail}>`;
+      const fromEmail = process.env.EMAIL_FROM || `Vittal Digital <${senderEmail}>`;
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
@@ -130,9 +131,9 @@ export async function sendEmail({
   }
 
   // 4. Fallback simulation mode
-  console.log(`\n📧 [EMAIL SIMULATION]\nFrom: ${companyEmail}\nTo: ${to}\nSubject: ${subject}\n`);
+  console.log(`\n📧 [EMAIL SIMULATION]\nFrom: ${senderEmail}\nTo: ${to}\nSubject: ${subject}\n`);
   return {
     success: false,
-    error: `SMTP credentials for ${companyEmail} not configured. Please configure SMTP_PASS in Cloudflare Worker secrets.`,
+    error: `SMTP credentials for ${smtpUser} not configured. Please configure SMTP_PASS in Cloudflare Worker secrets.`,
   };
 }
