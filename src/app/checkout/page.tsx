@@ -1712,38 +1712,45 @@ function CheckoutContent() {
 
   // Order Confirmed View
   if (orderComplete) {
+    const finalConfirmedTotal = confirmedTotal || grandTotal;
+    const isConfirmedShippingFree =
+      confirmedPaymentMethod === "prepaid" || finalConfirmedTotal >= 2999;
+    const cleanAddrDisplay = address.includes(postalCode)
+      ? address
+      : `${address}, ${city} - ${postalCode}`;
+
     return (
-      <div className="min-h-screen bg-[#F8F9FA] flex flex-col justify-between">
-        {/* Simple Brand Header */}
-        <header className="py-4 border-b border-gray-100 bg-white">
+      <div className="min-h-screen bg-[#F4F7FA] flex flex-col justify-between">
+        {/* Compact Brand Header */}
+        <header className="py-2.5 border-b border-slate-200/80 bg-white">
           <div className="max-w-4xl mx-auto px-4 flex items-center justify-center">
             <Link href="/" className="inline-block">
               <Image
                 src="/vittal-digital-logo.png"
                 alt="Vittal Digital"
-                width={140}
-                height={45}
-                className="h-10 w-auto object-contain"
+                width={130}
+                height={40}
+                className="h-8 w-auto object-contain"
                 priority
               />
             </Link>
           </div>
         </header>
 
-        <main className="max-w-lg mx-auto py-12 px-4 text-center">
-          {/* Visual Status Icon */}
+        <main className="w-full max-w-md mx-auto py-6 sm:py-8 px-4 text-center">
+          {/* Compact Visual Status Icon */}
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            transition={{ type: "spring", damping: 15 }}
-            className="w-20 h-20 mx-auto mb-6 rounded-full flex items-center justify-center shadow-lg bg-emerald-50 text-emerald-600 shadow-emerald-500/15"
+            transition={{ type: "spring", damping: 16 }}
+            className="w-14 h-14 mx-auto mb-3.5 rounded-full flex items-center justify-center shadow-md bg-emerald-50 text-emerald-600 shadow-emerald-500/15 border border-emerald-100"
           >
-            <CheckCircle2 className="w-10 h-10" />
+            <CheckCircle2 className="w-7 h-7" />
           </motion.div>
 
           {/* Status Badge */}
           <span
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold mb-2 border ${
+            className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold mb-2 border ${
               confirmedPaymentMethod === "prepaid"
                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                 : "bg-blue-50 text-[#061B2B] border-blue-200"
@@ -1754,103 +1761,120 @@ function CheckoutContent() {
               : "Cash on Delivery Confirmed"}
           </span>
 
-          <h1 className="text-3xl font-sans font-bold text-slate-900 mb-2">
+          <h1 className="text-xl sm:text-2xl font-sans font-extrabold text-slate-900 mb-1.5 tracking-tight">
             Order Confirmed, {name || "Shopper"}!
           </h1>
 
-          <p className="text-sm text-slate-500 mb-6 leading-relaxed max-w-md mx-auto">
+          <p className="text-xs sm:text-[13px] text-slate-500 mb-4 leading-relaxed max-w-sm mx-auto">
             {confirmedPaymentMethod === "prepaid"
-              ? `Your online payment of ₹${(confirmedTotal || grandTotal).toLocaleString()} is confirmed! Our team is prioritizing your dispatch with complimentary express delivery and official brand warranty seals.`
-              : `Your Cash on Delivery order has been successfully placed! Our logistics team is packaging your items with official brand warranty seals. Please keep ₹${(confirmedTotal || grandTotal).toLocaleString()} in cash or UPI ready for the delivery agent.`}
-            {email.trim() && (
-              <span className="block mt-2 font-medium text-emerald-700 bg-emerald-50 py-1.5 px-3 rounded-lg border border-emerald-200/70 text-xs">
-                📧 Order receipt &amp; live tracking link sent to <strong>{email.trim()}</strong>
-              </span>
-            )}
+              ? `Payment of ₹${finalConfirmedTotal.toLocaleString()} confirmed! Your order is prioritized for express dispatch with official brand warranty seals.`
+              : `Your COD order is placed with official brand warranty seals. Keep ₹${finalConfirmedTotal.toLocaleString()} in cash or UPI ready at delivery.`}
           </p>
 
-          {/* Order Summary Details Card */}
-          <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs mb-8 text-left space-y-3 text-xs text-slate-600">
-            <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
-              <span className="text-slate-500">Order ID:</span>
-              <span className="font-mono font-bold text-slate-900 text-sm">{confirmedOrderId}</span>
+          {email.trim() && (
+            <div className="mb-4 inline-flex items-center justify-center gap-1.5 font-medium text-emerald-800 bg-emerald-50 py-1.5 px-3 rounded-xl border border-emerald-200/80 text-[11px]">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span>
+                Receipt &amp; tracking sent to <strong>{email.trim()}</strong>
+              </span>
+            </div>
+          )}
+
+          {/* Compact Order Summary Details Card */}
+          <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm mb-5 text-left space-y-2 text-xs text-slate-600">
+            <div className="flex justify-between items-center gap-3 py-1.5 border-b border-slate-100">
+              <span className="text-slate-500 shrink-0">Order ID</span>
+              <span className="font-mono font-bold text-slate-900 text-xs sm:text-[13px] truncate">
+                {confirmedOrderId}
+              </span>
             </div>
             {confirmedPaymentMethod === "prepaid" && confirmedPaymentId && (
-              <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
-                <span className="text-slate-500">Transaction ID:</span>
-                <span className="font-mono font-semibold text-emerald-700">{confirmedPaymentId}</span>
+              <div className="flex justify-between items-center gap-3 py-1.5 border-b border-slate-100">
+                <span className="text-slate-500 shrink-0">Transaction ID</span>
+                <span className="font-mono font-semibold text-emerald-700 truncate">
+                  {confirmedPaymentId}
+                </span>
               </div>
             )}
             {email.trim() && (
-              <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
-                <span className="text-slate-500">Order Updates Email:</span>
-                <span className="font-semibold text-emerald-700">{email.trim()}</span>
+              <div className="flex justify-between items-center gap-3 py-1.5 border-b border-slate-100">
+                <span className="text-slate-500 shrink-0">Updates Email</span>
+                <span className="font-semibold text-emerald-700 truncate">{email.trim()}</span>
               </div>
             )}
-            <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
-              <span className="text-slate-500">Payment Mode:</span>
-              <span className="font-semibold text-slate-900">
+            <div className="flex justify-between items-center gap-3 py-1.5 border-b border-slate-100">
+              <span className="text-slate-500 shrink-0">Payment Mode</span>
+              <span className="font-semibold text-slate-900 text-right">
                 {confirmedPaymentMethod === "prepaid"
                   ? "Prepaid Online (Razorpay)"
-                  : "Cash on Delivery (Pay at Doorstep)"}
+                  : "Cash on Delivery"}
               </span>
             </div>
-            <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
-              <span className="text-slate-500">Estimated Delivery:</span>
-              <span className="font-semibold text-slate-900">2 - 4 Business Days</span>
+            <div className="flex justify-between items-center gap-3 py-1.5 border-b border-slate-100">
+              <span className="text-slate-500 shrink-0">Est. Delivery</span>
+              <span className="font-semibold text-slate-900 text-right">2 – 4 Business Days</span>
             </div>
-            <div className="flex justify-between items-start py-1.5 border-b border-slate-100">
-              <span className="text-slate-500">Delivery Address:</span>
-              <span className="font-semibold text-slate-900 text-right max-w-[240px]">
-                {address}, {city} - {postalCode}
+            <div className="flex justify-between items-start gap-4 py-1.5 border-b border-slate-100">
+              <span className="text-slate-500 shrink-0">Delivery Address</span>
+              <span className="font-semibold text-slate-900 text-right leading-snug break-words">
+                {cleanAddrDisplay}
               </span>
             </div>
-            <div className="flex justify-between items-center py-1.5 border-b border-slate-100">
-              <span className="text-slate-500">Delivery Charge:</span>
+            <div className="flex justify-between items-center gap-3 py-1.5 border-b border-slate-100">
+              <span className="text-slate-500 shrink-0">Delivery Charge</span>
               <span
-                className={`font-semibold ${
-                  confirmedPaymentMethod === "prepaid" ? "text-emerald-600" : "text-slate-900"
+                className={`font-bold ${
+                  isConfirmedShippingFree ? "text-emerald-600" : "text-slate-900"
                 }`}
               >
-                {confirmedPaymentMethod === "prepaid" ? "FREE" : "₹49"}
+                {isConfirmedShippingFree ? "FREE" : "₹49"}
               </span>
             </div>
-            <div className="flex justify-between items-center pt-2 text-sm">
-              <span className="font-bold text-slate-900">
-                {confirmedPaymentMethod === "prepaid" ? "Total Paid:" : "Payable on Delivery:"}
-              </span>
-              <div className="text-right">
-                <span className="font-extrabold text-[#061B2B] text-lg block">
-                  ₹{(confirmedTotal || grandTotal).toLocaleString()}
+            <div className="flex justify-between items-center bg-slate-50/90 rounded-xl p-3 mt-1 border border-slate-200/70">
+              <div>
+                <span className="font-bold text-slate-900 text-xs sm:text-sm block">
+                  {confirmedPaymentMethod === "prepaid" ? "Total Paid" : "Payable on Delivery"}
                 </span>
-                <span className="text-[10px] font-bold block text-slate-500">
+                <span className="text-[10px] font-medium text-slate-500">
                   {confirmedPaymentMethod === "prepaid"
                     ? "Paid securely via Razorpay"
                     : "Pay cash or UPI to courier"}
                 </span>
               </div>
+              <span className="font-black text-[#061B2B] text-base sm:text-lg">
+                ₹{finalConfirmedTotal.toLocaleString()}
+              </span>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="grid grid-cols-2 gap-2.5">
             <Link
               href={`/order-tracking?query=${encodeURIComponent(confirmedOrderId)}`}
-              className="flex-1 py-3.5 px-6 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-xs"
+              className="py-2.5 px-4 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 shadow-sm"
             >
               <Truck className="w-4 h-4" />
               <span>Track Order</span>
             </Link>
             <Link
+              href="/orders"
+              className="py-2.5 px-4 rounded-xl bg-[#061B2B] hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 shadow-sm"
+            >
+              <ShoppingBag className="w-4 h-4" />
+              <span>My Orders</span>
+            </Link>
+          </div>
+          <div className="mt-2.5">
+            <Link
               href="/"
-              className="flex-1 py-3.5 px-6 rounded-xl bg-slate-100 text-slate-800 font-semibold text-sm hover:bg-slate-200 transition-colors flex items-center justify-center"
+              className="w-full py-2.5 px-4 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm hover:bg-slate-50 transition-colors flex items-center justify-center"
             >
               Continue Shopping
             </Link>
           </div>
         </main>
 
-        <footer className="py-6 text-center text-xs text-slate-400 border-t border-slate-100 bg-white">
-          © 2026 Vittal Digital
+        <footer className="py-3.5 text-center text-[11px] text-slate-400 border-t border-slate-200/70 bg-white">
+          © 2026 Vittal Digital • All Rights Reserved
         </footer>
       </div>
     );
