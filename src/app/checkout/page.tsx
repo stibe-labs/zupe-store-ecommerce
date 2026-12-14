@@ -2651,27 +2651,27 @@ function CheckoutContent() {
               </div>
 
               {/* 3 Mini Trust Badges */}
-              <div className="grid grid-cols-3 gap-2 pt-2 text-center text-xs text-slate-500 font-medium">
-                <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl bg-white border border-slate-100 shadow-2xs">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  <span className="text-[11px] font-bold text-slate-800">Easy Return</span>
-                  <span className="text-[10px] text-slate-400">Hassle-free</span>
+              <div className="grid grid-cols-3 gap-1.5 pt-1 text-center text-slate-500 font-medium">
+                <div className="flex flex-col items-center gap-0.5 p-1.5 sm:p-2 rounded-lg bg-white border border-slate-100 shadow-2xs">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  <span className="text-[10px] font-bold text-slate-800 leading-tight">Easy Return</span>
+                  <span className="text-[9px] text-slate-400 leading-tight">Hassle-free</span>
                 </div>
-                <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl bg-white border border-slate-100 shadow-2xs">
-                  <Truck className="w-4 h-4 text-[#061B2B]" />
-                  <span className="text-[11px] font-bold text-slate-800">Fast Delivery</span>
-                  <span className="text-[10px] text-slate-400">Across India</span>
+                <div className="flex flex-col items-center gap-0.5 p-1.5 sm:p-2 rounded-lg bg-white border border-slate-100 shadow-2xs">
+                  <Truck className="w-3.5 h-3.5 text-[#061B2B]" />
+                  <span className="text-[10px] font-bold text-slate-800 leading-tight">Fast Delivery</span>
+                  <span className="text-[9px] text-slate-400 leading-tight">Across India</span>
                 </div>
-                <div className="flex flex-col items-center gap-1 p-2.5 rounded-xl bg-white border border-slate-100 shadow-2xs">
-                  <Phone className="w-4 h-4 text-blue-600" />
-                  <span className="text-[11px] font-bold text-slate-800">24/7 Support</span>
-                  <span className="text-[10px] text-slate-400">We&apos;re here</span>
+                <div className="flex flex-col items-center gap-0.5 p-1.5 sm:p-2 rounded-lg bg-white border border-slate-100 shadow-2xs">
+                  <Phone className="w-3.5 h-3.5 text-blue-600" />
+                  <span className="text-[10px] font-bold text-slate-800 leading-tight">24/7 Support</span>
+                  <span className="text-[9px] text-slate-400 leading-tight">We&apos;re here</span>
                 </div>
               </div>
 
               {/* STEP 2 BOTTOM: CONTINUE TO PAYMENT BUTTON */}
               {checkoutStep === "details" && (
-                <div className="pt-2 space-y-3">
+                <div className="pt-2 space-y-2.5">
                   <button
                     type="button"
                     onClick={handleContinueToPayment}
@@ -2684,23 +2684,23 @@ function CheckoutContent() {
                     Pick how you want to pay on the next step
                   </p>
 
-                  {/* Trust Badges below Continue button */}
-                  <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-                    <div className="p-2.5 rounded-xl bg-white border border-slate-100 shadow-2xs flex flex-col items-center gap-1">
-                      <ShieldCheck className="w-4 h-4 text-slate-600" />
-                      <span className="text-[10px] font-bold text-slate-700">PCI DSS Certified</span>
+                  {/* Trust Badges below Continue button (1 row of 4) */}
+                  <div className="pt-2 grid grid-cols-4 gap-1.5 text-center">
+                    <div className="p-1.5 sm:p-2 rounded-lg bg-white border border-slate-100 shadow-2xs flex flex-col items-center justify-center gap-0.5">
+                      <ShieldCheck className="w-3.5 h-3.5 text-slate-600" />
+                      <span className="text-[9px] sm:text-[10px] font-bold text-slate-700 leading-tight">PCI DSS Certified</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-white border border-slate-100 shadow-2xs flex flex-col items-center gap-1">
-                      <Lock className="w-4 h-4 text-slate-600" />
-                      <span className="text-[10px] font-bold text-slate-700">Secure Payments</span>
+                    <div className="p-1.5 sm:p-2 rounded-lg bg-white border border-slate-100 shadow-2xs flex flex-col items-center justify-center gap-0.5">
+                      <Lock className="w-3.5 h-3.5 text-slate-600" />
+                      <span className="text-[9px] sm:text-[10px] font-bold text-slate-700 leading-tight">Secure Payments</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-white border border-slate-100 shadow-2xs flex flex-col items-center gap-1">
-                      <Truck className="w-4 h-4 text-slate-600" />
-                      <span className="text-[10px] font-bold text-slate-700">Assured Delivery</span>
+                    <div className="p-1.5 sm:p-2 rounded-lg bg-white border border-slate-100 shadow-2xs flex flex-col items-center justify-center gap-0.5">
+                      <Truck className="w-3.5 h-3.5 text-slate-600" />
+                      <span className="text-[9px] sm:text-[10px] font-bold text-slate-700 leading-tight">Assured Delivery</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-white border border-slate-100 shadow-2xs flex flex-col items-center gap-1">
-                      <CheckCircle2 className="w-4 h-4 text-slate-600" />
-                      <span className="text-[10px] font-bold text-slate-700">Brand Sealed</span>
+                    <div className="p-1.5 sm:p-2 rounded-lg bg-white border border-slate-100 shadow-2xs flex flex-col items-center justify-center gap-0.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-slate-600" />
+                      <span className="text-[9px] sm:text-[10px] font-bold text-slate-700 leading-tight">Brand Sealed</span>
                     </div>
                   </div>
                 </div>
@@ -3119,29 +3119,29 @@ function CheckoutContent() {
                   </div>
 
                   {/* Trust Badges below Submit Button */}
-                  <div className="pt-3 grid grid-cols-3 gap-1.5 sm:gap-3 text-center">
-                    <div className="flex flex-col items-center p-2 rounded-xl bg-white border border-slate-100 shadow-2xs">
-                      <div className="w-7 h-7 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-[#061B2B] shrink-0 mb-1 mx-auto">
-                        <ShoppingBag className="w-3.5 h-3.5" />
+                  <div className="pt-2 grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
+                    <div className="flex flex-col items-center p-1.5 sm:p-2 rounded-lg bg-white border border-slate-100 shadow-2xs">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-[#061B2B] shrink-0 mb-0.5 mx-auto">
+                        <ShoppingBag className="w-3 h-3" />
                       </div>
-                      <p className="text-[10px] sm:text-xs font-bold text-slate-900 leading-tight">100% COD</p>
-                      <p className="text-[8.5px] sm:text-[10px] text-slate-400 leading-tight mt-0.5">Pay on Delivery</p>
+                      <p className="text-[9.5px] sm:text-[11px] font-bold text-slate-900 leading-tight">100% COD</p>
+                      <p className="text-[8.5px] sm:text-[9.5px] text-slate-400 leading-tight mt-0.5">Pay on Delivery</p>
                     </div>
 
-                    <div className="flex flex-col items-center p-2 rounded-xl bg-white border border-slate-100 shadow-2xs">
-                      <div className="w-7 h-7 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shrink-0 mb-1 mx-auto">
-                        <ShieldCheck className="w-3.5 h-3.5" />
+                    <div className="flex flex-col items-center p-1.5 sm:p-2 rounded-lg bg-white border border-slate-100 shadow-2xs">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shrink-0 mb-0.5 mx-auto">
+                        <ShieldCheck className="w-3 h-3" />
                       </div>
-                      <p className="text-[10px] sm:text-xs font-bold text-slate-900 leading-tight">Brand Sealed</p>
-                      <p className="text-[8.5px] sm:text-[10px] text-slate-400 leading-tight mt-0.5">Official Warranty</p>
+                      <p className="text-[9.5px] sm:text-[11px] font-bold text-slate-900 leading-tight">Brand Sealed</p>
+                      <p className="text-[8.5px] sm:text-[9.5px] text-slate-400 leading-tight mt-0.5">Official Warranty</p>
                     </div>
 
-                    <div className="flex flex-col items-center p-2 rounded-xl bg-white border border-slate-100 shadow-2xs">
-                      <div className="w-7 h-7 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-[#061B2B] shrink-0 mb-1 mx-auto">
-                        <Truck className="w-3.5 h-3.5" />
+                    <div className="flex flex-col items-center p-1.5 sm:p-2 rounded-lg bg-white border border-slate-100 shadow-2xs">
+                      <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-[#061B2B] shrink-0 mb-0.5 mx-auto">
+                        <Truck className="w-3 h-3" />
                       </div>
-                      <p className="text-[10px] sm:text-xs font-bold text-slate-900 leading-tight">Express Courier</p>
-                      <p className="text-[8.5px] sm:text-[10px] text-slate-400 leading-tight mt-0.5">2–4 Days</p>
+                      <p className="text-[9.5px] sm:text-[11px] font-bold text-slate-900 leading-tight">Express Courier</p>
+                      <p className="text-[8.5px] sm:text-[9.5px] text-slate-400 leading-tight mt-0.5">2–4 Days</p>
                     </div>
                   </div>
                 </div>
