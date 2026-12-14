@@ -2709,9 +2709,13 @@ function CheckoutContent() {
                       }`}
                     >
                       {/* RECOMMENDED BADGE */}
-                      <span className="absolute -top-3 left-4 px-3 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-xs flex items-center gap-1">
+                      <motion.span
+                        animate={{ y: [0, -3.5, 0] }}
+                        transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+                        className="absolute -top-3 left-4 px-3 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-sm flex items-center gap-1"
+                      >
                         ★ PREPAID ONLINE • FREE DELIVERY
-                      </span>
+                      </motion.span>
 
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
@@ -3001,23 +3005,29 @@ function CheckoutContent() {
                     <button
                       type="submit"
                       disabled={loading || hasOutOfStockItems}
-                      className={`w-full py-4 px-6 rounded-2xl font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                      className={`relative overflow-hidden w-full py-4 px-6 rounded-2xl font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
                         loading || hasOutOfStockItems
                           ? "bg-slate-300 text-slate-500 cursor-not-allowed opacity-80"
-                          : isCod
-                          ? "bg-[#27AAE1] hover:bg-[#1D96CA] text-white shadow-[#27AAE1]/25 active:scale-[0.99]"
-                          : "bg-[#061B2B] hover:bg-[#0D2E47] text-white shadow-[#061B2B]/25 active:scale-[0.99]"
+                          : "bg-[#27AAE1] hover:bg-[#1D96CA] text-white shadow-[#27AAE1]/25 active:scale-[0.99]"
                       }`}
                     >
+                      {!loading && !hasOutOfStockItems && (
+                        <motion.span
+                          aria-hidden="true"
+                          animate={{ x: ["-130%", "230%"] }}
+                          transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut", repeatDelay: 0.7 }}
+                          className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent -skew-x-12"
+                        />
+                      )}
                       {loading ? (
-                        <div className="flex items-center gap-2">
+                        <div className="relative z-10 flex items-center gap-2">
                           <Loader2 className="w-5 h-5 animate-spin" />
                           <span>{isCod ? "Placing COD Order..." : "Opening Razorpay..."}</span>
                         </div>
                       ) : hasOutOfStockItems ? (
-                        <span>⚠️ Remove Out of Stock Items to Continue</span>
+                        <span className="relative z-10">⚠️ Remove Out of Stock Items to Continue</span>
                       ) : (
-                        <>
+                        <span className="relative z-10 flex items-center justify-center gap-2">
                           {isCod ? <ShoppingBag className="w-5 h-5" /> : <Lock className="w-5 h-5" />}
                           <span>
                             {isCod
@@ -3025,7 +3035,7 @@ function CheckoutContent() {
                               : `Pay Securely via Razorpay • ₹${grandTotal.toLocaleString()}`}
                           </span>
                           <ArrowRight className="w-5 h-5" />
-                        </>
+                        </span>
                       )}
                     </button>
                     <p className="text-center text-[11px] text-slate-500 mt-2">
