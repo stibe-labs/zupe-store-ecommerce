@@ -169,14 +169,20 @@ export default function ProductDetailPage() {
   const [showToast, setShowToast] = useState<string | null>(null);
   const [showStickyBar, setShowStickyBar] = useState<boolean>(false);
 
-  // Accordion state
+  // Accordion state (only 1 section expanded at a time)
   const [openAccordions, setOpenAccordions] = useState<{ [key: string]: boolean }>({
     details: true,
     nutrition: false,
+    box: false,
   });
 
   const toggleAccordion = (key: string) => {
-    setOpenAccordions((prev) => ({ ...prev, [key]: !prev[key] }));
+    setOpenAccordions((prev) => ({
+      details: false,
+      nutrition: false,
+      box: false,
+      [key]: !prev[key],
+    }));
   };
 
   // Delivery estimation & Location auto-detection
