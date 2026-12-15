@@ -49,6 +49,40 @@ interface TrackingCheckpoint {
   description?: string;
 }
 
+function getOfficialCourierTrackingUrl(courierName: string, awb: string): string {
+  const norm = (courierName || "").toLowerCase();
+  const encodedAwb = encodeURIComponent(awb.trim());
+
+  if (norm.includes("delhivery")) {
+    return `https://www.delhivery.com/track/package/${encodedAwb}`;
+  }
+  if (norm.includes("bluedart") || norm.includes("blue dart")) {
+    return "https://www.bluedart.com/tracking";
+  }
+  if (norm.includes("dtdc")) {
+    return "https://www.dtdc.in/trace.asp";
+  }
+  if (norm.includes("xpressbees")) {
+    return `https://www.xpressbees.com/shipment/tracking?awbNo=${encodedAwb}`;
+  }
+  if (norm.includes("ekart")) {
+    return `https://ekartlogistics.com/track/${encodedAwb}`;
+  }
+  if (norm.includes("shadowfax")) {
+    return `https://tracker.shadowfax.in/#/track/${encodedAwb}`;
+  }
+  if (norm.includes("ecom")) {
+    return `https://ecomexpress.in/tracking/?awb_field=${encodedAwb}`;
+  }
+  if (norm.includes("amazon") || norm.includes("ats")) {
+    return `https://track.amazon.in/tracking/${encodedAwb}`;
+  }
+  if (norm.includes("post")) {
+    return "https://www.indiapost.gov.in/_layouts/15/dpt.cept.tracking/trackconsignment.aspx";
+  }
+  return `https://shiprocket.co/tracking/${encodedAwb}`;
+}
+
 function getProductImageFallback(productName?: string): string {
   if (!productName) return "/vittal/wireless-earbuds.png";
   const norm = productName.toLowerCase();
@@ -937,13 +971,16 @@ function OrderTrackingContent() {
                             !rawAwb.startsWith("SR-") &&
                             !rawAwb.toUpperCase().includes("PENDING")
                         );
-                        const courierName =
+                        const resolvedCourier =
                           selectedOrder.courier_partner &&
                           !selectedOrder.courier_partner.toLowerCase().includes("pending")
                             ? selectedOrder.courier_partner
-                            : isProcessing
+                            : liveTracking?.courier_name || "";
+                        const courierName =
+                          resolvedCourier ||
+                          (isProcessing
                             ? "Assigned upon dispatch (e.g. Blue Dart / Delhivery)"
-                            : "Express Air Logistics";
+                            : "Express Air Logistics");
 
                         return (
                           <div className="mt-8 pt-6 border-t border-slate-200/60 grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -989,17 +1026,7 @@ function OrderTrackingContent() {
                               </span>
                               {hasRealAwb ? (
                                 <a
-                                  href={
-                                    courierName.toLowerCase().includes("dtdc")
-                                      ? `https://www.trackcourier.io/track-dtdc-courier?tracking_number=${rawAwb}`
-                                      : courierName.toLowerCase().includes("bluedart")
-                                      ? `https://www.bluedart.com/tracking`
-                                      : courierName.toLowerCase().includes("post")
-                                      ? `https://www.indiapost.gov.in/_layouts/15/dpt.cept.tracking/trackconsignment.aspx`
-                                      : courierName.toLowerCase().includes("xpressbees")
-                                      ? `https://www.xpressbees.com/track?isawb=Yes&trackid=${rawAwb}`
-                                      : `https://www.delhivery.com/track/package/${rawAwb}`
-                                  }
+                                  href={getOfficialCourierTrackingUrl(courierName, rawAwb)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#061B2B] hover:underline cursor-pointer"

@@ -100,13 +100,35 @@ export async function GET(req: NextRequest) {
 
     if (matchedErp.length > 0) {
       const target = matchedErp[0];
-      const rawAwb = (target.shiprocket_awb || (target as any).tracking_number || "").trim();
-      const isGenuineAwb =
-        rawAwb &&
-        !rawAwb.startsWith("SR-AWB-") &&
-        !rawAwb.startsWith("SR-") &&
-        !rawAwb.startsWith("TEMP-") &&
-        !rawAwb.toUpperCase().includes("PENDING");
+      const isPendingPlaceholder = (awbVal: string) =>
+        !awbVal ||
+        awbVal.startsWith("SR-AWB-") ||
+        awbVal.startsWith("SR-") ||
+        awbVal.startsWith("TEMP-") ||
+        awbVal.toUpperCase().includes("PENDING");
+
+      let rawAwb = (target.shiprocket_awb || (target as any).tracking_number || "").trim();
+      let isGenuineAwb = Boolean(rawAwb && !isPendingPlaceholder(rawAwb));
+
+      // If no genuine AWB yet, check Shiprocket directly by Order ID in case courier was assigned in Shiprocket dashboard
+      if (!isGenuineAwb && target.delivery_status !== "Cancelled" && target.status !== "Cancelled") {
+        try {
+          const { syncOrderFromShiprocketByOrderId } = await import("@/lib/shiprocketService");
+          const synced = await syncOrderFromShiprocketByOrderId(target);
+          if (synced.synced) {
+            if (synced.awb) {
+              target.shiprocket_awb = synced.awb;
+              rawAwb = synced.awb;
+              isGenuineAwb = Boolean(rawAwb && !isPendingPlaceholder(rawAwb));
+            }
+            if (synced.courier_partner) target.courier_partner = synced.courier_partner;
+            if (synced.delivery_status) target.delivery_status = synced.delivery_status;
+            if (synced.status) target.status = synced.status;
+          }
+        } catch (syncErr) {
+          console.warn("Shiprocket order lookup sync error:", syncErr);
+        }
+      }
 
       if (isGenuineAwb) {
         try {
@@ -115,9 +137,7 @@ export async function GET(req: NextRequest) {
           if (
             liveTracking?.success &&
             !liveTracking.isPending &&
-            !liveTracking.isSimulated &&
-            Array.isArray(liveTracking.activities) &&
-            liveTracking.activities.length > 0
+            !liveTracking.isSimulated
           ) {
             let hasChanged = false;
             const updates: Partial<ERPOrder> = {};

@@ -482,8 +482,11 @@ export async function getShiprocketLiveTracking(awb: string): Promise<Shiprocket
       if (trackRes.ok) {
         const trackData = (await trackRes.json()) as any;
         const tracking = trackData?.tracking_data;
-        if (tracking && tracking.track_status === 1) {
-          const shipmentTrack = tracking.shipment_track?.[0] || {};
+        const shipmentTrack = tracking?.shipment_track?.[0] || {};
+        const courierName = (shipmentTrack.courier_name || tracking?.courier_name || "").trim();
+        const currentStatusRaw = (shipmentTrack.current_status || tracking?.current_status || "").trim();
+
+        if (tracking && (tracking.track_status === 1 || courierName || currentStatusRaw)) {
           const activities: LiveTrackingCheckpoint[] = (tracking.shipment_track_activities || []).map((act: any) => ({
             date: act.date || "",
             status: act.status || act.activity || "In Transit",
@@ -491,10 +494,9 @@ export async function getShiprocketLiveTracking(awb: string): Promise<Shiprocket
             location: act.location || "Logistics Hub",
           }));
 
-          const courierName = shipmentTrack.courier_name || tracking.courier_name || "";
-          const currentStatusRaw = shipmentTrack.current_status || tracking.current_status || "In Transit";
+          const effectiveStatusRaw = currentStatusRaw || (courierName ? "AWB Assigned" : "Processing");
           const statusId = tracking.shipment_status ?? shipmentTrack.current_status_id;
-          const mapped = mapShiprocketStatus(currentStatusRaw, statusId);
+          const mapped = mapShiprocketStatus(effectiveStatusRaw, statusId);
 
           // Real-time synchronization to Cloudflare D1 + in-memory ERP cache
           try {
@@ -507,15 +509,15 @@ export async function getShiprocketLiveTracking(awb: string): Promise<Shiprocket
               await updateERPOrder(matchedOrders[0].id, {
                 delivery_status: mapped.deliveryStatus,
                 status: mapped.orderStatus as any,
-                courier_partner: courierName || undefined,
-                ...(mapped.isNDR ? { ndr_status: currentStatusRaw } : {}),
+                ...(courierName ? { courier_partner: courierName } : {}),
+                ...(mapped.isNDR ? { ndr_status: effectiveStatusRaw } : {}),
               });
-            } else {
+            } else if (courierName || mapped.deliveryStatus !== "Processing") {
               await executeD1Query(
                 `UPDATE orders
                  SET delivery_status = ?,
                      status = ?,
-                     courier_partner = ?
+                     courier_partner = COALESCE(NULLIF(?, ''), courier_partner)
                  WHERE shiprocket_awb = ? OR tracking_number = ?;`,
                 [mapped.deliveryStatus, mapped.orderStatus, courierName, cleanAwb, cleanAwb]
               );
@@ -528,7 +530,7 @@ export async function getShiprocketLiveTracking(awb: string): Promise<Shiprocket
             success: true,
             awb: cleanAwb,
             courier_name: courierName,
-            current_status: currentStatusRaw,
+            current_status: effectiveStatusRaw,
             delivery_status: mapped.deliveryStatus,
             edd: shipmentTrack.edd || undefined,
             activities,
@@ -715,16 +717,115 @@ export interface ShiprocketWebhookResult {
 }
 
 /**
+ * Looks up an order directly in Shiprocket by order ID / channel_order_id
+ * so courier partner & AWB assigned in the Shiprocket dashboard sync immediately
+ * to D1 and the customer tracking page even before a webhook fires.
+ */
+export async function syncOrderFromShiprocketByOrderId(order: {
+  id: string;
+  shopify_order_id?: string;
+  shiprocket_awb?: string;
+  courier_partner?: string;
+  delivery_status?: string;
+}): Promise<{
+  synced: boolean;
+  awb?: string;
+  courier_partner?: string;
+  delivery_status?: ERPOrder["delivery_status"];
+  status?: ERPOrder["status"];
+}> {
+  const token = await getShiprocketToken();
+  if (!token) return { synced: false };
+
+  const searchTerms = Array.from(
+    new Set(
+      [
+        order.id,
+        order.shopify_order_id,
+        order.shopify_order_id?.replace(/^#/, ""),
+      ]
+        .map((s) => (s || "").trim())
+        .filter(Boolean)
+    )
+  );
+
+  for (const term of searchTerms) {
+    try {
+      const res = await fetch(
+        `https://apiv2.shiprocket.in/v1/external/orders?search=${encodeURIComponent(term)}`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          signal: AbortSignal.timeout(8000),
+        }
+      );
+      if (!res.ok) continue;
+
+      const json = (await res.json()) as any;
+      const list = Array.isArray(json?.data) ? json.data : [];
+      const match = list.find((sr: any) => {
+        const ch = String(sr.channel_order_id || "").trim().toLowerCase();
+        return searchTerms.some((t) => ch === t.toLowerCase());
+      }) || list[0];
+
+      if (!match) continue;
+
+      const shipment = Array.isArray(match.shipments) ? match.shipments[0] : match.shipments || {};
+      const awb = String(shipment?.awb || shipment?.awb_code || match.awb || "").trim();
+      const courier = String(
+        shipment?.courier || shipment?.courier_name || match.courier_name || ""
+      ).trim();
+      const srStatus = String(match.status || shipment?.status || "").trim();
+      const srStatusCode = match.status_code ?? shipment?.status_code;
+
+      if (!awb && !courier && !srStatus) continue;
+
+      const mapped = mapShiprocketStatus(srStatus, srStatusCode);
+      const updates: Partial<ERPOrder> = {};
+      if (awb && awb !== order.shiprocket_awb) updates.shiprocket_awb = awb;
+      if (courier && courier !== order.courier_partner) updates.courier_partner = courier;
+      if (mapped.deliveryStatus && mapped.deliveryStatus !== order.delivery_status) {
+        updates.delivery_status = mapped.deliveryStatus;
+        updates.status = mapped.orderStatus;
+      }
+
+      if (Object.keys(updates).length > 0) {
+        try {
+          const { updateERPOrder } = await import("@/lib/erpStore");
+          await updateERPOrder(order.id, updates);
+        } catch (saveErr) {
+          console.warn("[Shiprocket Order Lookup] Failed to persist order sync:", saveErr);
+        }
+      }
+
+      return {
+        synced: true,
+        awb: awb || order.shiprocket_awb,
+        courier_partner: courier || order.courier_partner,
+        delivery_status: mapped.deliveryStatus,
+        status: mapped.orderStatus,
+      };
+    } catch (err) {
+      console.warn("[Shiprocket Order Lookup] Error:", err);
+    }
+  }
+
+  return { synced: false };
+}
+
+/**
  * Ingests live Shiprocket Webhook payload, updates order delivery lifecycle,
  * and automatically issues double-entry RTO Supplier Credit if returned.
  */
 export async function processShiprocketWebhook(payload: any): Promise<ShiprocketWebhookResult> {
   const awb = (payload.awb || payload.awb_code || "").toString().trim();
-  const rawOrderId = (payload.order_id || payload.channel_order_id || "").toString().trim();
+  const rawOrderId = (payload.channel_order_id || payload.order_id || "").toString().trim();
   const shipmentId = payload.shipment_id;
   const statusRaw = payload.current_status || payload.shipment_status || payload.status || "";
   const statusId = payload.current_status_id || payload.shipment_status_id;
-  const courierName = payload.courier_name || payload.carrier_name;
+  const courierName = (payload.courier_name || payload.carrier_name || payload.courier || "").toString().trim();
   const ndrReason = payload.ndr_remarks || payload.ndr_status || payload.failure_reason || (payload.scans?.[0]?.activity || "Non-delivery scan reported");
 
   if (!awb && !rawOrderId && !shipmentId) {
@@ -737,13 +838,14 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
   // Find target order
   const { getERPOrders, updateERPOrder, addRTOCredit } = await import("@/lib/erpStore");
   const allOrders = await getERPOrders();
+  const rawDigits = rawOrderId.replace(/\D/g, "");
 
   let targetOrder = allOrders.find(
     (o) =>
       (awb && o.shiprocket_awb && o.shiprocket_awb.toLowerCase() === awb.toLowerCase()) ||
       (rawOrderId && o.id.toLowerCase() === rawOrderId.toLowerCase()) ||
       (rawOrderId && o.shopify_order_id.toLowerCase() === rawOrderId.toLowerCase()) ||
-      (rawOrderId && o.shopify_order_id.replace(/\D/g, "") === rawOrderId.replace(/\D/g, ""))
+      (rawDigits.length >= 3 && o.shopify_order_id.replace(/\D/g, "") === rawDigits)
   );
 
   // If not found in memory, query D1 directly
@@ -784,7 +886,7 @@ export async function processShiprocketWebhook(payload: any): Promise<Shiprocket
   if (courierName) {
     updates.courier_partner = courierName;
   }
-  if (awb && !targetOrder.shiprocket_awb) {
+  if (awb && awb !== targetOrder.shiprocket_awb) {
     updates.shiprocket_awb = awb;
   }
 
@@ -890,6 +992,38 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
   const token = await getShiprocketToken();
   const isMock = !token;
 
+  // 0. For active orders without an AWB yet, check Shiprocket by order ID in case courier was assigned in dashboard
+  let updatedCount = 0;
+  let rtoCreditsTriggered = 0;
+  const details: any[] = [];
+
+  if (!isMock) {
+    const unassignedOrders = orders.filter(
+      (o) =>
+        !(o.shiprocket_awb || o.tracking_number || "").trim() &&
+        o.delivery_status !== "Delivered" &&
+        o.delivery_status !== "RTO Delivered" &&
+        o.delivery_status !== "Cancelled" &&
+        o.status !== "Cancelled"
+    );
+    for (const ord of unassignedOrders) {
+      const synced = await syncOrderFromShiprocketByOrderId(ord);
+      if (synced.synced && (synced.awb || synced.courier_partner)) {
+        updatedCount++;
+        if (synced.awb) ord.shiprocket_awb = synced.awb;
+        if (synced.courier_partner) ord.courier_partner = synced.courier_partner;
+        if (synced.delivery_status) ord.delivery_status = synced.delivery_status;
+        details.push({
+          success: true,
+          orderId: ord.id,
+          awb: synced.awb,
+          courier_partner: synced.courier_partner,
+          updatedStatus: synced.delivery_status,
+        });
+      }
+    }
+  }
+
   // Filter orders that have an AWB or tracking_number and are not yet in final terminal state
   const activeOrders = orders.filter(
     (o) =>
@@ -899,10 +1033,6 @@ export async function syncShiprocketTrackingForActiveOrders(): Promise<{
       o.delivery_status !== "Cancelled" &&
       o.status !== "Cancelled"
   );
-
-  let updatedCount = 0;
-  let rtoCreditsTriggered = 0;
-  const details: any[] = [];
 
   for (const ord of activeOrders) {
     const activeAwb = (ord.shiprocket_awb || ord.tracking_number || "").trim();
