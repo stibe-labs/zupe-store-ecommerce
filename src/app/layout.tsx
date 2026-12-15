@@ -139,32 +139,12 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <div id="initial-splash-screen" aria-hidden="true">
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
-            <img
-              className="vl-sp-orbit"
-              src="/brand/vl-logo-light-bg.png"
-              alt="Vittal Lifestyle"
-              style={{ height: "54px", width: "auto", objectFit: "contain" }}
-            />
-            <div
-              className="vl-sp-word"
-              style={{
-                fontFamily: "'Poppins', sans-serif",
-                fontSize: "12px",
-                fontWeight: 500,
-                letterSpacing: "0.08em",
-                color: "#0B5D44",
-                textTransform: "uppercase",
-              }}
-            >
-              A Lifestyle Beyond Limits.
-            </div>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "20px" }}>
-            <span className="splash-dot splash-dot-1" />
-            <span className="splash-dot splash-dot-2" />
-            <span className="splash-dot splash-dot-3" />
-          </div>
+          <img
+            className="vl-sp-orbit"
+            src="/brand/vl-logo-light-bg.png"
+            alt="Vittal Lifestyle"
+            style={{ height: "36px", width: "auto", objectFit: "contain" }}
+          />
         </div>
         <Logo80MotionStyles />
         <LoadingScreen />

@@ -19,10 +19,10 @@ interface VittalBrandLoaderProps {
 
 export function VittalBrandLoader({
   label = "Loading Vittal Lifestyle…",
-  sublabel = "",
+  sublabel: _sublabel = "",
   surface = "light",
   fullScreen = false,
-  size = 56,
+  size = 38,
   className = "",
 }: VittalBrandLoaderProps) {
   const isDark = surface === "dark";
@@ -31,6 +31,7 @@ export function VittalBrandLoader({
     <div
       role="status"
       aria-live="polite"
+      aria-label={label}
       className={`flex flex-col items-center justify-center text-center font-mograph ${
         fullScreen
           ? isDark
@@ -39,41 +40,14 @@ export function VittalBrandLoader({
           : "py-10 px-4"
       } ${className}`}
     >
-      <div
-        className={`inline-flex flex-col items-center gap-3.5 ${
-          fullScreen
-            ? isDark
-              ? "px-8 py-7 rounded-3xl bg-[#1D1D1F]/70 border border-white/10 shadow-2xl"
-              : "px-8 py-7 rounded-3xl bg-white border border-[#D9D9D9] shadow-lg"
-            : ""
-        }`}
-      >
-        <div className="animate-pulse">
-          <VittalOfficialLogo
-            variant="symbol"
-            surface={isDark ? "dark" : "light"}
-            size={size}
-          />
-        </div>
-        <div className="space-y-1">
-          <p
-            className={`text-sm font-bold tracking-tight font-display ${
-              isDark ? "text-white" : "text-[#1D1D1F]"
-            }`}
-          >
-            {label}
-          </p>
-          {sublabel && (
-            <p
-              className={`text-[10px] font-mono uppercase tracking-[0.22em] ${
-                isDark ? "text-[#E8F3EC]/90" : "text-[#0B5D44]"
-              }`}
-            >
-              {sublabel}
-            </p>
-          )}
-        </div>
+      <div className="animate-pulse">
+        <VittalOfficialLogo
+          variant="symbol"
+          surface={isDark ? "dark" : "light"}
+          size={size}
+        />
       </div>
+      <span className="sr-only">{label}</span>
     </div>
   );
 }
