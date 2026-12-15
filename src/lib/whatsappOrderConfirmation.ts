@@ -700,6 +700,13 @@ async function sendViaTemplate(
 
   for (const bodyParams of bodyParamSets) {
     const componentVariations = [
+      // 2-button layout: index 0 (Pay Online / Primary) + index 1 (Track Order)
+      [
+        { type: "body", parameters: bodyParams },
+        { type: "button", sub_type: "url", index: "0", parameters: [trackButtonParam] },
+        { type: "button", sub_type: "url", index: "1", parameters: [trackButtonParam] },
+      ],
+      // 1-button fallback
       [
         { type: "body", parameters: bodyParams },
         { type: "button", sub_type: "url", index: "0", parameters: [trackButtonParam] },
