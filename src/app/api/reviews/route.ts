@@ -164,7 +164,22 @@ export async function POST(req: NextRequest) {
         const { executeD1Query } = await import("@/lib/d1");
         const uEmail = (auth.user.email || "").toLowerCase().trim();
         const uPhone10 = (auth.user.phone || "").replace(/\D/g, "").slice(-10);
-        const pidLower = String(productId || "").toLowerCase().trim();
+        const normText = (s: string) => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        const pidNorm = normText(String(productId || ""));
+
+        const { DEFAULT_PRODUCTS } = await import("@/data/zupeProducts");
+        const catalogMatch = DEFAULT_PRODUCTS.find(
+          (p) =>
+            normText(p.id) === pidNorm ||
+            normText(p.slug || "") === pidNorm ||
+            normText(p.name) === pidNorm
+        );
+        const candidateNorms = new Set<string>([pidNorm]);
+        if (catalogMatch) {
+          candidateNorms.add(normText(catalogMatch.id));
+          if (catalogMatch.slug) candidateNorms.add(normText(catalogMatch.slug));
+          candidateNorms.add(normText(catalogMatch.name));
+        }
 
         const clauses: string[] = [];
         const qParams: any[] = [];
@@ -194,8 +209,15 @@ export async function POST(req: NextRequest) {
               } catch {}
               if (
                 itemsList.some((it: any) => {
-                  const itId = String(it.product_id || it.id || "").toLowerCase().trim();
-                  return itId === pidLower || (pidLower && itId.includes(pidLower));
+                  const itId = normText(String(it.product_id || it.id || ""));
+                  const itName = normText(String(it.product_name || it.name || ""));
+                  for (const cand of candidateNorms) {
+                    if (!cand) continue;
+                    if (itId === cand || itName === cand) return true;
+                    if (cand.length >= 4 && (itId.includes(cand) || cand.includes(itId))) return true;
+                    if (cand.length >= 4 && (itName.includes(cand) || cand.includes(itName))) return true;
+                  }
+                  return false;
                 })
               ) {
                 isVerifiedBuyer = true;

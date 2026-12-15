@@ -310,8 +310,9 @@ export async function addReview(newRev: {
   // Add to memory list at the top
   inMemoryReviews = [review, ...inMemoryReviews];
 
-  // Persist to D1
+  // Persist to D1 (ensure table exists on fresh databases)
   try {
+    await ensureReviewTable();
     await executeD1Query(
       `INSERT INTO product_reviews 
        (id, product_id, order_id, user_name, user_email, rating, title, comment, images, verified_purchase, helpful_count, created_at, source)

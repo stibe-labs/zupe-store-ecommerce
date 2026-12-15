@@ -682,9 +682,15 @@ export function ProductReviewsSection({
                     )}
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold text-gray-900 truncate">{productName}</p>
-                      <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" /> Verified Purchase
-                      </span>
+                      {verifiedOrder ? (
+                        <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
+                          <CheckCircle2 className="w-3 h-3" /> Verified Purchase
+                        </span>
+                      ) : (
+                        <span className="text-[10px] text-amber-600 font-bold flex items-center gap-1">
+                          Purchase verification required
+                        </span>
+                      )}
                     </div>
                   </div>
 
