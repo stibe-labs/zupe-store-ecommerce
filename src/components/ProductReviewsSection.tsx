@@ -74,6 +74,11 @@ export function ProductReviewsSection({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [eligibleNotice, setEligibleNotice] = useState<string | null>(null);
   const [votedHelpful, setVotedHelpful] = useState<Set<string>>(new Set());
+  const [showAllReviews, setShowAllReviews] = useState(false);
+
+  useEffect(() => {
+    setShowAllReviews(false);
+  }, [activeFilter, sortBy]);
 
   // Freeze background scrolling when review modal is open
   useEffect(() => {
@@ -518,7 +523,7 @@ export function ProductReviewsSection({
           </div>
         ) : (
           <div className="space-y-4">
-            {sortedReviews.map((rev) => (
+            {(showAllReviews ? sortedReviews : sortedReviews.slice(0, 4)).map((rev) => (
               <div
                 key={rev.id}
                 className="p-6 rounded-3xl bg-white border border-gray-100 shadow-xs hover:shadow-md transition-shadow"
@@ -611,6 +616,22 @@ export function ProductReviewsSection({
                 </div>
               </div>
             ))}
+
+            {sortedReviews.length > 4 && (
+              <div className="pt-2 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllReviews((prev) => !prev)}
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white border border-gray-200 text-xs sm:text-sm font-bold text-[#061B2B] hover:border-[#27AAE1] hover:text-[#27AAE1] shadow-xs transition-all cursor-pointer"
+                >
+                  <span>
+                    {showAllReviews
+                      ? "Show Less Reviews"
+                      : `See More Reviews (${sortedReviews.length - 4} more)`}
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
