@@ -1833,12 +1833,12 @@ export default function ProductDetailPage() {
       {/* =================================================================== */}
       {isLightboxOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 bg-white/95 flex items-center justify-center p-4 backdrop-blur-md"
           onClick={() => setIsLightboxOpen(false)}
         >
           <button
             onClick={() => setIsLightboxOpen(false)}
-            className="absolute top-5 right-5 text-white/80 hover:text-white p-2 rounded-full bg-white/10 cursor-pointer"
+            className="absolute top-5 right-5 text-neutral-700 hover:text-neutral-950 p-2 rounded-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 shadow-sm transition-colors cursor-pointer"
             aria-label="Close lightbox"
           >
             <X className="w-6 h-6" />
