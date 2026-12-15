@@ -69,9 +69,7 @@ export async function GET(req: NextRequest) {
           if (
             liveTracking?.success &&
             !liveTracking.isPending &&
-            !liveTracking.isSimulated &&
-            Array.isArray(liveTracking.activities) &&
-            liveTracking.activities.length > 0
+            !liveTracking.isSimulated
           ) {
             let hasChanged = false;
             const updates: Partial<ERPOrder> = {};
@@ -223,9 +221,7 @@ export async function GET(req: NextRequest) {
           if (
             liveTracking?.success &&
             !liveTracking.isPending &&
-            !liveTracking.isSimulated &&
-            Array.isArray(liveTracking.activities) &&
-            liveTracking.activities.length > 0
+            !liveTracking.isSimulated
           ) {
             if (liveTracking.delivery_status) target.delivery_status = liveTracking.delivery_status;
             if (liveTracking.courier_name) target.courier_partner = liveTracking.courier_name;

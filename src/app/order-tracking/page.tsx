@@ -1005,11 +1005,14 @@ function OrderTrackingContent() {
                         const getOfficialCourierUrl = (courier: string, awb: string): string => {
                           const c = (courier || "").toLowerCase();
                           const clean = encodeURIComponent(awb.trim());
+                          if (c.includes("delhivery")) {
+                            return `https://www.delhivery.com/track/package/${clean}`;
+                          }
                           if (c.includes("dtdc")) {
-                            return `https://trackcourier.io/track-dtdc-courier?tracking_number=${clean}`;
+                            return `https://www.dtdc.in/tracking/tracking_results.asp?Ttype=awb_no&strCnno=${clean}`;
                           }
                           if (c.includes("blue") || c.includes("dart")) {
-                            return `https://trackcourier.io/track-blue-dart-courier?tracking_number=${clean}`;
+                            return `https://www.bluedart.com/tracking?trackFor=0&trackNo=${clean}`;
                           }
                           if (c.includes("shadowfax")) {
                             return `https://tracker.shadowfax.in/#/track?orderId=${clean}`;
@@ -1017,10 +1020,19 @@ function OrderTrackingContent() {
                           if (c.includes("xpress") || c.includes("bees")) {
                             return `https://www.xpressbees.com/track?isawb=Yes&trackid=${clean}`;
                           }
-                          if (c.includes("post") || c.includes("speed")) {
-                            return `https://trackcourier.io/track-india-post-courier?tracking_number=${clean}`;
+                          if (c.includes("ekart")) {
+                            return `https://ekartlogistics.com/ekartlogistics-web/shipmenttrack/${clean}`;
                           }
-                          return `https://www.delhivery.com/track/package/${clean}`;
+                          if (c.includes("ecom")) {
+                            return `https://ecomexpress.in/tracking/?awb_field=${clean}`;
+                          }
+                          if (c.includes("amazon")) {
+                            return `https://track.amazon.in/tracking/${clean}`;
+                          }
+                          if (c.includes("post") || c.includes("speed")) {
+                            return `https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx`;
+                          }
+                          return `https://shiprocket.co/tracking/${clean}`;
                         };
 
                         const isKnownCourier =
@@ -1030,6 +1042,9 @@ function OrderTrackingContent() {
                             courierName.toLowerCase().includes("blue") ||
                             courierName.toLowerCase().includes("shadowfax") ||
                             courierName.toLowerCase().includes("xpress") ||
+                            courierName.toLowerCase().includes("ekart") ||
+                            courierName.toLowerCase().includes("ecom") ||
+                            courierName.toLowerCase().includes("amazon") ||
                             courierName.toLowerCase().includes("post"));
 
                         return (
