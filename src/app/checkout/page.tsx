@@ -2912,7 +2912,7 @@ function CheckoutContent() {
                       className={`w-full py-4 px-6 rounded-full font-bold text-base shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer font-mograph tracking-tight ${
                         loading || hasOutOfStockItems
                           ? "bg-neutral-300 text-neutral-500 cursor-not-allowed opacity-80"
-                          : "bg-[#0B5D44] hover:bg-[#0A2E22] active:bg-[#063628] text-white shadow-[#0B5D44]/25 hover:shadow-xl active:scale-[0.99]"
+                          : "btn-shimmer-light bg-[#0B5D44] hover:bg-[#0A2E22] active:bg-[#063628] text-white shadow-[#0B5D44]/25 hover:shadow-xl active:scale-[0.99]"
                       }`}
                     >
                       {loading ? (

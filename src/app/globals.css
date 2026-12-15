@@ -231,6 +231,30 @@ p, li, span:not([class*="tracking"]), label, td, th, blockquote {
   pointer-events: none;
 }
 
+.btn-shimmer-light {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer-light::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.12) 25%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(255, 255, 255, 0.12) 75%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: tj-shimmer 2.4s linear infinite;
+  pointer-events: none;
+}
+
 /* Lenis Custom Smoothing Overrides */
 html.lenis,
 html.lenis body {
