@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 
 export interface CartItem {
@@ -54,6 +54,7 @@ interface CartContextType {
       skipAutoOpen?: boolean;
       redirectTo?: string;
       authNotice?: string;
+      allowGuest?: boolean;
     }
   ) => boolean;
   addItem: (product: any, quantity?: number, options?: any) => boolean;
@@ -259,9 +260,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(timer);
   }, [cart, isInitialized, user]);
 
+  // Track whether the cart actually had items in this session before clearing abandoned checkouts
+  const hadCartItemsRef = useRef<boolean>(false);
+
   // Sync abandoned cart session for identified users (logged in or previously entered phone)
   useEffect(() => {
     if (!isInitialized) return;
+
+    if (cart.length > 0) {
+      hadCartItemsRef.current = true;
+    }
 
     let phone = user?.phone || "";
     let name = user?.name || "";
@@ -275,6 +283,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (cleanPhone.length < 10) return;
 
     if (cart.length === 0) {
+      // Never delete an abandoned session on initial empty mount or when opening a ?recover= link
+      const hasRecoveryParam =
+        typeof window !== "undefined" &&
+        /[?&](recover|recovery|rec_token|token)=/.test(window.location.search);
+      if (!hadCartItemsRef.current || hasRecoveryParam) {
+        return;
+      }
       fetch("/api/checkout/abandoned", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -341,13 +356,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       skipAutoOpen?: boolean;
       redirectTo?: string;
       authNotice?: string;
+      allowGuest?: boolean;
     }
   ): boolean => {
     if ((product as any).in_stock === 0 || ((product as any).stock_count !== undefined && (product as any).stock_count <= 0)) {
       return false;
     }
 
-    if (!user) {
+    if (!user && !options?.allowGuest) {
       if (typeof window !== "undefined") {
         try {
           localStorage.setItem(

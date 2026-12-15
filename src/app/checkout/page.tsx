@@ -150,6 +150,14 @@ function CheckoutContent() {
   const [confirmedTotal, setConfirmedTotal] = useState<number>(0);
   const [errorMessage, setErrorMessage] = useState("");
   const [recoveredBanner, setRecoveredBanner] = useState<string | null>(null);
+  const hasRecoveryParam = Boolean(
+    searchParams.get("recover") ||
+      searchParams.get("recovery") ||
+      searchParams.get("rec_token") ||
+      searchParams.get("token")
+  );
+  const [isRestoringCart, setIsRestoringCart] = useState<boolean>(hasRecoveryParam);
+  const [recoveryExpiredNotice, setRecoveryExpiredNotice] = useState<boolean>(false);
 
   // Promo Code State
   const [promoCode, setPromoCode] = useState("");
@@ -364,9 +372,14 @@ function CheckoutContent() {
       searchParams.get("rec_token") ||
       searchParams.get("token");
 
-    if (!recoverToken) return;
+    if (!recoverToken) {
+      setIsRestoringCart(false);
+      return;
+    }
 
     let isMounted = true;
+    setIsRestoringCart(true);
+    setRecoveryExpiredNotice(false);
     async function restoreCheckoutSession() {
       try {
         const res = await fetch(`/api/checkout/abandoned?token=${encodeURIComponent(recoverToken as string)}`);
@@ -387,7 +400,7 @@ function CheckoutContent() {
           if (chk.city) setCity(chk.city);
           if (chk.postal_code) setPostalCode(chk.postal_code);
 
-          // Restore items into cart
+          // Restore items into cart (bypass login wall so recovery links work on any device/session)
           if (Array.isArray(chk.items) && chk.items.length > 0) {
             chk.items.forEach((it: any) => {
               addToCart(
@@ -396,11 +409,11 @@ function CheckoutContent() {
                   name: it.name || it.product_name,
                   price: Number(it.price || it.unit_price || 0),
                   original_price: Number(it.original_price || it.mrp || 0),
-                  poster_image: it.poster_image || it.image || "/products/ripple-lamp.jpg",
+                  poster_image: it.poster_image || it.image || "/vl-logo-nobg.png",
                   category: it.category || "General",
                 },
                 Number(it.quantity || 1),
-                { overrideQuantity: true }
+                { overrideQuantity: true, skipAutoOpen: true, allowGuest: true }
               );
             });
           }
@@ -408,9 +421,14 @@ function CheckoutContent() {
           setRecoveredBanner(
             `🎉 Welcome back${chk.customer_name ? `, ${chk.customer_name.split(" ")[0]}` : ""}! Your cart and shipping details have been restored.`
           );
+        } else if (isMounted) {
+          setRecoveryExpiredNotice(true);
         }
       } catch (err) {
         console.warn("Failed to restore abandoned checkout:", err);
+        if (isMounted) setRecoveryExpiredNotice(true);
+      } finally {
+        if (isMounted) setIsRestoringCart(false);
       }
     }
 
@@ -868,7 +886,7 @@ function CheckoutContent() {
 
   // Auto-track Abandoned Checkout when Phone is 10 digits
   useEffect(() => {
-    if (orderComplete || isCodSwitchMode) return;
+    if (orderComplete || isCodSwitchMode || isRestoringCart) return;
     const clean = cleanPhoneDigits(phone);
     if (clean.length !== 10) return;
 
@@ -1819,6 +1837,16 @@ function CheckoutContent() {
     );
   }
 
+  // Restoring Abandoned Cart State (prevents flashing "Your Shopping Bag is Empty" while fetching)
+  if (cart.length === 0 && isRestoringCart) {
+    return (
+      <VittalBrandLoader
+        fullScreen
+        label="Restoring your shopping bag…"
+      />
+    );
+  }
+
   // Cart Empty State
   if (cart.length === 0) {
     return (
@@ -1831,10 +1859,12 @@ function CheckoutContent() {
               <ShoppingBag className="w-8 h-8" />
             </div>
             <h2 className="text-2xl font-bold text-[#1D1D1F] mb-2 font-mograph tracking-tight">
-              Your Shopping Bag is Empty
+              {recoveryExpiredNotice ? "This Cart Session Expired" : "Your Shopping Bag is Empty"}
             </h2>
             <p className="text-sm text-neutral-600 mb-7 font-normal leading-relaxed">
-              Add 100% original nutrition, activewear, dates, or chocolates to your bag before proceeding to checkout.
+              {recoveryExpiredNotice
+                ? "This recovery link has already been completed or cleared. Browse our collection to add items back to your bag."
+                : "Add 100% original nutrition, activewear, dates, or chocolates to your bag before proceeding to checkout."}
             </p>
             <div className="flex flex-col sm:flex-row gap-2.5 justify-center">
               <Link
