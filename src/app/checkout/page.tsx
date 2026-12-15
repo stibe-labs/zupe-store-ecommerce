@@ -2547,22 +2547,22 @@ function CheckoutContent() {
                   </p>
 
                   {/* Trust Badges below Continue button (Matches Reference Photo 3) */}
-                  <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-                    <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-100 flex flex-col items-center gap-1">
-                      <ShieldCheck className="w-4 h-4 text-gray-600" />
-                      <span className="text-[10px] font-bold text-gray-700">PCI DSS Certified</span>
+                  <div className="pt-2 grid grid-cols-4 gap-1 sm:gap-1.5 text-center">
+                    <div className="px-1 py-1.5 rounded-lg bg-gray-50 border border-gray-100 flex flex-col items-center justify-center gap-0.5">
+                      <ShieldCheck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-gray-600 shrink-0" />
+                      <span className="text-[8px] sm:text-[9.5px] font-bold text-gray-700 leading-tight">PCI DSS Certified</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-100 flex flex-col items-center gap-1">
-                      <Lock className="w-4 h-4 text-gray-600" />
-                      <span className="text-[10px] font-bold text-gray-700">Secure Payments</span>
+                    <div className="px-1 py-1.5 rounded-lg bg-gray-50 border border-gray-100 flex flex-col items-center justify-center gap-0.5">
+                      <Lock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-gray-600 shrink-0" />
+                      <span className="text-[8px] sm:text-[9.5px] font-bold text-gray-700 leading-tight">Secure Payments</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-100 flex flex-col items-center gap-1">
-                      <Truck className="w-4 h-4 text-gray-600" />
-                      <span className="text-[10px] font-bold text-gray-700">Assured Delivery</span>
+                    <div className="px-1 py-1.5 rounded-lg bg-gray-50 border border-gray-100 flex flex-col items-center justify-center gap-0.5">
+                      <Truck className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-gray-600 shrink-0" />
+                      <span className="text-[8px] sm:text-[9.5px] font-bold text-gray-700 leading-tight">Assured Delivery</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-100 flex flex-col items-center gap-1">
-                      <CheckCircle2 className="w-4 h-4 text-gray-600" />
-                      <span className="text-[10px] font-bold text-gray-700">Verified Seller</span>
+                    <div className="px-1 py-1.5 rounded-lg bg-gray-50 border border-gray-100 flex flex-col items-center justify-center gap-0.5">
+                      <CheckCircle2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-gray-600 shrink-0" />
+                      <span className="text-[8px] sm:text-[9.5px] font-bold text-gray-700 leading-tight">Verified Seller</span>
                     </div>
                   </div>
                 </div>
