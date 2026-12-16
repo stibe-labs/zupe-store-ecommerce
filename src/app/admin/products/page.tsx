@@ -37,6 +37,7 @@ import {
   ProductHighlightItem,
 } from "@/types/product";
 import { DEFAULT_PRODUCTS, CATEGORY_SUBCATEGORIES_CONFIG, getSubcategoriesForCategory } from "@/data/zupeProducts";
+import { invalidateClientProductsCache } from "@/lib/productsClientCache";
 import {
   HIGHLIGHT_ICON_OPTIONS,
   getHighlightIconComponent,
@@ -855,6 +856,7 @@ export default function AdminProductsPage() {
       });
       const data = await res.json();
       if (data.success && data.product) {
+        invalidateClientProductsCache();
         if (editingProduct) {
           setProducts((prev) =>
             prev.map((p) => (p.id === data.product.id ? data.product : p))
@@ -890,6 +892,7 @@ export default function AdminProductsPage() {
       });
       const data = await res.json();
       if (data.success) {
+        invalidateClientProductsCache();
         setProducts((prev) => prev.filter((p) => p.id !== prodId));
         setDeleteConfirmProduct(null);
       }

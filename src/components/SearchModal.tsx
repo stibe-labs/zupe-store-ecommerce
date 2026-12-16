@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useEffect, useMemo } from "react";
+import React, { useRef, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { useSearch } from "@/context/SearchContext";
 import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
+import { Product } from "@/types/product";
+import { getClientProducts, getCachedClientProductsSync } from "@/lib/productsClientCache";
 
 const COLLECTIONS = [
   {
@@ -98,18 +100,40 @@ export function SearchModal() {
     }
   }, [isSearchOpen]);
 
+  const [catalogProducts, setCatalogProducts] = useState<Product[]>(
+    () => getCachedClientProductsSync() || DEFAULT_PRODUCTS
+  );
+
+  // Refresh live catalog whenever SearchModal opens
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    let active = true;
+    getClientProducts()
+      .then((items) => {
+        if (active && Array.isArray(items) && items.length > 0) {
+          setCatalogProducts(items);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isSearchOpen]);
+
   // Live matching products
   const liveResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
-    return DEFAULT_PRODUCTS.filter(
+    return catalogProducts.filter(
       (p) =>
         p.name.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
+        p.brand?.toLowerCase().includes(q) ||
+        p.subtitle?.toLowerCase().includes(q) ||
         p.tagline?.toLowerCase().includes(q) ||
         p.description?.toLowerCase().includes(q)
     ).slice(0, 6);
-  }, [searchQuery]);
+  }, [searchQuery, catalogProducts]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

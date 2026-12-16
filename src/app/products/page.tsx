@@ -371,7 +371,7 @@ function ProductsContent() {
     setSelectedBrands([]);
     setSelectedOptionFilters({});
     const q = searchParams.get("search") || searchParams.get("q");
-    if (q !== null) setSearchQuery(q);
+    setSearchQuery(q || "");
   }, [searchParams]);
 
   // Close sort dropdown when clicking outside

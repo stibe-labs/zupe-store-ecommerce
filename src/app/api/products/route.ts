@@ -740,8 +740,12 @@ export async function DELETE(req: NextRequest) {
 
     try {
       await executeD1Query("DELETE FROM products WHERE id = ? OR slug = ?;", [id, id]);
-    } catch (d1Err) {
-      console.warn("Could not delete from D1:", d1Err);
+    } catch (d1Err: any) {
+      console.error("Could not delete from D1:", d1Err);
+      return NextResponse.json(
+        { success: false, error: d1Err?.message || "Failed to delete product from database" },
+        { status: 500 }
+      );
     }
 
     serverProductsCache = serverProductsCache.filter((p) => p.id !== id && p.slug !== id);

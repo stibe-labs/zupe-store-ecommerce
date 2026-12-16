@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ShoppingBag, Heart, Star, ArrowRight, Sparkles } from "lucide-react";
 import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
+import { getClientProducts, getCachedClientProductsSync } from "@/lib/productsClientCache";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useAuth } from "@/context/AuthContext";
@@ -16,17 +17,20 @@ export function FeaturedProducts() {
   const { user, openAuthModal } = useAuth();
   const { addToCart, openCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
-  const [products, setProducts] = useState(DEFAULT_PRODUCTS);
+  const [products, setProducts] = useState(() => getCachedClientProductsSync() || DEFAULT_PRODUCTS);
 
   useEffect(() => {
-    fetch("/api/products")
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.products && Array.isArray(data.products) && data.products.length > 0) {
-          setProducts(data.products);
+    let active = true;
+    getClientProducts()
+      .then((items) => {
+        if (active && Array.isArray(items) && items.length > 0) {
+          setProducts(items);
         }
       })
       .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   const featured = products.slice(0, 4);

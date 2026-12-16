@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Star, Heart, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Product } from "@/types/product";
 import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
+import { getClientProducts, getCachedClientProductsSync } from "@/lib/productsClientCache";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useAuth } from "@/context/AuthContext";
@@ -21,16 +22,15 @@ export function YouMayAlsoLike({ currentProduct, onToast }: YouMayAlsoLikeProps)
   const { user, openAuthModal } = useAuth();
   const { addToCart, addItem } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
-  const [catalog, setCatalog] = useState<Product[]>(DEFAULT_PRODUCTS);
+  const [catalog, setCatalog] = useState<Product[]>(() => getCachedClientProductsSync() || DEFAULT_PRODUCTS);
 
   // Fetch live products on client mount to ensure real-time ratings & updates
   useEffect(() => {
     let isMounted = true;
-    fetch(`/api/products?_t=${Date.now()}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (isMounted && data.success && Array.isArray(data.products) && data.products.length > 0) {
-          setCatalog(data.products);
+    getClientProducts()
+      .then((items) => {
+        if (isMounted && Array.isArray(items) && items.length > 0) {
+          setCatalog(items);
         }
       })
       .catch((err) => {
