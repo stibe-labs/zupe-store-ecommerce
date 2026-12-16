@@ -530,9 +530,6 @@ export default function AccountPage() {
                   <p className="text-xs sm:text-sm text-slate-200/90 flex items-center gap-2 truncate">
                     <Phone className="w-3.5 h-3.5 text-[#25D366] flex-shrink-0" />
                     <span className="font-semibold text-white">{user.phone}</span>
-                    <span className="text-[10px] text-emerald-300 font-semibold bg-emerald-500/20 px-1.5 py-0.5 rounded border border-emerald-400/30">
-                      WhatsApp Verified
-                    </span>
                   </p>
                 ) : user.email ? (
                   <p className="text-xs sm:text-sm text-slate-200/80 flex items-center gap-2 truncate">
@@ -549,20 +546,32 @@ export default function AccountPage() {
                 )}
 
                 {/* Profile Actions */}
-                <div className="flex flex-wrap items-center gap-2 mt-3">
+                <div className="flex items-center gap-2 mt-3 flex-wrap sm:flex-nowrap">
                   <button
                     type="button"
                     onClick={handleOpenProfileModal}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Edit2 className="w-3 h-3 text-[#5CC9FF]" />
                     <span>Edit Profile Details</span>
                   </button>
 
+                  <button
+                    type="button"
+                    onClick={() => {
+                      logout();
+                      router.push("/");
+                    }}
+                    className="sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white border border-white/20 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <LogOut className="w-3 h-3" />
+                    <span>Sign Out</span>
+                  </button>
+
                   {isSuperAdmin && (
                     <Link
                       href="/admin"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-[#5CC9FF] text-xs font-semibold border border-amber-400/30 transition-colors cursor-pointer"
+                      className="sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-[#5CC9FF] text-xs font-semibold border border-amber-400/30 transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <LayoutDashboard className="w-3 h-3" />
                       <span>Admin Portal</span>
@@ -573,7 +582,7 @@ export default function AccountPage() {
               </div>
             </div>
 
-            <div className="flex flex-col items-start sm:items-end gap-2 self-start sm:self-center">
+            <div className="hidden sm:flex flex-col items-end gap-2 self-center">
               <div className="flex flex-wrap items-center gap-2">
                 <Link
                   href="/orders"
