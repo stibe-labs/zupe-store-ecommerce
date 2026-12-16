@@ -304,7 +304,7 @@ function ProductsContent() {
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCat);
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">("featured");
-  const [maxPrice, setMaxPrice] = useState<number>(100000);
+  const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [onlyInStock, setOnlyInStock] = useState(false);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [selectedOptionFilters, setSelectedOptionFilters] = useState<Record<string, string[]>>({});
@@ -492,10 +492,16 @@ function ProductsContent() {
     }));
   }, [activeCategoryConfig, categoryProducts]);
 
+  const catalogMaxPrice = useMemo(() => {
+    const highest = products.reduce((maxVal, p) => Math.max(maxVal, Number(p.price) || 0), 100000);
+    return Math.ceil(highest / 10000) * 10000;
+  }, [products]);
+  const effectiveMaxPrice = maxPrice ?? catalogMaxPrice;
+
   const hasActiveFilters =
     selectedCategory !== "All" ||
     Boolean(searchQuery) ||
-    maxPrice < 100000 ||
+    effectiveMaxPrice < catalogMaxPrice ||
     onlyInStock ||
     selectedBrands.length > 0 ||
     Object.values(selectedOptionFilters).some((arr) => arr.length > 0);
@@ -503,7 +509,7 @@ function ProductsContent() {
   const resetAllFilters = () => {
     setSelectedCategory("All");
     setSearchQuery("");
-    setMaxPrice(100000);
+    setMaxPrice(null);
     setOnlyInStock(false);
     setSelectedBrands([]);
     setSelectedOptionFilters({});
@@ -531,7 +537,7 @@ function ProductsContent() {
         }
 
         // Price filter
-        if (product.price > maxPrice) {
+        if (product.price > effectiveMaxPrice) {
           return false;
         }
 
@@ -580,7 +586,7 @@ function ProductsContent() {
         if (sortBy === "rating") return (b.rating || 0) - (a.rating || 0);
         return 0; // featured default
       });
-  }, [categoryProducts, searchQuery, maxPrice, onlyInStock, selectedBrands, selectedOptionFilters, activeCategoryConfig, sortBy]);
+  }, [categoryProducts, searchQuery, effectiveMaxPrice, onlyInStock, selectedBrands, selectedOptionFilters, activeCategoryConfig, sortBy]);
 
   const handleAddToCart = (product: Product) => {
     addItem(product, 1);
@@ -838,21 +844,21 @@ function ProductsContent() {
               <div className="flex items-center justify-between mb-2">
                 <label className="text-xs font-semibold text-slate-800">Max Budget</label>
                 <span className="text-xs font-semibold text-slate-900 font-mono">
-                  ₹{maxPrice.toLocaleString("en-IN")}
+                  ₹{effectiveMaxPrice.toLocaleString("en-IN")}
                 </span>
               </div>
               <input
                 type="range"
                 min={1000}
-                max={100000}
+                max={catalogMaxPrice}
                 step={2000}
-                value={maxPrice}
+                value={effectiveMaxPrice}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
                 className="w-full accent-[#061B2B] cursor-pointer"
               />
               <div className="flex justify-between text-[10px] text-slate-400 font-medium mt-1">
                 <span>₹1,000</span>
-                <span>₹1,00,000+</span>
+                <span>₹{catalogMaxPrice.toLocaleString("en-IN")}+</span>
               </div>
             </div>
 
@@ -1182,15 +1188,15 @@ function ProductsContent() {
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-semibold text-slate-800">Max Budget</label>
                   <span className="text-xs font-semibold text-slate-900 font-mono">
-                    ₹{maxPrice.toLocaleString("en-IN")}
+                    ₹{effectiveMaxPrice.toLocaleString("en-IN")}
                   </span>
                 </div>
                 <input
                   type="range"
                   min={1000}
-                  max={100000}
+                  max={catalogMaxPrice}
                   step={2000}
-                  value={maxPrice}
+                  value={effectiveMaxPrice}
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
                   className="w-full accent-[#061B2B]"
                 />

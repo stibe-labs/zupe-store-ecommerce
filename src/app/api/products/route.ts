@@ -563,7 +563,7 @@ export async function POST(req: NextRequest) {
       try {
         const colsInfo = await executeD1Query<{ name: string }>("PRAGMA table_info(products);");
         const existingColNames = new Set((colsInfo || []).map((c) => c.name));
-        for (const col of ["brand", "key_highlights", "spotlight_data", "faqs", "video_ids", "how_to_use"]) {
+        for (const col of ["brand", "subcategory", "key_highlights", "spotlight_data", "faqs", "video_ids", "how_to_use"]) {
           if (!existingColNames.has(col)) {
             try {
               await executeD1Query(`ALTER TABLE products ADD COLUMN ${col} TEXT;`);
@@ -680,8 +680,12 @@ export async function POST(req: NextRequest) {
       };
 
       await runSaveQueries();
-    } catch (d1Err) {
+    } catch (d1Err: any) {
       console.error("Could not save to D1:", d1Err);
+      return NextResponse.json(
+        { success: false, error: d1Err?.message || "Failed to save product to database" },
+        { status: 500 }
+      );
     }
 
     // Synchronize memory stock overrides immediately
