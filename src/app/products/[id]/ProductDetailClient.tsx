@@ -57,6 +57,7 @@ import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useAuth } from "@/context/AuthContext";
 import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
+import { getCachedClientProductsSync } from "@/lib/productsClientCache";
 import { addRecentlyViewed } from "@/lib/recentlyViewed";
 import { trackMetaPixelEvent } from "@/components/MetaPixelTracker";
 import {
@@ -69,75 +70,77 @@ import {
 // ---------------------------------------------------------------------------
 // Helper: Resolve product synchronously for instant SSR & 0ms client hydration
 // ---------------------------------------------------------------------------
-function resolveProduct(idOrSlug: string): Product {
+function resolveProduct(idOrSlug: string): { product: Product; matched: boolean } {
   const rawId = decodeURIComponent(idOrSlug || "").trim().toLowerCase();
   const cleanId = rawId.replace(/[-_ ]+/g, "");
+  const cached = getCachedClientProductsSync() || [];
+  const pool = [...cached, ...DEFAULT_PRODUCTS];
 
-  // 1. Exact ID or exact Slug match
-  const exact = DEFAULT_PRODUCTS.find(
+  // 1. Exact ID or exact Slug match (checking live client cache first, then defaults)
+  const exact = pool.find(
     (p) => p.id.toLowerCase() === rawId || (p.slug && p.slug.toLowerCase() === rawId)
   );
-  if (exact) return exact;
+  if (exact) return { product: exact, matched: true };
 
   // 2. Normalized alphanumeric match
-  const norm = DEFAULT_PRODUCTS.find(
+  const norm = pool.find(
     (p) =>
       p.id.toLowerCase().replace(/[-_ ]+/g, "") === cleanId ||
       (p.slug && p.slug.toLowerCase().replace(/[-_ ]+/g, "") === cleanId)
   );
-  if (norm) return norm;
+  if (norm) return { product: norm, matched: true };
 
-  // 3. Keyword / partial matching
+  // 3. Keyword / partial matching on known default slugs
   if (rawId.includes("victus") || rawId.includes("hp")) {
-    return DEFAULT_PRODUCTS.find((p) => p.id === "hp-victus-15") || DEFAULT_PRODUCTS[0];
+    return { product: DEFAULT_PRODUCTS.find((p) => p.id === "hp-victus-15") || DEFAULT_PRODUCTS[0], matched: true };
   }
   if (rawId.includes("dualsense") || rawId.includes("ps5") || rawId.includes("controller")) {
-    return DEFAULT_PRODUCTS.find((p) => p.id === "dualsense-ps5") || DEFAULT_PRODUCTS[0];
+    return { product: DEFAULT_PRODUCTS.find((p) => p.id === "dualsense-ps5") || DEFAULT_PRODUCTS[0], matched: true };
   }
   if (rawId.includes("s24") || rawId.includes("galaxy-s24")) {
-    return DEFAULT_PRODUCTS.find((p) => p.id === "galaxy-s24-256") || DEFAULT_PRODUCTS[0];
+    return { product: DEFAULT_PRODUCTS.find((p) => p.id === "galaxy-s24-256") || DEFAULT_PRODUCTS[0], matched: true };
   }
   if (rawId.includes("watch6") || rawId.includes("galaxy-watch")) {
-    return DEFAULT_PRODUCTS.find((p) => p.id === "galaxy-watch6") || DEFAULT_PRODUCTS[0];
+    return { product: DEFAULT_PRODUCTS.find((p) => p.id === "galaxy-watch6") || DEFAULT_PRODUCTS[0], matched: true };
   }
   if (rawId.includes("iphone") || rawId.includes("iphone-15")) {
-    return DEFAULT_PRODUCTS.find((p) => p.id === "iphone-15-128") || DEFAULT_PRODUCTS[0];
+    return { product: DEFAULT_PRODUCTS.find((p) => p.id === "iphone-15-128") || DEFAULT_PRODUCTS[0], matched: true };
   }
   if (rawId.includes("jbl") || rawId.includes("charge")) {
-    return DEFAULT_PRODUCTS.find((p) => p.id === "jbl-charge-5") || DEFAULT_PRODUCTS[0];
+    return { product: DEFAULT_PRODUCTS.find((p) => p.id === "jbl-charge-5") || DEFAULT_PRODUCTS[0], matched: true };
   }
   if (rawId.includes("ideapad") || rawId.includes("lenovo")) {
-    return DEFAULT_PRODUCTS.find((p) => p.id === "lenovo-ideapad-slim5") || DEFAULT_PRODUCTS[0];
+    return { product: DEFAULT_PRODUCTS.find((p) => p.id === "lenovo-ideapad-slim5") || DEFAULT_PRODUCTS[0], matched: true };
   }
   if (rawId.includes("tab") || rawId.includes("s9")) {
-    return DEFAULT_PRODUCTS.find((p) => p.id === "galaxy-tab-s9-124") || DEFAULT_PRODUCTS[0];
+    return { product: DEFAULT_PRODUCTS.find((p) => p.id === "galaxy-tab-s9-124") || DEFAULT_PRODUCTS[0], matched: true };
   }
   if (rawId.includes("ultragear") || rawId.includes("monitor")) {
-    return DEFAULT_PRODUCTS.find((p) => p.id === "lg-ultragear-27") || DEFAULT_PRODUCTS[0];
+    return { product: DEFAULT_PRODUCTS.find((p) => p.id === "lg-ultragear-27") || DEFAULT_PRODUCTS[0], matched: true };
   }
   if (rawId.includes("oneplus") || rawId.includes("12r")) {
-    return DEFAULT_PRODUCTS.find((p) => p.id === "oneplus-12r-16gb") || DEFAULT_PRODUCTS[0];
+    return { product: DEFAULT_PRODUCTS.find((p) => p.id === "oneplus-12r-16gb") || DEFAULT_PRODUCTS[0], matched: true };
   }
   if (rawId.includes("max") && rawId.includes("airpod")) {
-    return DEFAULT_PRODUCTS.find((p) => p.id === "airpods-max-pink") || DEFAULT_PRODUCTS[0];
+    return { product: DEFAULT_PRODUCTS.find((p) => p.id === "airpods-max-pink") || DEFAULT_PRODUCTS[0], matched: true };
   }
   if (rawId.includes("airpod")) {
-    return DEFAULT_PRODUCTS.find((p) => p.id === "airpods-pro-2") || DEFAULT_PRODUCTS[0];
+    return { product: DEFAULT_PRODUCTS.find((p) => p.id === "airpods-pro-2") || DEFAULT_PRODUCTS[0], matched: true };
   }
   if (rawId.includes("speaker")) {
-    return DEFAULT_PRODUCTS.find((p) => p.id === "portable-bluetooth-speaker") || DEFAULT_PRODUCTS[0];
+    return { product: DEFAULT_PRODUCTS.find((p) => p.id === "portable-bluetooth-speaker") || DEFAULT_PRODUCTS[0], matched: true };
   }
   if (rawId.includes("power") || rawId.includes("bank")) {
-    return DEFAULT_PRODUCTS.find((p) => p.id === "compact-power-bank") || DEFAULT_PRODUCTS[0];
+    return { product: DEFAULT_PRODUCTS.find((p) => p.id === "compact-power-bank") || DEFAULT_PRODUCTS[0], matched: true };
   }
   if (rawId.includes("watch")) {
-    return DEFAULT_PRODUCTS.find((p) => p.id === "smart-watch-pro") || DEFAULT_PRODUCTS[0];
+    return { product: DEFAULT_PRODUCTS.find((p) => p.id === "smart-watch-pro") || DEFAULT_PRODUCTS[0], matched: true };
   }
   if (rawId.includes("laptop")) {
-    return DEFAULT_PRODUCTS.find((p) => p.id === "ultraslim-laptop-14") || DEFAULT_PRODUCTS[0];
+    return { product: DEFAULT_PRODUCTS.find((p) => p.id === "ultraslim-laptop-14") || DEFAULT_PRODUCTS[0], matched: true };
   }
 
-  return DEFAULT_PRODUCTS[0];
+  return { product: DEFAULT_PRODUCTS[0], matched: false };
 }
 
 export function ProductDetailClient() {
@@ -149,14 +152,16 @@ export function ProductDetailClient() {
   const { isInWishlist, toggleWishlist } = useWishlist();
 
   // Initialize synchronously with exact matching product (zero fake review flash before live API sync)
+  const initialResolution = resolveProduct(idOrSlug);
   const [product, setProduct] = useState<Product>(() => ({
-    ...resolveProduct(idOrSlug),
+    ...initialResolution.product,
     rating: 0,
     review_count: 0,
   }));
+  const [isLoadingProduct, setIsLoadingProduct] = useState<boolean>(!initialResolution.matched);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
   const [selectedColor, setSelectedColor] = useState<string>(() => {
-    const p = resolveProduct(idOrSlug);
+    const p = initialResolution.product;
     return p.colors && p.colors.length > 0 ? p.colors[0].name : p.color || "Standard";
   });
   const [quantity, setQuantity] = useState<number>(1);
@@ -218,35 +223,42 @@ export function ProductDetailClient() {
   // -------------------------------------------------------------------------
   useEffect(() => {
     let isMounted = true;
-    const targetProduct = resolveProduct(idOrSlug);
+    const { product: targetProduct, matched } = resolveProduct(idOrSlug);
     const canonicalSlug = targetProduct.slug || targetProduct.id;
     const rawIdLower = decodeURIComponent(idOrSlug || "").trim().toLowerCase();
-    if (canonicalSlug && rawIdLower && rawIdLower !== canonicalSlug.toLowerCase() && rawIdLower !== targetProduct.id.toLowerCase()) {
+    if (matched && canonicalSlug && rawIdLower && rawIdLower !== canonicalSlug.toLowerCase() && rawIdLower !== targetProduct.id.toLowerCase()) {
       router.replace(`/products/${encodeURIComponent(canonicalSlug)}`);
     }
     if (isMounted) {
-      setProduct(targetProduct);
-      setSelectedImageIndex(0);
-      if (targetProduct.colors && targetProduct.colors.length > 0) {
-        setSelectedColor(targetProduct.colors[0].name);
-      } else if (targetProduct.color) {
-        setSelectedColor(targetProduct.color);
+      setIsLoadingProduct(!matched);
+      if (matched) {
+        setProduct(targetProduct);
+        setSelectedImageIndex(0);
+        if (targetProduct.colors && targetProduct.colors.length > 0) {
+          setSelectedColor(targetProduct.colors[0].name);
+        } else if (targetProduct.color) {
+          setSelectedColor(targetProduct.color);
+        }
       }
     }
 
     // Try fetching fresh live product from API
     const rawId = decodeURIComponent(idOrSlug || "").trim();
-    fetch(`/api/products?id=${encodeURIComponent(rawId)}&_t=${Date.now()}`)
+    fetch(`/api/products?id=${encodeURIComponent(rawId)}&_t=${Date.now()}`, { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => {
         if (isMounted && data.success && data.product) {
           setProduct(data.product);
+          setSelectedImageIndex(0);
           if (data.product.colors && data.product.colors.length > 0) {
             setSelectedColor(data.product.colors[0].name);
           }
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (isMounted) setIsLoadingProduct(false);
+      });
 
     return () => {
       isMounted = false;
@@ -769,6 +781,23 @@ export function ProductDetailClient() {
       </div>
     </>
   );
+
+  if (isLoadingProduct) {
+    return (
+      <div className="min-h-screen bg-[#F4F7FA] text-slate-900 font-sans antialiased">
+        <Navbar />
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="bg-white rounded-2xl border border-slate-200 p-8 flex items-center justify-center min-h-[420px]">
+            <div className="flex items-center gap-3 text-slate-500 text-sm font-medium">
+              <Loader2 className="w-5 h-5 animate-spin text-[#27AAE1]" />
+              <span>Loading product details...</span>
+            </div>
+          </div>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F4F7FA] text-slate-900 font-sans antialiased selection:bg-[#061B2B] selection:text-white pb-20 sm:pb-0">

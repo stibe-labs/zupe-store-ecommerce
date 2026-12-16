@@ -3,6 +3,9 @@ import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
 import { executeD1Query } from "@/lib/d1";
 import { ProductDetailClient } from "./ProductDetailClient";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 const SLUG_ALIASES: Record<string, string> = {
   "victus-15": "hp-victus-15",
   victus: "hp-victus-15",
