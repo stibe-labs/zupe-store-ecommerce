@@ -1421,57 +1421,57 @@ export default function ProductDetailPage() {
                 </div>
               )}
             </div>
+
+            {/* =============================================================== */}
+            {/* PRODUCT OVERVIEW & VISUAL STORY (Synced from Admin Tab 5)       */}
+            {/* =============================================================== */}
+            {activeProduct.overview_blocks && activeProduct.overview_blocks.length > 0 && (
+              <section className="mt-5 pt-4 border-t border-neutral-200 space-y-3">
+                <div className="flex items-center gap-3">
+                  <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#0B5D44]">
+                    PRODUCT OVERVIEW
+                  </span>
+                  <div className="h-[1px] w-12 bg-[#0B5D44]/30" />
+                </div>
+                <div className="space-y-4">
+                  {activeProduct.overview_blocks.map((block, idx) => (
+                    <div
+                      key={block.id || idx}
+                      className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center"
+                    >
+                      <div className={block.media_url ? "sm:col-span-7 space-y-1.5" : "sm:col-span-12 space-y-1.5"}>
+                        {block.heading && (
+                          <h3 className="font-mograph text-base sm:text-lg font-bold text-neutral-950">
+                            {block.heading}
+                          </h3>
+                        )}
+                        {block.details && (
+                          <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed whitespace-pre-line">
+                            {block.details}
+                          </p>
+                        )}
+                      </div>
+                      {block.media_url && (
+                        <div className="sm:col-span-5 rounded-2xl overflow-hidden bg-white border border-neutral-200/80 p-2.5 flex items-center justify-center">
+                          <img
+                            src={block.media_url}
+                            alt={block.heading || activeProduct.name}
+                            className="max-h-52 w-full object-contain rounded-xl"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         </div>
 
         {/* ================================================================= */}
-        {/* PRODUCT OVERVIEW & VISUAL STORY (Synced from Admin Tab 5)         */}
-        {/* ================================================================= */}
-        {activeProduct.overview_blocks && activeProduct.overview_blocks.length > 0 && (
-          <section className="mt-12 sm:mt-16 pt-8 border-t border-neutral-200 space-y-8">
-            <div className="flex items-center gap-3">
-              <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#0B5D44]">
-                PRODUCT OVERVIEW
-              </span>
-              <div className="h-[1px] w-12 bg-[#0B5D44]/30" />
-            </div>
-            <div className="space-y-6">
-              {activeProduct.overview_blocks.map((block, idx) => (
-                <div
-                  key={block.id || idx}
-                  className="rounded-3xl bg-[#FAFBF9] border border-neutral-200/80 p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center"
-                >
-                  <div className={block.media_url ? "lg:col-span-7 space-y-2.5" : "lg:col-span-12 space-y-2.5"}>
-                    {block.heading && (
-                      <h3 className="font-mograph text-lg sm:text-xl font-bold text-neutral-950">
-                        {block.heading}
-                      </h3>
-                    )}
-                    {block.details && (
-                      <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed whitespace-pre-line">
-                        {block.details}
-                      </p>
-                    )}
-                  </div>
-                  {block.media_url && (
-                    <div className="lg:col-span-5 rounded-2xl overflow-hidden bg-white border border-neutral-200/80 p-3 flex items-center justify-center">
-                      <img
-                        src={block.media_url}
-                        alt={block.heading || activeProduct.name}
-                        className="max-h-72 w-full object-contain rounded-xl"
-                      />
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* ================================================================= */}
         {/* YOU MAY ALSO LIKE (Related Products Grid Matching Home Page)       */}
         {/* ================================================================= */}
-        <section className="mt-12 sm:mt-16 pt-8 border-t border-neutral-200">
+        <section className="mt-8 sm:mt-10 pt-6 border-t border-neutral-200">
           <div className="flex items-center justify-between mb-4 sm:mb-6">
             <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-[#111111] tracking-tight">
               You May Also Like
