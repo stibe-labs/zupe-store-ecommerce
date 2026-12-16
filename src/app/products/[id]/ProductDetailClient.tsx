@@ -898,7 +898,7 @@ export function ProductDetailClient() {
                   <img
                     src={img}
                     alt={`${activeProduct.name} thumbnail ${idx + 1}`}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200 rounded-lg"
+                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200 rounded-lg"
                     loading="lazy"
                   />
                   {idx === galleryImages.length - 1 && galleryImages.length > 3 && (
@@ -950,12 +950,15 @@ export function ProductDetailClient() {
                 <ChevronRight className="w-5 h-5" />
               </button>
 
-              {/* Product Main Image - 100% FILLED TO CORNERS */}
-              <div className="w-full h-full flex items-center justify-center overflow-hidden bg-slate-50">
+              {/* Product Main Image - Full original image by default + optional per-image admin zoom */}
+              <div className="w-full h-full flex items-center justify-center overflow-hidden bg-white p-3 sm:p-4">
                 <img
                   src={currentDisplayImage}
                   alt={activeProduct.name}
-                  className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                  style={{
+                    transform: `scale(${Number(activeProduct.image_zooms?.[currentDisplayImage] ?? 1)})`,
+                  }}
+                  className="w-full h-full object-contain object-center transition-transform duration-300"
                 />
               </div>
 

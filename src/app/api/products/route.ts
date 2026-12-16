@@ -57,6 +57,7 @@ function formatDbProduct(
   const defaultFound = DEFAULT_PRODUCTS.find((dp) => dp.id === p.id || dp.slug === p.slug);
 
   const parsedImages = parseJsonSafe(p.images, defaultFound?.images || []);
+  const parsedImageZooms = parseJsonSafe<Record<string, number> | undefined>(p.image_zooms, undefined);
   const parsedColors = parseJsonSafe(p.colors, defaultFound?.colors || []);
   const parsedOverviewBlocks = parseJsonSafe(p.overview_blocks, defaultFound?.overview_blocks || undefined);
   const parsedFeatures = parseJsonSafe(p.features, defaultFound?.features || undefined);
@@ -173,6 +174,7 @@ function formatDbProduct(
       volume: p.volume ?? defaultFound?.volume ?? "",
       poster_image: posterImg,
       images: finalImages,
+      image_zooms: parsedImageZooms && typeof parsedImageZooms === "object" ? parsedImageZooms : undefined,
       has_colors: hasColorsVal,
       color: hasColorsVal ? (p.color ?? defaultFound?.color ?? "") : "",
       colors: finalColors,
@@ -357,6 +359,7 @@ export async function POST(req: NextRequest) {
       volume,
       poster_image,
       images,
+      image_zooms,
       color,
       has_colors,
       colors,
@@ -508,6 +511,7 @@ export async function POST(req: NextRequest) {
       volume: volume !== undefined ? volume : existingProd?.volume || "",
       poster_image: rawPoster,
       images: finalRawImages,
+      image_zooms: image_zooms !== undefined ? image_zooms : existingProd?.image_zooms || undefined,
       has_colors: hasColorsVal,
       color: hasColorsVal ? (color !== undefined ? color : existingProd?.color || "") : (color || existingProd?.color || ""),
       colors: cleanRawColors.length > 0 ? cleanRawColors : (existingProd?.colors || []),
@@ -547,6 +551,7 @@ export async function POST(req: NextRequest) {
       );
 
       const imagesJson = JSON.stringify(newProd.images || []);
+      const imageZoomsJson = newProd.image_zooms ? JSON.stringify(newProd.image_zooms) : null;
       const colorsJson = JSON.stringify(newProd.colors || []);
       const overviewBlocksJson = newProd.overview_blocks ? JSON.stringify(newProd.overview_blocks) : null;
       const featuresJson = newProd.features ? JSON.stringify(newProd.features) : null;
@@ -563,7 +568,7 @@ export async function POST(req: NextRequest) {
       try {
         const colsInfo = await executeD1Query<{ name: string }>("PRAGMA table_info(products);");
         const existingColNames = new Set((colsInfo || []).map((c) => c.name));
-        for (const col of ["brand", "subcategory", "key_highlights", "spotlight_data", "faqs", "video_ids", "how_to_use"]) {
+        for (const col of ["brand", "subcategory", "image_zooms", "key_highlights", "spotlight_data", "faqs", "video_ids", "how_to_use"]) {
           if (!existingColNames.has(col)) {
             try {
               await executeD1Query(`ALTER TABLE products ADD COLUMN ${col} TEXT;`);
@@ -582,7 +587,7 @@ export async function POST(req: NextRequest) {
             `UPDATE products 
              SET slug = ?, name = ?, brand = ?, subtitle = ?, category = ?, subcategory = ?, tagline = ?, description = ?,
                  price = ?, mrp = ?, offer_price = ?, cost_price = ?, stock_count = ?, volume = ?,
-                 poster_image = ?, images = ?, color = ?, colors = ?, has_colors = ?, overview_blocks = ?, material = ?, badge = ?,
+                 poster_image = ?, images = ?, image_zooms = ?, color = ?, colors = ?, has_colors = ?, overview_blocks = ?, material = ?, badge = ?,
                  in_stock = ?, rating = ?, review_count = ?, sold_count = ?, features = ?,
                  key_highlights = ?, spotlight_data = ?, faqs = ?,
                  specifications = ?, whats_in_box = ?, bundle_tiers = ?, how_to_use = ?, video_ids = ?
@@ -604,6 +609,7 @@ export async function POST(req: NextRequest) {
               newProd.volume ?? null,
               newProd.poster_image,
               imagesJson,
+              imageZoomsJson,
               newProd.color ?? null,
               colorsJson,
               newProd.has_colors ? 1 : 0,
@@ -631,12 +637,12 @@ export async function POST(req: NextRequest) {
             `INSERT INTO products (
                id, slug, name, brand, subtitle, category, subcategory, tagline, description,
                price, mrp, offer_price, cost_price, stock_count, volume,
-               poster_image, images, color, colors, has_colors, overview_blocks, material, badge,
+               poster_image, images, image_zooms, color, colors, has_colors, overview_blocks, material, badge,
                in_stock, rating, review_count, sold_count, features,
                key_highlights, spotlight_data, faqs,
                specifications, whats_in_box, bundle_tiers, how_to_use, video_ids
              )
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
             [
               newProd.id,
               newProd.slug,
@@ -655,6 +661,7 @@ export async function POST(req: NextRequest) {
               newProd.volume ?? null,
               newProd.poster_image,
               imagesJson,
+              imageZoomsJson,
               newProd.color ?? null,
               colorsJson,
               newProd.has_colors ? 1 : 0,

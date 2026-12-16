@@ -163,6 +163,7 @@ export default function AdminProductsPage() {
   const [formSpotlightPills, setFormSpotlightPills] = useState<ProductHighlightItem[]>([]);
   const [formFeatures, setFormFeatures] = useState<string[]>([]);
   const [newFeatureInput, setNewFeatureInput] = useState("");
+  const [formImageZooms, setFormImageZooms] = useState<Record<string, number>>({});
 
   // Tab 6: Technical Specifications & FAQs
   const [formVolume, setFormVolume] = useState("");
@@ -304,6 +305,7 @@ export default function AdminProductsPage() {
     setFormImage("");
     setFormGalleryImages([]);
     setNewGalleryInput("");
+    setFormImageZooms({});
 
     applyCategoryOverviewPresets("Smartphones", "");
     setFormSpotlightImage("");
@@ -394,6 +396,9 @@ export default function AdminProductsPage() {
     }
     setFormGalleryImages(initialGallery);
     setNewGalleryInput("");
+    setFormImageZooms(
+      prod.image_zooms && typeof prod.image_zooms === "object" ? { ...prod.image_zooms } : {}
+    );
 
     // Sidebar Key Highlights
     const existingHighlights = Array.isArray(prod.key_highlights)
@@ -823,6 +828,7 @@ export default function AdminProductsPage() {
       in_stock: formInStock ? 1 : 0,
       poster_image: posterImg,
       images: finalImages,
+      image_zooms: formImageZooms,
       has_colors: formHasColors,
       color: formHasColors ? formColors[0]?.name || "" : "",
       colors: cleanColors,
@@ -1939,7 +1945,10 @@ export default function AdminProductsPage() {
                           <img
                             src={formImage}
                             alt="Poster Preview"
-                            className="w-16 h-16 rounded-xl object-cover border border-slate-200 shadow-xs shrink-0"
+                            style={{
+                              transform: `scale(${Number(formImageZooms[formImage.trim()] ?? 1)})`,
+                            }}
+                            className="w-16 h-16 rounded-xl object-contain bg-white border border-slate-200 shadow-xs shrink-0"
                             onError={(e) => {
                               (e.target as any).src =
                                 "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&auto=format&fit=crop";
@@ -2153,6 +2162,89 @@ export default function AdminProductsPage() {
                         + Add Image
                       </button>
                     </div>
+
+                    {/* Per-Image Zoom Adjuster */}
+                    {(() => {
+                      const zoomTargets = Array.from(
+                        new Set(
+                          [formImage.trim(), ...formGalleryImages.map((u) => u.trim())].filter(Boolean)
+                        )
+                      );
+                      if (zoomTargets.length === 0) return null;
+                      return (
+                        <div className="mt-4 pt-3 border-t border-slate-200 space-y-2.5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-semibold text-slate-700">
+                              Per-Image Zoom Adjuster (Storefront Fit)
+                            </span>
+                            <span className="text-[10px] text-slate-400">
+                              100% shows the full uncropped image
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            {zoomTargets.map((imgUrl, idx) => {
+                              const zoomVal = Number(formImageZooms[imgUrl] ?? 1);
+                              return (
+                                <div
+                                  key={`${imgUrl}-${idx}`}
+                                  className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200"
+                                >
+                                  <div className="w-14 h-14 rounded-lg bg-white border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 p-1">
+                                    <img
+                                      src={imgUrl}
+                                      alt={`Zoom preview ${idx + 1}`}
+                                      style={{ transform: `scale(${zoomVal})` }}
+                                      className="w-full h-full object-contain transition-transform duration-150"
+                                    />
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center justify-between text-[11px] mb-1">
+                                      <span className="font-semibold text-slate-700">
+                                        Photo #{idx + 1}
+                                      </span>
+                                      <span className="font-mono font-semibold text-[#061B2B]">
+                                        {Math.round(zoomVal * 100)}%
+                                      </span>
+                                    </div>
+                                    <input
+                                      type="range"
+                                      min={0.7}
+                                      max={2.0}
+                                      step={0.05}
+                                      value={zoomVal}
+                                      onChange={(e) => {
+                                        const next = Number(e.target.value);
+                                        setFormImageZooms((prev) => ({ ...prev, [imgUrl]: next }));
+                                      }}
+                                      className="w-full accent-[#061B2B] cursor-pointer"
+                                    />
+                                    <div className="flex items-center justify-between text-[10px] text-slate-400 mt-0.5">
+                                      <span>70%</span>
+                                      {zoomVal !== 1 && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setFormImageZooms((prev) => {
+                                              const copy = { ...prev };
+                                              delete copy[imgUrl];
+                                              return copy;
+                                            })
+                                          }
+                                          className="text-[#27AAE1] hover:underline font-semibold cursor-pointer"
+                                        >
+                                          Reset 100%
+                                        </button>
+                                      )}
+                                      <span>200%</span>
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               )}
