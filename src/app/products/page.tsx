@@ -914,7 +914,7 @@ function ProductsContent() {
       .sort((a, b) => {
         if (sortBy === "price-asc") return a.price - b.price;
         if (sortBy === "price-desc") return b.price - a.price;
-        if (sortBy === "rating") return (b.rating || 4.5) - (a.rating || 4.5);
+        if (sortBy === "rating") return (b.rating || 0) - (a.rating || 0);
         return 0; // featured default
       });
   }, [baseCategoryProducts, searchQuery, maxPrice, onlyInStock, selectedFacets, sortBy]);
@@ -1721,10 +1721,12 @@ function ProductsContent() {
                           <span className="font-mograph text-[10px] font-bold uppercase tracking-wider text-[#0B5D44] truncate">
                             {shortCategory}
                           </span>
-                          <span className="inline-flex items-center gap-0.5 text-[10.5px] font-bold text-neutral-700 tabular-nums shrink-0">
-                            <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
-                            {(product.rating ?? 4.8).toFixed(1)}
-                          </span>
+                          {(product.review_count ?? 0) > 0 && (product.rating ?? 0) > 0 && (
+                            <span className="inline-flex items-center gap-0.5 text-[10.5px] font-bold text-neutral-700 tabular-nums shrink-0">
+                              <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
+                              {Number(product.rating).toFixed(1)}
+                            </span>
+                          )}
                         </div>
 
                         <Link href={`/products/${product.id || product.slug}`} className="block">

@@ -800,10 +800,12 @@ export function VittalLifestyleStorefront({
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#0B5D44] truncate">
                       {product.category || "Original"}
                     </span>
-                    <span className="inline-flex items-center gap-0.5 text-[10.5px] font-bold text-neutral-700 tabular-nums shrink-0">
-                      <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
-                      {(product.rating ?? 4.8).toFixed(1)}
-                    </span>
+                    {(product.review_count ?? 0) > 0 && (product.rating ?? 0) > 0 && (
+                      <span className="inline-flex items-center gap-0.5 text-[10.5px] font-bold text-neutral-700 tabular-nums shrink-0">
+                        <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
+                        {Number(product.rating).toFixed(1)}
+                      </span>
+                    )}
                   </div>
                   <Link
                     href={`/products/${product.id || product.slug}`}
@@ -1255,10 +1257,12 @@ export function VittalLifestyleStorefront({
                       <span className="text-[10px] font-bold uppercase tracking-wider text-[#0B5D44] truncate">
                         {product.category || "Original"}
                       </span>
-                      <span className="inline-flex items-center gap-0.5 text-[10.5px] font-bold text-neutral-700 tabular-nums shrink-0">
-                        <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
-                        {(product.rating ?? 4.8).toFixed(1)}
-                      </span>
+                      {(product.review_count ?? 0) > 0 && (product.rating ?? 0) > 0 && (
+                        <span className="inline-flex items-center gap-0.5 text-[10.5px] font-bold text-neutral-700 tabular-nums shrink-0">
+                          <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B]" />
+                          {Number(product.rating).toFixed(1)}
+                        </span>
+                      )}
                     </div>
                     <Link
                       href={`/products/${product.id || product.slug}`}

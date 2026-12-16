@@ -22,6 +22,7 @@ import { useAuth } from "@/context/AuthContext";
 
 interface ProductReviewsSectionProps {
   productId: string;
+  productSlug?: string;
   productName: string;
   productImage?: string;
   fallbackRating?: number;
@@ -31,6 +32,7 @@ interface ProductReviewsSectionProps {
 
 export function ProductReviewsSection({
   productId,
+  productSlug,
   productName,
   productImage,
   fallbackRating = 0,
@@ -93,7 +95,8 @@ export function ProductReviewsSection({
 
   const fetchReviews = async () => {
     try {
-      const res = await fetch(`/api/reviews?productId=${encodeURIComponent(productId)}&_t=${Date.now()}`);
+      const slugParam = productSlug ? `&productSlug=${encodeURIComponent(productSlug)}` : "";
+      const res = await fetch(`/api/reviews?productId=${encodeURIComponent(productId)}${slugParam}&_t=${Date.now()}`);
       const data = await res.json();
       if (data.success) {
         setReviews(data.reviews || []);

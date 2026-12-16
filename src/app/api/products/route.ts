@@ -58,7 +58,7 @@ function formatDbProduct(p: any, reviewStatsMap?: Map<string, { count: number; r
   const pslug = String(p.slug || "").toLowerCase().trim();
   const stats = reviewStatsMap?.get(pslug) || reviewStatsMap?.get(pid);
 
-  let realRating = 5.0;
+  let realRating = 0;
   let realReviewCount = 0;
 
   if (stats && stats.count > 0) {
@@ -496,7 +496,7 @@ export async function POST(req: NextRequest) {
       material: material !== undefined ? material : existingProd?.material || "",
       badge: badge !== undefined ? badge : existingProd?.badge || "",
       in_stock: inStockNum,
-      rating: 5.0,
+      rating: 0,
       review_count: 0,
       sold_count: sold_count !== undefined ? sold_count : existingProd?.sold_count || "1,250+ verified orders",
       features: features !== undefined ? features : existingProd?.features || undefined,

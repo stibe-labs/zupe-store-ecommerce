@@ -63,12 +63,23 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const productId = searchParams.get("productId");
+    const productSlug = searchParams.get("productSlug");
 
-    if (!productId) {
+    if (!productId && !productSlug) {
       return NextResponse.json({ success: false, error: "Product ID or slug is required" }, { status: 400 });
     }
 
-    const reviews = await getReviewsByProduct(productId);
+    const primaryReviews = productId ? await getReviewsByProduct(productId) : [];
+    const slugReviews =
+      productSlug && productSlug.trim().toLowerCase() !== (productId || "").trim().toLowerCase()
+        ? await getReviewsByProduct(productSlug)
+        : [];
+    const seenIds = new Set<string>();
+    const reviews = [...primaryReviews, ...slugReviews].filter((r) => {
+      if (seenIds.has(r.id)) return false;
+      seenIds.add(r.id);
+      return true;
+    });
     const stats = computeReviewStats(reviews);
 
     return NextResponse.json(

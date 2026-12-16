@@ -347,7 +347,7 @@ export default function AdminProductsPage() {
   };
 
   // Social Proof:
-  const [formRating, setFormRating] = useState("4.8");
+  const [formRating, setFormRating] = useState("0");
   const [formReviewCount, setFormReviewCount] = useState("120");
   const [formSoldCount, setFormSoldCount] = useState("1,250+ verified orders");
 
@@ -483,7 +483,7 @@ export default function AdminProductsPage() {
     ]);
     setNewBoxInput("");
 
-    setFormRating("4.8");
+    setFormRating("0");
     setFormReviewCount("120");
     setFormSoldCount("1,250+ verified orders");
     setFormSizeGuideEnabled(false);
@@ -673,7 +673,7 @@ export default function AdminProductsPage() {
     );
     setNewBoxInput("");
 
-    setFormRating(String(prod.rating ?? 4.8));
+    setFormRating(String(prod.rating ?? 0));
     setFormReviewCount(String(prod.review_count ?? 120));
     setFormSoldCount(prod.sold_count || "1,250+ verified orders");
     setFormSizeGuideEnabled(prod.size_guide_enabled !== false);

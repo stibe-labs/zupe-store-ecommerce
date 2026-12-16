@@ -1585,6 +1585,7 @@ export default function ProductDetailPage() {
         <section id="reviews-section" className="mt-12 sm:mt-16 pt-8 border-t border-neutral-200 scroll-mt-24">
           <ProductReviewsSection
             productId={activeProduct.id}
+            productSlug={activeProduct.slug}
             productName={activeProduct.name}
             productImage={activeProduct.poster_image}
             fallbackRating={activeProduct.rating || 0}

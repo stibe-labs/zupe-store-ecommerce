@@ -373,7 +373,7 @@ export async function syncProductReviewStats(productId: string): Promise<{ count
     );
 
     const count = Number(rows?.[0]?.c) || 0;
-    const avg = count > 0 ? Number(Number(rows[0].avg_rating || 5).toFixed(1)) : 5.0;
+    const avg = count > 0 ? Number(Number(rows[0].avg_rating || 5).toFixed(1)) : 0;
 
     await executeD1Query(
       `UPDATE products SET rating = ?, review_count = ? 
@@ -411,7 +411,7 @@ export async function syncAllProductReviewStats(): Promise<void> {
 
       UPDATE products SET 
         review_count = 0, 
-        rating = 5.0 
+        rating = 0 
       WHERE id NOT IN (SELECT DISTINCT product_id FROM product_reviews) 
         AND slug NOT IN (SELECT DISTINCT product_id FROM product_reviews);
     `);
