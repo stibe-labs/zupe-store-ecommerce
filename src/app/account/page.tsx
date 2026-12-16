@@ -36,6 +36,7 @@ import {
   LayoutDashboard,
   Eye,
   ChevronLeft,
+  ChevronDown,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -93,6 +94,7 @@ export default function AccountPage() {
   const [isDefault, setIsDefault] = useState(false);
   const [addressSaving, setAddressSaving] = useState(false);
   const [addressError, setAddressError] = useState("");
+  const [showAddressesDropdown, setShowAddressesDropdown] = useState(false);
 
   // Edit Profile / Phone Modal State
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
@@ -496,7 +498,7 @@ export default function AccountPage() {
     <div className="min-h-screen bg-[#F4F7FA] text-slate-900 flex flex-col justify-between pb-24 sm:pb-0 font-sans">
       <Navbar />
 
-      <main className="flex-1 max-w-[1400px] mx-auto w-full px-4 sm:px-6 pt-5 sm:pt-6 pb-12">
+      <main className="flex-1 max-w-[1680px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-10">
         {/* Profile Header Banner in Vittal Digital Luxury Navy Theme */}
         <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#061B2B] via-[#061B2B] to-[#171C24] text-white p-5 sm:p-7 shadow-lg border border-[#171C24]/40 mb-4 sm:mb-5">
           <div className="absolute -top-16 -right-16 w-64 h-64 bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
@@ -631,9 +633,9 @@ export default function AccountPage() {
         )}
 
         {/* 2-Column Account Hub: Left Navigation List + Right Recently Viewed */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mb-4 sm:mb-5 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mb-4 sm:mb-5 items-start">
           {/* Left Column: Clean Vertical Navigation Card */}
-          <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs divide-y divide-slate-100 overflow-hidden flex flex-col justify-between">
+          <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs divide-y divide-slate-100 overflow-hidden">
             <Link
               href="/orders"
               className="group flex items-center justify-between px-4 sm:px-5 py-4 hover:bg-[#F4F7FA] transition-colors"
@@ -692,30 +694,137 @@ export default function AccountPage() {
               </div>
             </Link>
 
-            <button
-              type="button"
-              onClick={() => {
-                document
-                  .getElementById("delivery-addresses-section")
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-              className="group w-full text-left flex items-center justify-between px-4 sm:px-5 py-4 hover:bg-[#F4F7FA] transition-colors cursor-pointer"
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-9 h-9 rounded-xl bg-[#CFEAF9]/60 text-[#061B2B] flex items-center justify-center shrink-0">
-                  <MapPin className="w-4.5 h-4.5" />
+            <div>
+              <button
+                type="button"
+                onClick={() => setShowAddressesDropdown((prev) => !prev)}
+                className="group w-full text-left flex items-center justify-between px-4 sm:px-5 py-4 hover:bg-[#F4F7FA] transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#CFEAF9]/60 text-[#061B2B] flex items-center justify-center shrink-0">
+                    <MapPin className="w-4.5 h-4.5" />
+                  </div>
+                  <span className="text-sm font-semibold text-[#171C24] group-hover:text-[#061B2B]">
+                    Delivery Addresses
+                  </span>
                 </div>
-                <span className="text-sm font-semibold text-[#171C24] group-hover:text-[#061B2B]">
-                  Delivery Addresses
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-slate-500">
-                  {addresses.length} saved
-                </span>
-                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#27AAE1] transition-colors" />
-              </div>
-            </button>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium text-slate-500">
+                    {addresses.length} saved
+                  </span>
+                  {showAddressesDropdown ? (
+                    <ChevronDown className="w-4 h-4 text-[#27AAE1] transition-colors" />
+                  ) : (
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#27AAE1] transition-colors" />
+                  )}
+                </div>
+              </button>
+
+              {showAddressesDropdown && (
+                <div className="px-4 sm:px-5 pb-4 pt-2 bg-[#F4F7FA]/60 border-t border-slate-100 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#27AAE1]" />
+                      <span>Saved Addresses ({addresses.length})</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleOpenAddAddress}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-[11px] font-semibold transition-colors cursor-pointer shadow-2xs"
+                    >
+                      <Plus className="w-3 h-3" />
+                      <span>Add New</span>
+                    </button>
+                  </div>
+
+                  {loadingAddresses ? (
+                    <div className="py-5 flex items-center justify-center">
+                      <Loader2 className="w-5 h-5 text-[#27AAE1] animate-spin" />
+                    </div>
+                  ) : addresses.length === 0 ? (
+                    <div className="text-center py-4 px-3 rounded-xl bg-white border border-dashed border-slate-300">
+                      <p className="text-xs text-slate-500 mb-2">
+                        No delivery addresses saved yet.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleOpenAddAddress}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#061B2B] text-white text-[11px] font-semibold cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" />
+                        <span>Add First Address</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {addresses.map((addr) => (
+                        <div
+                          key={addr.id}
+                          className={`rounded-xl p-3 bg-white border transition-all ${
+                            addr.is_default
+                              ? "border-[#27AAE1]/70 shadow-2xs"
+                              : "border-slate-200 hover:border-slate-300"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span className="text-xs font-semibold text-[#171C24] truncate">
+                                {addr.recipient_name}
+                              </span>
+                              <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-medium shrink-0">
+                                {addr.tag || "Home"}
+                              </span>
+                              {addr.is_default ? (
+                                <span className="px-1.5 py-0.5 rounded bg-[#CFEAF9] text-[#061B2B] text-[10px] font-semibold shrink-0">
+                                  Default
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleSetDefaultAddress(addr.id)}
+                                  className="text-[10px] font-medium text-slate-400 hover:text-[#27AAE1] cursor-pointer shrink-0"
+                                >
+                                  Set Default
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => handleOpenEditAddress(addr)}
+                                className="p-1 rounded text-slate-400 hover:text-[#061B2B] hover:bg-slate-100 cursor-pointer"
+                                title="Edit address"
+                              >
+                                <Edit2 className="w-3 h-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteAddress(addr.id)}
+                                className="p-1 rounded text-rose-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                title="Delete address"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+
+                          {addr.phone && (
+                            <p className="text-[11px] text-slate-500 font-medium">
+                              {addr.phone}
+                            </p>
+                          )}
+                          <p className="text-[11px] text-slate-600 leading-snug mt-0.5">
+                            {addr.street}, {addr.city}
+                            {addr.state ? `, ${addr.state}` : ""} - {addr.postal_code}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
@@ -880,161 +989,6 @@ export default function AccountPage() {
                 }
               )}
             </div>
-          </div>
-        </div>
-
-        {/* ─── Delivery Addresses Management Section ─── */}
-        <div
-          id="delivery-addresses-section"
-          className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-xs mb-4 sm:mb-5 scroll-mt-24"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
-            <div>
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#061B2B] flex items-center justify-center">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 className="text-base sm:text-lg font-semibold text-slate-900 flex items-center gap-2">
-                    <span>Delivery Addresses</span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-semibold border border-emerald-300">
-                      1-Click Checkout Synced
-                    </span>
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Saved addresses automatically fill your checkout form for faster purchasing.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleOpenAddAddress}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#061B2B] hover:bg-[#171C24] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer whitespace-nowrap self-start sm:self-center"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add New Address</span>
-            </button>
-          </div>
-
-          {/* Address Cards List */}
-          <div className="pt-5">
-            {loadingAddresses ? (
-              <div className="py-12 flex items-center justify-center">
-                <Loader2 className="w-7 h-7 text-[#061B2B] animate-spin" />
-              </div>
-            ) : addresses.length === 0 ? (
-              <div className="text-center py-10 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-300">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 text-[#061B2B] flex items-center justify-center mx-auto mb-3">
-                  <MapPin className="w-6 h-6" />
-                </div>
-                <h3 className="text-sm font-semibold text-slate-900 mb-1">No Delivery Addresses Saved Yet</h3>
-                <p className="text-xs text-slate-500 max-w-md mx-auto mb-4 leading-relaxed">
-                  Add your home or office address now, or when you complete your next order at checkout it will be automatically synced here.
-                </p>
-                <button
-                  type="button"
-                  onClick={handleOpenAddAddress}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#061B2B] hover:bg-[#171C24] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add First Address</span>
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {addresses.map((addr) => (
-                  <div
-                    key={addr.id}
-                    className={`rounded-xl p-4 sm:p-5 border transition-all relative flex flex-col justify-between ${
-                      addr.is_default
-                        ? "bg-blue-50/40 border-blue-200 shadow-xs"
-                        : "bg-white border-slate-200 hover:border-slate-300 shadow-xs"
-                    }`}
-                  >
-                    <div>
-                      {/* Address Badges */}
-                      <div className="flex items-center justify-between gap-2 mb-2.5">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-sm text-slate-900">{addr.recipient_name}</span>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                            {addr.tag === "Work" ? (
-                              <Building className="w-2.5 h-2.5" />
-                            ) : (
-                              <Home className="w-2.5 h-2.5" />
-                            )}
-                            {addr.tag || "Home"}
-                          </span>
-                        </div>
-
-                        {addr.is_default ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#061B2B] text-white text-[10px] font-semibold">
-                            <Star className="w-2.5 h-2.5 fill-amber-300 text-amber-300" />
-                            Default
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleSetDefaultAddress(addr.id)}
-                            className="text-[11px] font-semibold text-slate-500 hover:text-[#061B2B] hover:underline cursor-pointer"
-                          >
-                            Set Default
-                          </button>
-                        )}
-                      </div>
-
-                      {/* Phone */}
-                      {addr.phone && (
-                        <p className="text-xs text-slate-700 flex items-center gap-1.5 mb-1.5 font-medium">
-                          <Phone className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
-                          <span>{addr.phone}</span>
-                        </p>
-                      )}
-
-                      {/* Full Street Address */}
-                      <p className="text-xs text-slate-600 leading-relaxed mb-3">
-                        {addr.street}
-                        <br />
-                        <span className="font-semibold text-slate-900">
-                          {addr.city}
-                          {addr.state ? `, ${addr.state}` : ""} - {addr.postal_code}
-                        </span>
-                        <br />
-                        <span className="text-slate-400">{addr.country || "India"}</span>
-                      </p>
-                    </div>
-
-                    {/* Action buttons */}
-                    <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                      <span className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                        <span>Ready for checkout</span>
-                      </span>
-
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEditAddress(addr)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
-                        >
-                          <Edit2 className="w-3 h-3" />
-                          <span>Edit</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteAddress(addr.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                          <span>Delete</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
         </div>
 
