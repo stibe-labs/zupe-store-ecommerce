@@ -34,6 +34,8 @@ import {
   AlertCircle,
   Shield,
   LayoutDashboard,
+  Eye,
+  ChevronLeft,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -43,12 +45,35 @@ import { useWishlist } from "@/context/WishlistContext";
 import { useCart } from "@/context/CartContext";
 import { UserAddress } from "@/lib/addressStore";
 import { deduplicateAddresses } from "@/lib/addressUtils";
+import { useRecentlyViewed } from "@/lib/recentlyViewed";
+import { getClientProducts, getCachedClientProductsSync } from "@/lib/productsClientCache";
+import { DEFAULT_PRODUCTS } from "@/data/zupeProducts";
+import { Product } from "@/types/product";
 
 export default function AccountPage() {
   const router = useRouter();
   const { user, isAuthenticated, isLoading, logout, updateUserProfile } = useAuth();
-  const { totalWishlistItems } = useWishlist();
-  const { totalItems, openCart } = useCart();
+  const { totalWishlistItems, isInWishlist, toggleWishlist } = useWishlist();
+  const { totalItems, openCart, addItem } = useCart();
+  const { items: recentlyViewedItems } = useRecentlyViewed();
+  const recentScrollRef = React.useRef<HTMLDivElement>(null);
+  const [fallbackProducts, setFallbackProducts] = useState<Product[]>(
+    () => getCachedClientProductsSync() || DEFAULT_PRODUCTS
+  );
+
+  useEffect(() => {
+    let active = true;
+    getClientProducts()
+      .then((items) => {
+        if (active && Array.isArray(items) && items.length > 0) {
+          setFallbackProducts(items);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Delivery Addresses State
   const [addresses, setAddresses] = useState<UserAddress[]>([]);
@@ -546,27 +571,53 @@ export default function AccountPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 self-start sm:self-center">
-              {isSuperAdmin && (
+            <div className="flex flex-col items-start sm:items-end gap-2 self-start sm:self-center">
+              <div className="flex flex-wrap items-center gap-2">
                 <Link
-                  href="/admin"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-xs font-semibold text-white transition-colors shadow-xs"
+                  href="/orders"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white border border-white/15 transition-colors"
                 >
-                  <Shield className="w-3.5 h-3.5" />
-                  <span>Admin Portal</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <Package className="w-3.5 h-3.5 text-[#5CC9FF]" />
+                  <span>My Orders</span>
                 </Link>
-              )}
-              <button
-                onClick={() => {
-                  logout();
-                  router.push("/");
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white border border-white/20 transition-colors cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Sign Out</span>
-              </button>
+                <Link
+                  href="/wishlist"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white border border-white/15 transition-colors"
+                >
+                  <Heart className="w-3.5 h-3.5 text-[#5CC9FF]" />
+                  <span>{totalWishlistItems} Wishlist</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={openCart}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white border border-white/15 transition-colors cursor-pointer"
+                >
+                  <ShoppingBag className="w-3.5 h-3.5 text-[#5CC9FF]" />
+                  <span>{totalItems} in Cart</span>
+                </button>
+              </div>
+              <div className="flex items-center gap-2">
+                {isSuperAdmin && (
+                  <Link
+                    href="/admin"
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-xs font-semibold text-white transition-colors shadow-xs"
+                  >
+                    <Shield className="w-3.5 h-3.5" />
+                    <span>Admin Portal</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                )}
+                <button
+                  onClick={() => {
+                    logout();
+                    router.push("/");
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white border border-white/15 transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -579,113 +630,264 @@ export default function AccountPage() {
           </div>
         )}
 
-        {/* Core Navigation Cards: 2 cols on mobile (compact 2x2 grid), 4 cols on desktop in 1 row (Reduced Height) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-4 sm:mb-5">
-          {/* 1. My Orders */}
-          <Link
-            href="/orders"
-            className="group bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 text-[#061B2B] flex items-center justify-center group-hover:scale-105 transition-transform">
-                <Package className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
-              </div>
-              <span className="text-[11px] font-semibold text-slate-400 group-hover:text-[#061B2B] transition-colors flex items-center gap-0.5">
-                <span>View</span>
-                <ChevronRight className="w-3 h-3" />
-              </span>
-            </div>
-            <div>
-              <h3 className="text-sm sm:text-base font-semibold text-slate-900 group-hover:text-[#061B2B] transition-colors leading-tight">
-                My Orders
-              </h3>
-              <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-1 mt-0.5">
-                Status, returns & invoices
-              </p>
-            </div>
-          </Link>
-
-          {/* 2. Order Tracking */}
-          <Link
-            href="/order-tracking"
-            className="group bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-                <Truck className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
-              </div>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold border border-emerald-200 leading-none">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live
-              </span>
-            </div>
-            <div>
-              <h3 className="text-sm sm:text-base font-semibold text-slate-900 group-hover:text-[#061B2B] transition-colors leading-tight">
-                Order Tracking
-              </h3>
-              <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-1 mt-0.5">
-                Live courier milestone updates
-              </p>
-            </div>
-          </Link>
-
-          {/* 3. My Wishlist */}
-          <Link
-            href="/wishlist"
-            className="group bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-                <Heart className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
-              </div>
-              {totalWishlistItems > 0 ? (
-                <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-semibold border border-rose-200 leading-none">
-                  {totalWishlistItems} saved
+        {/* 2-Column Account Hub: Left Navigation List + Right Recently Viewed */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mb-4 sm:mb-5 items-stretch">
+          {/* Left Column: Clean Vertical Navigation Card */}
+          <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs divide-y divide-slate-100 overflow-hidden flex flex-col justify-between">
+            <Link
+              href="/orders"
+              className="group flex items-center justify-between px-4 sm:px-5 py-4 hover:bg-[#F4F7FA] transition-colors"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="w-9 h-9 rounded-xl bg-[#CFEAF9]/60 text-[#061B2B] flex items-center justify-center shrink-0">
+                  <Package className="w-4.5 h-4.5" />
+                </div>
+                <span className="text-sm font-semibold text-[#171C24] group-hover:text-[#061B2B]">
+                  My Orders
                 </span>
-              ) : (
-                <span className="text-[11px] font-semibold text-slate-400 group-hover:text-[#061B2B] transition-colors flex items-center gap-0.5">
-                  <span>View</span>
-                  <ChevronRight className="w-3 h-3" />
+              </div>
+              <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#27AAE1] transition-colors" />
+            </Link>
+
+            <Link
+              href="/order-tracking"
+              className="group flex items-center justify-between px-4 sm:px-5 py-4 hover:bg-[#F4F7FA] transition-colors"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="w-9 h-9 rounded-xl bg-[#CFEAF9]/60 text-[#27AAE1] flex items-center justify-center shrink-0">
+                  <Truck className="w-4.5 h-4.5" />
+                </div>
+                <span className="text-sm font-semibold text-[#171C24] group-hover:text-[#061B2B]">
+                  Order Tracking
                 </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold border border-emerald-200 leading-none">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Live
+                </span>
+                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#27AAE1] transition-colors" />
+              </div>
+            </Link>
+
+            <Link
+              href="/wishlist"
+              className="group flex items-center justify-between px-4 sm:px-5 py-4 hover:bg-[#F4F7FA] transition-colors"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
+                  <Heart className="w-4.5 h-4.5" />
+                </div>
+                <span className="text-sm font-semibold text-[#171C24] group-hover:text-[#061B2B]">
+                  My Wishlist
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                {totalWishlistItems > 0 && (
+                  <span className="text-xs font-medium text-slate-500">
+                    {totalWishlistItems} saved
+                  </span>
+                )}
+                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#27AAE1] transition-colors" />
+              </div>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => {
+                document
+                  .getElementById("delivery-addresses-section")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="group w-full text-left flex items-center justify-between px-4 sm:px-5 py-4 hover:bg-[#F4F7FA] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="w-9 h-9 rounded-xl bg-[#CFEAF9]/60 text-[#061B2B] flex items-center justify-center shrink-0">
+                  <MapPin className="w-4.5 h-4.5" />
+                </div>
+                <span className="text-sm font-semibold text-[#171C24] group-hover:text-[#061B2B]">
+                  Delivery Addresses
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-medium text-slate-500">
+                  {addresses.length} saved
+                </span>
+                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#27AAE1] transition-colors" />
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={openCart}
+              className="group w-full text-left flex items-center justify-between px-4 sm:px-5 py-4 hover:bg-[#F4F7FA] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="w-9 h-9 rounded-xl bg-[#CFEAF9]/60 text-[#27AAE1] flex items-center justify-center shrink-0">
+                  <ShoppingBag className="w-4.5 h-4.5" />
+                </div>
+                <span className="text-sm font-semibold text-[#171C24] group-hover:text-[#061B2B]">
+                  Shopping Bag
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                {totalItems > 0 && (
+                  <span className="text-xs font-medium text-slate-500">
+                    {totalItems} item{totalItems === 1 ? "" : "s"}
+                  </span>
+                )}
+                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#27AAE1] transition-colors" />
+              </div>
+            </button>
+          </div>
+
+          {/* Right Column: Recently Viewed / Recommended Carousel Card */}
+          <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 flex flex-col justify-between min-w-0">
+            <div className="flex items-center justify-between gap-3 mb-3.5">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-[#CFEAF9]/60 text-[#27AAE1] flex items-center justify-center shrink-0">
+                  <Eye className="w-4 h-4" />
+                </div>
+                <h2 className="text-base sm:text-lg font-semibold text-[#171C24] font-display">
+                  {recentlyViewedItems.length > 0 ? "Recently Viewed" : "Popular Electronics"}
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => recentScrollRef.current?.scrollBy({ left: -240, behavior: "smooth" })}
+                  className="w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-[#F4F7FA] text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+                  aria-label="Scroll left"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => recentScrollRef.current?.scrollBy({ left: 240, behavior: "smooth" })}
+                  className="w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-[#F4F7FA] text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+                  aria-label="Scroll right"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+                <Link
+                  href="/products"
+                  className="text-xs font-semibold text-[#27AAE1] hover:text-[#061B2B] flex items-center gap-1 ml-1 whitespace-nowrap"
+                >
+                  <span>View All</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+
+            <div
+              ref={recentScrollRef}
+              className="flex gap-3 overflow-x-auto no-scrollbar scroll-smooth pb-1"
+            >
+              {(recentlyViewedItems.length > 0 ? recentlyViewedItems : fallbackProducts.slice(0, 8)).map(
+                (item) => {
+                  const itemSlug = item.slug || item.id;
+                  const wishlisted = isInWishlist(item.id);
+                  const displayPrice = Number(item.offer_price ?? item.price ?? 0);
+                  const displayMrp = Number(item.mrp ?? 0);
+
+                  return (
+                    <div
+                      key={item.id}
+                      className="w-[168px] sm:w-[184px] shrink-0 rounded-2xl border border-slate-200/90 bg-white hover:border-[#27AAE1]/50 hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group"
+                    >
+                      <div className="relative aspect-square bg-[#F4F7FA]/70 p-2.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            toggleWishlist({
+                              id: item.id,
+                              slug: itemSlug,
+                              name: item.name,
+                              price: displayPrice,
+                              mrp: displayMrp || displayPrice,
+                              poster_image: item.poster_image,
+                              category: item.category || "Electronics",
+                              tagline: "",
+                              description: "",
+                              offer_price: displayPrice,
+                              stock_count: 10,
+                              in_stock: 1,
+                            })
+                          }
+                          className={`absolute top-2 right-2 z-10 w-7 h-7 rounded-full flex items-center justify-center border transition-colors cursor-pointer ${
+                            wishlisted
+                              ? "bg-rose-50 text-rose-500 border-rose-200"
+                              : "bg-white/90 text-slate-400 hover:text-rose-500 border-slate-200"
+                          }`}
+                          aria-label="Toggle wishlist"
+                        >
+                          <Heart className={`w-3.5 h-3.5 ${wishlisted ? "fill-rose-500" : ""}`} />
+                        </button>
+
+                        <Link href={`/products/${itemSlug}`} className="block w-full h-full relative">
+                          <Image
+                            src={item.poster_image}
+                            alt={item.name}
+                            fill
+                            className="object-contain p-1 group-hover:scale-105 transition-transform duration-300"
+                            sizes="184px"
+                          />
+                        </Link>
+                      </div>
+
+                      <div className="p-3 flex flex-col flex-1 justify-between">
+                        <Link href={`/products/${itemSlug}`}>
+                          <h3 className="text-xs font-semibold text-[#171C24] hover:text-[#27AAE1] line-clamp-2 leading-snug mb-2 min-h-[32px]">
+                            {item.name}
+                          </h3>
+                        </Link>
+
+                        <div>
+                          <div className="flex items-baseline justify-between gap-1 mb-2">
+                            <span className="text-sm font-semibold text-[#061B2B]">
+                              ₹{displayPrice.toLocaleString("en-IN")}
+                            </span>
+                            {displayMrp > displayPrice && (
+                              <span className="text-[11px] text-slate-400 line-through">
+                                ₹{displayMrp.toLocaleString("en-IN")}
+                              </span>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              addItem({
+                                id: item.id,
+                                slug: itemSlug,
+                                name: item.name,
+                                price: displayPrice,
+                                image: item.poster_image,
+                                quantity: 1,
+                              });
+                              router.push("/checkout");
+                            }}
+                            className="w-full py-1.5 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                          >
+                            <ShoppingBag className="w-3.5 h-3.5" />
+                            <span>Buy Now</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
               )}
             </div>
-            <div>
-              <h3 className="text-sm sm:text-base font-semibold text-slate-900 group-hover:text-[#061B2B] transition-colors leading-tight">
-                My Wishlist
-              </h3>
-              <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-1 mt-0.5">
-                Saved items & price drops
-              </p>
-            </div>
-          </Link>
-
-          {/* 4. Shopping Bag */}
-          <button
-            type="button"
-            onClick={openCart}
-            className="group text-left bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-xs hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between cursor-pointer"
-          >
-            <div className="flex items-center justify-between mb-2 sm:mb-2.5">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-                <ShoppingBag className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
-              </div>
-              <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-semibold border border-slate-200 leading-none">
-                {totalItems} item{totalItems === 1 ? "" : "s"}
-              </span>
-            </div>
-            <div>
-              <h3 className="text-sm sm:text-base font-semibold text-slate-900 group-hover:text-[#061B2B] transition-colors leading-tight">
-                Shopping Bag
-              </h3>
-              <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-1 mt-0.5">
-                Express 1-click checkout cart
-              </p>
-            </div>
-          </button>
+          </div>
         </div>
 
         {/* ─── Delivery Addresses Management Section ─── */}
-        <div className="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200/90 shadow-xs mb-4 sm:mb-5">
+        <div
+          id="delivery-addresses-section"
+          className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-xs mb-4 sm:mb-5 scroll-mt-24"
+        >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
             <div>
               <div className="flex items-center gap-3">
