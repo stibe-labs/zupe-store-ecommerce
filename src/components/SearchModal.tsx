@@ -281,21 +281,27 @@ export function SearchModal() {
                     </div>
 
                     <div className="bg-[#F4F7FA]/80 rounded-2xl p-2.5 sm:p-3.5 border border-slate-200/70">
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
+                      <div className="grid grid-rows-2 grid-flow-col auto-cols-[156px] sm:auto-cols-[192px] gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-0.5">
                         {modalCategories.map((cat, idx) => (
                           <motion.div
                             key={cat.id || cat.name}
                             initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: idx * 0.03, duration: 0.18 }}
+                            className="snap-start h-full"
                           >
                             <Link
                               href={resolveCategoryHref(cat)}
                               onClick={closeSearch}
-                              className="group flex items-center sm:flex-col sm:justify-center gap-2.5 sm:gap-2 p-2.5 sm:p-3 rounded-xl bg-white border border-slate-200/80 hover:border-[#27AAE1] hover:shadow-sm hover:ring-2 hover:ring-[#27AAE1]/15 transition-all text-left sm:text-center h-full active:scale-95"
+                              className="group flex items-center gap-2.5 p-2.5 sm:p-3 rounded-xl bg-white border border-slate-200/80 hover:border-[#27AAE1] hover:shadow-sm hover:ring-2 hover:ring-[#27AAE1]/15 transition-all text-left h-full active:scale-95"
                             >
-                              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#CFEAF9]/55 border border-[#CFEAF9] flex items-center justify-center shrink-0 text-[#061B2B] group-hover:bg-[#27AAE1]/15 transition-colors">
-                                {renderIconOrCustom(cat)}
+                              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#CFEAF9]/55 border border-[#CFEAF9] flex items-center justify-center shrink-0 text-[#061B2B] group-hover:bg-[#27AAE1]/15 [&>svg]:w-4.5 [&>svg]:h-4.5 transition-colors overflow-hidden">
+                                {renderIconOrCustom({
+                                  iconName: cat.icon,
+                                  customIcon: cat.customIcon,
+                                  iconSize: cat.iconSize || 85,
+                                  fallbackName: cat.name,
+                                })}
                               </div>
                               <span className="text-[11px] sm:text-xs font-semibold text-[#171C24] group-hover:text-[#061B2B] transition-colors leading-tight line-clamp-2">
                                 {cat.name}
