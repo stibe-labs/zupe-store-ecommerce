@@ -97,15 +97,40 @@ export async function getReviewsByProduct(productId: string): Promise<ProductRev
   const slugId = rawId.replace(/[\s_]+/g, "-");
   const cleanId = rawId.replace(/[-_ ]+/g, " ");
 
+  // Resolve both id and slug from D1 products table so reviews saved under either key always match
+  const extraTargets: Array<{ raw: string; slug: string; clean: string }> = [
+    { raw: rawId, slug: slugId, clean: cleanId },
+  ];
+  try {
+    const prodRows = await executeD1Query<{ id: string; slug: string }>(
+      `SELECT id, slug FROM products WHERE LOWER(id) = ? OR LOWER(slug) = ? OR LOWER(id) = ? OR LOWER(slug) = ? LIMIT 1`,
+      [rawId, rawId, slugId, slugId]
+    );
+    if (prodRows && prodRows.length > 0) {
+      for (const candidate of [prodRows[0].id, prodRows[0].slug]) {
+        const cRaw = String(candidate || "").trim().toLowerCase();
+        if (cRaw && !extraTargets.some((t) => t.raw === cRaw)) {
+          extraTargets.push({
+            raw: cRaw,
+            slug: cRaw.replace(/[\s_]+/g, "-"),
+            clean: cRaw.replace(/[-_ ]+/g, " "),
+          });
+        }
+      }
+    }
+  } catch {}
+
   const isMatching = (pid: string) => {
     const pRaw = (pid || "").toLowerCase().trim();
     if (!pRaw) return false;
     const pSlug = pRaw.replace(/[\s_]+/g, "-");
     const pClean = pRaw.replace(/[-_ ]+/g, " ");
 
-    if (pRaw === rawId || pSlug === slugId || pClean === cleanId) return true;
-    if (pClean && cleanId && (pClean === cleanId || pClean.includes(cleanId) || cleanId.includes(pClean))) return true;
-    if (pSlug && slugId && (pSlug === slugId || pSlug.includes(slugId) || slugId.includes(pSlug))) return true;
+    for (const t of extraTargets) {
+      if (pRaw === t.raw || pSlug === t.slug || pClean === t.clean) return true;
+      if (pClean && t.clean && (pClean === t.clean || pClean.includes(t.clean) || t.clean.includes(pClean))) return true;
+      if (pSlug && t.slug && (pSlug === t.slug || pSlug.includes(t.slug) || t.slug.includes(pSlug))) return true;
+    }
 
     // Known alias mappings
     const aliases: Record<string, string[]> = {
@@ -453,15 +478,28 @@ async function syncProductReviewStatsInD1(productId: string): Promise<void> {
   const norm = (productId || "").toLowerCase().trim();
   if (!norm) return;
   try {
+    let idKey = norm;
+    let slugKey = norm;
+    try {
+      const prodRows = await executeD1Query<{ id: string; slug: string }>(
+        `SELECT id, slug FROM products WHERE lower(id) = ? OR lower(slug) = ? LIMIT 1`,
+        [norm, norm]
+      );
+      if (prodRows && prodRows.length > 0) {
+        idKey = String(prodRows[0].id || norm).toLowerCase().trim();
+        slugKey = String(prodRows[0].slug || norm).toLowerCase().trim();
+      }
+    } catch {}
+
     const rows = await executeD1Query<any>(
-      `SELECT COUNT(*) as c, AVG(rating) as avg_rating FROM product_reviews WHERE lower(trim(product_id)) = ?`,
-      [norm]
+      `SELECT COUNT(*) as c, AVG(rating) as avg_rating FROM product_reviews WHERE lower(trim(product_id)) IN (?, ?)`,
+      [idKey, slugKey]
     );
     const count = rows && rows.length > 0 ? Number(rows[0].c) || 0 : 0;
     const avg = count > 0 ? Number(Number(rows[0].avg_rating || 0).toFixed(1)) : 0;
     await executeD1Query(
       `UPDATE products SET rating = ?, review_count = ? WHERE lower(id) = ? OR lower(slug) = ?`,
-      [avg, count, norm, norm]
+      [avg, count, idKey, slugKey]
     );
   } catch (err) {
     console.warn("Could not sync product review stats in D1:", err);

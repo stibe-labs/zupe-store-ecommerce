@@ -1518,7 +1518,7 @@ export function ProductDetailClient() {
         {/* ================================================================= */}
         <div className="mt-5 sm:mt-8 mb-4 sm:mb-6 scroll-mt-24 sm:scroll-mt-32">
           <ProductReviewsSection
-            productId={activeProduct.id}
+            productId={activeProduct.slug || activeProduct.id}
             productName={activeProduct.name}
             fallbackRating={activeProduct.rating ?? 0}
             fallbackReviewCount={activeProduct.review_count ?? 0}

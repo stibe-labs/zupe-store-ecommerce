@@ -937,7 +937,7 @@ export default function AdminReviewsPage() {
     setIsImporting(true);
     setImportResult(null);
 
-    const validRows = parsedRows.filter((r) => r.isValid || defaultImportProduct !== "auto");
+    const validRows = parsedRows.filter((r) => r.isValid);
 
     const payload = validRows.map((r) => ({
       productId: defaultImportProduct !== "auto" ? defaultImportProduct : r.productSlug,
