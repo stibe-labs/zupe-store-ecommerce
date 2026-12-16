@@ -485,7 +485,7 @@ export default function WhatsAppLayout() {
           <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center mb-4">
             <MessageSquare className="w-8 h-8" />
           </div>
-          <h2 className="text-lg font-bold text-slate-800 dark:text-white mb-1">
+          <h2 className="text-lg font-semibold text-slate-800 dark:text-white mb-1">
             WhatsApp Desk
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm leading-relaxed">

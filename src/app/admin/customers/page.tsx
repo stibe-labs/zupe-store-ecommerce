@@ -201,7 +201,7 @@ export default function AdminCustomersPage() {
           {/* Customer KPI Cards: 2 per row on mobile */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
-              <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
                 Total Customers
               </span>
               <p className="text-lg sm:text-3xl font-bold text-slate-900 mt-1 sm:mt-2 tracking-tight truncate">
@@ -213,7 +213,7 @@ export default function AdminCustomersPage() {
             </div>
 
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
-              <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
                 Repeat Buyer Rate
               </span>
               <p className="text-lg sm:text-3xl font-bold text-[#061B2B] mt-1 sm:mt-2 tracking-tight truncate">
@@ -225,7 +225,7 @@ export default function AdminCustomersPage() {
             </div>
 
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
-              <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
                 Average LTV
               </span>
               <p className="text-lg sm:text-3xl font-bold text-emerald-600 mt-1 sm:mt-2 tracking-tight truncate">
@@ -237,7 +237,7 @@ export default function AdminCustomersPage() {
             </div>
 
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
-              <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
                 Reliability
               </span>
               <p className="text-lg sm:text-3xl font-bold text-emerald-700 mt-1 sm:mt-2 tracking-tight truncate">
@@ -306,7 +306,7 @@ export default function AdminCustomersPage() {
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm text-slate-700">
-                <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                   <tr>
                     <th className="py-2.5 px-3">Customer</th>
                     <th className="py-2.5 px-3">Contact</th>
@@ -345,7 +345,7 @@ export default function AdminCustomersPage() {
                   ) : (
                     filtered.map((c) => (
                       <tr key={c.id} className="hover:bg-slate-50/70">
-                        <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">
                           {c.name}
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
@@ -358,12 +358,12 @@ export default function AdminCustomersPage() {
                         <td className="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">
                           {c.ordersCount} orders
                         </td>
-                        <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">
                           ₹{c.totalSpend.toLocaleString("en-IN")}
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
                               c.rtoCount === 0
                                 ? "bg-emerald-100 text-emerald-700"
                                 : c.rtoRate < 35
@@ -409,11 +409,11 @@ export default function AdminCustomersPage() {
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-orange-100 text-[#061B2B] flex items-center justify-center font-bold text-base">
+                <div className="w-10 h-10 rounded-xl bg-orange-100 text-[#061B2B] flex items-center justify-center font-semibold text-base">
                   {selectedCustomer.name.charAt(0).toUpperCase()}
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 text-base">
+                  <h3 className="font-semibold text-slate-900 text-base">
                     {selectedCustomer.name}
                   </h3>
                   <p className="text-xs text-slate-500">{selectedCustomer.email || "No email"}</p>
@@ -431,15 +431,15 @@ export default function AdminCustomersPage() {
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                   <span className="text-[11px] text-slate-500 font-medium block">Total Orders</span>
-                  <span className="text-lg font-bold text-slate-900">{selectedCustomer.ordersCount}</span>
+                  <span className="text-lg font-semibold text-slate-900">{selectedCustomer.ordersCount}</span>
                 </div>
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                   <span className="text-[11px] text-slate-500 font-medium block">Lifetime Spend</span>
-                  <span className="text-lg font-bold text-emerald-600">₹{selectedCustomer.totalSpend}</span>
+                  <span className="text-lg font-semibold text-emerald-600">₹{selectedCustomer.totalSpend}</span>
                 </div>
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                   <span className="text-[11px] text-slate-500 font-medium block">RTO Rate</span>
-                  <span className={`text-lg font-bold ${selectedCustomer.rtoCount === 0 ? "text-emerald-700" : "text-amber-700"}`}>
+                  <span className={`text-lg font-semibold ${selectedCustomer.rtoCount === 0 ? "text-emerald-700" : "text-amber-700"}`}>
                     {selectedCustomer.rtoRate}%
                   </span>
                 </div>
@@ -448,7 +448,7 @@ export default function AdminCustomersPage() {
               <div className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-1.5">
                 <div className="flex justify-between">
                   <span className="text-slate-500 font-medium">Contact Phone:</span>
-                  <a href={`tel:${selectedCustomer.phone}`} className="font-bold text-[#061B2B] hover:underline">
+                  <a href={`tel:${selectedCustomer.phone}`} className="font-semibold text-[#061B2B] hover:underline">
                     {selectedCustomer.phone || "Not specified"}
                   </a>
                 </div>
@@ -466,7 +466,7 @@ export default function AdminCustomersPage() {
 
               {/* Order History */}
               <div>
-                <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider mb-2">
+                <h4 className="font-semibold text-slate-900 text-xs uppercase tracking-wider mb-2">
                   Order History ({selectedCustomer.recentOrders.length})
                 </h4>
                 <div className="space-y-1.5 max-h-48 overflow-y-auto">
@@ -476,12 +476,12 @@ export default function AdminCustomersPage() {
                       className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs"
                     >
                       <div>
-                        <span className="font-bold text-slate-900">{ord.shopify_order_id}</span>
+                        <span className="font-semibold text-slate-900">{ord.shopify_order_id}</span>
                         <span className="text-[11px] text-slate-400 ml-2">{ord.created_at}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-800">₹{ord.total_amount}</span>
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-orange-50 text-[#061B2B] border border-orange-200">
+                        <span className="font-semibold text-slate-800">₹{ord.total_amount}</span>
+                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-orange-50 text-[#061B2B] border border-orange-200">
                           {ord.delivery_status}
                         </span>
                       </div>

@@ -302,7 +302,7 @@ export default function RTORefundBalancePage() {
 
               <button
                 onClick={() => setShowAddCreditModal(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-[#27AAE1]/20"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-[#27AAE1]/20"
               >
                 <Plus className="w-4 h-4 stroke-[2.5]" />
                 <span>Add RTO Credit</span>
@@ -392,7 +392,7 @@ export default function RTORefundBalancePage() {
             <div className="lg:col-span-5 bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold text-slate-900">
+                  <h3 className="text-sm font-semibold text-slate-900">
                     RTO Balance Overview
                   </h3>
                   <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
@@ -480,7 +480,7 @@ export default function RTORefundBalancePage() {
 
             {/* Chart 2: Vittal Digital Inventory Recovery Summary (col-span-4) */}
             <div className="lg:col-span-4 bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-semibold text-slate-900">
                 RTO Recovery Breakdown
               </h3>
 
@@ -518,7 +518,7 @@ export default function RTORefundBalancePage() {
                   </svg>
 
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-sm font-bold text-slate-900">
+                    <span className="text-sm font-semibold text-slate-900">
                       ₹{metrics.availableBalance.toLocaleString("en-IN")}
                     </span>
                     <span className="text-[10px] text-slate-500 font-medium">
@@ -533,19 +533,19 @@ export default function RTORefundBalancePage() {
                     <span className="flex items-center gap-2 text-slate-600">
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Available Balance
                     </span>
-                    <span className="font-bold text-slate-900">₹{metrics.availableBalance.toLocaleString("en-IN")}</span>
+                    <span className="font-semibold text-slate-900">₹{metrics.availableBalance.toLocaleString("en-IN")}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-2 text-slate-600">
                       <span className="w-2.5 h-2.5 rounded-full bg-[#27AAE1]" /> Used / Settled
                     </span>
-                    <span className="font-bold text-slate-900">₹{metrics.totalCreditsUsed.toLocaleString("en-IN")}</span>
+                    <span className="font-semibold text-slate-900">₹{metrics.totalCreditsUsed.toLocaleString("en-IN")}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-2 text-slate-600">
                       <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> Pending Claim
                     </span>
-                    <span className="font-bold text-slate-900">₹{metrics.pendingCredits.toLocaleString("en-IN")}</span>
+                    <span className="font-semibold text-slate-900">₹{metrics.pendingCredits.toLocaleString("en-IN")}</span>
                   </div>
                 </div>
               </div>
@@ -553,7 +553,7 @@ export default function RTORefundBalancePage() {
 
             {/* Chart 3: RTO Status Breakdown (col-span-3) */}
             <div className="lg:col-span-3 bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
-              <h3 className="text-sm font-bold text-slate-900">RTO Status</h3>
+              <h3 className="text-sm font-semibold text-slate-900">RTO Status</h3>
 
               <div className="mt-4 space-y-3.5">
                 {/* Credited */}
@@ -566,7 +566,7 @@ export default function RTORefundBalancePage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-slate-500">{metrics.statusBreakdown.credited.count}</span>
-                    <span className="font-bold text-slate-900">₹{metrics.statusBreakdown.credited.amount.toLocaleString("en-IN")}</span>
+                    <span className="font-semibold text-slate-900">₹{metrics.statusBreakdown.credited.amount.toLocaleString("en-IN")}</span>
                   </div>
                 </div>
 
@@ -580,7 +580,7 @@ export default function RTORefundBalancePage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-slate-500">{metrics.statusBreakdown.pending.count}</span>
-                    <span className="font-bold text-slate-900">₹{metrics.statusBreakdown.pending.amount.toLocaleString("en-IN")}</span>
+                    <span className="font-semibold text-slate-900">₹{metrics.statusBreakdown.pending.amount.toLocaleString("en-IN")}</span>
                   </div>
                 </div>
 
@@ -594,7 +594,7 @@ export default function RTORefundBalancePage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-slate-500">{metrics.statusBreakdown.partiallyUsed.count}</span>
-                    <span className="font-bold text-slate-900">₹{metrics.statusBreakdown.partiallyUsed.amount.toLocaleString("en-IN")}</span>
+                    <span className="font-semibold text-slate-900">₹{metrics.statusBreakdown.partiallyUsed.amount.toLocaleString("en-IN")}</span>
                   </div>
                 </div>
 
@@ -608,7 +608,7 @@ export default function RTORefundBalancePage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-slate-500">{metrics.statusBreakdown.fullyUsed.count}</span>
-                    <span className="font-bold text-slate-900">₹{metrics.statusBreakdown.fullyUsed.amount.toLocaleString("en-IN")}</span>
+                    <span className="font-semibold text-slate-900">₹{metrics.statusBreakdown.fullyUsed.amount.toLocaleString("en-IN")}</span>
                   </div>
                 </div>
               </div>
@@ -724,7 +724,7 @@ export default function RTORefundBalancePage() {
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm text-slate-700">
-                <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                   <tr>
                     <th className="py-2.5 px-3 sm:px-6">Date</th>
                     <th className="py-2.5 px-3">Order ID</th>
@@ -754,7 +754,7 @@ export default function RTORefundBalancePage() {
                         <td className="py-2.5 px-3 sm:px-6 text-slate-600 whitespace-nowrap">
                           {row.date}
                         </td>
-                        <td className="py-2.5 px-3 font-bold text-[#061B2B] hover:underline cursor-pointer whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-semibold text-[#061B2B] hover:underline cursor-pointer whitespace-nowrap">
                           {row.order_id}
                         </td>
                         <td className="py-2.5 px-3 text-slate-700 font-semibold whitespace-nowrap">
@@ -765,43 +765,43 @@ export default function RTORefundBalancePage() {
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           {row.type === "RTO Credit" ? (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                               RTO Credit
                             </span>
                           ) : (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/60">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/60">
                               Credit Used
                             </span>
                           )}
                         </td>
                         <td
-                          className={`py-2.5 px-3 font-bold whitespace-nowrap ${
+                          className={`py-2.5 px-3 font-semibold whitespace-nowrap ${
                             row.amount > 0 ? "text-emerald-600" : "text-rose-600"
                           }`}
                         >
                           {row.amount > 0 ? `+${row.amount}` : row.amount}
                         </td>
-                        <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">
                           {row.running_balance.toLocaleString("en-IN")}
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           {row.status === "Credited" && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100/70 text-emerald-700">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100/70 text-emerald-700">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> Credited
                             </span>
                           )}
                           {row.status === "Used" && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100/70 text-sky-700">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100/70 text-sky-700">
                               <span className="w-1.5 h-1.5 rounded-full bg-sky-600" /> Used
                             </span>
                           )}
                           {row.status === "Partially Used" && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100/70 text-[#061B2B]">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-100/70 text-[#061B2B]">
                               <span className="w-1.5 h-1.5 rounded-full bg-[#27AAE1] text-white" /> Partially Used
                             </span>
                           )}
                           {row.status === "Pending" && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100/70 text-amber-700">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100/70 text-amber-700">
                               <span className="w-1.5 h-1.5 rounded-full bg-amber-600" /> Pending
                             </span>
                           )}
@@ -847,7 +847,7 @@ export default function RTORefundBalancePage() {
                 <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
                   <Plus className="w-4 h-4 stroke-[2.5]" />
                 </div>
-                <h3 className="font-bold text-slate-900 text-base">
+                <h3 className="font-semibold text-slate-900 text-base">
                   Add RTO Supplier Credit
                 </h3>
               </div>
@@ -979,7 +979,7 @@ export default function RTORefundBalancePage() {
                 <div className="w-8 h-8 rounded-lg bg-orange-100 text-[#061B2B] flex items-center justify-center">
                   <MinusCircle className="w-4 h-4 stroke-[2.5]" />
                 </div>
-                <h3 className="font-bold text-slate-900 text-base">
+                <h3 className="font-semibold text-slate-900 text-base">
                   Deduct RTO Credit Against New Purchase
                 </h3>
               </div>
@@ -1091,7 +1091,7 @@ export default function RTORefundBalancePage() {
                   <HelpCircle className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 text-base">
+                  <h3 className="font-semibold text-slate-900 text-base">
                     How RTO Refund Balance Works
                   </h3>
                   <p className="text-xs text-slate-500">
@@ -1109,8 +1109,8 @@ export default function RTORefundBalancePage() {
 
             <div className="mt-5 space-y-4 text-xs sm:text-sm text-slate-700">
               <div className="p-4 bg-orange-50/70 border border-orange-200 rounded-xl space-y-2">
-                <h4 className="font-bold text-orange-950 flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-full bg-[#27AAE1] text-white text-white text-[11px] font-bold flex items-center justify-center">
+                <h4 className="font-semibold text-orange-950 flex items-center gap-1.5">
+                  <span className="w-5 h-5 rounded-full bg-[#27AAE1] text-white text-white text-[11px] font-semibold flex items-center justify-center">
                     1
                   </span>
                   Order Returns (RTO) to Supplier
@@ -1121,8 +1121,8 @@ export default function RTORefundBalancePage() {
               </div>
 
               <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-2">
-                <h4 className="font-bold text-emerald-900 flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center">
+                <h4 className="font-semibold text-emerald-900 flex items-center gap-1.5">
+                  <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold flex items-center justify-center">
                     2
                   </span>
                   Credit Accrues in Supplier Balance
@@ -1133,8 +1133,8 @@ export default function RTORefundBalancePage() {
               </div>
 
               <div className="p-4 bg-purple-50/70 border border-purple-200 rounded-xl space-y-2">
-                <h4 className="font-bold text-purple-900 flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-full bg-purple-600 text-white text-[11px] font-bold flex items-center justify-center">
+                <h4 className="font-semibold text-purple-900 flex items-center gap-1.5">
+                  <span className="w-5 h-5 rounded-full bg-purple-600 text-white text-[11px] font-semibold flex items-center justify-center">
                     3
                   </span>
                   Auto-Deducted from Future Purchase Orders
@@ -1145,7 +1145,7 @@ export default function RTORefundBalancePage() {
               </div>
 
               <div className="p-3.5 bg-slate-900 text-white rounded-xl text-xs space-y-1">
-                <p className="font-bold text-amber-300 uppercase tracking-wider text-[11px]">
+                <p className="font-semibold text-amber-300 uppercase tracking-wider text-[11px]">
                   Important Accounting Rule:
                 </p>
                 <p className="text-slate-300">
@@ -1157,7 +1157,7 @@ export default function RTORefundBalancePage() {
             <div className="mt-6 flex justify-end">
               <button
                 onClick={() => setShowHowItWorksModal(false)}
-                className="px-5 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl font-semibold text-xs sm:text-sm shadow-sm shadow-[#27AAE1]/20"
+                className="px-5 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-xl font-semibold text-xs sm:text-sm shadow-sm shadow-[#27AAE1]/20"
               >
                 Got it
               </button>
@@ -1173,7 +1173,7 @@ export default function RTORefundBalancePage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-base">
+              <h3 className="font-semibold text-slate-900 text-base">
                 Transaction Detail
               </h3>
               <button
@@ -1187,7 +1187,7 @@ export default function RTORefundBalancePage() {
             <div className="mt-4 space-y-3 text-xs sm:text-sm">
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">Order ID:</span>
-                <span className="font-bold text-[#061B2B]">{selectedEntry.order_id}</span>
+                <span className="font-semibold text-[#061B2B]">{selectedEntry.order_id}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">Supplier:</span>
@@ -1199,17 +1199,17 @@ export default function RTORefundBalancePage() {
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">Transaction Type:</span>
-                <span className="font-bold">{selectedEntry.type}</span>
+                <span className="font-semibold">{selectedEntry.type}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">Amount:</span>
-                <span className={`font-bold ${selectedEntry.amount > 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                <span className={`font-semibold ${selectedEntry.amount > 0 ? "text-emerald-600" : "text-rose-600"}`}>
                   ₹{Math.abs(selectedEntry.amount)}
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">Running Balance:</span>
-                <span className="font-bold text-slate-900">₹{selectedEntry.running_balance.toLocaleString("en-IN")}</span>
+                <span className="font-semibold text-slate-900">₹{selectedEntry.running_balance.toLocaleString("en-IN")}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-100">
                 <span className="text-slate-500">Status:</span>
@@ -1218,7 +1218,7 @@ export default function RTORefundBalancePage() {
               {selectedEntry.used_against_order_id && (
                 <div className="flex justify-between py-1 border-b border-slate-100">
                   <span className="text-slate-500">Used Against:</span>
-                  <span className="font-bold text-[#061B2B]">{selectedEntry.used_against_order_id}</span>
+                  <span className="font-semibold text-[#061B2B]">{selectedEntry.used_against_order_id}</span>
                 </div>
               )}
               {selectedEntry.notes && (

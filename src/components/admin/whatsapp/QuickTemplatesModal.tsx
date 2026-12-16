@@ -48,7 +48,7 @@ export default function QuickTemplatesModal({
         <div className="h-14 px-5 border-b border-slate-200 dark:border-white/10 flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-            <span className="font-bold text-sm">Quick WhatsApp Canned Templates</span>
+            <span className="font-semibold text-sm">Quick WhatsApp Canned Templates</span>
           </div>
           <button
             onClick={onClose}
@@ -88,7 +88,7 @@ export default function QuickTemplatesModal({
           {/* Preview box */}
           <div className="p-4 flex flex-col justify-between bg-slate-50 dark:bg-[#111b21]">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
                 Live Preview (WhatsApp Bubble)
               </div>
               <div className="p-3.5 rounded-2xl bg-[#d9fdd3] dark:bg-[#005c4b] text-slate-900 dark:text-white text-xs whitespace-pre-wrap leading-relaxed shadow-xs rounded-tr-xs border border-emerald-500/20">

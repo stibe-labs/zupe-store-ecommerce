@@ -983,7 +983,7 @@ export default function AdminReportsPage() {
 
               <button
                 onClick={handleExport}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-[#27AAE1]/20"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-[#27AAE1]/20"
               >
                 <Download className="w-4 h-4" />
                 <span>Export CSV ({reportType.replace("_", "-").toUpperCase()})</span>
@@ -994,7 +994,7 @@ export default function AdminReportsPage() {
           {/* Date Filter Toolbar (Today / This Week / Monthly / Custom Range) */}
           <div className="bg-white rounded-2xl border border-slate-200/90 p-3 sm:p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5 mr-1">
+              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5 mr-1">
                 <Filter className="w-3.5 h-3.5 text-[#061B2B]" />
                 Date Filter:
               </span>
@@ -1056,15 +1056,15 @@ export default function AdminReportsPage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
               <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm relative overflow-hidden group hover:border-orange-300 transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate">
+                  <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                     Delivered Revenue
                   </span>
-                  <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-orange-50 text-[#061B2B] flex items-center justify-center font-bold text-xs sm:text-sm shrink-0">
+                  <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-orange-50 text-[#061B2B] flex items-center justify-center font-semibold text-xs sm:text-sm shrink-0">
                     ₹
                   </div>
                 </div>
                 <div className="mt-2 sm:mt-3">
-                  <p className="text-base sm:text-2xl font-black text-slate-900 tracking-tight">
+                  <p className="text-base sm:text-2xl font-bold text-slate-900 tracking-tight">
                     ₹{summaryKPIs.totalRevenue.toLocaleString("en-IN")}
                   </p>
                   <div className="flex items-center gap-1 mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-emerald-600 font-medium">
@@ -1076,7 +1076,7 @@ export default function AdminReportsPage() {
 
               <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm relative overflow-hidden group hover:border-emerald-400 transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate">
+                  <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                     Net Profit
                   </span>
                   <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -1084,7 +1084,7 @@ export default function AdminReportsPage() {
                   </div>
                 </div>
                 <div className="mt-2 sm:mt-3">
-                  <p className={`text-base sm:text-2xl font-black tracking-tight ${summaryKPIs.totalNetProfit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                  <p className={`text-base sm:text-2xl font-bold tracking-tight ${summaryKPIs.totalNetProfit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                     ₹{summaryKPIs.totalNetProfit.toLocaleString("en-IN")}
                   </p>
                   <div className="flex items-center gap-1 mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-slate-500">
@@ -1095,7 +1095,7 @@ export default function AdminReportsPage() {
 
               <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm relative overflow-hidden group hover:border-purple-400 transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate">
+                  <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                     Meta Ads ROAS
                   </span>
                   <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
@@ -1103,7 +1103,7 @@ export default function AdminReportsPage() {
                   </div>
                 </div>
                 <div className="mt-2 sm:mt-3">
-                  <p className="text-base sm:text-2xl font-black text-purple-700 tracking-tight">
+                  <p className="text-base sm:text-2xl font-bold text-purple-700 tracking-tight">
                     {summaryKPIs.overallROAS || "0.00x"}
                   </p>
                   <div className="flex items-center gap-1 mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-purple-600 font-medium">
@@ -1114,7 +1114,7 @@ export default function AdminReportsPage() {
 
               <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm relative overflow-hidden group hover:border-amber-400 transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate">
+                  <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                     Dispatched
                   </span>
                   <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
@@ -1122,7 +1122,7 @@ export default function AdminReportsPage() {
                   </div>
                 </div>
                 <div className="mt-2 sm:mt-3">
-                  <p className="text-base sm:text-2xl font-black text-slate-900 tracking-tight">
+                  <p className="text-base sm:text-2xl font-bold text-slate-900 tracking-tight">
                     {summaryKPIs.totalOrdersCount} <span className="text-xs font-semibold text-slate-500">orders</span>
                   </p>
                   <div className="flex items-center gap-1 mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-rose-500 font-medium">
@@ -1137,7 +1137,7 @@ export default function AdminReportsPage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
               <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm relative overflow-hidden group hover:border-emerald-300 transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate">
+                  <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                     Cash Inflow
                   </span>
                   <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
@@ -1145,7 +1145,7 @@ export default function AdminReportsPage() {
                   </div>
                 </div>
                 <div className="mt-2 sm:mt-3">
-                  <p className="text-base sm:text-2xl font-black text-emerald-700 tracking-tight">
+                  <p className="text-base sm:text-2xl font-bold text-emerald-700 tracking-tight">
                     ₹{summaryKPIs.cashInflow.toLocaleString("en-IN")}
                   </p>
                   <div className="flex items-center gap-1 mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-slate-500">
@@ -1156,7 +1156,7 @@ export default function AdminReportsPage() {
 
               <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm relative overflow-hidden group hover:border-rose-300 transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate">
+                  <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                     Cash Outflow
                   </span>
                   <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
@@ -1164,7 +1164,7 @@ export default function AdminReportsPage() {
                   </div>
                 </div>
                 <div className="mt-2 sm:mt-3">
-                  <p className="text-base sm:text-2xl font-black text-slate-900 tracking-tight">
+                  <p className="text-base sm:text-2xl font-bold text-slate-900 tracking-tight">
                     ₹{summaryKPIs.cashOutflow.toLocaleString("en-IN")}
                   </p>
                   <div className="flex items-center gap-1 mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-rose-600 font-medium">
@@ -1175,17 +1175,17 @@ export default function AdminReportsPage() {
 
               <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm relative overflow-hidden group hover:border-blue-400 transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate">
+                  <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                     Net Cash Flow
                   </span>
-                  <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 font-bold ${
+                  <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 font-semibold ${
                     summaryKPIs.netCashFlow >= 0 ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
                   }`}>
                     <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </div>
                 </div>
                 <div className="mt-2 sm:mt-3">
-                  <p className={`text-base sm:text-2xl font-black tracking-tight ${
+                  <p className={`text-base sm:text-2xl font-bold tracking-tight ${
                     summaryKPIs.netCashFlow >= 0 ? "text-emerald-600" : "text-rose-600"
                   }`}>
                     {summaryKPIs.netCashFlow >= 0 ? "+" : ""}₹{summaryKPIs.netCashFlow.toLocaleString("en-IN")}
@@ -1198,7 +1198,7 @@ export default function AdminReportsPage() {
 
               <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm relative overflow-hidden group hover:border-indigo-400 transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate">
+                  <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                     Supplier Credit
                   </span>
                   <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
@@ -1206,7 +1206,7 @@ export default function AdminReportsPage() {
                   </div>
                 </div>
                 <div className="mt-2 sm:mt-3">
-                  <p className="text-base sm:text-2xl font-black text-indigo-700 tracking-tight">
+                  <p className="text-base sm:text-2xl font-bold text-indigo-700 tracking-tight">
                     ₹{(summaryKPIs.supplierCredit.availableBalance || 0).toLocaleString("en-IN")}
                   </p>
                   <div className="flex items-center gap-1 mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-indigo-600 font-medium">
@@ -1262,7 +1262,7 @@ export default function AdminReportsPage() {
                   <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="font-bold text-slate-900 text-base">
+                        <h3 className="font-semibold text-slate-900 text-base">
                           Monthly Profit & Loss Statement (P&L)
                         </h3>
                         <button
@@ -1287,7 +1287,7 @@ export default function AdminReportsPage() {
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs sm:text-sm text-slate-700">
-                      <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                         <tr>
                           <th className="py-2.5 px-3">Accounting Period</th>
                           <th className="py-2.5 px-3 text-right">Gross Sales</th>
@@ -1319,13 +1319,13 @@ export default function AdminReportsPage() {
                                     : "hover:bg-slate-50/70"
                                 }`}
                               >
-                                <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
+                                <td className="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">
                                   <div className="flex items-center gap-2">
                                     <Calendar className={`w-4 h-4 ${isCurrentFilteredRow ? "text-[#061B2B]" : "text-slate-400"}`} />
                                     <span>{row.period}</span>
                                   </div>
                                 </td>
-                                <td className="py-2.5 px-3 font-bold text-slate-900 text-right whitespace-nowrap">
+                                <td className="py-2.5 px-3 font-semibold text-slate-900 text-right whitespace-nowrap">
                                   ₹{row.grossSales.toLocaleString("en-IN")}
                                 </td>
                                 <td className="py-2.5 px-3 text-slate-600 text-right whitespace-nowrap">
@@ -1343,13 +1343,13 @@ export default function AdminReportsPage() {
                                 <td className="py-2.5 px-3 text-slate-500 text-right whitespace-nowrap">
                                   ₹{row.other.toLocaleString("en-IN")}
                                 </td>
-                                <td className={`py-2.5 px-3 font-black text-right whitespace-nowrap ${
+                                <td className={`py-2.5 px-3 font-semibold text-right whitespace-nowrap ${
                                   row.netProfit >= 0 ? "text-emerald-600" : "text-rose-600"
                                 }`}>
                                   ₹{row.netProfit.toLocaleString("en-IN")}
                                 </td>
                                 <td className="py-2.5 px-3 text-right whitespace-nowrap">
-                                  <span className={`inline-block px-2 py-0.5 rounded-md font-bold text-xs ${
+                                  <span className={`inline-block px-2 py-0.5 rounded-md font-semibold text-xs ${
                                     parseFloat(row.margin) >= 20
                                       ? "bg-emerald-50 text-emerald-700"
                                       : parseFloat(row.margin) > 0
@@ -1376,7 +1376,7 @@ export default function AdminReportsPage() {
                   <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="font-bold text-slate-900 text-base sm:text-lg flex items-center gap-2">
+                        <h3 className="font-semibold text-slate-900 text-base sm:text-lg flex items-center gap-2">
                           <Wallet className="w-5 h-5 text-[#061B2B]" />
                           Cash Flow & Supplier Credit Ledger
                         </h3>
@@ -1406,7 +1406,7 @@ export default function AdminReportsPage() {
                   {/* 3 Core Rules Banner */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="bg-gradient-to-br from-amber-50 to-orange-50/50 p-4 rounded-2xl border border-amber-200 text-slate-800 space-y-1.5">
-                      <div className="flex items-center gap-2 font-bold text-amber-900 text-xs sm:text-sm">
+                      <div className="flex items-center gap-2 font-semibold text-amber-900 text-xs sm:text-sm">
                         <ShoppingBag className="w-4 h-4 text-[#061B2B]" />
                         <span>1. Profit: Delivered Sales Only</span>
                       </div>
@@ -1416,7 +1416,7 @@ export default function AdminReportsPage() {
                     </div>
 
                     <div className="bg-gradient-to-br from-blue-50 to-indigo-50/50 p-4 rounded-2xl border border-blue-200 text-slate-800 space-y-1.5">
-                      <div className="flex items-center gap-2 font-bold text-blue-900 text-xs sm:text-sm">
+                      <div className="flex items-center gap-2 font-semibold text-blue-900 text-xs sm:text-sm">
                         <Landmark className="w-4 h-4 text-blue-600" />
                         <span>2. Cash Flow: Actual Bank Flow</span>
                       </div>
@@ -1426,7 +1426,7 @@ export default function AdminReportsPage() {
                     </div>
 
                     <div className="bg-gradient-to-br from-purple-50 to-pink-50/50 p-4 rounded-2xl border border-purple-200 text-slate-800 space-y-1.5">
-                      <div className="flex items-center gap-2 font-bold text-purple-900 text-xs sm:text-sm">
+                      <div className="flex items-center gap-2 font-semibold text-purple-900 text-xs sm:text-sm">
                         <Coins className="w-4 h-4 text-purple-600" />
                         <span>3. Supplier Credit: Future Asset</span>
                       </div>
@@ -1443,15 +1443,15 @@ export default function AdminReportsPage() {
                       <div>
                         <div className="p-4 bg-emerald-50/70 border-b border-emerald-100 flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+                            <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-semibold">
                               <ArrowUpRight className="w-4 h-4" />
                             </div>
                             <div>
-                              <h4 className="font-bold text-slate-900 text-sm">Actual Cash Inflow (Money In)</h4>
+                              <h4 className="font-semibold text-slate-900 text-sm">Actual Cash Inflow (Money In)</h4>
                               <p className="text-[11px] text-slate-500">Realized funds settled into your bank</p>
                             </div>
                           </div>
-                          <span className="text-lg font-black text-emerald-700">
+                          <span className="text-lg font-semibold text-emerald-700">
                             ₹{summaryKPIs.cashInflow.toLocaleString("en-IN")}
                           </span>
                         </div>
@@ -1462,7 +1462,7 @@ export default function AdminReportsPage() {
                               <p className="font-semibold text-slate-800 text-xs sm:text-sm">Prepaid Customer Orders</p>
                               <p className="text-[11px] text-slate-400">Razorpay / UPI settled transactions</p>
                             </div>
-                            <span className="font-bold text-slate-900 text-xs sm:text-sm">
+                            <span className="font-semibold text-slate-900 text-xs sm:text-sm">
                               ₹{summaryKPIs.prepaidSettled.toLocaleString("en-IN")}
                             </span>
                           </div>
@@ -1472,7 +1472,7 @@ export default function AdminReportsPage() {
                               <p className="font-semibold text-slate-800 text-xs sm:text-sm">Delivered COD Remitted</p>
                               <p className="text-[11px] text-slate-400">Courier COD remittances received in bank account</p>
                             </div>
-                            <span className="font-bold text-slate-900 text-xs sm:text-sm">
+                            <span className="font-semibold text-slate-900 text-xs sm:text-sm">
                               ₹{summaryKPIs.codRemitted.toLocaleString("en-IN")}
                             </span>
                           </div>
@@ -1485,7 +1485,7 @@ export default function AdminReportsPage() {
                                 <p className="text-[11px] text-amber-700/80">Delivered packages awaiting courier weekly payout</p>
                               </div>
                             </div>
-                            <span className="font-bold text-amber-800 text-xs sm:text-sm">
+                            <span className="font-semibold text-amber-800 text-xs sm:text-sm">
                               ₹{summaryKPIs.codPendingRemittance.toLocaleString("en-IN")}
                             </span>
                           </div>
@@ -1493,7 +1493,7 @@ export default function AdminReportsPage() {
                       </div>
 
                       <div className="p-4 bg-slate-50 border-t border-slate-100 text-xs text-slate-500">
-                        Total Realized Inflow: <strong className="text-emerald-700 font-bold">₹{summaryKPIs.cashInflow.toLocaleString("en-IN")}</strong>
+                        Total Realized Inflow: <strong className="text-emerald-700 font-semibold">₹{summaryKPIs.cashInflow.toLocaleString("en-IN")}</strong>
                       </div>
                     </div>
 
@@ -1502,15 +1502,15 @@ export default function AdminReportsPage() {
                       <div>
                         <div className="p-4 bg-rose-50/70 border-b border-rose-100 flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold">
+                            <div className="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-semibold">
                               <ArrowDownRight className="w-4 h-4" />
                             </div>
                             <div>
-                              <h4 className="font-bold text-slate-900 text-sm">Actual Cash Outflow (Money Out)</h4>
+                              <h4 className="font-semibold text-slate-900 text-sm">Actual Cash Outflow (Money Out)</h4>
                               <p className="text-[11px] text-slate-500">Total money paid out across all operations</p>
                             </div>
                           </div>
-                          <span className="text-lg font-black text-slate-900">
+                          <span className="text-lg font-semibold text-slate-900">
                             ₹{summaryKPIs.cashOutflow.toLocaleString("en-IN")}
                           </span>
                         </div>
@@ -1521,7 +1521,7 @@ export default function AdminReportsPage() {
                               <p className="font-semibold text-slate-800 text-xs sm:text-sm">Supplier Product Invoices (100% Orders)</p>
                               <p className="text-[11px] text-slate-400">Paid to supplier for all {summaryKPIs.totalOrdersCount} dispatched items upfront</p>
                             </div>
-                            <span className="font-bold text-rose-600 text-xs sm:text-sm">
+                            <span className="font-semibold text-rose-600 text-xs sm:text-sm">
                               -₹{summaryKPIs.totalProductInvoice.toLocaleString("en-IN")}
                             </span>
                           </div>
@@ -1531,7 +1531,7 @@ export default function AdminReportsPage() {
                               <p className="font-semibold text-slate-800 text-xs sm:text-sm">Forward Shipping Charges</p>
                               <p className="text-[11px] text-slate-400">Paid to 3PL couriers for all dispatched shipments</p>
                             </div>
-                            <span className="font-bold text-rose-600 text-xs sm:text-sm">
+                            <span className="font-semibold text-rose-600 text-xs sm:text-sm">
                               -₹{summaryKPIs.totalShipping.toLocaleString("en-IN")}
                             </span>
                           </div>
@@ -1541,7 +1541,7 @@ export default function AdminReportsPage() {
                               <p className="font-semibold text-slate-800 text-xs sm:text-sm">Additional RTO Reverse Freight</p>
                               <p className="text-[11px] text-slate-400">Reverse courier surcharges for {summaryKPIs.totalRTOOrders} returned packages</p>
                             </div>
-                            <span className="font-bold text-rose-600 text-xs sm:text-sm">
+                            <span className="font-semibold text-rose-600 text-xs sm:text-sm">
                               -₹{summaryKPIs.totalRTOCharges.toLocaleString("en-IN")}
                             </span>
                           </div>
@@ -1551,7 +1551,7 @@ export default function AdminReportsPage() {
                               <p className="font-semibold text-slate-800 text-xs sm:text-sm">Meta Advantage+ Ad Spend</p>
                               <p className="text-[11px] text-slate-400">Paid marketing budget during active period</p>
                             </div>
-                            <span className="font-bold text-rose-600 text-xs sm:text-sm">
+                            <span className="font-semibold text-rose-600 text-xs sm:text-sm">
                               -₹{(summaryKPIs.totalAdSpend || 0).toLocaleString("en-IN")}
                             </span>
                           </div>
@@ -1561,7 +1561,7 @@ export default function AdminReportsPage() {
                               <p className="font-semibold text-slate-800 text-xs sm:text-sm">Operating Overheads & Software</p>
                               <p className="text-[11px] text-slate-400">Packaging, software subscriptions, domain &amp; support expenses</p>
                             </div>
-                            <span className="font-bold text-rose-600 text-xs sm:text-sm">
+                            <span className="font-semibold text-rose-600 text-xs sm:text-sm">
                               -₹{summaryKPIs.totalOtherExpenses.toLocaleString("en-IN")}
                             </span>
                           </div>
@@ -1569,7 +1569,7 @@ export default function AdminReportsPage() {
                       </div>
 
                       <div className="p-4 bg-slate-50 border-t border-slate-100 text-xs text-slate-500">
-                        Total Cash Disbursed: <strong className="text-rose-700 font-bold">₹{summaryKPIs.cashOutflow.toLocaleString("en-IN")}</strong>
+                        Total Cash Disbursed: <strong className="text-rose-700 font-semibold">₹{summaryKPIs.cashOutflow.toLocaleString("en-IN")}</strong>
                       </div>
                     </div>
                   </div>
@@ -1580,14 +1580,14 @@ export default function AdminReportsPage() {
                   }`}>
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-600">Net Cash Position</span>
-                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                        <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">Net Cash Position</span>
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                           summaryKPIs.netCashFlow >= 0 ? "bg-emerald-200 text-emerald-800" : "bg-rose-200 text-rose-800"
                         }`}>
                           {summaryKPIs.netCashFlow >= 0 ? "Positive Cash Flow" : "Cash Deficit (Inventory Buffer)"}
                         </span>
                       </div>
-                      <p className={`text-3xl font-black ${
+                      <p className={`text-3xl font-bold ${
                         summaryKPIs.netCashFlow >= 0 ? "text-emerald-700" : "text-rose-700"
                       }`}>
                         {summaryKPIs.netCashFlow >= 0 ? "+" : ""}₹{summaryKPIs.netCashFlow.toLocaleString("en-IN")}
@@ -1601,17 +1601,17 @@ export default function AdminReportsPage() {
                     <div className="bg-white/80 backdrop-blur p-4 rounded-xl border border-slate-200/60 shadow-sm flex flex-col gap-2 min-w-[240px]">
                       <div className="flex justify-between text-xs">
                         <span className="text-slate-500">Cumulative Net Profit:</span>
-                        <span className="font-bold text-emerald-600">₹{summaryKPIs.totalNetProfit.toLocaleString("en-IN")}</span>
+                        <span className="font-semibold text-emerald-600">₹{summaryKPIs.totalNetProfit.toLocaleString("en-IN")}</span>
                       </div>
                       <div className="flex justify-between text-xs">
                         <span className="text-slate-500">Net Cash Flow:</span>
-                        <span className={`font-bold ${summaryKPIs.netCashFlow >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                        <span className={`font-semibold ${summaryKPIs.netCashFlow >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                           {summaryKPIs.netCashFlow >= 0 ? "+" : ""}₹{summaryKPIs.netCashFlow.toLocaleString("en-IN")}
                         </span>
                       </div>
                       <div className="flex justify-between text-xs pt-1 border-t border-slate-200">
                         <span className="text-slate-500">Cash Flow Variance:</span>
-                        <span className="font-bold text-slate-800">
+                        <span className="font-semibold text-slate-800">
                           {summaryKPIs.netCashFlow - summaryKPIs.totalNetProfit >= 0 ? "+" : ""}₹{(summaryKPIs.netCashFlow - summaryKPIs.totalNetProfit).toLocaleString("en-IN")}
                         </span>
                       </div>
@@ -1623,7 +1623,7 @@ export default function AdminReportsPage() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="font-bold text-slate-900 text-base flex items-center gap-2">
+                          <h4 className="font-semibold text-slate-900 text-base flex items-center gap-2">
                             <Coins className="w-5 h-5 text-indigo-600" />
                             RTO Inventory Recovery Ledger
                           </h4>
@@ -1648,7 +1648,7 @@ export default function AdminReportsPage() {
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
                       <div className="p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
                         <p className="text-[10px] sm:text-xs text-slate-500 font-medium truncate">Available Balance</p>
-                        <p className="text-base sm:text-2xl font-black text-indigo-700 mt-1 truncate">
+                        <p className="text-base sm:text-2xl font-bold text-indigo-700 mt-1 truncate">
                           ₹{(summaryKPIs.supplierCredit.availableBalance || 0).toLocaleString("en-IN")}
                         </p>
                         <p className="text-[10px] sm:text-[11px] text-slate-400 mt-1 truncate">Discount on next PO</p>
@@ -1656,7 +1656,7 @@ export default function AdminReportsPage() {
 
                       <div className="p-3.5 sm:p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 flex flex-col justify-between">
                         <p className="text-[10px] sm:text-xs text-emerald-800 font-medium truncate">+ New RTO Credit</p>
-                        <p className="text-base sm:text-2xl font-black text-emerald-700 mt-1 truncate">
+                        <p className="text-base sm:text-2xl font-bold text-emerald-700 mt-1 truncate">
                           +₹{summaryKPIs.supplierCredit.newRTOCreditEarned.toLocaleString("en-IN")}
                         </p>
                         <p className="text-[10px] sm:text-[11px] text-emerald-600/80 mt-1 truncate">From {summaryKPIs.totalRTOOrders} RTO packages</p>
@@ -1664,7 +1664,7 @@ export default function AdminReportsPage() {
 
                       <div className="p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
                         <p className="text-[10px] sm:text-xs text-slate-500 font-medium truncate">Credits Used</p>
-                        <p className="text-base sm:text-2xl font-black text-slate-700 mt-1 truncate">
+                        <p className="text-base sm:text-2xl font-bold text-slate-700 mt-1 truncate">
                           ₹{summaryKPIs.supplierCredit.totalCreditsUsed.toLocaleString("en-IN")}
                         </p>
                         <p className="text-[10px] sm:text-[11px] text-slate-400 mt-1 truncate">Applied against POs</p>
@@ -1672,7 +1672,7 @@ export default function AdminReportsPage() {
 
                       <div className="p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between">
                         <p className="text-[10px] sm:text-xs text-slate-500 font-medium truncate">Lifetime Earned</p>
-                        <p className="text-base sm:text-2xl font-black text-slate-900 mt-1 truncate">
+                        <p className="text-base sm:text-2xl font-bold text-slate-900 mt-1 truncate">
                           ₹{summaryKPIs.supplierCredit.totalCreditsAdded.toLocaleString("en-IN")}
                         </p>
                         <p className="text-[10px] sm:text-[11px] text-slate-400 mt-1 truncate">100% cost recovery</p>
@@ -1684,7 +1684,7 @@ export default function AdminReportsPage() {
                   <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
                     <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
-                        <h4 className="font-bold text-slate-900 text-base">
+                        <h4 className="font-semibold text-slate-900 text-base">
                           Standard 10-Order Benchmark Comparison
                         </h4>
                         <p className="text-xs text-slate-500 mt-0.5">
@@ -1698,7 +1698,7 @@ export default function AdminReportsPage() {
 
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs sm:text-sm text-slate-700">
-                        <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                        <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                           <tr>
                             <th className="py-3 px-5">Financial Metric</th>
                             <th className="py-3 px-5 text-center">Reference 10-Order Model</th>
@@ -1709,82 +1709,82 @@ export default function AdminReportsPage() {
                         <tbody className="divide-y divide-slate-100">
                           <tr>
                             <td className="py-3 px-5 font-semibold text-slate-900">Total Dispatched Orders</td>
-                            <td className="py-3 px-5 text-center font-bold text-slate-800">10 orders</td>
-                            <td className="py-3 px-5 text-center font-bold text-[#061B2B]">{summaryKPIs.totalOrdersCount} orders</td>
+                            <td className="py-3 px-5 text-center font-semibold text-slate-800">10 orders</td>
+                            <td className="py-3 px-5 text-center font-semibold text-[#061B2B]">{summaryKPIs.totalOrdersCount} orders</td>
                             <td className="py-3 px-5 text-right text-xs text-slate-500">All non-cancelled customer shipments</td>
                           </tr>
                           <tr>
                             <td className="py-3 px-5 font-semibold text-slate-900">Delivered Orders</td>
-                            <td className="py-3 px-5 text-center font-bold text-emerald-600">7 orders (70%)</td>
-                            <td className="py-3 px-5 text-center font-bold text-emerald-600">{summaryKPIs.deliveredOrdersCount} orders ({summaryKPIs.totalOrdersCount > 0 ? ((summaryKPIs.deliveredOrdersCount / summaryKPIs.totalOrdersCount) * 100).toFixed(0) : 0}%)</td>
+                            <td className="py-3 px-5 text-center font-semibold text-emerald-600">7 orders (70%)</td>
+                            <td className="py-3 px-5 text-center font-semibold text-emerald-600">{summaryKPIs.deliveredOrdersCount} orders ({summaryKPIs.totalOrdersCount > 0 ? ((summaryKPIs.deliveredOrdersCount / summaryKPIs.totalOrdersCount) * 100).toFixed(0) : 0}%)</td>
                             <td className="py-3 px-5 text-right text-xs text-slate-500">Delivered to customer doorstep</td>
                           </tr>
                           <tr>
                             <td className="py-3 px-5 font-semibold text-slate-900">RTO Orders & Rate</td>
-                            <td className="py-3 px-5 text-center font-bold text-rose-600">3 orders (30%)</td>
-                            <td className="py-3 px-5 text-center font-bold text-rose-600">{summaryKPIs.totalRTOOrders} orders ({summaryKPIs.totalOrdersCount > 0 ? ((summaryKPIs.totalRTOOrders / summaryKPIs.totalOrdersCount) * 100).toFixed(0) : 0}%)</td>
+                            <td className="py-3 px-5 text-center font-semibold text-rose-600">3 orders (30%)</td>
+                            <td className="py-3 px-5 text-center font-semibold text-rose-600">{summaryKPIs.totalRTOOrders} orders ({summaryKPIs.totalOrdersCount > 0 ? ((summaryKPIs.totalRTOOrders / summaryKPIs.totalOrdersCount) * 100).toFixed(0) : 0}%)</td>
                             <td className="py-3 px-5 text-right text-xs text-slate-500">Returned to seller / warehouse</td>
                           </tr>
                           <tr className="bg-orange-50/30">
-                            <td className="py-3 px-5 font-bold text-slate-900">Delivered Sales Revenue</td>
-                            <td className="py-3 px-5 text-center font-black text-slate-900">₹5,600 (7 × ₹800)</td>
-                            <td className="py-3 px-5 text-center font-black text-[#061B2B]">₹{summaryKPIs.totalRevenue.toLocaleString("en-IN")}</td>
+                            <td className="py-3 px-5 font-semibold text-slate-900">Delivered Sales Revenue</td>
+                            <td className="py-3 px-5 text-center font-semibold text-slate-900">₹5,600 (7 × ₹800)</td>
+                            <td className="py-3 px-5 text-center font-semibold text-[#061B2B]">₹{summaryKPIs.totalRevenue.toLocaleString("en-IN")}</td>
                             <td className="py-3 px-5 text-right text-xs text-emerald-700 font-semibold">Counts ONLY delivered orders (RTO earned ₹0)</td>
                           </tr>
                           <tr>
                             <td className="py-3 px-5 font-semibold text-slate-900">Supplier Product Invoice Paid</td>
-                            <td className="py-3 px-5 text-center font-bold text-slate-800">₹5,000 (10 × ₹500)</td>
-                            <td className="py-3 px-5 text-center font-bold text-slate-800">₹{summaryKPIs.totalProductInvoice.toLocaleString("en-IN")}</td>
+                            <td className="py-3 px-5 text-center font-semibold text-slate-800">₹5,000 (10 × ₹500)</td>
+                            <td className="py-3 px-5 text-center font-semibold text-slate-800">₹{summaryKPIs.totalProductInvoice.toLocaleString("en-IN")}</td>
                             <td className="py-3 px-5 text-right text-xs text-slate-500">Paid to supplier upfront for all 10 items</td>
                           </tr>
                           <tr className="bg-slate-50/50">
                             <td className="py-3 px-5 font-semibold text-slate-900">Delivered COGS in Profit</td>
-                            <td className="py-3 px-5 text-center font-bold text-slate-800">₹3,500 (7 × ₹500)</td>
-                            <td className="py-3 px-5 text-center font-bold text-slate-800">₹{summaryKPIs.totalDeliveredCOGS.toLocaleString("en-IN")}</td>
+                            <td className="py-3 px-5 text-center font-semibold text-slate-800">₹3,500 (7 × ₹500)</td>
+                            <td className="py-3 px-5 text-center font-semibold text-slate-800">₹{summaryKPIs.totalDeliveredCOGS.toLocaleString("en-IN")}</td>
                             <td className="py-3 px-5 text-right text-xs text-slate-500">Only delivered items deducted from profit</td>
                           </tr>
                           <tr>
                             <td className="py-3 px-5 font-semibold text-slate-900">Forward Shipping Cost</td>
-                            <td className="py-3 px-5 text-center font-bold text-slate-800">₹1,300 (10 × ₹130)</td>
-                            <td className="py-3 px-5 text-center font-bold text-slate-800">₹{summaryKPIs.totalShipping.toLocaleString("en-IN")}</td>
+                            <td className="py-3 px-5 text-center font-semibold text-slate-800">₹1,300 (10 × ₹130)</td>
+                            <td className="py-3 px-5 text-center font-semibold text-slate-800">₹{summaryKPIs.totalShipping.toLocaleString("en-IN")}</td>
                             <td className="py-3 px-5 text-right text-xs text-slate-500">Paid for ALL dispatched orders (including RTO)</td>
                           </tr>
                           <tr>
                             <td className="py-3 px-5 font-semibold text-slate-900">RTO Reverse Charges</td>
-                            <td className="py-3 px-5 text-center font-bold text-slate-800">₹150 (3 × ₹50)</td>
-                            <td className="py-3 px-5 text-center font-bold text-slate-800">₹{summaryKPIs.totalRTOCharges.toLocaleString("en-IN")}</td>
+                            <td className="py-3 px-5 text-center font-semibold text-slate-800">₹150 (3 × ₹50)</td>
+                            <td className="py-3 px-5 text-center font-semibold text-slate-800">₹{summaryKPIs.totalRTOCharges.toLocaleString("en-IN")}</td>
                             <td className="py-3 px-5 text-right text-xs text-slate-500">Additional reverse freight surcharge</td>
                           </tr>
-                          <tr className="bg-emerald-50/60 font-bold">
-                            <td className="py-2.5 px-3 text-emerald-950 font-black">Cumulative Net Profit</td>
-                            <td className="py-2.5 px-3 text-center text-emerald-700 font-black text-base">₹650</td>
-                            <td className="py-2.5 px-3 text-center text-emerald-700 font-black text-base">₹{summaryKPIs.totalNetProfit.toLocaleString("en-IN")}</td>
+                          <tr className="bg-emerald-50/60 font-semibold">
+                            <td className="py-2.5 px-3 text-emerald-950 font-semibold">Cumulative Net Profit</td>
+                            <td className="py-2.5 px-3 text-center text-emerald-700 font-semibold text-base">₹650</td>
+                            <td className="py-2.5 px-3 text-center text-emerald-700 font-semibold text-base">₹{summaryKPIs.totalNetProfit.toLocaleString("en-IN")}</td>
                             <td className="py-2.5 px-3 text-right text-xs text-emerald-800">₹5,600 - ₹3,500 - ₹1,300 - ₹150 (before ads/overheads)</td>
                           </tr>
                           <tr className="bg-slate-50/70">
                             <td className="py-3 px-5 font-semibold text-slate-900">Actual Cash Inflow</td>
-                            <td className="py-3 px-5 text-center font-bold text-emerald-600">₹5,600</td>
-                            <td className="py-3 px-5 text-center font-bold text-emerald-600">₹{summaryKPIs.cashInflow.toLocaleString("en-IN")}</td>
+                            <td className="py-3 px-5 text-center font-semibold text-emerald-600">₹5,600</td>
+                            <td className="py-3 px-5 text-center font-semibold text-emerald-600">₹{summaryKPIs.cashInflow.toLocaleString("en-IN")}</td>
                             <td className="py-3 px-5 text-right text-xs text-slate-500">Delivered COD remitted + Prepaid settled</td>
                           </tr>
                           <tr className="bg-slate-50/70">
                             <td className="py-3 px-5 font-semibold text-slate-900">Actual Cash Outflow</td>
-                            <td className="py-3 px-5 text-center font-bold text-rose-600">₹6,450</td>
-                            <td className="py-3 px-5 text-center font-bold text-rose-600">₹{summaryKPIs.cashOutflow.toLocaleString("en-IN")}</td>
+                            <td className="py-3 px-5 text-center font-semibold text-rose-600">₹6,450</td>
+                            <td className="py-3 px-5 text-center font-semibold text-rose-600">₹{summaryKPIs.cashOutflow.toLocaleString("en-IN")}</td>
                             <td className="py-3 px-5 text-right text-xs text-slate-500">₹5,000 product + ₹1,300 shipping + ₹150 RTO</td>
                           </tr>
-                          <tr className="bg-rose-50/60 font-bold">
-                            <td className="py-2.5 px-3 text-rose-950 font-black">Net Cash Flow</td>
-                            <td className="py-2.5 px-3 text-center text-rose-700 font-black text-base">-₹850</td>
-                            <td className="py-2.5 px-3 text-center text-rose-700 font-black text-base">
+                          <tr className="bg-rose-50/60 font-semibold">
+                            <td className="py-2.5 px-3 text-rose-950 font-semibold">Net Cash Flow</td>
+                            <td className="py-2.5 px-3 text-center text-rose-700 font-semibold text-base">-₹850</td>
+                            <td className="py-2.5 px-3 text-center text-rose-700 font-semibold text-base">
                               {summaryKPIs.netCashFlow >= 0 ? "+" : ""}₹{summaryKPIs.netCashFlow.toLocaleString("en-IN")}
                             </td>
                             <td className="py-2.5 px-3 text-right text-xs text-rose-800">Cash Inflow minus Cash Outflow (₹5,600 − ₹6,450)</td>
                           </tr>
                           <tr className="bg-indigo-50/40">
-                            <td className="py-3 px-5 font-bold text-indigo-950">Supplier Credit Earned</td>
-                            <td className="py-3 px-5 text-center font-black text-indigo-700">₹1,500 (3 × ₹500)</td>
-                            <td className="py-3 px-5 text-center font-black text-indigo-700">₹{summaryKPIs.supplierCredit.newRTOCreditEarned.toLocaleString("en-IN")}</td>
+                            <td className="py-3 px-5 font-semibold text-indigo-950">Supplier Credit Earned</td>
+                            <td className="py-3 px-5 text-center font-semibold text-indigo-700">₹1,500 (3 × ₹500)</td>
+                            <td className="py-3 px-5 text-center font-semibold text-indigo-700">₹{summaryKPIs.supplierCredit.newRTOCreditEarned.toLocaleString("en-IN")}</td>
                             <td className="py-3 px-5 text-right text-xs text-indigo-700 font-semibold">100% RTO product cost credited back for future POs</td>
                           </tr>
                         </tbody>
@@ -1800,7 +1800,7 @@ export default function AdminReportsPage() {
                   <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="font-bold text-slate-900 text-base">
+                        <h3 className="font-semibold text-slate-900 text-base">
                           Order-Wise Unit Economics Audit
                         </h3>
                         <button
@@ -1838,7 +1838,7 @@ export default function AdminReportsPage() {
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs sm:text-sm text-slate-700">
-                      <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                         <tr>
                           <th className="py-2.5 px-3 sm:px-6">Order ID & Date</th>
                           <th className="py-2.5 px-3">Customer</th>
@@ -1864,7 +1864,7 @@ export default function AdminReportsPage() {
                           searchedOrderWiseData.map((ord) => (
                             <tr key={ord.id} className="hover:bg-slate-50/70 transition-colors">
                               <td className="py-2.5 px-3 sm:px-6 whitespace-nowrap">
-                                <span className="font-bold text-[#061B2B] block">{ord.orderId}</span>
+                                <span className="font-semibold text-[#061B2B] block">{ord.orderId}</span>
                                 <span className="text-[11px] text-slate-400 font-mono">{ord.date}</span>
                               </td>
                               <td className="py-2.5 px-3 whitespace-nowrap">
@@ -1876,7 +1876,7 @@ export default function AdminReportsPage() {
                                 <span className="text-slate-400 text-xs block">Qty: {ord.quantity}</span>
                               </td>
                               <td className="py-2.5 px-3 text-center whitespace-nowrap">
-                                <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                                <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                                   ord.paymentMethod === "COD"
                                     ? "bg-amber-50 text-amber-700 border border-amber-200"
                                     : "bg-sky-50 text-sky-700 border border-sky-200"
@@ -1884,7 +1884,7 @@ export default function AdminReportsPage() {
                                   {ord.paymentMethod}
                                 </span>
                               </td>
-                              <td className="py-2.5 px-3 font-bold text-slate-900 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-semibold text-slate-900 text-right whitespace-nowrap">
                                 ₹{ord.sellingPrice.toLocaleString("en-IN")}
                               </td>
                               <td className="py-2.5 px-3 text-slate-600 text-right whitespace-nowrap">
@@ -1897,13 +1897,13 @@ export default function AdminReportsPage() {
                                 <span className="text-rose-600 block text-xs">RTO: ₹{ord.rtoShipping}</span>
                                 <span className="text-purple-600 block text-xs">Ad: ₹{ord.adSpend}</span>
                               </td>
-                              <td className={`py-2.5 px-3 font-bold text-right whitespace-nowrap ${
+                              <td className={`py-2.5 px-3 font-semibold text-right whitespace-nowrap ${
                                 ord.netProfit >= 0 ? "text-emerald-600" : "text-rose-600"
                               }`}>
                                 ₹{ord.netProfit.toLocaleString("en-IN")}
                               </td>
                               <td className="py-2.5 px-3 text-right whitespace-nowrap">
-                                <span className={`inline-block px-2 py-0.5 rounded-md font-bold text-xs ${
+                                <span className={`inline-block px-2 py-0.5 rounded-md font-semibold text-xs ${
                                   parseFloat(ord.margin) >= 20
                                     ? "bg-emerald-50 text-emerald-700"
                                     : parseFloat(ord.margin) > 0
@@ -1914,7 +1914,7 @@ export default function AdminReportsPage() {
                                 </span>
                               </td>
                               <td className="py-2.5 px-3 sm:px-6 text-right whitespace-nowrap">
-                                <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                                <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                                   ord.deliveryStatus === "Delivered"
                                     ? "bg-emerald-100 text-emerald-700"
                                     : ord.deliveryStatus.includes("RTO")
@@ -1941,7 +1941,7 @@ export default function AdminReportsPage() {
                   <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="font-bold text-slate-900 text-base">
+                        <h3 className="font-semibold text-slate-900 text-base">
                           Meta Ads & Paid Acquisition Performance (ROAS)
                         </h3>
                         <button
@@ -1966,7 +1966,7 @@ export default function AdminReportsPage() {
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs sm:text-sm text-slate-700">
-                      <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                         <tr>
                           <th className="py-2.5 px-3">Date</th>
                           <th className="py-2.5 px-3">Campaign Target / Notes</th>
@@ -1990,29 +1990,29 @@ export default function AdminReportsPage() {
                         ) : (
                           displayAdSpendData.map((row) => (
                             <tr key={row.date} className="hover:bg-slate-50/70 transition-colors">
-                              <td className="py-2.5 px-3 font-mono font-bold text-slate-900 whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-mono font-semibold text-slate-900 whitespace-nowrap">
                                 {row.date}
                               </td>
                               <td className="py-2.5 px-3 max-w-[240px] truncate text-slate-700">
                                 {row.campaign}
                               </td>
-                              <td className="py-2.5 px-3 font-bold text-purple-700 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-semibold text-purple-700 text-right whitespace-nowrap">
                                 ₹{row.spend.toLocaleString("en-IN")}
                               </td>
-                              <td className="py-2.5 px-3 text-center font-bold text-slate-800 whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-center font-semibold text-slate-800 whitespace-nowrap">
                                 {row.ordersCount}
                               </td>
                               <td className="py-2.5 px-3 text-center font-semibold text-emerald-600 whitespace-nowrap">
                                 {row.deliveredCount}
                               </td>
-                              <td className="py-2.5 px-3 font-bold text-slate-900 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-semibold text-slate-900 text-right whitespace-nowrap">
                                 ₹{row.revenue.toLocaleString("en-IN")}
                               </td>
                               <td className="py-2.5 px-3 text-emerald-700 text-right whitespace-nowrap">
                                 ₹{row.deliveredRevenue.toLocaleString("en-IN")}
                               </td>
                               <td className="py-2.5 px-3 text-center whitespace-nowrap">
-                                <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                                <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                                   row.roas.includes("x") && parseFloat(row.roas) >= 4
                                     ? "bg-emerald-100 text-emerald-800"
                                     : row.roas.includes("x") && parseFloat(row.roas) >= 2
@@ -2025,7 +2025,7 @@ export default function AdminReportsPage() {
                               <td className="py-2.5 px-3 text-slate-600 text-right whitespace-nowrap font-mono text-xs">
                                 ₹{row.cpa}
                               </td>
-                              <td className={`py-2.5 px-3 font-bold text-right whitespace-nowrap ${
+                              <td className={`py-2.5 px-3 font-semibold text-right whitespace-nowrap ${
                                 row.netProfit >= 0 ? "text-emerald-600" : "text-rose-600"
                               }`}>
                                 ₹{row.netProfit.toLocaleString("en-IN")}
@@ -2045,7 +2045,7 @@ export default function AdminReportsPage() {
                   <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="font-bold text-slate-900 text-base">
+                        <h3 className="font-semibold text-slate-900 text-base">
                           Product Profitability & Unit Economics
                         </h3>
                         <button
@@ -2070,7 +2070,7 @@ export default function AdminReportsPage() {
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs sm:text-sm text-slate-700">
-                      <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                         <tr>
                           <th className="py-2.5 px-3">Product Name</th>
                           <th className="py-2.5 px-3">SKU</th>
@@ -2091,27 +2091,27 @@ export default function AdminReportsPage() {
                         ) : (
                           displayProductData.map((p) => (
                             <tr key={p.sku} className="hover:bg-slate-50/70 transition-colors">
-                              <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">
                                 {p.name}
                               </td>
                               <td className="py-2.5 px-3 font-mono text-slate-500 text-xs whitespace-nowrap">
                                 {p.sku}
                               </td>
-                              <td className="py-2.5 px-3 text-center text-slate-800 whitespace-nowrap font-bold">
+                              <td className="py-2.5 px-3 text-center text-slate-800 whitespace-nowrap font-semibold">
                                 {p.orders}
                               </td>
-                              <td className="py-2.5 px-3 font-bold text-slate-900 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-semibold text-slate-900 text-right whitespace-nowrap">
                                 ₹{p.revenue.toLocaleString("en-IN")}
                               </td>
                               <td className="py-2.5 px-3 text-slate-600 text-right whitespace-nowrap">
                                 ₹{p.cogs.toLocaleString("en-IN")}
                               </td>
-                              <td className="py-2.5 px-3 font-bold text-emerald-600 text-right whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-semibold text-emerald-600 text-right whitespace-nowrap">
                                 ₹{p.netProfit.toLocaleString("en-IN")}
                               </td>
                               <td className="py-2.5 px-3 text-right whitespace-nowrap">
                                 <span
-                                  className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                                  className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                                     parseFloat(p.rtoRate) <= 5
                                       ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                                       : parseFloat(p.rtoRate) <= 12
@@ -2138,12 +2138,12 @@ export default function AdminReportsPage() {
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4">
                     <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm space-y-1.5 sm:space-y-2 flex flex-col justify-between">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate">
+                        <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                           Top Reason
                         </span>
                         <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
                       </div>
-                      <p className="text-sm sm:text-lg font-bold text-slate-900 truncate">
+                      <p className="text-sm sm:text-lg font-semibold text-slate-900 truncate">
                         {displayRtoDiagnostics.topReason}
                       </p>
                       <p className="text-[10px] sm:text-xs text-slate-500 line-clamp-2">
@@ -2153,12 +2153,12 @@ export default function AdminReportsPage() {
 
                     <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm space-y-1.5 sm:space-y-2 flex flex-col justify-between">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate">
+                        <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                           Best Partner
                         </span>
                         <Truck className="w-4 h-4 text-emerald-600 shrink-0" />
                       </div>
-                      <p className="text-sm sm:text-lg font-bold text-emerald-700 truncate">
+                      <p className="text-sm sm:text-lg font-semibold text-emerald-700 truncate">
                         {displayRtoDiagnostics.bestCourier}
                       </p>
                       <p className="text-[10px] sm:text-xs text-slate-500 line-clamp-2">
@@ -2168,12 +2168,12 @@ export default function AdminReportsPage() {
 
                     <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm space-y-1.5 sm:space-y-2 col-span-2 md:col-span-1 flex flex-col justify-between">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider truncate">
+                        <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                           RTO Credit Recovery Rate
                         </span>
                         <ShieldCheck className="w-4 h-4 text-[#061B2B] shrink-0" />
                       </div>
-                      <p className="text-sm sm:text-lg font-bold text-[#061B2B]">
+                      <p className="text-sm sm:text-lg font-semibold text-[#061B2B]">
                         {displayRtoDiagnostics.recoveryRate}
                       </p>
                       <p className="text-[10px] sm:text-xs text-slate-500">
@@ -2187,7 +2187,7 @@ export default function AdminReportsPage() {
                     <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="font-bold text-slate-900 text-base">
+                          <h3 className="font-semibold text-slate-900 text-base">
                             Courier Logistics Delivery Performance
                           </h3>
                           <button
@@ -2209,7 +2209,7 @@ export default function AdminReportsPage() {
 
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs sm:text-sm text-slate-700">
-                        <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                        <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                           <tr>
                             <th className="py-2.5 px-3">Courier Partner</th>
                             <th className="py-2.5 px-3 text-center">Total Dispatched</th>
@@ -2225,11 +2225,11 @@ export default function AdminReportsPage() {
                               const successRateNum = parseFloat(c.rate) || 0;
                               return (
                                 <tr key={c.courier} className="hover:bg-slate-50/70">
-                                  <td className="py-2.5 px-3 font-bold text-slate-900 flex items-center gap-2">
+                                  <td className="py-2.5 px-3 font-semibold text-slate-900 flex items-center gap-2">
                                     <Truck className="w-4 h-4 text-[#061B2B]" />
                                     <span>{c.courier}</span>
                                   </td>
-                                  <td className="py-2.5 px-3 text-center font-bold text-slate-800">
+                                  <td className="py-2.5 px-3 text-center font-semibold text-slate-800">
                                     {c.total}
                                   </td>
                                   <td className="py-2.5 px-3 text-center font-semibold text-emerald-600">
@@ -2248,11 +2248,11 @@ export default function AdminReportsPage() {
                                           style={{ width: `${Math.min(100, successRateNum)}%` }}
                                         />
                                       </div>
-                                      <span className="font-bold text-slate-900">{c.rate}</span>
+                                      <span className="font-semibold text-slate-900">{c.rate}</span>
                                     </div>
                                   </td>
                                   <td className="py-2.5 px-3 text-right">
-                                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                                       successRateNum >= 80
                                         ? "bg-emerald-100 text-emerald-800"
                                         : "bg-amber-100 text-amber-800"
@@ -2278,7 +2278,7 @@ export default function AdminReportsPage() {
                   {/* Return Reasons Distribution */}
                   {displayRtoDiagnostics.reasonsList && displayRtoDiagnostics.reasonsList.length > 0 && (
                     <div className="bg-white rounded-xl p-4 border border-slate-200/90 shadow-sm space-y-4">
-                      <h4 className="font-bold text-slate-900 text-sm">
+                      <h4 className="font-semibold text-slate-900 text-sm">
                         NDR & Doorstep Rejection Breakdown
                       </h4>
                       <div className="space-y-3">
@@ -2317,7 +2317,7 @@ export default function AdminReportsPage() {
                   <Calculator className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                  <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-white flex items-center gap-2">
                     BI & Financial Reports Calculation Guide
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-400">
@@ -2334,7 +2334,7 @@ export default function AdminReportsPage() {
             </div>
 
             {/* Modal Section Navigation Tabs */}
-            <div className="flex items-center gap-1.5 p-3 bg-slate-50 border-b border-slate-200 overflow-x-auto text-xs font-bold">
+            <div className="flex items-center gap-1.5 p-3 bg-slate-50 border-b border-slate-200 overflow-x-auto text-xs font-semibold">
               {[
                 { id: "pl", label: "1. Profit Calculation", icon: FileSpreadsheet },
                 { id: "cash_flow", label: "2. Cash Flow & Credits", icon: Wallet },
@@ -2367,7 +2367,7 @@ export default function AdminReportsPage() {
               {guideTab === "pl" && (
                 <div className="space-y-5">
                   <div>
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1">
+                    <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-1">
                       1. Net Profit Calculation (Delivered-Only Method)
                     </h3>
                     <p className="text-slate-500">
@@ -2377,8 +2377,8 @@ export default function AdminReportsPage() {
 
                   {/* Formula Banner */}
                   <div className="p-4 rounded-2xl bg-slate-900 text-white font-mono text-xs sm:text-sm border-l-4 border-l-[#FF7A00] space-y-1 shadow-sm">
-                    <p className="text-orange-400 font-bold uppercase tracking-wider text-[11px]">Primary Formula</p>
-                    <p className="font-bold text-white">
+                    <p className="text-orange-400 font-semibold uppercase tracking-wider text-[11px]">Primary Formula</p>
+                    <p className="font-semibold text-white">
                       Net Profit = Delivered Sales Revenue - Delivered Product Cost - ALL Forward Shipping - RTO Reverse Freight - Ad Spend - Overheads
                     </p>
                     <p className="text-slate-400 text-xs">
@@ -2389,37 +2389,37 @@ export default function AdminReportsPage() {
                   {/* Metric Definitions */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
                     <div className="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/40">
-                      <p className="font-bold text-emerald-950">Delivered Sales Revenue</p>
+                      <p className="font-semibold text-emerald-950">Delivered Sales Revenue</p>
                       <p className="text-xs text-emerald-800/90 mt-1">
                         Counts ONLY orders successfully delivered to the customer. RTO (Returned) orders earned ₹0 revenue and are completely excluded from gross sales.
                       </p>
                     </div>
                     <div className="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/40">
-                      <p className="font-bold text-emerald-950">Delivered COGS (Product Cost)</p>
+                      <p className="font-semibold text-emerald-950">Delivered COGS (Product Cost)</p>
                       <p className="text-xs text-emerald-800/90 mt-1">
                         Only product cost for delivered orders is deducted from profit. The wholesale cost of RTO items is <strong>credited back 100% by the supplier</strong> and added to your Supplier Credit Balance, so it is not an operational loss.
                       </p>
                     </div>
                     <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
-                      <p className="font-bold text-slate-900">Forward Shipping Charges</p>
+                      <p className="font-semibold text-slate-900">Forward Shipping Charges</p>
                       <p className="text-xs text-slate-500 mt-1">
                         Forward courier freight charged on <strong>ALL dispatched orders</strong> (including those that end up as RTO, since the courier still shipped the package).
                       </p>
                     </div>
                     <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
-                      <p className="font-bold text-slate-900">RTO Reverse Charges</p>
+                      <p className="font-semibold text-slate-900">RTO Reverse Charges</p>
                       <p className="text-xs text-slate-500 mt-1">
                         Additional reverse courier surcharge levied by 3PL logistics when a package fails doorstep delivery and is returned back.
                       </p>
                     </div>
                     <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
-                      <p className="font-bold text-slate-900">Meta Ad Spend</p>
+                      <p className="font-semibold text-slate-900">Meta Ad Spend</p>
                       <p className="text-xs text-slate-500 mt-1">
                         Total digital advertising budget spent on Meta Advantage+ Shopping campaigns for the active period.
                       </p>
                     </div>
                     <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
-                      <p className="font-bold text-slate-900">Operating Overheads</p>
+                      <p className="font-semibold text-slate-900">Operating Overheads</p>
                       <p className="text-xs text-slate-500 mt-1">
                         Packaging materials, software subscriptions (Cloudflare, domain, APIs), and general business administrative overheads.
                       </p>
@@ -2428,7 +2428,7 @@ export default function AdminReportsPage() {
 
                   {/* Concrete 10-Order Model Example */}
                   <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950">
-                    <p className="font-bold mb-1 flex items-center gap-1.5 text-amber-900">
+                    <p className="font-semibold mb-1 flex items-center gap-1.5 text-amber-900">
                       <Info className="w-4 h-4 text-amber-600" />
                       Standard 10-Order Reference Model Walkthrough:
                     </p>
@@ -2441,7 +2441,7 @@ export default function AdminReportsPage() {
                       <p>Delivered Product Cost = 7 × ₹500 = <strong>₹3,500</strong></p>
                       <p>Forward Shipping (All 10 Orders) = 10 × ₹130 = <strong>₹1,300</strong></p>
                       <p>RTO Reverse Charges (3 Orders) = 3 × ₹50 = <strong>₹150</strong></p>
-                      <p className="pt-1 border-t border-amber-200 font-bold text-emerald-700">
+                      <p className="pt-1 border-t border-amber-200 font-semibold text-emerald-700">
                         Net Profit = ₹5,600 − ₹3,500 − ₹1,300 − ₹150 = ₹650 (before ads & overheads)
                       </p>
                     </div>
@@ -2453,7 +2453,7 @@ export default function AdminReportsPage() {
               {guideTab === "cash_flow" && (
                 <div className="space-y-5">
                   <div>
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1">
+                    <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-1">
                       2. Cash Flow & Supplier Credit Logic
                     </h3>
                     <p className="text-slate-500">
@@ -2463,14 +2463,14 @@ export default function AdminReportsPage() {
 
                   {/* Formula Banner */}
                   <div className="p-4 rounded-2xl bg-slate-900 text-white font-mono text-xs sm:text-sm border-l-4 border-l-blue-500 space-y-1 shadow-sm">
-                    <p className="text-blue-400 font-bold uppercase tracking-wider text-[11px]">Cash Flow & Credit Formulas</p>
-                    <p className="font-bold text-white">
+                    <p className="text-blue-400 font-semibold uppercase tracking-wider text-[11px]">Cash Flow & Credit Formulas</p>
+                    <p className="font-semibold text-white">
                       Actual Cash Inflow = Delivered Prepaid Settled + Delivered COD Remitted
                     </p>
-                    <p className="font-bold text-white">
+                    <p className="font-semibold text-white">
                       Actual Cash Outflow = Total Product Invoice Paid (100% Orders) + Shipping + RTO + Ads + Overheads
                     </p>
-                    <p className="font-bold text-emerald-400">
+                    <p className="font-semibold text-emerald-400">
                       Net Cash Flow = Actual Cash Inflow − Actual Cash Outflow
                     </p>
                     <p className="text-indigo-300 text-xs pt-1 border-t border-slate-700">
@@ -2480,7 +2480,7 @@ export default function AdminReportsPage() {
 
                   {/* Why Cash Flow != Profit Explanation */}
                   <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-blue-950 space-y-2">
-                    <p className="font-bold text-blue-900 flex items-center gap-1.5">
+                    <p className="font-semibold text-blue-900 flex items-center gap-1.5">
                       <Landmark className="w-4 h-4 text-blue-600" />
                       Critical Distinction: Why Net Cash Flow is −₹850 while Net Profit is +₹650
                     </p>
@@ -2490,7 +2490,7 @@ export default function AdminReportsPage() {
                     <div className="font-mono text-xs bg-white/80 p-3 rounded-xl border border-blue-200/70 space-y-1 text-slate-800">
                       <p>Cash Inflow (From 7 delivered customers) = 7 × ₹800 = <strong>₹5,600</strong></p>
                       <p>Cash Outflow: Paid supplier upfront for all 10 items (10 × ₹500 = ₹5,000) + Shipping (₹1,300) + RTO (₹150) = <strong>₹6,450</strong></p>
-                      <p className="font-bold text-rose-600">Net Cash Flow = ₹5,600 − ₹6,450 = −₹850</p>
+                      <p className="font-semibold text-rose-600">Net Cash Flow = ₹5,600 − ₹6,450 = −₹850</p>
                     </div>
                     <p className="text-xs text-blue-900/80">
                       <strong>Takeaway:</strong> You are profitable (+₹650), but currently in a cash deficit (−₹850) because ₹1,500 was paid to the supplier for the 3 returned units. That ₹1,500 is not lost—it is credited to your <strong>Supplier Credit Balance</strong> to deduct from your next wholesale purchase order!
@@ -2500,13 +2500,13 @@ export default function AdminReportsPage() {
                   {/* Supplier Credit Rules */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
                     <div className="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/40">
-                      <p className="font-bold text-indigo-950">Supplier Credit is a Purchasing Asset</p>
+                      <p className="font-semibold text-indigo-950">Supplier Credit is a Purchasing Asset</p>
                       <p className="text-xs text-indigo-900/80 mt-1">
                         Suppliers do not wire cash refunds back to your bank account for RTO items. Instead, they record a credit memo on your account, reducing the cash required for future wholesale inventory purchases.
                       </p>
                     </div>
                     <div className="p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/40">
-                      <p className="font-bold text-indigo-950">No Double-Deduction Rule</p>
+                      <p className="font-semibold text-indigo-950">No Double-Deduction Rule</p>
                       <p className="text-xs text-indigo-900/80 mt-1">
                         The system must never deduct the full product invoice (10 orders) from profit and then also deduct delivered product cost. P&L profit deducts only delivered units, while Cash Outflow tracks total upfront invoices.
                       </p>
@@ -2519,7 +2519,7 @@ export default function AdminReportsPage() {
               {guideTab === "order_wise" && (
                 <div className="space-y-5">
                   <div>
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1">
+                    <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-1">
                       3. Order-Wise Unit Economics
                     </h3>
                     <p className="text-slate-500">
@@ -2530,7 +2530,7 @@ export default function AdminReportsPage() {
                   {/* Scenarios */}
                   <div className="space-y-3">
                     <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950">
-                      <p className="font-bold text-emerald-800 flex items-center gap-2">
+                      <p className="font-semibold text-emerald-800 flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                         Scenario A: Order is Delivered (Profitable)
                       </p>
@@ -2543,7 +2543,7 @@ export default function AdminReportsPage() {
                     </div>
 
                     <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-950">
-                      <p className="font-bold text-rose-800 flex items-center gap-2">
+                      <p className="font-semibold text-rose-800 flex items-center gap-2">
                         <AlertTriangle className="w-4 h-4 text-rose-600" />
                         Scenario B: Order is RTO / Doorstep Rejected (Loss)
                       </p>
@@ -2556,12 +2556,12 @@ export default function AdminReportsPage() {
                     </div>
 
                     <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800">
-                      <p className="font-bold text-slate-800 flex items-center gap-2">
+                      <p className="font-semibold text-slate-800 flex items-center gap-2">
                         <Clock className="w-4 h-4 text-slate-500" />
                         Attributed Ad Spend per Order
                       </p>
                       <p className="text-xs text-slate-600 mt-1">
-                        Calculated by dividing the total ad budget on that order date by the number of orders placed (<span className="font-mono font-bold">Ad Spend ÷ Total Orders = CPA</span>).
+                        Calculated by dividing the total ad budget on that order date by the number of orders placed (<span className="font-mono font-semibold">Ad Spend ÷ Total Orders = CPA</span>).
                       </p>
                     </div>
                   </div>
@@ -2572,7 +2572,7 @@ export default function AdminReportsPage() {
               {guideTab === "ad_spend" && (
                 <div className="space-y-5">
                   <div>
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1">
+                    <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-1">
                       4. Ad Spend & ROAS (Return On Ad Spend)
                     </h3>
                     <p className="text-slate-500">
@@ -2583,25 +2583,25 @@ export default function AdminReportsPage() {
                   {/* Formula Banner */}
                   <div className="p-4 rounded-2xl bg-slate-900 text-white font-mono text-xs sm:text-sm border-l-4 border-l-purple-500 space-y-2 shadow-sm">
                     <div>
-                      <span className="text-purple-400 font-bold uppercase text-[11px]">ROAS Equation:</span>
-                      <p className="font-bold text-white">ROAS = Gross Revenue ÷ Total Ad Spend</p>
+                      <span className="text-purple-400 font-semibold uppercase text-[11px]">ROAS Equation:</span>
+                      <p className="font-semibold text-white">ROAS = Gross Revenue ÷ Total Ad Spend</p>
                     </div>
                     <div>
-                      <span className="text-purple-400 font-bold uppercase text-[11px]">CPA (Cost Per Acquisition):</span>
-                      <p className="font-bold text-white">CPA = Total Ad Spend ÷ Total Orders Placed</p>
+                      <span className="text-purple-400 font-semibold uppercase text-[11px]">CPA (Cost Per Acquisition):</span>
+                      <p className="font-semibold text-white">CPA = Total Ad Spend ÷ Total Orders Placed</p>
                     </div>
                   </div>
 
                   {/* Explanations */}
                   <div className="space-y-3 pt-2">
                     <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-                      <p className="font-bold text-slate-900">Gross Sales vs Delivered Revenue</p>
+                      <p className="font-semibold text-slate-900">Gross Sales vs Delivered Revenue</p>
                       <p className="text-xs text-slate-600 mt-1">
                         In Indian COD e-commerce, gross revenue includes all placed orders, but <strong>Delivered Revenue</strong> only counts orders that actually reached the customer's hands. Tracking both protects you from over-optimizing for fake or returning COD traffic.
                       </p>
                     </div>
                     <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-                      <p className="font-bold text-slate-900">ROAS Benchmark Interpretation</p>
+                      <p className="font-semibold text-slate-900">ROAS Benchmark Interpretation</p>
                       <ul className="text-xs text-slate-600 mt-1.5 space-y-1 list-disc list-inside">
                         <li><strong className="text-emerald-700">Above 4.0x:</strong> Highly profitable campaign. Safe to scale daily ad budget.</li>
                         <li><strong className="text-purple-700">2.5x - 4.0x:</strong> Healthy performance covering standard COGS and logistics.</li>
@@ -2616,7 +2616,7 @@ export default function AdminReportsPage() {
               {guideTab === "product" && (
                 <div className="space-y-5">
                   <div>
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1">
+                    <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-1">
                       5. Product Margins & Contribution
                     </h3>
                     <p className="text-slate-500">
@@ -2627,17 +2627,17 @@ export default function AdminReportsPage() {
                   {/* Formula Banner */}
                   <div className="p-4 rounded-2xl bg-slate-900 text-white font-mono text-xs sm:text-sm border-l-4 border-l-sky-500 space-y-2 shadow-sm">
                     <div>
-                      <span className="text-sky-400 font-bold uppercase text-[11px]">RTO Doorstep Failure Rate:</span>
-                      <p className="font-bold text-white">RTO Rate % = (RTO Orders ÷ Total Product Orders) × 100</p>
+                      <span className="text-sky-400 font-semibold uppercase text-[11px]">RTO Doorstep Failure Rate:</span>
+                      <p className="font-semibold text-white">RTO Rate % = (RTO Orders ÷ Total Product Orders) × 100</p>
                     </div>
                     <div>
-                      <span className="text-sky-400 font-bold uppercase text-[11px]">Product Net Profit:</span>
-                      <p className="font-bold text-white">Net Profit = Total Product Revenue - Sourcing COGS - Allocated Logistics & Ads</p>
+                      <span className="text-sky-400 font-semibold uppercase text-[11px]">Product Net Profit:</span>
+                      <p className="font-semibold text-white">Net Profit = Total Product Revenue - Sourcing COGS - Allocated Logistics & Ads</p>
                     </div>
                   </div>
 
                   <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-sky-950 text-xs leading-relaxed space-y-2">
-                    <p className="font-bold text-sky-900">Why SKU RTO Rate matters to your profit:</p>
+                    <p className="font-semibold text-sky-900">Why SKU RTO Rate matters to your profit:</p>
                     <p>
                       Products with an RTO rate above <strong>12%</strong> drain profit rapidly through repeat courier fees. When a product exceeds 12%, you should:
                     </p>
@@ -2654,7 +2654,7 @@ export default function AdminReportsPage() {
               {guideTab === "rto" && (
                 <div className="space-y-5">
                   <div>
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1">
+                    <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-1">
                       6. RTO Diagnostics & Courier Logistics
                     </h3>
                     <p className="text-slate-500">
@@ -2665,18 +2665,18 @@ export default function AdminReportsPage() {
                   {/* Formula Banner */}
                   <div className="p-4 rounded-2xl bg-slate-900 text-white font-mono text-xs sm:text-sm border-l-4 border-l-amber-500 space-y-2 shadow-sm">
                     <div>
-                      <span className="text-amber-400 font-bold uppercase text-[11px]">Courier Delivery Success Rate:</span>
-                      <p className="font-bold text-white">Delivery Rate % = (Delivered Parcels ÷ Total Dispatches) × 100</p>
+                      <span className="text-amber-400 font-semibold uppercase text-[11px]">Courier Delivery Success Rate:</span>
+                      <p className="font-semibold text-white">Delivery Rate % = (Delivered Parcels ÷ Total Dispatches) × 100</p>
                     </div>
                     <div>
-                      <span className="text-amber-400 font-bold uppercase text-[11px]">RTO Recovery Rate:</span>
-                      <p className="font-bold text-white">Recovery % = (Approved Supplier RTO Credits ÷ Total Returned Inventory Value) × 100</p>
+                      <span className="text-amber-400 font-semibold uppercase text-[11px]">RTO Recovery Rate:</span>
+                      <p className="font-semibold text-white">Recovery % = (Approved Supplier RTO Credits ÷ Total Returned Inventory Value) × 100</p>
                     </div>
                   </div>
 
                   <div className="space-y-3 pt-2">
                     <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-                      <p className="font-bold text-slate-900">Integrated RTO Ledger Recovery</p>
+                      <p className="font-semibold text-slate-900">Integrated RTO Ledger Recovery</p>
                       <p className="text-xs text-slate-600 mt-1">
                         When an order fails delivery, Vittal Digital&apos;s RTO Ledger logs the parcel return back to inventory. Once verified, you can track recovery costs and restock unsold units without double-counting product cost.
                       </p>

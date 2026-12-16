@@ -77,7 +77,7 @@ export default function CartPage() {
             <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400">
               <ShoppingBag className="w-10 h-10 stroke-[1.5]" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
               Your Cart is Empty
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mb-8 leading-relaxed">
@@ -85,7 +85,7 @@ export default function CartPage() {
             </p>
             <Link
               href="/#shop"
-              className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-black text-sm shadow-md transition-all"
+              className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-semibold text-sm shadow-md transition-all"
             >
               <span>Explore Collection</span>
               <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -104,7 +104,7 @@ export default function CartPage() {
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-16 flex-1 w-full">
         <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
               Shopping Bag
             </h1>
             <p className="text-xs text-slate-500 mt-1 font-medium">
@@ -113,7 +113,7 @@ export default function CartPage() {
           </div>
           <button
             onClick={clearCart}
-            className="text-xs font-bold text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
+            className="text-xs font-semibold text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
           >
             Clear All
           </button>
@@ -121,11 +121,11 @@ export default function CartPage() {
 
         {/* Free Shipping Alert Bar */}
         <div className="mb-8 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-100">
-          <div className="flex items-center justify-between text-xs font-bold mb-2">
+          <div className="flex items-center justify-between text-xs font-semibold mb-2">
             <span className="flex items-center gap-1.5 text-emerald-950">
               <Truck className="w-4 h-4 text-emerald-600" />
               {freeShippingRemaining === 0 ? (
-                <span className="text-emerald-700 font-black">
+                <span className="text-emerald-700 font-semibold">
                   🎉 You unlocked FREE Express Delivery!
                 </span>
               ) : (
@@ -134,7 +134,7 @@ export default function CartPage() {
                 </span>
               )}
             </span>
-            <span className="text-emerald-700 font-black">
+            <span className="text-emerald-700 font-semibold">
               {Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100))}%
             </span>
           </div>
@@ -168,10 +168,10 @@ export default function CartPage() {
 
                 {/* Info */}
                 <div className="flex-1 w-full sm:w-auto text-center sm:text-left">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
                     {item.category || "Electronics"}
                   </span>
-                  <h3 className="font-bold text-base text-slate-900 line-clamp-1">
+                  <h3 className="font-semibold text-base text-slate-900 line-clamp-1">
                     {item.name}
                   </h3>
                   {item.subtitle && (
@@ -179,13 +179,13 @@ export default function CartPage() {
                   )}
                   {item.offer_label && (
                     <div className="mt-1 flex justify-center sm:justify-start">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                         ✨ {item.offer_label}
                       </span>
                     </div>
                   )}
                   <div className="flex items-center justify-center sm:justify-start gap-2 mt-2 flex-wrap">
-                    <span className="font-black text-base text-slate-900">
+                    <span className="font-semibold text-base text-slate-900">
                       ₹{item.price.toLocaleString("en-IN")}
                     </span>
                     {item.mrp && item.mrp > item.price ? (
@@ -211,7 +211,7 @@ export default function CartPage() {
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
-                    <span className="w-8 text-center text-xs font-bold text-slate-900">
+                    <span className="w-8 text-center text-xs font-semibold text-slate-900">
                       {item.quantity}
                     </span>
                     <button
@@ -238,7 +238,7 @@ export default function CartPage() {
           {/* Order Summary Card */}
           <div className="lg:col-span-1">
             <div className="p-6 sm:p-7 rounded-2xl bg-white border border-slate-200/90 shadow-xl space-y-6 sticky top-28">
-              <h2 className="font-black text-xl text-slate-900">
+              <h2 className="font-semibold text-xl text-slate-900">
                 Order Summary
               </h2>
 
@@ -252,23 +252,23 @@ export default function CartPage() {
                       placeholder="Promo Code (VITTAL10)"
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold uppercase tracking-wider focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+                      className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold uppercase tracking-wider focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-black hover:bg-slate-800 transition-colors cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
                   >
                     Apply
                   </button>
                 </div>
                 {couponApplied && (
-                  <p className="text-xs text-emerald-700 font-bold flex items-center gap-1">
+                  <p className="text-xs text-emerald-700 font-semibold flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Coupon code applied!
                   </p>
                 )}
                 {couponError && (
-                  <p className="text-xs text-red-600 font-bold">{couponError}</p>
+                  <p className="text-xs text-red-600 font-semibold">{couponError}</p>
                 )}
               </form>
 
@@ -278,11 +278,11 @@ export default function CartPage() {
               <div className="space-y-3 text-xs text-slate-600">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="font-bold text-slate-900">₹{subtotal.toLocaleString("en-IN")}</span>
+                  <span className="font-semibold text-slate-900">₹{subtotal.toLocaleString("en-IN")}</span>
                 </div>
 
                 {discount > 0 && (
-                  <div className="flex justify-between text-emerald-700 font-bold">
+                  <div className="flex justify-between text-emerald-700 font-semibold">
                     <span>Discount</span>
                     <span>-₹{discount.toLocaleString("en-IN")}</span>
                   </div>
@@ -291,17 +291,17 @@ export default function CartPage() {
                 <div className="flex justify-between">
                   <span>Standard Shipping</span>
                   {shippingFee === 0 ? (
-                    <span className="text-emerald-700 font-black uppercase text-[10px]">FREE</span>
+                    <span className="text-emerald-700 font-semibold uppercase text-[10px]">FREE</span>
                   ) : (
-                    <span className="font-bold text-slate-900">₹{shippingFee}</span>
+                    <span className="font-semibold text-slate-900">₹{shippingFee}</span>
                   )}
                 </div>
 
                 <hr className="border-slate-100 pt-2" />
 
-                <div className="flex justify-between items-baseline text-base font-bold text-slate-900">
+                <div className="flex justify-between items-baseline text-base font-semibold text-slate-900">
                   <span>Total Amount</span>
-                  <span className="text-2xl font-black text-slate-900">
+                  <span className="text-2xl font-bold text-slate-900">
                     ₹{grandTotal.toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -316,7 +316,7 @@ export default function CartPage() {
                   }
                   router.push("/checkout");
                 }}
-                className="w-full py-3.5 px-6 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-black text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 px-6 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Proceed to Checkout</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />

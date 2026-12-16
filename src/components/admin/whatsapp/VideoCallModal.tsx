@@ -49,7 +49,7 @@ export default function VideoCallModal({ conversation, onEndCall }: VideoCallMod
         {/* Top bar */}
         <div className="flex items-center justify-between z-10">
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center text-sm font-bold overflow-hidden border border-white/20">
+            <div className="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center text-sm font-semibold overflow-hidden border border-white/20">
               {conversation.avatarUrl ? (
                 <Image
                   src={conversation.avatarUrl}
@@ -63,7 +63,7 @@ export default function VideoCallModal({ conversation, onEndCall }: VideoCallMod
               )}
             </div>
             <div>
-              <div className="font-bold text-sm">{conversation.customerName}</div>
+              <div className="font-semibold text-sm">{conversation.customerName}</div>
               <div className="text-[11px] text-emerald-400 font-medium">
                 {callStatus === "connecting"
                   ? "Connecting WhatsApp Video..."
@@ -109,7 +109,7 @@ export default function VideoCallModal({ conversation, onEndCall }: VideoCallMod
 
               {/* Local agent picture-in-picture */}
               <div className="absolute bottom-20 right-4 w-28 h-36 rounded-2xl bg-black border-2 border-white/20 shadow-xl overflow-hidden flex flex-col items-center justify-center text-center p-2">
-                <div className="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center mb-1 text-xs font-bold">
+                <div className="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center mb-1 text-xs font-semibold">
                   VD
                 </div>
                 <span className="text-[10px] text-slate-300 font-medium">Vittal Digital Desk</span>

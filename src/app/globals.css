@@ -368,7 +368,7 @@ html.lenis body {
 
 .font-mono {
   font-family: var(--font-mono);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.02em;
 }
 
@@ -1145,7 +1145,7 @@ body[style*="overflow: hidden"] {
 /* Brand Hero Typography */
 .furnexa-hero-title {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: -0.03em;
   line-height: 0.85;

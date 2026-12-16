@@ -89,10 +89,10 @@ export function CartDrawer() {
                 <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-900">
                   <ShoppingBag className="w-4 h-4 stroke-[2.5]" />
                 </div>
-                <h2 className="font-bold text-lg text-slate-900">
+                <h2 className="font-semibold text-lg text-slate-900">
                   Your Cart
                 </h2>
-                <span className="text-xs font-bold bg-slate-100 text-slate-800 px-2.5 py-0.5 rounded-full">
+                <span className="text-xs font-semibold bg-slate-100 text-slate-800 px-2.5 py-0.5 rounded-full">
                   {totalItems} {totalItems === 1 ? "item" : "items"}
                 </span>
               </div>
@@ -109,13 +109,13 @@ export function CartDrawer() {
             {cart.length > 0 && (
               <div className="px-5 py-3.5 bg-emerald-50/70 border-b border-emerald-100/80">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-950">
+                  <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-950">
                     <Truck className="w-4 h-4 text-emerald-600 shrink-0" />
                     {freeShippingRemaining > 0
                       ? `Add ₹${freeShippingRemaining.toLocaleString("en-IN")} more for free express shipping`
                       : "🎉 You've unlocked free express shipping!"}
                   </span>
-                  <span className="text-[11px] font-bold text-emerald-700">
+                  <span className="text-[11px] font-semibold text-emerald-700">
                     {Math.round(shippingProgress)}%
                   </span>
                 </div>
@@ -141,14 +141,14 @@ export function CartDrawer() {
                   <div className="w-20 h-20 rounded-2xl bg-slate-100 flex items-center justify-center mb-4 text-slate-400">
                     <ShoppingBag className="w-10 h-10 stroke-[1.5]" />
                   </div>
-                  <p className="text-base font-bold text-slate-900 mb-1">Your cart is empty</p>
+                  <p className="text-base font-semibold text-slate-900 mb-1">Your cart is empty</p>
                   <p className="text-xs text-slate-500 max-w-xs mb-5">
                     Browse our top gadgets, headphones, and flagship electronics.
                   </p>
                   <Link
                     href="/#shop"
                     onClick={closeCart}
-                    className="inline-flex items-center justify-center px-6 py-2.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold text-sm rounded-xl transition-all shadow-sm cursor-pointer"
+                    className="inline-flex items-center justify-center px-6 py-2.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold text-sm rounded-xl transition-all shadow-sm cursor-pointer"
                   >
                     Start Shopping
                   </Link>
@@ -187,7 +187,7 @@ export function CartDrawer() {
                           />
                           {isOutOfStock && (
                             <div className="absolute inset-0 bg-red-900/40 flex items-center justify-center p-1 text-center">
-                              <span className="text-[9px] font-bold tracking-wider uppercase text-white bg-red-600 px-1.5 py-0.5 rounded shadow">
+                              <span className="text-[9px] font-semibold tracking-wider uppercase text-white bg-red-600 px-1.5 py-0.5 rounded shadow">
                                 Sold Out
                               </span>
                             </div>
@@ -200,7 +200,7 @@ export function CartDrawer() {
                               onClick={closeCart}
                               className="hover:text-blue-600 transition-colors block"
                             >
-                              <p className="text-sm font-bold text-slate-900 truncate">
+                              <p className="text-sm font-semibold text-slate-900 truncate">
                                 {item.name}
                               </p>
                             </Link>
@@ -209,11 +209,11 @@ export function CartDrawer() {
                               {item.color ? ` · Color: ${item.color}` : ""}
                             </p>
                             {isOutOfStock ? (
-                              <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-700 border border-red-200">
+                              <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-700 border border-red-200">
                                 ⚠️ Out of Stock
                               </span>
                             ) : item.offer_label ? (
-                              <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                              <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                                 ✨ {item.offer_label}
                               </span>
                             ) : null}
@@ -221,7 +221,7 @@ export function CartDrawer() {
 
                           <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-200/60">
                             <div className="flex items-baseline gap-1.5">
-                              <span className="text-sm font-bold text-slate-900">
+                              <span className="text-sm font-semibold text-slate-900">
                                 ₹{item.price.toLocaleString("en-IN")}
                               </span>
                               {item.mrp && item.mrp > item.price ? (
@@ -241,7 +241,7 @@ export function CartDrawer() {
                                 >
                                   <Minus className="w-3.5 h-3.5" />
                                 </button>
-                                <span className="px-2.5 text-xs font-bold text-slate-900">
+                                <span className="px-2.5 text-xs font-semibold text-slate-900">
                                   {item.quantity}
                                 </span>
                                 <button
@@ -276,12 +276,12 @@ export function CartDrawer() {
                 {savings > 0 && (
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-slate-500 font-medium">You&apos;re saving</span>
-                    <span className="font-bold text-emerald-600">₹{savings.toLocaleString("en-IN")}</span>
+                    <span className="font-semibold text-emerald-600">₹{savings.toLocaleString("en-IN")}</span>
                   </div>
                 )}
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-slate-600">Subtotal</span>
-                  <span className="text-xl font-bold text-slate-900">
+                  <span className="text-sm font-semibold text-slate-600">Subtotal</span>
+                  <span className="text-xl font-semibold text-slate-900">
                     ₹{subtotal.toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -299,7 +299,7 @@ export function CartDrawer() {
                       closeCart();
                       router.push("/checkout");
                     }}
-                    className={`w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-sm tracking-wide transition-all ${
+                    className={`w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-semibold text-sm tracking-wide transition-all ${
                       hasOutOfStockItems
                         ? "bg-slate-300 text-slate-500 cursor-not-allowed opacity-80"
                         : "bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white shadow-md hover:shadow-lg active:scale-[0.99] cursor-pointer"

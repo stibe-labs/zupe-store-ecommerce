@@ -259,7 +259,7 @@ export default function AdminExpensesPage() {
 
               <button
                 onClick={() => setShowAddModal(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-[#27AAE1]/20"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm shadow-[#27AAE1]/20"
               >
                 <Plus className="w-4 h-4 stroke-[2.5]" />
                 <span>Add Expense</span>
@@ -294,16 +294,16 @@ export default function AdminExpensesPage() {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider truncate">
+                    <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider truncate">
                       {item.label}
                     </span>
                     {item.cashOnly && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 shrink-0">
+                      <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 shrink-0">
                         Cash
                       </span>
                     )}
                   </div>
-                  <p className={`text-base sm:text-lg font-bold mt-0.5 ${item.color}`}>
+                  <p className={`text-base sm:text-lg font-semibold mt-0.5 ${item.color}`}>
                     ₹{totalVal.toLocaleString("en-IN")}
                   </p>
                   <span className="text-[10px] text-slate-400 mt-0.5 block truncate">
@@ -349,7 +349,7 @@ export default function AdminExpensesPage() {
                   <button
                     type="button"
                     onClick={() => setMonthFilter("")}
-                    className="text-[11px] font-bold text-slate-400 hover:text-slate-700 px-1"
+                    className="text-[11px] font-semibold text-slate-400 hover:text-slate-700 px-1"
                     title="Show all months"
                   >
                     ×
@@ -382,7 +382,7 @@ export default function AdminExpensesPage() {
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm text-slate-700">
-                <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                   <tr>
                     <th className="py-2.5 px-3 sm:px-6">Date</th>
                     <th className="py-2.5 px-3">Category</th>
@@ -416,20 +416,20 @@ export default function AdminExpensesPage() {
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           <div className="flex items-center gap-1.5">
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-200">
                               {exp.category === "Product cost" ? "Inventory Purchase" : exp.category}
                             </span>
                             {isExpenseExcludedFromPL(exp.category) && (
                               <span
                                 title="Excluded from Monthly P&L (counted in Cash Flow only)"
-                                className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-50 text-sky-700 border border-sky-200"
+                                className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-sky-50 text-sky-700 border border-sky-200"
                               >
                                 Cash Only
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">
                           ₹{exp.amount.toLocaleString("en-IN")}
                         </td>
                         <td className="py-2.5 px-3 font-semibold text-slate-800 whitespace-nowrap">
@@ -468,7 +468,7 @@ export default function AdminExpensesPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-base">
+              <h3 className="font-semibold text-slate-900 text-base">
                 Record Business Expense
               </h3>
               <button
@@ -670,12 +670,12 @@ export default function AdminExpensesPage() {
             </div>
 
             <div className="text-center space-y-1">
-              <h3 className="font-bold text-slate-900 text-base">
+              <h3 className="font-semibold text-slate-900 text-base">
                 Delete Expense Record?
               </h3>
               <p className="text-xs text-slate-500">
                 Are you sure you want to delete this expense of{" "}
-                <span className="font-bold text-slate-800">
+                <span className="font-semibold text-slate-800">
                   ₹{expenseToDelete.amount.toLocaleString("en-IN")}
                 </span>{" "}
                 ({expenseToDelete.category})? This will update P&L reports immediately.

@@ -970,7 +970,7 @@ export default function AdminProductsPage() {
 
             <button
               onClick={openAddModal}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-[#27AAE1]/20 active:scale-[0.98]"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-[#27AAE1]/20 active:scale-[0.98]"
             >
               <Plus className="w-4 h-4" />
               <span>Add New Product</span>
@@ -981,7 +981,7 @@ export default function AdminProductsPage() {
           {/* Catalog KPI Cards: 2 per row on mobile */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
-              <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
                 Total Products
               </span>
               <p className="text-lg sm:text-3xl font-bold text-slate-900 mt-1 sm:mt-2 tracking-tight truncate">
@@ -993,7 +993,7 @@ export default function AdminProductsPage() {
             </div>
 
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
-              <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
                 Retail Value
               </span>
               <p className="text-lg sm:text-3xl font-bold text-slate-900 mt-1 sm:mt-2 tracking-tight truncate">
@@ -1005,7 +1005,7 @@ export default function AdminProductsPage() {
             </div>
 
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
-              <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
                 Capital (COGS)
               </span>
               <p className="text-lg sm:text-3xl font-bold text-slate-900 mt-1 sm:mt-2 tracking-tight truncate">
@@ -1017,7 +1017,7 @@ export default function AdminProductsPage() {
             </div>
 
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between">
-              <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
                 Gross Margin
               </span>
               <p className="text-lg sm:text-3xl font-bold text-emerald-600 mt-1 sm:mt-2 tracking-tight truncate">
@@ -1110,7 +1110,7 @@ export default function AdminProductsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead>
-                  <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px] sm:text-[11px] tracking-wider">
+                  <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-semibold uppercase text-[10px] sm:text-[11px] tracking-wider">
                     <th className="py-2.5 px-3">Product & Visuals</th>
                     <th className="py-2.5 px-3">Colors & Angles</th>
                     <th className="py-2.5 px-3">Price & MRP</th>
@@ -1185,11 +1185,11 @@ export default function AdminProductsPage() {
                               )}
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className="font-bold text-slate-900 truncate max-w-[200px]">
+                                  <span className="font-semibold text-slate-900 truncate max-w-[200px]">
                                     {prod.name}
                                   </span>
                                   {prod.badge && (
-                                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-800">
+                                    <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-amber-100 text-amber-800">
                                       {prod.badge}
                                     </span>
                                   )}
@@ -1254,7 +1254,7 @@ export default function AdminProductsPage() {
                           <td className="py-2.5 px-3">
                             <span
                               title={`Price ₹${prod.price} - Cost ₹${cost} - Est. Ship ₹${estShipping} - Est. Fee ₹${estPaymentFee}`}
-                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold border ${
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${
                                 marginAmount >= 0
                                   ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                   : "bg-rose-50 text-rose-700 border-rose-200"
@@ -1380,11 +1380,11 @@ export default function AdminProductsPage() {
             {/* 1. Modal Header (shrink-0) */}
             <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80 shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-orange-50 text-[#061B2B] flex items-center justify-center font-bold shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-orange-50 text-[#061B2B] flex items-center justify-center font-semibold shrink-0">
                   {editingProduct ? <Edit2 className="w-4 h-4" /> : <Plus className="w-5 h-5" />}
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 text-sm sm:text-base">
+                  <h3 className="font-semibold text-slate-900 text-sm sm:text-base">
                     {editingProduct ? `Edit: ${editingProduct.name}` : "Create New Product"}
                   </h3>
                   <p className="text-[11px] text-slate-500">
@@ -1434,7 +1434,7 @@ export default function AdminProductsPage() {
             </div>
 
             {/* 2. Tab Navigation (shrink-0) */}
-            <div className="flex items-center gap-1 px-4 sm:px-5 border-b border-slate-200 bg-slate-50/40 overflow-x-auto text-xs font-bold shrink-0 scrollbar-none">
+            <div className="flex items-center gap-1 px-4 sm:px-5 border-b border-slate-200 bg-slate-50/40 overflow-x-auto text-xs font-semibold shrink-0 scrollbar-none">
               <button
                 type="button"
                 onClick={() => setActiveTab("basic")}
@@ -1553,7 +1553,7 @@ export default function AdminProductsPage() {
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="sm:col-span-2">
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                         Product Name / Title *
                       </label>
                       <input
@@ -1567,7 +1567,7 @@ export default function AdminProductsPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                         Brand (Shown above Title)
                       </label>
                       <input
@@ -1582,7 +1582,7 @@ export default function AdminProductsPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                         Subtitle (Shown below Title on Product Page)
                       </label>
                       <input
@@ -1595,7 +1595,7 @@ export default function AdminProductsPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                         Slug (URL identifier)
                       </label>
                       <input
@@ -1613,7 +1613,7 @@ export default function AdminProductsPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                         Category *
                       </label>
                       <select
@@ -1652,7 +1652,7 @@ export default function AdminProductsPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                         Subcategory (Breadcrumb)
                       </label>
                       <select
@@ -1672,7 +1672,7 @@ export default function AdminProductsPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                         Image Badge (Top-Left Pill on Photo)
                       </label>
                       <div className="space-y-1.5">
@@ -1714,7 +1714,7 @@ export default function AdminProductsPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                         Sold Count Label (Next to Star Rating)
                       </label>
                       <input
@@ -1731,7 +1731,7 @@ export default function AdminProductsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                       Short Tagline (Catalog & Spotlight Fallback)
                     </label>
                     <input
@@ -1751,13 +1751,13 @@ export default function AdminProductsPage() {
               {activeTab === "pricing" && (
                 <div className="space-y-4">
                   <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/90 space-y-3">
-                    <span className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
+                    <span className="text-xs font-semibold text-slate-800 uppercase tracking-wider block">
                       Price Configuration & Profit Margins
                     </span>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                           Selling Price (₹) *
                         </label>
                         <input
@@ -1766,12 +1766,12 @@ export default function AdminProductsPage() {
                           value={formPrice}
                           onChange={(e) => setFormPrice(e.target.value)}
                           placeholder="799"
-                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
+                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                           MRP (₹) [Strikethrough Price]
                         </label>
                         <input
@@ -1784,7 +1784,7 @@ export default function AdminProductsPage() {
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                           Supplier Cost / COGS (₹)
                         </label>
                         <input
@@ -1792,7 +1792,7 @@ export default function AdminProductsPage() {
                           value={formCost}
                           onChange={(e) => setFormCost(e.target.value)}
                           placeholder="280"
-                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-amber-700 focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
+                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-amber-700 focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
                         />
                       </div>
                     </div>
@@ -1802,7 +1802,7 @@ export default function AdminProductsPage() {
                         {formMrp && Number(formMrp) > Number(formPrice) && (
                           <div className="text-slate-600">
                             Customer Discount:{" "}
-                            <span className="font-bold text-rose-600">
+                            <span className="font-semibold text-rose-600">
                               {Math.round(
                                 ((Number(formMrp) - Number(formPrice)) / Number(formMrp)) * 100
                               )}
@@ -1813,7 +1813,7 @@ export default function AdminProductsPage() {
                         {formCost && (
                           <div className="text-slate-600">
                             Unit Profit:{" "}
-                            <span className="font-bold text-emerald-600">
+                            <span className="font-semibold text-emerald-600">
                               ₹{Number(formPrice) - Number(formCost)} (
                               {(
                                 ((Number(formPrice) - Number(formCost)) / Number(formPrice)) *
@@ -1829,7 +1829,7 @@ export default function AdminProductsPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                         Inventory Stock Units *
                       </label>
                       <input
@@ -1847,12 +1847,12 @@ export default function AdminProductsPage() {
 
                     {/* Modern Toggle Switch UI */}
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                         Storefront Availability Toggle
                       </label>
                       <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
                         <div>
-                          <span className="font-bold text-slate-800 text-xs block">
+                          <span className="font-semibold text-slate-800 text-xs block">
                             {formInStock ? "In Stock (Active)" : "Out of Stock (Disabled)"}
                           </span>
                           <span className="text-[10px] text-slate-500">
@@ -1886,7 +1886,7 @@ export default function AdminProductsPage() {
               {activeTab === "media" && (
                 <div className="space-y-5">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                       Primary Poster Image URL *
                     </label>
                     <div className="flex items-center gap-2">
@@ -1943,14 +1943,14 @@ export default function AdminProductsPage() {
                             }}
                           />
                           <div className="min-w-0">
-                            <span className="text-xs font-bold text-slate-800 block">
+                            <span className="text-xs font-semibold text-slate-800 block">
                               Poster Image Preview
                             </span>
                             <span className="text-[11px] text-slate-500 block truncate">
                               Primary photo displayed on catalog product cards and search results.
                             </span>
                             {formGalleryImages.includes(formImage.trim()) ? (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 mt-0.5">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 mt-0.5">
                                 ✓ Automatically added to product gallery images
                               </span>
                             ) : (
@@ -1962,7 +1962,7 @@ export default function AdminProductsPage() {
                                     setFormGalleryImages((prev) => [trimmed, ...prev.filter((x) => x !== trimmed)]);
                                   }
                                 }}
-                                className="inline-flex items-center gap-1 text-[10px] font-bold text-[#061B2B] hover:underline mt-0.5 cursor-pointer"
+                                className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#061B2B] hover:underline mt-0.5 cursor-pointer"
                               >
                                 + Add to gallery images
                               </button>
@@ -1975,7 +1975,7 @@ export default function AdminProductsPage() {
 
                   <div className="pt-3 border-t border-slate-200">
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-[11px] font-bold text-slate-700">
+                      <label className="block text-[11px] font-semibold text-slate-700">
                         General Product Gallery Images ({formGalleryImages.length} images)
                       </label>
                       {formGalleryImages.length > 1 && (
@@ -2050,7 +2050,7 @@ export default function AdminProductsPage() {
                                 />
 
                                 {/* Sequence Number Badge */}
-                                <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md bg-black/75 text-[9px] font-bold text-white backdrop-blur-xs select-none">
+                                <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md bg-black/75 text-[9px] font-semibold text-white backdrop-blur-xs select-none">
                                   #{gIdx + 1}
                                 </span>
 
@@ -2162,7 +2162,7 @@ export default function AdminProductsPage() {
                   {/* Master Enable/Disable Bar */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
                     <div>
-                      <h4 className="font-bold text-slate-800 text-xs sm:text-sm">
+                      <h4 className="font-semibold text-slate-800 text-xs sm:text-sm">
                         Product Color Options & Swatches
                       </h4>
                       <p className="text-[11px] text-slate-500 mt-0.5">
@@ -2171,7 +2171,7 @@ export default function AdminProductsPage() {
                     </div>
 
                     <div className="flex items-center gap-2.5 self-start sm:self-auto bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
-                      <span className={`text-xs font-bold ${formHasColors ? "text-emerald-700" : "text-slate-500"}`}>
+                      <span className={`text-xs font-semibold ${formHasColors ? "text-emerald-700" : "text-slate-500"}`}>
                         {formHasColors ? "Color Options Enabled" : "Colors Disabled"}
                       </span>
                       <button
@@ -2212,7 +2212,7 @@ export default function AdminProductsPage() {
                       <div className="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center mx-auto mb-2.5 text-slate-400">
                         <Palette className="w-6 h-6 text-slate-400" />
                       </div>
-                      <h5 className="text-xs sm:text-sm font-bold text-slate-700">Color Options are Disabled</h5>
+                      <h5 className="text-xs sm:text-sm font-semibold text-slate-700">Color Options are Disabled</h5>
                       <p className="text-[11px] text-slate-500 max-w-sm mx-auto mt-1 leading-relaxed">
                         This product is sold as a single style. No color selector, &ldquo;Color: Standard&rdquo; text, or swatch buttons will appear on the live storefront.
                       </p>
@@ -2231,7 +2231,7 @@ export default function AdminProductsPage() {
                             ]);
                           }
                         }}
-                        className="mt-3.5 px-3.5 py-1.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-lg text-xs font-semibold shadow-xs transition-colors"
+                        className="mt-3.5 px-3.5 py-1.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-lg text-xs font-semibold shadow-xs transition-colors"
                       >
                         Enable Color Variants
                       </button>
@@ -2261,7 +2261,7 @@ export default function AdminProductsPage() {
                           <button
                             type="button"
                             onClick={addColorVariant}
-                            className="mt-3 px-3 py-1.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-lg text-xs font-semibold shadow-sm shadow-[#27AAE1]/20"
+                            className="mt-3 px-3 py-1.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-lg text-xs font-semibold shadow-sm shadow-[#27AAE1]/20"
                           >
                             Add First Color
                           </button>
@@ -2274,7 +2274,7 @@ export default function AdminProductsPage() {
                           className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-bold text-slate-800 text-xs flex items-center gap-2">
+                            <span className="font-semibold text-slate-800 text-xs flex items-center gap-2">
                               <span
                                 className="w-4 h-4 rounded-full border border-slate-300 inline-block shadow-xs"
                                 style={{ backgroundColor: colorItem.colorHex || "#ccc" }}
@@ -2293,7 +2293,7 @@ export default function AdminProductsPage() {
 
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
-                              <label className="block text-[10px] font-bold text-slate-600 mb-1">
+                              <label className="block text-[10px] font-semibold text-slate-600 mb-1">
                                 Color Name *
                               </label>
                               <input
@@ -2309,7 +2309,7 @@ export default function AdminProductsPage() {
                             </div>
 
                             <div>
-                              <label className="block text-[10px] font-bold text-slate-600 mb-1">
+                              <label className="block text-[10px] font-semibold text-slate-600 mb-1">
                                 Swatch Hex Code
                               </label>
                               <div className="flex items-center gap-2">
@@ -2334,7 +2334,7 @@ export default function AdminProductsPage() {
                             </div>
 
                             <div>
-                              <label className="block text-[10px] font-bold text-slate-600 mb-1">
+                              <label className="block text-[10px] font-semibold text-slate-600 mb-1">
                                 Swatch Thumbnail (URL or Upload)
                               </label>
                               <div className="flex items-center gap-2">
@@ -2381,7 +2381,7 @@ export default function AdminProductsPage() {
                           {/* Angle Photos for this Color */}
                           <div className="pt-2 border-t border-slate-200/80">
                             <div className="flex items-center justify-between mb-1">
-                              <label className="block text-[10px] font-bold text-slate-600">
+                              <label className="block text-[10px] font-semibold text-slate-600">
                                 Different Angle Photos for this Color ({colorItem.images?.length || 0} photos)
                               </label>
                               {(colorItem.images?.length || 0) > 1 && (
@@ -2450,7 +2450,7 @@ export default function AdminProductsPage() {
                                         }}
                                       />
                                       {/* Sequence Badge */}
-                                      <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md bg-black/75 text-[9px] font-bold text-white backdrop-blur-xs select-none">
+                                      <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md bg-black/75 text-[9px] font-semibold text-white backdrop-blur-xs select-none">
                                         #{aIdx + 1}
                                       </span>
 
@@ -2578,7 +2578,7 @@ export default function AdminProductsPage() {
                           <span className="p-1 rounded-md bg-sky-100 text-[#061B2B]">
                             <Sparkles className="w-3.5 h-3.5 text-[#27AAE1]" />
                           </span>
-                          <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
+                          <h4 className="font-semibold text-slate-900 text-xs sm:text-sm">
                             Sidebar Key Highlights Card ({formKeyHighlights.length} points)
                           </h4>
                         </div>
@@ -2598,7 +2598,7 @@ export default function AdminProductsPage() {
                         <button
                           type="button"
                           onClick={addKeyHighlight}
-                          className="px-2.5 py-1 rounded-lg bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                         >
                           <Plus className="w-3 h-3" />
                           <span>Add Highlight</span>
@@ -2656,7 +2656,7 @@ export default function AdminProductsPage() {
                   {/* 2. Overview Spotlight Banner (Shown at top of Overview Section) */}
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3.5">
                     <div>
-                      <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
+                      <h4 className="font-semibold text-slate-900 text-xs sm:text-sm">
                         Overview Spotlight Banner
                       </h4>
                       <p className="text-[11px] text-slate-500 mt-0.5">
@@ -2666,7 +2666,7 @@ export default function AdminProductsPage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                           Headline Prefix
                         </label>
                         <input
@@ -2679,7 +2679,7 @@ export default function AdminProductsPage() {
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                           Highlighted Accent Text (Blue)
                         </label>
                         <input
@@ -2687,13 +2687,13 @@ export default function AdminProductsPage() {
                           value={formSpotlightHighlight}
                           onChange={(e) => setFormSpotlightHighlight(e.target.value)}
                           placeholder="e.g. Worlds To Life"
-                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-bold text-[#27AAE1] focus:outline-none focus:border-[#27AAE1]"
+                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-[#27AAE1] focus:outline-none focus:border-[#27AAE1]"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                         Overview Spotlight Description
                       </label>
                       <textarea
@@ -2709,14 +2709,14 @@ export default function AdminProductsPage() {
                     <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-2.5">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
-                          <label className="block text-[11px] font-bold text-slate-800">
+                          <label className="block text-[11px] font-semibold text-slate-800">
                             Overview Right Image (Whole Image Card)
                           </label>
                           <p className="text-[10px] text-slate-500">
                             Displayed as a clean full image card beside the overview copy. Leave blank to automatically show the product photo.
                           </p>
                         </div>
-                        <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[10px] font-bold shrink-0">
+                        <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[10px] font-semibold shrink-0">
                           <button
                             type="button"
                             onClick={() => setFormSpotlightImageFit("cover")}
@@ -2792,7 +2792,7 @@ export default function AdminProductsPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-2">
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-2">
                         4 Spotlight Icon Pills (Below Overview Paragraph)
                       </label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2835,7 +2835,7 @@ export default function AdminProductsPage() {
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
-                        <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
+                        <h4 className="font-semibold text-slate-900 text-xs sm:text-sm">
                           Key Features &amp; Benefits Checklist ({formFeatures.length} items)
                         </h4>
                         <p className="text-[11px] text-slate-500 mt-0.5">
@@ -2900,7 +2900,7 @@ export default function AdminProductsPage() {
                       <button
                         type="button"
                         onClick={addFeature}
-                        className="px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs shrink-0 transition-colors cursor-pointer"
+                        className="px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-xl text-xs shrink-0 transition-colors cursor-pointer"
                       >
                         + Add Feature
                       </button>
@@ -2916,12 +2916,12 @@ export default function AdminProductsPage() {
                 <div className="space-y-4">
                   {/* General Electronics Metadata */}
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                    <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
+                    <h4 className="font-semibold text-slate-900 text-xs sm:text-sm">
                       Model &amp; Build Details
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                           Model / Capacity / Storage
                         </label>
                         <input
@@ -2934,7 +2934,7 @@ export default function AdminProductsPage() {
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                           Build Material
                         </label>
                         <input
@@ -2952,7 +2952,7 @@ export default function AdminProductsPage() {
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
-                        <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
+                        <h4 className="font-semibold text-slate-900 text-xs sm:text-sm">
                           Technical Specifications ({formSpecs.length} rows + Brand)
                         </h4>
                         <p className="text-[10px] text-slate-500">
@@ -2962,7 +2962,7 @@ export default function AdminProductsPage() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[10px] font-bold text-slate-500 mr-1">Quick Add Row:</span>
+                      <span className="text-[10px] font-semibold text-slate-500 mr-1">Quick Add Row:</span>
                       {COMMON_SPEC_PRESETS.map((preset) => (
                         <button
                           key={preset}
@@ -3008,7 +3008,7 @@ export default function AdminProductsPage() {
                     </div>
 
                     <div className="p-3 rounded-xl bg-white border border-slate-200/90 space-y-2">
-                      <span className="text-[11px] font-bold text-slate-700 block">
+                      <span className="text-[11px] font-semibold text-slate-700 block">
                         + Add Custom Technical Specification
                       </span>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -3029,7 +3029,7 @@ export default function AdminProductsPage() {
                         <button
                           type="button"
                           onClick={() => addSpec()}
-                          className="px-3 py-1.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
+                          className="px-3 py-1.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-xl text-xs transition-colors cursor-pointer"
                         >
                           + Add Spec Row
                         </button>
@@ -3041,7 +3041,7 @@ export default function AdminProductsPage() {
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
-                        <h4 className="font-bold text-slate-900 text-xs sm:text-sm">
+                        <h4 className="font-semibold text-slate-900 text-xs sm:text-sm">
                           Frequently Asked Questions ({formFaqs.length} items)
                         </h4>
                         <p className="text-[10px] text-slate-500">
@@ -3064,7 +3064,7 @@ export default function AdminProductsPage() {
                           className="p-3 rounded-xl bg-white border border-slate-200 space-y-2 shadow-2xs"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[10px] font-bold text-[#27AAE1] uppercase tracking-wider">
+                            <span className="text-[10px] font-semibold text-[#27AAE1] uppercase tracking-wider">
                               FAQ #{fIdx + 1}
                             </span>
                             <button
@@ -3081,7 +3081,7 @@ export default function AdminProductsPage() {
                             value={faq.q}
                             onChange={(e) => updateFaq(fIdx, "q", e.target.value)}
                             placeholder="Question..."
-                            className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:border-[#27AAE1]"
+                            className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-[#27AAE1]"
                           />
                           <textarea
                             rows={2}
@@ -3095,7 +3095,7 @@ export default function AdminProductsPage() {
                     </div>
 
                     <div className="p-3 rounded-xl bg-white border border-slate-200/90 space-y-2">
-                      <span className="text-[11px] font-bold text-slate-700 block">
+                      <span className="text-[11px] font-semibold text-slate-700 block">
                         + Add New FAQ Item
                       </span>
                       <input
@@ -3116,7 +3116,7 @@ export default function AdminProductsPage() {
                         <button
                           type="button"
                           onClick={addFaqItem}
-                          className="px-4 py-1.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs shrink-0 transition-colors cursor-pointer"
+                          className="px-4 py-1.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-xl text-xs shrink-0 transition-colors cursor-pointer"
                         >
                           + Add FAQ
                         </button>
@@ -3131,7 +3131,7 @@ export default function AdminProductsPage() {
                         <Star className="w-5 h-5 fill-amber-400 text-amber-400" />
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-slate-800">
+                        <p className="text-xs font-semibold text-slate-800">
                           Ratings &amp; Reviews are Live &amp; Auto-Synced
                         </p>
                         <p className="text-[11px] text-slate-500 mt-0.5">
@@ -3141,7 +3141,7 @@ export default function AdminProductsPage() {
                     </div>
                     <Link
                       href="/admin/reviews"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#27AAE1] text-xs font-bold text-slate-700 hover:text-[#061B2B] shrink-0 transition-colors shadow-xs"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#27AAE1] text-xs font-semibold text-slate-700 hover:text-[#061B2B] shrink-0 transition-colors shadow-xs"
                     >
                       <span>Manage Reviews</span>
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -3219,7 +3219,7 @@ export default function AdminProductsPage() {
                     key={`btn-step-${activeTab}`}
                     type="button"
                     onClick={(e) => handleNextTab(e)}
-                    className="px-6 py-2.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl font-semibold text-xs transition-all shadow-sm shadow-[#27AAE1]/20 flex items-center gap-2 active:scale-[0.98]"
+                    className="px-6 py-2.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-xl font-semibold text-xs transition-all shadow-sm shadow-[#27AAE1]/20 flex items-center gap-2 active:scale-[0.98]"
                   >
                     <span>Next</span>
                     <ChevronRight className="w-4 h-4" />
@@ -3230,7 +3230,7 @@ export default function AdminProductsPage() {
                     type="button"
                     onClick={(e) => handleSaveProduct(e)}
                     disabled={isSubmitting}
-                    className="px-6 py-2.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl font-semibold text-xs transition-all shadow-sm shadow-[#27AAE1]/20 flex items-center gap-2 disabled:opacity-50 active:scale-[0.98]"
+                    className="px-6 py-2.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-xl font-semibold text-xs transition-all shadow-sm shadow-[#27AAE1]/20 flex items-center gap-2 disabled:opacity-50 active:scale-[0.98]"
                   >
                     {isSubmitting ? (
                       <>
@@ -3262,7 +3262,7 @@ export default function AdminProductsPage() {
             </div>
 
             <div className="text-center">
-              <h3 className="font-bold text-slate-900 text-base">Delete Product?</h3>
+              <h3 className="font-semibold text-slate-900 text-base">Delete Product?</h3>
               <p className="text-xs text-slate-500 mt-1">
                 Are you sure you want to remove{" "}
                 <span className="font-semibold text-slate-800">

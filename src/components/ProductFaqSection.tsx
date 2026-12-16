@@ -70,11 +70,11 @@ export function ProductFaqSection({ className = "" }: ProductFaqSectionProps) {
     <div className={`w-full my-8 select-none ${className}`}>
       {/* Header */}
       <div className="text-center mb-5">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CFEAF9]/60 border border-[#27AAE1]/30 text-[#061B2B] text-[11px] font-bold uppercase tracking-wider mb-2">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CFEAF9]/60 border border-[#27AAE1]/30 text-[#061B2B] text-[11px] font-semibold uppercase tracking-wider mb-2">
           <HelpCircle className="w-3.5 h-3.5 text-[#27AAE1]" />
           <span>FAQ</span>
         </div>
-        <h2 className="text-[18px] sm:text-[22px] font-display font-extrabold text-[#061B2B] tracking-tight leading-tight">
+        <h2 className="text-[18px] sm:text-[22px] font-display font-semibold text-[#061B2B] tracking-tight leading-tight">
           Frequently Asked Questions
         </h2>
         <p className="text-[12px] sm:text-[13px] text-gray-500 font-normal mt-1 leading-snug max-w-md mx-auto">
@@ -103,7 +103,7 @@ export function ProductFaqSection({ className = "" }: ProductFaqSectionProps) {
                 <div className="flex items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
                   {/* Brand Number Badge */}
                   <span
-                    className={`shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[10px] sm:text-xs font-bold transition-colors ${
+                    className={`shrink-0 w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[10px] sm:text-xs font-semibold transition-colors ${
                       isOpen
                         ? "bg-[#27AAE1] text-white shadow-2xs"
                         : "bg-[#CFEAF9] text-[#061B2B]"
@@ -112,7 +112,7 @@ export function ProductFaqSection({ className = "" }: ProductFaqSectionProps) {
                     {item.id}
                   </span>
                   <span
-                    className={`text-xs sm:text-[13px] font-bold leading-snug line-clamp-2 ${
+                    className={`text-xs sm:text-[13px] font-semibold leading-snug line-clamp-2 ${
                       isOpen ? "text-[#061B2B]" : "text-gray-900"
                     }`}
                   >

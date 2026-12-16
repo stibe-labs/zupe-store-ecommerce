@@ -460,7 +460,7 @@ export default function AdminPromoCodesPage() {
                 <span className="text-xs font-semibold uppercase tracking-wider">Total Coupons</span>
                 <Tag className="w-4 h-4 text-slate-400" />
               </div>
-              <div className="text-lg sm:text-xl font-extrabold text-slate-900">{kpis.total}</div>
+              <div className="text-lg sm:text-xl font-semibold text-slate-900">{kpis.total}</div>
               <p className="text-xs text-slate-500 mt-1">Configured in store</p>
             </div>
 
@@ -469,7 +469,7 @@ export default function AdminPromoCodesPage() {
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Codes</span>
                 <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               </div>
-              <div className="text-lg sm:text-xl font-extrabold text-emerald-600">{kpis.active}</div>
+              <div className="text-lg sm:text-xl font-semibold text-emerald-600">{kpis.active}</div>
               <p className="text-xs text-slate-500 mt-1">Ready for checkout</p>
             </div>
 
@@ -478,7 +478,7 @@ export default function AdminPromoCodesPage() {
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Expired Codes</span>
                 <Clock className="w-4 h-4 text-rose-500" />
               </div>
-              <div className="text-lg sm:text-xl font-extrabold text-rose-600">{kpis.expired}</div>
+              <div className="text-lg sm:text-xl font-semibold text-rose-600">{kpis.expired}</div>
               <p className="text-xs text-slate-500 mt-1">Past validity window</p>
             </div>
 
@@ -487,7 +487,7 @@ export default function AdminPromoCodesPage() {
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Uses</span>
                 <Sparkles className="w-4 h-4 text-amber-500" />
               </div>
-              <div className="text-lg sm:text-xl font-extrabold text-amber-600">{kpis.totalUses}</div>
+              <div className="text-lg sm:text-xl font-semibold text-amber-600">{kpis.totalUses}</div>
               <p className="text-xs text-slate-500 mt-1">Redeemed by customers</p>
             </div>
           </div>
@@ -622,7 +622,7 @@ export default function AdminPromoCodesPage() {
                           {/* Code */}
                           <td className="py-4 px-4">
                             <div className="flex items-center gap-2">
-                              <span className="font-mono font-bold text-sm tracking-wide px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 inline-flex items-center gap-1.5">
+                              <span className="font-mono font-semibold text-sm tracking-wide px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 inline-flex items-center gap-1.5">
                                 {coupon.code}
                               </span>
                               <button
@@ -785,7 +785,7 @@ export default function AdminPromoCodesPage() {
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
-                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
                   <Tag className="w-5 h-5 text-orange-500" />
                   {editingCoupon ? `Edit Promo Code: ${editingCoupon.code}` : "Create New Promo Code"}
                 </h2>
@@ -833,7 +833,7 @@ export default function AdminPromoCodesPage() {
                     placeholder="e.g. SAVE20, WELCOME10"
                     value={formCode}
                     onChange={(e) => setFormCode(e.target.value.toUpperCase())}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold tracking-wider text-orange-600 uppercase focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-semibold tracking-wider text-orange-600 uppercase focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
                   />
                 </div>
 
@@ -900,7 +900,7 @@ export default function AdminPromoCodesPage() {
                         onChange={(e) => setFormDiscountValue(e.target.value)}
                         className="w-full pl-8 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
                       />
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">
                         {formDiscountType === "PERCENTAGE" ? "%" : "₹"}
                       </span>
                     </div>
@@ -920,7 +920,7 @@ export default function AdminPromoCodesPage() {
                           onChange={(e) => setFormMaxDiscount(e.target.value)}
                           className="w-full pl-8 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
                         />
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">
                           ₹
                         </span>
                       </div>
@@ -939,7 +939,7 @@ export default function AdminPromoCodesPage() {
                           onChange={(e) => setFormMinOrder(e.target.value)}
                           className="w-full pl-8 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
                         />
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">
                           ₹
                         </span>
                       </div>
@@ -961,7 +961,7 @@ export default function AdminPromoCodesPage() {
                         onChange={(e) => setFormMinOrder(e.target.value)}
                         className="w-full pl-8 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#061B2B]/20 focus:border-[#061B2B]"
                       />
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">
                         ₹
                       </span>
                     </div>
@@ -1197,10 +1197,10 @@ export default function AdminPromoCodesPage() {
               <Trash2 className="w-6 h-6" />
             </div>
 
-            <h3 className="text-lg font-bold text-slate-900">Delete Promo Code</h3>
+            <h3 className="text-lg font-semibold text-slate-900">Delete Promo Code</h3>
             <p className="text-xs text-slate-600 mt-1">
               Are you sure you want to permanently delete{" "}
-              <span className="font-mono font-bold text-slate-900">{deleteConfirmCoupon.code}</span>? Customers will
+              <span className="font-mono font-semibold text-slate-900">{deleteConfirmCoupon.code}</span>? Customers will
               no longer be able to redeem this voucher.
             </p>
 

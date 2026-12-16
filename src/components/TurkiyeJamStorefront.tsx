@@ -1195,7 +1195,7 @@ export function VittalDigitalStorefront({
                       backgroundColor: card.badgeBg || "#061B2B",
                       color: card.badgeText || "#FFFFFF",
                     }}
-                    className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded shadow-xs inline-block mb-2"
+                    className="text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded shadow-xs inline-block mb-2"
                   >
                     {card.badge}
                   </span>
@@ -1223,7 +1223,7 @@ export function VittalDigitalStorefront({
                       backgroundColor: card.btnBgColor || "#27AAE1",
                       color: card.btnTextColor || "#FFFFFF",
                     }}
-                    className="inline-flex items-center gap-1.5 mt-5 font-bold text-xs px-4 py-2.5 rounded-md transition-colors shadow-sm hover:opacity-90 active:scale-95"
+                    className="inline-flex items-center gap-1.5 mt-5 font-semibold text-xs px-4 py-2.5 rounded-md transition-colors shadow-sm hover:opacity-90 active:scale-95"
                   >
                     <span>{card.ctaText || "Shop Now"}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -1271,13 +1271,13 @@ export function VittalDigitalStorefront({
                             backgroundColor: currentCard.badgeBg || "#061B2B",
                             color: currentCard.badgeText || "#FFFFFF",
                           }}
-                          className="text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded shadow-xs inline-block mb-2"
+                          className="text-[10px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded shadow-xs inline-block mb-2"
                         >
                           {currentCard.badge}
                         </span>
                         <h3
                           style={{ color: currentCard.textColor || "#061B2B" }}
-                          className="text-xl font-bold leading-tight mt-1"
+                          className="text-xl font-semibold leading-tight mt-1"
                         >
                           {currentCard.titleLine1}
                           {currentCard.titleLine2 ? (
@@ -1299,7 +1299,7 @@ export function VittalDigitalStorefront({
                             backgroundColor: currentCard.btnBgColor || "#27AAE1",
                             color: currentCard.btnTextColor || "#FFFFFF",
                           }}
-                          className="inline-flex items-center gap-1.5 mt-4 font-bold text-xs px-4 py-2 rounded-md transition-colors shadow-sm hover:opacity-90 active:scale-95"
+                          className="inline-flex items-center gap-1.5 mt-4 font-semibold text-xs px-4 py-2 rounded-md transition-colors shadow-sm hover:opacity-90 active:scale-95"
                         >
                           <span>{currentCard.ctaText || "Shop Now"}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -1355,10 +1355,10 @@ export function VittalDigitalStorefront({
           {/* Banner Header (Star icon removed as requested) */}
           <div className="relative z-10 flex items-center justify-between gap-3 mb-2.5 sm:mb-3">
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base lg:text-lg font-bold text-white tracking-tight truncate">
+              <h2 className="text-sm sm:text-base lg:text-lg font-semibold text-white tracking-tight truncate">
                 {customerName ? (
                   <>
-                    <span className="text-[#5CC9FF] font-black">{customerName}</span>, still looking for this?
+                    <span className="text-[#5CC9FF] font-semibold">{customerName}</span>, still looking for this?
                   </>
                 ) : (
                   "Are you still looking for this?"
@@ -1449,7 +1449,7 @@ export function VittalDigitalStorefront({
                 {/* Product Price & Action */}
                 <div className="flex items-center justify-between gap-1 mt-auto pt-0.5">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-[12px] sm:text-sm font-bold text-[#061B2B] tracking-tight">
+                    <span className="text-[12px] sm:text-sm font-semibold text-[#061B2B] tracking-tight">
                       ₹{item.price.toLocaleString("en-IN")}
                     </span>
                     {item.mrp > item.price && (
@@ -1482,24 +1482,24 @@ export function VittalDigitalStorefront({
 
           {/* Countdown Timer & View All Deals positioned right beside each other */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0 flex-nowrap">
-            <div className="flex items-center gap-1 text-[10px] sm:text-xs font-bold text-slate-600 bg-[#F4F7FA] px-2 sm:px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">
+            <div className="flex items-center gap-1 text-[10px] sm:text-xs font-semibold text-slate-600 bg-[#F4F7FA] px-2 sm:px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">
               <span className="text-slate-500 font-semibold mr-0.5 whitespace-nowrap">Deal Ends In :</span>
-              <span className="bg-[#27AAE1] text-white px-1.5 py-0.5 rounded font-bold text-[10px] sm:text-xs min-w-[18px] sm:min-w-[22px] text-center">
+              <span className="bg-[#27AAE1] text-white px-1.5 py-0.5 rounded font-semibold text-[10px] sm:text-xs min-w-[18px] sm:min-w-[22px] text-center">
                 {String(timeLeft.hours).padStart(2, "0")}
               </span>
-              <span className="font-bold text-slate-400">:</span>
-              <span className="bg-[#27AAE1] text-white px-1.5 py-0.5 rounded font-bold text-[10px] sm:text-xs min-w-[18px] sm:min-w-[22px] text-center">
+              <span className="font-semibold text-slate-400">:</span>
+              <span className="bg-[#27AAE1] text-white px-1.5 py-0.5 rounded font-semibold text-[10px] sm:text-xs min-w-[18px] sm:min-w-[22px] text-center">
                 {String(timeLeft.minutes).padStart(2, "0")}
               </span>
-              <span className="font-bold text-slate-400">:</span>
-              <span className="bg-[#27AAE1] text-white px-1.5 py-0.5 rounded font-bold text-[10px] sm:text-xs min-w-[18px] sm:min-w-[22px] text-center">
+              <span className="font-semibold text-slate-400">:</span>
+              <span className="bg-[#27AAE1] text-white px-1.5 py-0.5 rounded font-semibold text-[10px] sm:text-xs min-w-[18px] sm:min-w-[22px] text-center">
                 {String(timeLeft.seconds).padStart(2, "0")}
               </span>
             </div>
 
             <Link
               href="/products"
-              className="text-[11px] sm:text-xs lg:text-sm font-bold text-[#061B2B] hover:text-[#27AAE1] hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap"
+              className="text-[11px] sm:text-xs lg:text-sm font-semibold text-[#061B2B] hover:text-[#27AAE1] hover:underline flex items-center gap-1 shrink-0 whitespace-nowrap"
             >
               <span>View All Deals</span>
               <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
@@ -1540,7 +1540,7 @@ export function VittalDigitalStorefront({
                   />
 
                   {/* Rating Tag in Bottom-Left of Image (matching Flipkart reference) */}
-                  <div className="absolute bottom-1.5 left-1.5 bg-white/95 backdrop-blur-xs text-slate-800 text-[10px] sm:text-[11px] font-bold px-1.5 py-0.5 rounded shadow-xs flex items-center gap-0.5 border border-slate-100/80 leading-none">
+                  <div className="absolute bottom-1.5 left-1.5 bg-white/95 backdrop-blur-xs text-slate-800 text-[10px] sm:text-[11px] font-semibold px-1.5 py-0.5 rounded shadow-xs flex items-center gap-0.5 border border-slate-100/80 leading-none">
                     <span>{typeof deal.rating === "number" ? deal.rating.toFixed(1) : deal.rating}</span>
                     <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-emerald-600 text-emerald-600 inline" />
                   </div>
@@ -1556,7 +1556,7 @@ export function VittalDigitalStorefront({
                   <span className="text-[10px] sm:text-xs text-slate-400 line-through font-normal">
                     ₹{deal.mrp.toLocaleString("en-IN")}
                   </span>
-                  <span className="text-xs sm:text-sm font-bold text-slate-900">
+                  <span className="text-xs sm:text-sm font-semibold text-slate-900">
                     ₹{deal.price.toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -1587,7 +1587,7 @@ export function VittalDigitalStorefront({
                 <div className="z-10 flex-1 max-w-[210px]">
                   <h3
                     style={{ color: card.textColor }}
-                    className={`text-lg sm:text-xl font-bold leading-tight ${!card.textColor ? (card.theme === 'dark' ? 'text-white' : 'text-slate-900') : ''}`}
+                    className={`text-lg sm:text-xl font-semibold leading-tight ${!card.textColor ? (card.theme === 'dark' ? 'text-white' : 'text-slate-900') : ''}`}
                   >
                     {card.titleLine1} {card.titleLine2}
                   </h3>
@@ -1605,7 +1605,7 @@ export function VittalDigitalStorefront({
                         backgroundColor: card.btnBgColor || "#27AAE1",
                         color: card.btnTextColor || "#FFFFFF",
                       }}
-                      className="inline-flex items-center gap-1.5 mt-4 font-bold text-xs px-4 py-2 rounded-md transition-colors shadow-xs w-fit hover:opacity-90 active:scale-95"
+                      className="inline-flex items-center gap-1.5 mt-4 font-semibold text-xs px-4 py-2 rounded-md transition-colors shadow-xs w-fit hover:opacity-90 active:scale-95"
                     >
                       <span>{card.ctaText || "Shop Now"}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -1632,7 +1632,7 @@ export function VittalDigitalStorefront({
                           backgroundColor: card.badgeBgColor || "#27AAE1",
                           color: card.badgeTextColor || "#FFFFFF",
                         }}
-                        className="font-bold text-xs px-3.5 py-1.5 rounded-md inline-block shadow-xs hover:opacity-90 transition-colors"
+                        className="font-semibold text-xs px-3.5 py-1.5 rounded-md inline-block shadow-xs hover:opacity-90 transition-colors"
                       >
                         {card.badgeText || "Up to 30% Off"}
                       </span>
@@ -1682,7 +1682,7 @@ export function VittalDigitalStorefront({
                     <div className="z-10 flex-1 max-w-[190px]">
                       <h3
                         style={{ color: currentCard.textColor }}
-                        className={`text-base font-bold leading-tight ${!currentCard.textColor ? (currentCard.theme === 'dark' ? 'text-white' : 'text-slate-900') : ''}`}
+                        className={`text-base font-semibold leading-tight ${!currentCard.textColor ? (currentCard.theme === 'dark' ? 'text-white' : 'text-slate-900') : ''}`}
                       >
                         {currentCard.titleLine1} {currentCard.titleLine2}
                       </h3>
@@ -1700,7 +1700,7 @@ export function VittalDigitalStorefront({
                             backgroundColor: currentCard.btnBgColor || "#27AAE1",
                             color: currentCard.btnTextColor || "#FFFFFF",
                           }}
-                          className="inline-flex items-center gap-1.5 mt-3.5 font-bold text-xs px-3.5 py-1.5 rounded-md transition-colors shadow-xs w-fit"
+                          className="inline-flex items-center gap-1.5 mt-3.5 font-semibold text-xs px-3.5 py-1.5 rounded-md transition-colors shadow-xs w-fit"
                         >
                           <span>{currentCard.ctaText || "Shop Now"}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -1713,7 +1713,7 @@ export function VittalDigitalStorefront({
                             style={{
                               color: currentCard.priceColor || (currentCard.theme === 'dark' ? '#FFFFFF' : '#061B2B'),
                             }}
-                            className="text-xl font-bold"
+                            className="text-xl font-semibold"
                           >
                             {currentCard.priceText || "₹799"}
                           </p>
@@ -1727,7 +1727,7 @@ export function VittalDigitalStorefront({
                               backgroundColor: currentCard.badgeBgColor || "#27AAE1",
                               color: currentCard.badgeTextColor || "#FFFFFF",
                             }}
-                            className="font-bold text-xs px-3 py-1 rounded-md inline-block shadow-xs"
+                            className="font-semibold text-xs px-3 py-1 rounded-md inline-block shadow-xs"
                           >
                             {currentCard.badgeText || "Up to 30% Off"}
                           </span>
@@ -1792,7 +1792,7 @@ export function VittalDigitalStorefront({
               <button
                 key={tab}
                 onClick={() => setActiveTrendTab(tab)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   activeTrendTab === tab
                     ? "bg-[#061B2B] text-white shadow-sm"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -1803,7 +1803,7 @@ export function VittalDigitalStorefront({
             ))}
             <Link
               href="/products"
-              className="text-xs font-bold text-[#061B2B] hover:text-[#27AAE1] hover:underline flex items-center gap-0.5 ml-2"
+              className="text-xs font-semibold text-[#061B2B] hover:text-[#27AAE1] hover:underline flex items-center gap-0.5 ml-2"
             >
               <span>View All</span>
               <ArrowRight className="w-3 h-3" />
@@ -1847,7 +1847,7 @@ export function VittalDigitalStorefront({
                   </Link>
                   {spDiscount > 0 && (
                     <div className="absolute top-3 left-3 z-10">
-                      <span className="bg-[#EF4444] text-white text-[11px] font-bold px-2.5 py-1 rounded-md shadow-sm tracking-wide">
+                      <span className="bg-[#EF4444] text-white text-[11px] font-semibold px-2.5 py-1 rounded-md shadow-sm tracking-wide">
                         -{spDiscount}% OFF
                       </span>
                     </div>
@@ -1858,12 +1858,12 @@ export function VittalDigitalStorefront({
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <Link href={`/products/${spSlug}`}>
-                        <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug hover:text-blue-600 transition-colors line-clamp-2">
+                        <h3 className="text-base sm:text-lg font-semibold text-slate-900 leading-snug hover:text-blue-600 transition-colors line-clamp-2">
                           {sp.name}
                         </h3>
                       </Link>
                       {sp.category && (
-                        <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
+                        <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
                           {sp.category}
                         </span>
                       )}
@@ -1873,7 +1873,7 @@ export function VittalDigitalStorefront({
                     </p>
                     <div className="flex items-center gap-1 mb-3">
                       <Star className="w-3.5 h-3.5 fill-[#FFBE00] text-[#FFBE00]" />
-                      <span className="text-xs font-bold text-slate-800">
+                      <span className="text-xs font-semibold text-slate-800">
                         {(sp.review_count ?? 0) > 0 ? Number(sp.rating || 0).toFixed(1) : "0.0"}
                       </span>
                       <span className="text-[11px] text-slate-400">
@@ -1884,7 +1884,7 @@ export function VittalDigitalStorefront({
 
                   <div className="flex items-center justify-between gap-3 pt-3.5 border-t border-slate-100">
                     <div className="flex items-baseline gap-1.5">
-                      <span className="text-lg font-bold text-slate-900">
+                      <span className="text-lg font-semibold text-slate-900">
                         ₹{sp.price.toLocaleString("en-IN")}
                       </span>
                       {spMrp > sp.price && (
@@ -1903,7 +1903,7 @@ export function VittalDigitalStorefront({
                           image: sp.poster_image || "/vittal-digital-logo.png",
                         })
                       }
-                      className="bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-bold text-xs px-5 py-2.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
+                      className="bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-semibold text-xs px-5 py-2.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
                     >
                       <ShoppingCart className="w-3.5 h-3.5 stroke-[2.5]" />
                       <span>Add to Cart</span>
@@ -1989,7 +1989,7 @@ export function VittalDigitalStorefront({
 
                 {/* Discount Badge */}
                 <div className="absolute top-3 left-3 z-10">
-                  <span className="bg-[#EF4444] text-white text-[11px] font-bold px-2.5 py-1 rounded-md shadow-sm tracking-wide">
+                  <span className="bg-[#EF4444] text-white text-[11px] font-semibold px-2.5 py-1 rounded-md shadow-sm tracking-wide">
                     -14% OFF
                   </span>
                 </div>
@@ -2000,11 +2000,11 @@ export function VittalDigitalStorefront({
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <Link href={`/products/${currentSpotlight.slug}`}>
-                      <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug hover:text-blue-600 transition-colors">
+                      <h3 className="text-base sm:text-lg font-semibold text-slate-900 leading-snug hover:text-blue-600 transition-colors">
                         {currentSpotlight.name}
                       </h3>
                     </Link>
-                    <span className="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
                       {currentSpotlight.colorName}
                     </span>
                   </div>
@@ -2023,7 +2023,7 @@ export function VittalDigitalStorefront({
                     return (
                       <div className="flex items-center gap-1 mb-3">
                         <Star className="w-3.5 h-3.5 fill-[#FFBE00] text-[#FFBE00]" />
-                        <span className="text-xs font-bold text-slate-800">
+                        <span className="text-xs font-semibold text-slate-800">
                           {spotRating}
                         </span>
                         <span className="text-[11px] text-slate-400">
@@ -2036,7 +2036,7 @@ export function VittalDigitalStorefront({
 
                 <div className="flex items-center justify-between gap-3 pt-3.5 border-t border-slate-100">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-lg font-bold text-slate-900">
+                    <span className="text-lg font-semibold text-slate-900">
                       ₹{currentSpotlight.price.toLocaleString("en-IN")}
                     </span>
                     <span className="text-xs text-slate-400 line-through">
@@ -2053,7 +2053,7 @@ export function VittalDigitalStorefront({
                         image: currentSpotlight.image,
                       })
                     }
-                    className="bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-bold text-xs px-5 py-2.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
+                    className="bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-semibold text-xs px-5 py-2.5 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer"
                   >
                     <ShoppingCart className="w-3.5 h-3.5 stroke-[2.5]" />
                     <span>Add to Cart</span>
@@ -2096,7 +2096,7 @@ export function VittalDigitalStorefront({
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <span className="w-2 h-2 rounded-full bg-[#27AAE1]" />
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   100% Genuine • 1-Year Warranty
                 </span>
               </div>
@@ -2106,7 +2106,7 @@ export function VittalDigitalStorefront({
             </div>
             <Link
               href="/products"
-              className="text-xs sm:text-sm font-bold text-slate-900 hover:text-blue-600 flex items-center gap-1.5 self-start sm:self-auto bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-xl transition-colors"
+              className="text-xs sm:text-sm font-semibold text-slate-900 hover:text-blue-600 flex items-center gap-1.5 self-start sm:self-auto bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-xl transition-colors"
             >
               <span>View Full Catalog ({products.length})</span>
               <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -2120,7 +2120,7 @@ export function VittalDigitalStorefront({
               >
                 <div className="relative aspect-square bg-slate-50/80 p-3 flex items-center justify-center">
                   {prod.badge && (
-                    <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-md bg-[#EF4444] text-white text-[10px] font-bold uppercase shadow-xs">
+                    <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-md bg-[#EF4444] text-white text-[10px] font-semibold uppercase shadow-xs">
                       {prod.badge}
                     </span>
                   )}
@@ -2138,7 +2138,7 @@ export function VittalDigitalStorefront({
                   <div>
                     <div className="flex items-center gap-1 mb-1.5">
                       <Star className="w-3.5 h-3.5 fill-[#FFBE00] text-[#FFBE00]" />
-                      <span className="text-xs font-bold text-slate-800">
+                      <span className="text-xs font-semibold text-slate-800">
                         {(prod.review_count ?? 0) > 0 ? Number(prod.rating || 0).toFixed(1) : "0.0"}
                       </span>
                       <span className="text-[11px] text-slate-400">
@@ -2146,14 +2146,14 @@ export function VittalDigitalStorefront({
                       </span>
                     </div>
                     <Link href={`/products/${prod.id}`}>
-                      <h3 className="text-xs sm:text-sm font-bold text-slate-900 hover:text-blue-600 transition-colors line-clamp-2 leading-snug mb-2 min-h-[34px]">
+                      <h3 className="text-xs sm:text-sm font-semibold text-slate-900 hover:text-blue-600 transition-colors line-clamp-2 leading-snug mb-2 min-h-[34px]">
                         {prod.name}
                       </h3>
                     </Link>
                   </div>
                   <div>
                     <div className="flex items-baseline gap-1.5 mb-3 pt-1 border-t border-slate-100">
-                      <span className="text-base font-bold text-slate-900">
+                      <span className="text-base font-semibold text-slate-900">
                         ₹{prod.price.toLocaleString("en-IN")}
                       </span>
                       {prod.mrp && prod.mrp > prod.price && (
@@ -2165,14 +2165,14 @@ export function VittalDigitalStorefront({
                     <div className="flex gap-2">
                       <button
                         onClick={() => addItem(prod, 1)}
-                        className="flex-1 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white text-xs font-bold flex items-center justify-center gap-1 transition-colors shadow-xs cursor-pointer"
+                        className="flex-1 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white text-xs font-semibold flex items-center justify-center gap-1 transition-colors shadow-xs cursor-pointer"
                       >
                         <ShoppingCart className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>Add</span>
                       </button>
                       <button
                         onClick={() => handleBuyNow(prod)}
-                        className="flex-1 py-2 rounded-xl bg-[#061B2B] hover:bg-[#171C24] text-white text-xs font-bold transition-colors shadow-xs cursor-pointer"
+                        className="flex-1 py-2 rounded-xl bg-[#061B2B] hover:bg-[#171C24] text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
                       >
                         Buy Now
                       </button>
@@ -2216,7 +2216,7 @@ function TrendingSmallCard({
   return (
     <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden hover:shadow-lg hover:border-blue-200 transition-all flex flex-col relative group">
       {/* Discount badge */}
-      <div className="absolute top-2.5 left-2.5 z-10 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs">
+      <div className="absolute top-2.5 left-2.5 z-10 bg-red-600 text-white text-[10px] font-semibold px-2 py-0.5 rounded-md shadow-xs">
         -{prod.discount}%
       </div>
 
@@ -2251,13 +2251,13 @@ function TrendingSmallCard({
       <div className="p-3 flex flex-col flex-1 justify-between">
         <div>
           <Link href={`/products/${prod.id}`}>
-            <h4 className="text-xs font-bold text-slate-900 line-clamp-2 leading-snug hover:text-[#27AAE1] transition-colors mb-1 min-h-[32px]">
+            <h4 className="text-xs font-semibold text-slate-900 line-clamp-2 leading-snug hover:text-[#27AAE1] transition-colors mb-1 min-h-[32px]">
               {prod.name}
             </h4>
           </Link>
           <div className="flex items-center gap-1 mb-1.5">
             <Star className="w-3 h-3 fill-[#FFBE00] text-[#FFBE00]" />
-            <span className="text-[11px] font-bold text-slate-800">
+            <span className="text-[11px] font-semibold text-slate-800">
               {typeof prod.rating === "number" ? prod.rating.toFixed(1) : prod.rating}
             </span>
             <span className="text-[10px] text-slate-400">({prod.reviews})</span>
@@ -2266,7 +2266,7 @@ function TrendingSmallCard({
 
         <div>
           <div className="flex items-baseline gap-1.5 mb-2.5">
-            <span className="text-xs sm:text-sm font-bold text-slate-900">
+            <span className="text-xs sm:text-sm font-semibold text-slate-900">
               ₹{prod.price.toLocaleString("en-IN")}
             </span>
             <span className="text-[10px] text-slate-400 line-through">
@@ -2275,7 +2275,7 @@ function TrendingSmallCard({
           </div>
           <button
             onClick={() => onAddToCart(prod)}
-            className="w-full py-2 rounded-lg bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+            className="w-full py-2 rounded-lg bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-xs cursor-pointer"
           >
             <ShoppingCart className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>Add to Cart</span>

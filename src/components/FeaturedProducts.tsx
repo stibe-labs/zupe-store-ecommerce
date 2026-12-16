@@ -69,7 +69,7 @@ export function FeaturedProducts() {
             >
               {/* Badge */}
               {product.badge && (
-                <div className={`absolute top-4 left-4 z-10 px-3 py-1 rounded-full text-xs font-bold ${
+                <div className={`absolute top-4 left-4 z-10 px-3 py-1 rounded-full text-xs font-semibold ${
                   product.badge === "New" ? "bg-[#FF7A00] text-white" :
                   product.badge === "Sale" ? "bg-[#FF6B6B] text-white" :
                   product.badge === "Trending" ? "bg-[#00D2D3] text-white" :
@@ -141,7 +141,7 @@ export function FeaturedProducts() {
                 {/* Price & Cart */}
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-lg font-bold text-[#2D3436]">
+                    <span className="text-lg font-semibold text-[#2D3436]">
                       ₹{product.offer_price.toLocaleString()}
                     </span>
                     {product.mrp > product.offer_price && (
@@ -151,7 +151,7 @@ export function FeaturedProducts() {
                     )}
                   </div>
                   {product.in_stock === 0 || (product.stock_count !== undefined && product.stock_count <= 0) ? (
-                    <span className="text-[11px] font-bold text-red-600 bg-red-50 border border-red-200 px-2 py-1 rounded-lg uppercase tracking-tight">
+                    <span className="text-[11px] font-semibold text-red-600 bg-red-50 border border-red-200 px-2 py-1 rounded-lg uppercase tracking-tight">
                       Out of Stock
                     </span>
                   ) : (

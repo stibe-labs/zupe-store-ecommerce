@@ -227,7 +227,7 @@ export default function AdminHeader({
                     setShowRangeDropdown(false);
                   }}
                   className={`w-full text-left px-4 py-2 hover:bg-slate-50 font-medium ${
-                    selectedRange === opt ? "text-[#061B2B] bg-[#CFEAF9]/50 font-bold" : "text-slate-700"
+                    selectedRange === opt ? "text-[#061B2B] bg-[#CFEAF9]/50 font-semibold" : "text-slate-700"
                   }`}
                 >
                   {opt}
@@ -246,7 +246,7 @@ export default function AdminHeader({
           >
             <Bell className="w-4 h-4" />
             {alerts.length > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#27AAE1] text-white text-[10px] font-black rounded-full flex items-center justify-center animate-pulse">
+              <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-[#27AAE1] text-white text-[10px] font-semibold rounded-full flex items-center justify-center animate-pulse">
                 {alerts.length}
               </span>
             )}
@@ -256,8 +256,8 @@ export default function AdminHeader({
             <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-slate-200 rounded-2xl shadow-2xl py-2 z-50 animate-in fade-in">
               <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <h4 className="font-bold text-slate-900 text-sm">ERP Alerts</h4>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                  <h4 className="font-semibold text-slate-900 text-sm">ERP Alerts</h4>
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
                     {alerts.length} New
                   </span>
                 </div>
@@ -289,7 +289,7 @@ export default function AdminHeader({
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
-                            <p className="text-xs font-bold text-slate-900 truncate">
+                            <p className="text-xs font-semibold text-slate-900 truncate">
                               {alt.title}
                             </p>
                             <span className="text-[10px] text-slate-400 font-mono">
@@ -315,7 +315,7 @@ export default function AdminHeader({
             onClick={() => setShowAdminUserDropdown(!showAdminUserDropdown)}
             className="flex items-center gap-2 hover:opacity-80 transition-opacity"
           >
-            <div className="w-8 h-8 rounded-full bg-[#061B2B] text-[#5CC9FF] font-extrabold flex items-center justify-center text-xs shadow-sm ring-2 ring-[#27AAE1]/40">
+            <div className="w-8 h-8 rounded-full bg-[#061B2B] text-[#5CC9FF] font-semibold flex items-center justify-center text-xs shadow-sm ring-2 ring-[#27AAE1]/40">
               VD
             </div>
             <span className="text-xs sm:text-sm font-semibold text-slate-800 hidden md:inline">
@@ -327,7 +327,7 @@ export default function AdminHeader({
           {showAdminUserDropdown && (
             <div className="absolute right-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-50 text-xs sm:text-sm">
               <div className="px-4 py-2 border-b border-slate-100">
-                <p className="font-bold text-slate-900">Vittal Digital Admin</p>
+                <p className="font-semibold text-slate-900">Vittal Digital Admin</p>
                 <p className="text-[11px] text-slate-400">admin@vittaldigital.com</p>
               </div>
               <Link
@@ -356,7 +356,7 @@ export default function AdminHeader({
                   {theme === "dark" ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-slate-500" />}
                   Theme
                 </span>
-                <span className="text-[11px] font-bold text-[#27AAE1] uppercase">
+                <span className="text-[11px] font-semibold text-[#27AAE1] uppercase">
                   {theme}
                 </span>
               </button>

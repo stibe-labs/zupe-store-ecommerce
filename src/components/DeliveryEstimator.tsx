@@ -125,7 +125,7 @@ export function DeliveryEstimator({ businessDays = 5 }: DeliveryEstimatorProps) 
         <div className="w-7 h-7 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shrink-0">
           <MapPin className="w-4 h-4 stroke-[2.2]" />
         </div>
-        <h3 className="text-[13px] sm:text-[14px] font-bold text-gray-900 tracking-tight">
+        <h3 className="text-[13px] sm:text-[14px] font-semibold text-gray-900 tracking-tight">
           Enter your PIN code to check delivery availability
         </h3>
       </div>
@@ -157,7 +157,7 @@ export function DeliveryEstimator({ businessDays = 5 }: DeliveryEstimatorProps) 
         <button
           type="submit"
           disabled={isChecking || pincode.length !== 6}
-          className="h-11 sm:h-12 px-5 sm:px-6 rounded-xl bg-[#0F172A] hover:bg-black active:scale-[0.98] text-white font-bold text-[13px] sm:text-[14px] tracking-wide transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center shrink-0 min-w-[84px]"
+          className="h-11 sm:h-12 px-5 sm:px-6 rounded-xl bg-[#0F172A] hover:bg-black active:scale-[0.98] text-white font-semibold text-[13px] sm:text-[14px] tracking-wide transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center shrink-0 min-w-[84px]"
         >
           {isChecking ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -200,8 +200,8 @@ export function DeliveryEstimator({ businessDays = 5 }: DeliveryEstimatorProps) 
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
               <div className="text-xs sm:text-[13px] font-semibold leading-tight">
                 <span>Delivery available to </span>
-                <span className="font-extrabold text-emerald-800">{checkedPincode}</span>
-                <span className="text-emerald-500 mx-1.5 font-bold">•</span>
+                <span className="font-semibold text-emerald-800">{checkedPincode}</span>
+                <span className="text-emerald-500 mx-1.5 font-semibold">•</span>
                 <span>Estimated in 5–7 business days</span>
               </div>
             </div>
@@ -238,7 +238,7 @@ export function DeliveryEstimator({ businessDays = 5 }: DeliveryEstimatorProps) 
                     <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white border border-gray-200 shadow-xs flex items-center justify-center text-gray-800 group hover:border-gray-400 transition-colors">
                       <ShoppingCart className="w-5 h-5 stroke-[2] text-gray-800" />
                     </div>
-                    <span className="text-[12px] sm:text-[13px] font-bold text-gray-900 mt-2 leading-tight">
+                    <span className="text-[12px] sm:text-[13px] font-semibold text-gray-900 mt-2 leading-tight">
                       {dates.orderedDate}
                     </span>
                     <span className="text-[11px] sm:text-[12px] text-gray-500 font-medium mt-0.5">
@@ -262,7 +262,7 @@ export function DeliveryEstimator({ businessDays = 5 }: DeliveryEstimatorProps) 
                     <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white border border-gray-200 shadow-xs flex items-center justify-center text-gray-800 hover:border-gray-400 transition-colors">
                       <Truck className="w-5 h-5 stroke-[2] text-gray-800" />
                     </div>
-                    <span className="text-[12px] sm:text-[13px] font-bold text-gray-900 mt-2 leading-tight">
+                    <span className="text-[12px] sm:text-[13px] font-semibold text-gray-900 mt-2 leading-tight">
                       {dates.shippedDate}
                     </span>
                     <span className="text-[11px] sm:text-[12px] text-gray-500 font-medium mt-0.5">
@@ -294,10 +294,10 @@ export function DeliveryEstimator({ businessDays = 5 }: DeliveryEstimatorProps) 
                         <Check className="w-2.5 h-2.5 stroke-[3]" />
                       </motion.span>
                     </div>
-                    <span className="text-[12px] sm:text-[13px] font-bold text-gray-900 mt-2 leading-tight">
+                    <span className="text-[12px] sm:text-[13px] font-semibold text-gray-900 mt-2 leading-tight">
                       {dates.deliveredRange}
                     </span>
-                    <span className="text-[11px] sm:text-[12px] text-emerald-700 font-bold mt-0.5">
+                    <span className="text-[11px] sm:text-[12px] text-emerald-700 font-semibold mt-0.5">
                       Delivered
                     </span>
                   </motion.div>

@@ -731,7 +731,7 @@ function OrdersPageContent() {
   const getStatusBadge = (status: OrderRecord["order_status"], waStatus?: string) => {
     if (waStatus === "cancelled" || status === "cancelled") {
       return (
-        <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[34px] sm:min-h-[36px] rounded-lg text-[10.5px] sm:text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/80 whitespace-nowrap w-full sm:w-auto tracking-tight select-none">
+        <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[34px] sm:min-h-[36px] rounded-lg text-[10.5px] sm:text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/80 whitespace-nowrap w-full sm:w-auto tracking-tight select-none">
           <XCircle className="w-3.5 h-3.5 shrink-0" />
           <span>Cancelled</span>
         </span>
@@ -741,7 +741,7 @@ function OrdersPageContent() {
     if (waStatus === "pending_whatsapp") {
       return (
         <span
-          className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[34px] sm:min-h-[36px] rounded-lg text-[10px] sm:text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-300/80 w-full sm:w-auto tracking-tight transition-all duration-200 hover:border-amber-400 select-none cursor-default leading-tight text-center"
+          className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[34px] sm:min-h-[36px] rounded-lg text-[10px] sm:text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-300/80 w-full sm:w-auto tracking-tight transition-all duration-200 hover:border-amber-400 select-none cursor-default leading-tight text-center"
           title="Awaiting customer confirmation on WhatsApp"
         >
           {/* Pulsing live amber ping dot */}
@@ -758,14 +758,14 @@ function OrdersPageContent() {
     switch (status) {
       case "delivered":
         return (
-          <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-[42px] sm:min-h-[44px] rounded-xl text-[10px] sm:text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap w-full sm:w-auto tracking-tight select-none">
+          <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-[42px] sm:min-h-[44px] rounded-xl text-[10px] sm:text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 whitespace-nowrap w-full sm:w-auto tracking-tight select-none">
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
             <span>Delivered</span>
           </span>
         );
       case "shipped":
         return (
-          <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-[42px] sm:min-h-[44px] rounded-xl text-[10px] sm:text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200/80 whitespace-nowrap w-full sm:w-auto tracking-tight select-none">
+          <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-[42px] sm:min-h-[44px] rounded-xl text-[10px] sm:text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/80 whitespace-nowrap w-full sm:w-auto tracking-tight select-none">
             <Truck className="w-3.5 h-3.5 shrink-0" />
             <span>In Transit</span>
           </span>
@@ -773,7 +773,7 @@ function OrdersPageContent() {
       case "processing":
       default:
         return (
-          <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-[42px] sm:min-h-[44px] rounded-xl text-[10px] sm:text-[11px] font-bold bg-[#CFEAF9]/55 text-[#061B2B] border border-[#27AAE1]/30 whitespace-nowrap w-full sm:w-auto tracking-tight select-none">
+          <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 min-h-[42px] sm:min-h-[44px] rounded-xl text-[10px] sm:text-[11px] font-semibold bg-[#CFEAF9]/55 text-[#061B2B] border border-[#27AAE1]/30 whitespace-nowrap w-full sm:w-auto tracking-tight select-none">
             <Clock className="w-3.5 h-3.5 shrink-0 text-[#27AAE1]" />
             <span>Processing</span>
           </span>
@@ -788,7 +788,7 @@ function OrdersPageContent() {
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-12 flex-1 w-full">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200">
           <div>
-            <h1 className="text-xl sm:text-2xl font-black font-display text-[#061B2B] tracking-tight whitespace-nowrap">
+            <h1 className="text-xl sm:text-2xl font-bold font-display text-[#061B2B] tracking-tight whitespace-nowrap">
               My Orders
             </h1>
             <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
@@ -800,7 +800,7 @@ function OrdersPageContent() {
             <button
               onClick={() => fetchOrders(false)}
               disabled={loading || isSilentSyncing}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#061B2B] bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition shadow-xs disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#061B2B] bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition shadow-xs disabled:opacity-60 cursor-pointer"
               title="Refresh order statuses"
             >
               <RefreshCw
@@ -814,7 +814,7 @@ function OrdersPageContent() {
             {!isAuthenticated && (
               <Link
                 href="/signin?redirect=/orders&notice=Please sign in to view and track your orders"
-                className="text-xs font-black text-[#27AAE1] hover:underline ml-1"
+                className="text-xs font-semibold text-[#27AAE1] hover:underline ml-1"
               >
                 Sign In
               </Link>
@@ -835,8 +835,8 @@ function OrdersPageContent() {
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="font-bold text-xs text-emerald-950">🎉 Order Confirmed via WhatsApp!</span>
-                  <span className="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-100/90 px-1.5 py-0.5 rounded break-all">
+                  <span className="font-semibold text-xs text-emerald-950">🎉 Order Confirmed via WhatsApp!</span>
+                  <span className="text-[10px] font-mono font-semibold text-emerald-800 bg-emerald-100/90 px-1.5 py-0.5 rounded break-all">
                     #{activeConfirmBannerId}
                   </span>
                   <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-emerald-700 bg-emerald-100/70 hover:bg-emerald-200/70 px-1.5 py-0.5 rounded ml-auto sm:ml-0 transition-colors">
@@ -874,7 +874,7 @@ function OrdersPageContent() {
           <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3 shadow-xs">
             <XCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="font-bold text-sm">Order Cancelled as Requested</p>
+              <p className="font-semibold text-sm">Order Cancelled as Requested</p>
               <p className="text-xs text-rose-700 mt-0.5">
                 Order <strong>#{cancelledOrderId}</strong> has been cancelled. All reserved items have been restocked, and no further charges or dispatch will occur.
               </p>
@@ -887,7 +887,7 @@ function OrdersPageContent() {
           <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-3 shadow-xs">
             <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="font-bold text-sm">Notice: Verification Link Already Used</p>
+              <p className="font-semibold text-sm">Notice: Verification Link Already Used</p>
               <p className="text-xs text-amber-700 mt-0.5">
                 This WhatsApp action link was already processed. The status of your order below reflects the recorded decision.
               </p>
@@ -901,7 +901,7 @@ function OrdersPageContent() {
             <div className="flex items-start gap-3">
               <XCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-sm">Order Cancelled</p>
+                <p className="font-semibold text-sm">Order Cancelled</p>
                 <p className="text-xs text-rose-700 mt-0.5">{cancelSuccessMsg}</p>
               </div>
             </div>
@@ -924,7 +924,7 @@ function OrdersPageContent() {
               <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#CFEAF9] border border-[#27AAE1]/30 flex items-center justify-center text-[#061B2B]">
                 <Package className="w-8 h-8" />
               </div>
-              <h3 className="text-xl font-bold font-display text-[#061B2B] mb-2">
+              <h3 className="text-xl font-semibold font-display text-[#061B2B] mb-2">
                 No orders placed yet
               </h3>
               <p className="text-xs text-slate-600 mb-6 leading-relaxed">
@@ -932,7 +932,7 @@ function OrdersPageContent() {
               </p>
               <Link
                 href="/#shop"
-                className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-xs font-black shadow-sm transition-all"
+                className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-xs font-semibold shadow-sm transition-all"
               >
                 Start Shopping
               </Link>
@@ -1030,11 +1030,11 @@ function OrdersPageContent() {
                   {/* Header row */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200 mb-3.5">
                     <div>
-                      <span className="text-[10px] text-stone-500 uppercase font-bold block">Order Reference</span>
-                      <span className="font-mono text-sm font-bold text-stone-900">{ord.id}</span>
+                      <span className="text-[10px] text-stone-500 uppercase font-semibold block">Order Reference</span>
+                      <span className="font-mono text-sm font-semibold text-stone-900">{ord.id}</span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-stone-500 uppercase font-bold block">Date Placed</span>
+                      <span className="text-[10px] text-stone-500 uppercase font-semibold block">Date Placed</span>
                       <span className="text-xs text-stone-700 font-medium">
                         {new Date(ord.created_at).toLocaleDateString("en-US", {
                           month: "short",
@@ -1044,12 +1044,12 @@ function OrdersPageContent() {
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] text-stone-500 uppercase font-bold block">Total Amount</span>
-                      <span className="text-base font-black text-[#061B2B]">
+                      <span className="text-[10px] text-stone-500 uppercase font-semibold block">Total Amount</span>
+                      <span className="text-base font-semibold text-[#061B2B]">
                         ₹{displayedTotal.toLocaleString()}
                       </span>
                       {isRefunded || refundReq?.status === "refunded" ? (
-                        <span className="text-[10px] text-purple-700 font-bold block">
+                        <span className="text-[10px] text-purple-700 font-semibold block">
                           Refund Completed
                         </span>
                       ) : isCod ? (
@@ -1068,7 +1068,7 @@ function OrdersPageContent() {
                       {getStatusBadge(isDelivered ? "delivered" : ord.order_status, ord.whatsapp_confirm_status)}
 
                       {/* Payment Method Badge */}
-                      <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[34px] sm:min-h-[36px] rounded-lg text-[10.5px] sm:text-xs font-bold bg-stone-100 text-stone-800 border border-stone-300 whitespace-nowrap tracking-tight select-none">
+                      <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[34px] sm:min-h-[36px] rounded-lg text-[10.5px] sm:text-xs font-semibold bg-stone-100 text-stone-800 border border-stone-300 whitespace-nowrap tracking-tight select-none">
                         <ShoppingBag className="w-3.5 h-3.5 text-stone-600 shrink-0" />
                         <span>{isCod ? "Cash on Delivery" : (ord.payment_method || "Prepaid Online")}</span>
                       </span>
@@ -1077,7 +1077,7 @@ function OrdersPageContent() {
                       {ord.order_status !== "cancelled" && (
                         <Link
                           href={`/order-tracking?query=${encodeURIComponent(ord.id)}`}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[34px] sm:min-h-[36px] rounded-lg text-[10.5px] sm:text-xs font-bold tracking-tight bg-white hover:bg-slate-50 text-[#061B2B] border border-slate-300 shadow-2xs transition-all duration-200 whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[34px] sm:min-h-[36px] rounded-lg text-[10.5px] sm:text-xs font-semibold tracking-tight bg-white hover:bg-slate-50 text-[#061B2B] border border-slate-300 shadow-2xs transition-all duration-200 whitespace-nowrap"
                         >
                           <Truck className="w-3.5 h-3.5 shrink-0" />
                           <span>Track Package</span>
@@ -1089,7 +1089,7 @@ function OrdersPageContent() {
                         <button
                           type="button"
                           onClick={() => handleOpenReviewModal(ord, rawItems[0])}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[34px] sm:min-h-[36px] rounded-lg text-[10.5px] sm:text-xs font-black tracking-tight bg-[#27AAE1] hover:bg-[#1D96CA] text-white shadow-2xs transition-all duration-200 cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[34px] sm:min-h-[36px] rounded-lg text-[10.5px] sm:text-xs font-semibold tracking-tight bg-[#27AAE1] hover:bg-[#1D96CA] text-white shadow-2xs transition-all duration-200 cursor-pointer whitespace-nowrap"
                         >
                           <Star className="w-3.5 h-3.5 fill-current shrink-0" />
                           <span>Rate &amp; Review</span>
@@ -1109,10 +1109,10 @@ function OrdersPageContent() {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-xs font-extrabold text-purple-900">
+                              <span className="text-xs font-semibold text-purple-900">
                                 Refund Completed (₹{Number(refundReq?.paid_amount || refundableAmount || displayedTotal).toLocaleString("en-IN")})
                               </span>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-200 text-purple-900">
+                              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-200 text-purple-900">
                                 Transferred via UPI
                               </span>
                             </div>
@@ -1126,7 +1126,7 @@ function OrdersPageContent() {
                             {refundReq?.transaction_ref && (
                               <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-purple-200 text-[11px] text-purple-900">
                                 <span className="font-semibold">UTR / Ref:</span>
-                                <span className="font-mono font-bold">{refundReq.transaction_ref}</span>
+                                <span className="font-mono font-semibold">{refundReq.transaction_ref}</span>
                               </div>
                             )}
                           </div>
@@ -1147,12 +1147,12 @@ function OrdersPageContent() {
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-xs font-extrabold text-emerald-900">
+                                <span className="text-xs font-semibold text-emerald-900">
                                   {refundReq.status === "approved"
                                     ? "Refund Approved — Transferring Shortly"
                                     : "Refund Request Under Review"}
                                 </span>
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900 capitalize">
+                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900 capitalize">
                                   {refundReq.status.replace("_", " ")}
                                 </span>
                               </div>
@@ -1160,7 +1160,7 @@ function OrdersPageContent() {
                                 Refund of <strong>₹{Number(refundReq.paid_amount || refundableAmount).toLocaleString("en-IN")}</strong> requested to UPI ID{" "}
                                 <strong className="font-mono">{refundReq.upi_id}</strong>. Transfers are completed within{" "}
                                 <strong>1–2 business days</strong>.{" "}
-                                <Link href="/returns" className="underline font-bold hover:text-emerald-950">
+                                <Link href="/returns" className="underline font-semibold hover:text-emerald-950">
                                   View Refund Policy
                                 </Link>
                               </p>
@@ -1193,7 +1193,7 @@ function OrdersPageContent() {
                                   )}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-white text-[11px] font-bold shadow-2xs transition-colors"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-white text-[11px] font-semibold shadow-2xs transition-colors"
                                 >
                                   <MessageCircle className="w-3.5 h-3.5" />
                                   <span>Share on WhatsApp</span>
@@ -1207,7 +1207,7 @@ function OrdersPageContent() {
                                 <button
                                   type="button"
                                   disabled
-                                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-200 text-slate-500 text-xs font-bold cursor-not-allowed opacity-80 whitespace-nowrap"
+                                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-200 text-slate-500 text-xs font-semibold cursor-not-allowed opacity-80 whitespace-nowrap"
                                 >
                                   <CheckCircle2 className="w-3.5 h-3.5" />
                                   <span>Requested</span>
@@ -1220,7 +1220,7 @@ function OrdersPageContent() {
                               <button
                                 type="button"
                                 onClick={() => handleOpenRefundModal(ord, refundableAmount || displayedTotal)}
-                                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#061B2B] hover:bg-[#0D2C44] text-white text-xs font-bold shadow-xs transition-all cursor-pointer whitespace-nowrap"
+                                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#061B2B] hover:bg-[#0D2C44] text-white text-xs font-semibold shadow-xs transition-all cursor-pointer whitespace-nowrap"
                               >
                                 <RotateCcw className="w-3.5 h-3.5" />
                                 <span>Refund Request</span>
@@ -1238,11 +1238,11 @@ function OrdersPageContent() {
                             </div>
                             <div>
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-xs font-extrabold text-sky-950">
+                                <span className="text-xs font-semibold text-sky-950">
                                   Eligible for Refund (₹{Number(refundableAmount || displayedTotal).toLocaleString("en-IN")})
                                 </span>
                                 {refundReq?.status === "rejected" && (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
+                                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
                                     Previous Request Declined
                                   </span>
                                 )}
@@ -1259,7 +1259,7 @@ function OrdersPageContent() {
                           <button
                             type="button"
                             onClick={() => handleOpenRefundModal(ord, refundableAmount || displayedTotal)}
-                            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#061B2B] hover:bg-[#0D2C44] text-white text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
+                            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#061B2B] hover:bg-[#0D2C44] text-white text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
                           >
                             <RotateCcw className="w-3.5 h-3.5" />
                             <span>Refund Request</span>
@@ -1291,10 +1291,10 @@ function OrdersPageContent() {
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-xs font-extrabold text-amber-950">
+                              <span className="text-xs font-semibold text-amber-950">
                                 Please confirm your order in WhatsApp
                               </span>
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-900">
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-900">
                                 Action Required
                               </span>
                               <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-amber-800 bg-amber-200/50 hover:bg-amber-300/50 px-1.5 py-0.5 rounded ml-auto sm:ml-0 transition-colors">
@@ -1326,7 +1326,7 @@ function OrdersPageContent() {
                           {cancelPromptId === ord.id ? (
                             <div className="flex flex-col items-end gap-1.5 bg-rose-50/95 p-2 sm:p-2.5 rounded-xl border border-rose-200 shadow-xs">
                               <div className="text-[11px] text-rose-900 text-right leading-tight max-w-[240px] sm:max-w-xs">
-                                <span className="font-bold text-rose-950">Cancel Order? </span>
+                                <span className="font-semibold text-rose-950">Cancel Order? </span>
                                 {isCod ? (
                                   <span className="text-amber-800 font-medium">
                                     Doorstep delivery and payment cancelled.
@@ -1342,7 +1342,7 @@ function OrdersPageContent() {
                                   type="button"
                                   onClick={() => handleCancelOrder(ord.id)}
                                   disabled={cancellingOrderId === ord.id}
-                                  className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer shadow-xs"
+                                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer shadow-xs"
                                 >
                                   {cancellingOrderId === ord.id ? "Cancelling..." : "Confirm"}
                                 </button>
@@ -1357,7 +1357,7 @@ function OrdersPageContent() {
                                       window.history.replaceState({}, "", url.pathname + (url.search ? url.search : ""));
                                     } catch {}
                                   }}
-                                  className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-gray-700 bg-white hover:bg-gray-100 border border-gray-200 transition cursor-pointer"
+                                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-200 transition cursor-pointer"
                                 >
                                   Keep
                                 </button>
@@ -1387,7 +1387,7 @@ function OrdersPageContent() {
                         {cancelPromptId === ord.id ? (
                           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 bg-rose-50/95 p-3 rounded-xl border border-rose-200 w-full shadow-xs">
                             <div className="text-xs text-rose-900 leading-relaxed">
-                              <span className="font-bold text-rose-950">Are you sure you want to cancel this order? </span>
+                              <span className="font-semibold text-rose-950">Are you sure you want to cancel this order? </span>
                               {isCod ? (
                                 <span className="block text-amber-900 font-medium text-[11px] mt-0.5">
                                   ⚠️ Doorstep parcel delivery will be cancelled. No payment will be collected.
@@ -1403,7 +1403,7 @@ function OrdersPageContent() {
                                 type="button"
                                 onClick={() => handleCancelOrder(ord.id)}
                                 disabled={cancellingOrderId === ord.id}
-                                className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors cursor-pointer shadow-xs"
+                                className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors cursor-pointer shadow-xs"
                               >
                                 {cancellingOrderId === ord.id ? "Cancelling..." : "Confirm Cancel"}
                               </button>
@@ -1418,7 +1418,7 @@ function OrdersPageContent() {
                                     window.history.replaceState({}, "", url.pathname + (url.search ? url.search : ""));
                                   } catch {}
                                 }}
-                                className="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-700 bg-white hover:bg-gray-100 border border-gray-200 transition-colors cursor-pointer"
+                                className="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-200 transition-colors cursor-pointer"
                               >
                                 Keep Order
                               </button>
@@ -1472,7 +1472,7 @@ function OrdersPageContent() {
                             <div className="flex-1 min-w-0">
                               <Link
                                 href={productTargetLink}
-                                className="text-sm font-bold text-gray-900 hover:text-[#FF7A00] transition-colors truncate block"
+                                className="text-sm font-semibold text-gray-900 hover:text-[#FF7A00] transition-colors truncate block"
                               >
                                 {it.name}
                               </Link>
@@ -1480,7 +1480,7 @@ function OrdersPageContent() {
                                 Qty: {itemQty} × ₹{itemUnitPrice.toLocaleString()}
                               </p>
                               {((it as any).bundle_tier > 1 || (it as any).offer_label) && (
-                                <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-orange-50 text-[#FF5722] border border-orange-200">
+                                <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-orange-50 text-[#FF5722] border border-orange-200">
                                   <span>✨</span>
                                   <span>{(it as any).offer_label || `Buy ${itemQty} Save More`}</span>
                                 </span>
@@ -1492,7 +1492,7 @@ function OrdersPageContent() {
                                   <button
                                     type="button"
                                     onClick={() => handleOpenReviewModal(ord, it)}
-                                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shadow-xs cursor-pointer ${
+                                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all shadow-xs cursor-pointer ${
                                       hasReviewed
                                         ? "bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100"
                                         : "bg-amber-500 text-white hover:bg-amber-600 hover:scale-105"
@@ -1508,7 +1508,7 @@ function OrdersPageContent() {
 
                                   <Link
                                     href={`${productTargetLink}#reviews`}
-                                    className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-500 hover:text-[#FF7A00] transition-colors"
+                                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-500 hover:text-[#FF7A00] transition-colors"
                                   >
                                     <span>View on Product Page</span>
                                     <ExternalLink className="w-3 h-3" />
@@ -1523,7 +1523,7 @@ function OrdersPageContent() {
                           </div>
 
                           <div className="sm:text-right shrink-0">
-                            <span className="font-extrabold text-sm text-gray-900 block">
+                            <span className="font-semibold text-sm text-gray-900 block">
                               ₹{itemTotal.toLocaleString()}
                             </span>
                           </div>
@@ -1555,9 +1555,9 @@ function OrdersPageContent() {
                         </>
                       ) : null}
                     </div>
-                    <div className="text-left sm:text-right font-bold text-gray-900">
+                    <div className="text-left sm:text-right font-semibold text-gray-900">
                       {isCod ? "Payable on Delivery:" : "Total Paid:"}{" "}
-                      <span className={`text-sm font-extrabold ${isPaid ? "text-emerald-700" : "text-[#FF7A00]"}`}>
+                      <span className={`text-sm font-semibold ${isPaid ? "text-emerald-700" : "text-[#FF7A00]"}`}>
                         ₹{displayedTotal.toLocaleString()}
                       </span>
                     </div>
@@ -1572,10 +1572,10 @@ function OrdersPageContent() {
                         </div>
                         <div>
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-xs font-extrabold text-emerald-950">
+                            <span className="text-xs font-semibold text-emerald-950">
                               Switch to Prepaid &amp; Save ₹49 COD Fee
                             </span>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">
                               Instant Confirm
                             </span>
                           </div>
@@ -1592,7 +1592,7 @@ function OrdersPageContent() {
                         type="button"
                         disabled={switchingOrderId === ord.id}
                         onClick={() => handleSwitchToPrepaid(ord)}
-                        className="btn-shimmer inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-black shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
+                        className="btn-shimmer inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
                       >
                         <Zap className="w-3.5 h-3.5" />
                         <span>
@@ -1638,7 +1638,7 @@ function OrdersPageContent() {
             {/* Modal Header */}
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0 bg-white">
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-gray-900">Ratings & Reviews</h3>
+                <h3 className="text-base sm:text-lg font-semibold text-gray-900">Ratings & Reviews</h3>
                 <p className="text-xs text-gray-500">Order #{reviewModalItem.orderId} • Verified Delivery</p>
               </div>
               <button
@@ -1658,7 +1658,7 @@ function OrdersPageContent() {
                 className="hidden md:flex flex-col w-72 lg:w-80 shrink-0 border-r border-gray-100 bg-[#FAFBFD] p-6 overflow-y-auto min-h-0 overscroll-contain space-y-6 text-left select-none"
               >
                 <div>
-                  <h4 className="text-sm font-bold text-gray-900 tracking-tight">
+                  <h4 className="text-sm font-semibold text-gray-900 tracking-tight">
                     What makes a good review
                   </h4>
                   <div className="w-8 h-0.5 bg-[#FF7A00] rounded-full mt-2" />
@@ -1667,7 +1667,7 @@ function OrdersPageContent() {
                 <div className="space-y-6 text-xs">
                   {/* Section 1 */}
                   <div className="space-y-1.5">
-                    <h5 className="font-bold text-gray-900 text-xs">
+                    <h5 className="font-semibold text-gray-900 text-xs">
                       Have you used this product?
                     </h5>
                     <p className="text-gray-500 leading-relaxed text-[11px]">
@@ -1679,7 +1679,7 @@ function OrdersPageContent() {
 
                   {/* Section 2 */}
                   <div className="space-y-1.5">
-                    <h5 className="font-bold text-gray-900 text-xs">
+                    <h5 className="font-semibold text-gray-900 text-xs">
                       Why review a product?
                     </h5>
                     <p className="text-gray-500 leading-relaxed text-[11px]">
@@ -1691,7 +1691,7 @@ function OrdersPageContent() {
 
                   {/* Section 3 */}
                   <div className="space-y-1.5">
-                    <h5 className="font-bold text-gray-900 text-xs">
+                    <h5 className="font-semibold text-gray-900 text-xs">
                       How to review a product?
                     </h5>
                     <p className="text-gray-500 leading-relaxed text-[11px]">
@@ -1703,7 +1703,7 @@ function OrdersPageContent() {
                 {/* Verified Buyer Note */}
                 <div className="mt-auto pt-4 border-t border-gray-100">
                   <div className="p-3 bg-white rounded-xl border border-gray-200/80 shadow-2xs space-y-1">
-                    <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1">
+                    <span className="text-[10px] font-semibold text-emerald-700 uppercase tracking-wider flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Verified Buyer Badge
                     </span>
                     <p className="text-[10px] text-gray-500 leading-normal">
@@ -1726,7 +1726,7 @@ function OrdersPageContent() {
                         <CheckCircle2 className="w-8 h-8" />
                       </div>
                       <div>
-                        <h4 className="text-lg font-bold text-gray-900">Thank You! Review Published</h4>
+                        <h4 className="text-lg font-semibold text-gray-900">Thank You! Review Published</h4>
                         <p className="text-xs text-gray-500 mt-1 max-w-xs mx-auto">
                           Your rating and photos are now live on this product's individual page.
                         </p>
@@ -1735,7 +1735,7 @@ function OrdersPageContent() {
                       <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-2">
                         <Link
                           href={`/products/${encodeURIComponent(reviewModalItem.product_id)}#reviews`}
-                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#111111] text-white text-xs font-bold hover:bg-[#FF7A00] transition-colors"
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#111111] text-white text-xs font-semibold hover:bg-[#FF7A00] transition-colors"
                         >
                           <span>View on Product Page</span>
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -1743,7 +1743,7 @@ function OrdersPageContent() {
                         <button
                           type="button"
                           onClick={() => setReviewModalItem(null)}
-                          className="w-full sm:w-auto px-5 py-2.5 rounded-full text-xs font-bold text-gray-600 hover:bg-gray-100 cursor-pointer"
+                          className="w-full sm:w-auto px-5 py-2.5 rounded-full text-xs font-semibold text-gray-600 hover:bg-gray-100 cursor-pointer"
                         >
                           Close
                         </button>
@@ -1764,10 +1764,10 @@ function OrdersPageContent() {
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-gray-900 truncate">
+                          <p className="text-xs font-semibold text-gray-900 truncate">
                             {reviewModalItem.product_name}
                           </p>
-                          <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1 mt-0.5">
+                          <span className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1 mt-0.5">
                             <CheckCircle2 className="w-3 h-3" /> Verified Purchase Delivered
                           </span>
                         </div>
@@ -1775,7 +1775,7 @@ function OrdersPageContent() {
 
                       {/* 5-Star Rating Selector */}
                       <div className="text-center py-3 bg-amber-50/60 rounded-2xl border border-amber-200/80">
-                        <label className="block text-xs font-bold text-gray-800 mb-1.5">
+                        <label className="block text-xs font-semibold text-gray-800 mb-1.5">
                           How was your experience? *
                         </label>
                         <div className="flex items-center justify-center gap-2">
@@ -1799,7 +1799,7 @@ function OrdersPageContent() {
                             );
                           })}
                         </div>
-                        <span className="text-[11px] font-bold text-amber-800 mt-1 block">
+                        <span className="text-[11px] font-semibold text-amber-800 mt-1 block">
                           {reviewRating === 5
                             ? "5 - Excellent / Loved it! ⭐⭐⭐⭐⭐"
                             : reviewRating === 4
@@ -1814,7 +1814,7 @@ function OrdersPageContent() {
 
                       {/* Review Title */}
                       <div>
-                        <label className="block text-xs font-bold text-gray-700 mb-1">
+                        <label className="block text-xs font-semibold text-gray-700 mb-1">
                           Headline / Title
                         </label>
                         <input
@@ -1822,13 +1822,13 @@ function OrdersPageContent() {
                           value={reviewTitle}
                           onChange={(e) => setReviewTitle(e.target.value)}
                           placeholder="e.g. Excellent build quality, exactly as described!"
-                          className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold text-gray-900 focus:outline-none focus:border-[#FF7A00]"
+                          className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-900 focus:outline-none focus:border-[#FF7A00]"
                         />
                       </div>
 
                       {/* Detailed Comment */}
                       <div>
-                        <label className="block text-xs font-bold text-gray-700 mb-1">
+                        <label className="block text-xs font-semibold text-gray-700 mb-1">
                           Your Honest Review *
                         </label>
                         <textarea
@@ -1844,7 +1844,7 @@ function OrdersPageContent() {
                       {/* Upload Customer Photos */}
                       <div>
                         <div className="flex items-center justify-between mb-1">
-                          <label className="text-xs font-bold text-gray-700">
+                          <label className="text-xs font-semibold text-gray-700">
                             Upload Photos & Images (Optional)
                           </label>
                           <span className="text-[10px] text-gray-400">Multiple files allowed</span>
@@ -1852,7 +1852,7 @@ function OrdersPageContent() {
 
                         <label className="cursor-pointer border-2 border-dashed border-gray-200 hover:border-[#FF7A00] bg-gray-50 hover:bg-orange-50/50 rounded-2xl p-4 flex flex-col items-center justify-center transition-all">
                           <Camera className="w-6 h-6 text-gray-400 mb-1" />
-                          <span className="text-xs font-bold text-gray-700">Click to upload product pictures</span>
+                          <span className="text-xs font-semibold text-gray-700">Click to upload product pictures</span>
                           <span className="text-[10px] text-gray-400">PNG, JPG, WebP formats</span>
                           <input
                             type="file"
@@ -1887,7 +1887,7 @@ function OrdersPageContent() {
 
                       {/* Reviewer Display Name */}
                       <div>
-                        <label className="block text-xs font-bold text-gray-700 mb-1">
+                        <label className="block text-xs font-semibold text-gray-700 mb-1">
                           Display Name on Review
                         </label>
                         <input
@@ -1895,7 +1895,7 @@ function OrdersPageContent() {
                           value={reviewerName}
                           onChange={(e) => setReviewerName(e.target.value)}
                           placeholder="e.g. Rahul M."
-                          className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold text-gray-900 focus:outline-none focus:border-[#FF7A00]"
+                          className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-900 focus:outline-none focus:border-[#FF7A00]"
                         />
                       </div>
 
@@ -1904,14 +1904,14 @@ function OrdersPageContent() {
                         <button
                           type="button"
                           onClick={() => setReviewModalItem(null)}
-                          className="px-4 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100 cursor-pointer"
+                          className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 cursor-pointer"
                         >
                           Cancel
                         </button>
                         <button
                           type="submit"
                           disabled={submittingReview || !reviewComment.trim()}
-                          className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#FF7A00] hover:bg-[#E66E00] disabled:opacity-50 transition-all cursor-pointer shadow-sm"
+                          className="px-6 py-2.5 rounded-full text-xs font-semibold text-white bg-[#FF7A00] hover:bg-[#E66E00] disabled:opacity-50 transition-all cursor-pointer shadow-sm"
                         >
                           {submittingReview ? "Submitting Review..." : "Submit Verified Review"}
                         </button>
@@ -1942,7 +1942,7 @@ function OrdersPageContent() {
                     <Wallet className="w-4 h-4 text-[#FED000]" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-black tracking-tight">Submit Refund Request</h3>
+                    <h3 className="text-sm font-semibold tracking-tight">Submit Refund Request</h3>
                     <p className="text-[11px] text-slate-300 font-mono">
                       {refundModalOrder.order.id}
                     </p>
@@ -1961,20 +1961,20 @@ function OrdersPageContent() {
               <form onSubmit={handleSubmitRefundRequest} className="p-6 space-y-4">
                 <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700 block">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-sky-700 block">
                       Refundable Amount
                     </span>
-                    <span className="text-lg font-black text-[#061B2B]">
+                    <span className="text-lg font-semibold text-[#061B2B]">
                       ₹{Number(refundModalOrder.refundableAmount || 0).toLocaleString("en-IN")}
                     </span>
                   </div>
-                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white border border-sky-200 text-sky-800">
+                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-sky-200 text-sky-800">
                     1–2 Business Days
                   </span>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-800 mb-1.5">
+                  <label className="block text-xs font-semibold text-gray-800 mb-1.5">
                     Your UPI ID <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -1994,7 +1994,7 @@ function OrdersPageContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-800 mb-1.5">
+                  <label className="block text-xs font-semibold text-gray-800 mb-1.5">
                     Cancellation / Refund Reason <span className="text-gray-400 font-normal">(Optional)</span>
                   </label>
                   <textarea
@@ -2018,14 +2018,14 @@ function OrdersPageContent() {
                     type="button"
                     disabled={refundSubmitting}
                     onClick={() => setRefundModalOrder(null)}
-                    className="px-4 py-2.5 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100 cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={refundSubmitting || !refundUpiId.trim()}
-                    className="px-5 py-2.5 rounded-xl text-xs font-black text-white bg-[#061B2B] hover:bg-[#0D2C44] disabled:opacity-50 transition-all cursor-pointer shadow-xs"
+                    className="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#061B2B] hover:bg-[#0D2C44] disabled:opacity-50 transition-all cursor-pointer shadow-xs"
                   >
                     {refundSubmitting ? "Submitting..." : "Submit Refund Request"}
                   </button>

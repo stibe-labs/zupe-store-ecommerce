@@ -159,7 +159,7 @@ export function PromoBanners({ banners: propsBanners }: PromoBannersProps) {
         >
           <div className="flex-1 min-w-0 pr-2 sm:pr-3 z-10 space-y-2 sm:space-y-3">
             <h3
-              className="text-lg sm:text-2xl lg:text-3xl font-display font-extrabold leading-tight whitespace-pre-line tracking-tight"
+              className="text-lg sm:text-2xl lg:text-3xl font-display font-bold leading-tight whitespace-pre-line tracking-tight"
               style={{ color: card.textColor || "#1A1A1A" }}
             >
               {card.title || "Upgrade Your\nEveryday Essentials"}
@@ -173,7 +173,7 @@ export function PromoBanners({ banners: propsBanners }: PromoBannersProps) {
             <div className="pt-0.5 sm:pt-1">
               <Link
                 href={card.ctaLink || "/products"}
-                className="inline-flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full text-xs font-bold shadow-md hover:opacity-90 active:scale-95 transition-all group select-none cursor-pointer"
+                className="inline-flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full text-xs font-semibold shadow-md hover:opacity-90 active:scale-95 transition-all group select-none cursor-pointer"
                 style={{
                   backgroundColor: card.btnBgColor || "#1A1A1A",
                   color: card.btnTextColor || "#FFFFFF",
@@ -235,7 +235,7 @@ export function PromoBanners({ banners: propsBanners }: PromoBannersProps) {
       >
         <div className="flex-1 min-w-0 pr-3 sm:pr-4 z-10 space-y-2 sm:space-y-3">
           <h3
-            className="text-lg sm:text-2xl lg:text-3xl font-display font-extrabold leading-tight whitespace-pre-line tracking-tight"
+            className="text-lg sm:text-2xl lg:text-3xl font-display font-bold leading-tight whitespace-pre-line tracking-tight"
             style={{ color: card.textColor || "#FFFFFF" }}
           >
             {card.title || "Auto Essentials"}
@@ -249,13 +249,13 @@ export function PromoBanners({ banners: propsBanners }: PromoBannersProps) {
           <div className="pt-0.5 sm:pt-1">
             <Link
               href={card.ctaLink || "/products?category=Auto+Essentials"}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full text-xs font-bold shadow-md hover:opacity-90 active:scale-95 transition-all group select-none cursor-pointer"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full text-xs font-semibold shadow-md hover:opacity-90 active:scale-95 transition-all group select-none cursor-pointer"
               style={{
                 backgroundColor: card.btnBgColor || "#FFFFFF",
                 color: card.btnTextColor || "#111111",
               }}
             >
-              <span className="font-extrabold">{card.ctaText || "Shop Now"}</span>
+              <span className="font-semibold">{card.ctaText || "Shop Now"}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>

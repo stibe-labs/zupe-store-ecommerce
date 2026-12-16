@@ -264,13 +264,13 @@ export function CollectionBannerCustomizer({
       <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="text-lg font-semibold text-slate-900">
               Collection Banner Customizer
             </h2>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-[#061B2B]">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-[#061B2B]">
               SECTION 8 BANNER
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 flex items-center gap-1">
               <CheckCircle2 className="w-3 h-3" /> Live Website In Sync
             </span>
           </div>
@@ -282,7 +282,7 @@ export function CollectionBannerCustomizer({
         <div className="flex items-center gap-2 flex-wrap shrink-0">
           <button
             onClick={() => updateField("active", !draftBanner.active)}
-            className={`px-3 py-2 text-xs font-bold rounded-xl border transition-colors flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3 py-2 text-xs font-semibold rounded-xl border transition-colors flex items-center gap-1.5 cursor-pointer ${
               draftBanner.active
                 ? "bg-emerald-50 border-emerald-200 text-emerald-700"
                 : "bg-slate-100 border-slate-200 text-slate-500"
@@ -296,7 +296,7 @@ export function CollectionBannerCustomizer({
           <button
             onClick={() => setShowResetConfirm(true)}
             disabled={saving}
-            className="px-3.5 py-2 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset Defaults</span>
@@ -305,9 +305,9 @@ export function CollectionBannerCustomizer({
           <button
             onClick={handleSave}
             disabled={saving || !isDirty}
-            className={`px-5 py-2 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-sm ${
+            className={`px-5 py-2 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-sm ${
               isDirty
-                ? "bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-extrabold"
+                ? "bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold"
                 : "bg-slate-100 text-slate-400 cursor-not-allowed"
             }`}
           >
@@ -331,11 +331,11 @@ export function CollectionBannerCustomizer({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 border-b border-slate-800 pb-4">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-            <h3 className="text-sm font-bold tracking-wide uppercase text-slate-200">
+            <h3 className="text-sm font-semibold tracking-wide uppercase text-slate-200">
               Real-Time Storefront Preview (Section 8)
             </h3>
             {!draftBanner.active && (
-              <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">
+              <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-semibold">
                 CURRENTLY HIDDEN
               </span>
             )}
@@ -344,7 +344,7 @@ export function CollectionBannerCustomizer({
           <div className="flex items-center gap-2 bg-slate-800/80 p-1 rounded-xl border border-slate-700/60 self-start sm:self-auto">
             <button
               onClick={() => setPreviewDevice("desktop")}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
                 previewDevice === "desktop"
                   ? "bg-[#27AAE1] text-white shadow-xs"
                   : "text-slate-400 hover:text-white"
@@ -355,7 +355,7 @@ export function CollectionBannerCustomizer({
             </button>
             <button
               onClick={() => setPreviewDevice("mobile")}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
                 previewDevice === "mobile"
                   ? "bg-[#27AAE1] text-white shadow-xs"
                   : "text-slate-400 hover:text-white"
@@ -390,7 +390,7 @@ export function CollectionBannerCustomizer({
                     color: draftBanner.badgeTextColor,
                     borderColor: draftBanner.badgeBorderColor,
                   }}
-                  className="text-[11px] font-bold tracking-widest uppercase px-3 py-0.5 rounded-full border inline-block mb-2"
+                  className="text-[11px] font-semibold tracking-widest uppercase px-3 py-0.5 rounded-full border inline-block mb-2"
                 >
                   {draftBanner.badgeText}
                 </span>
@@ -422,7 +422,7 @@ export function CollectionBannerCustomizer({
                   backgroundColor: draftBanner.btnBgColor,
                   color: draftBanner.btnTextColor,
                 }}
-                className="inline-flex items-center gap-2 font-bold text-xs sm:text-sm px-6 py-2.5 rounded-lg shadow-lg"
+                className="inline-flex items-center gap-2 font-semibold text-xs sm:text-sm px-6 py-2.5 rounded-lg shadow-lg"
               >
                 <span>{draftBanner.ctaText || "Shop the Collection"}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -464,7 +464,7 @@ export function CollectionBannerCustomizer({
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
           <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
             <Sliders className="w-4 h-4 text-[#27AAE1]" />
-            <h3 className="text-sm font-black text-slate-900">
+            <h3 className="text-sm font-semibold text-slate-900">
               Banner Text & Call-to-Action
             </h3>
           </div>
@@ -472,12 +472,12 @@ export function CollectionBannerCustomizer({
           <div className="space-y-3">
             <div className="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200/80">
               <div>
-                <p className="text-xs font-bold text-slate-800">Top Pill Badge</p>
+                <p className="text-xs font-semibold text-slate-800">Top Pill Badge</p>
                 <p className="text-[11px] text-slate-500">Show small label above headline</p>
               </div>
               <button
                 onClick={() => updateField("showBadge", !draftBanner.showBadge)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                className={`px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                   draftBanner.showBadge
                     ? "bg-[#27AAE1] text-white"
                     : "bg-slate-200 text-slate-600"
@@ -489,7 +489,7 @@ export function CollectionBannerCustomizer({
 
             {draftBanner.showBadge && (
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+                <label className="block text-[11px] font-semibold text-slate-500 uppercase mb-1">
                   Badge Text
                 </label>
                 <input
@@ -504,7 +504,7 @@ export function CollectionBannerCustomizer({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+                <label className="block text-[11px] font-semibold text-slate-500 uppercase mb-1">
                   Headline Line 1
                 </label>
                 <input
@@ -516,7 +516,7 @@ export function CollectionBannerCustomizer({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+                <label className="block text-[11px] font-semibold text-slate-500 uppercase mb-1">
                   Headline Line 2
                 </label>
                 <input
@@ -530,7 +530,7 @@ export function CollectionBannerCustomizer({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+              <label className="block text-[11px] font-semibold text-slate-500 uppercase mb-1">
                 Subtitle / Offer Description
               </label>
               <input
@@ -544,7 +544,7 @@ export function CollectionBannerCustomizer({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+                <label className="block text-[11px] font-semibold text-slate-500 uppercase mb-1">
                   Button Label
                 </label>
                 <input
@@ -556,7 +556,7 @@ export function CollectionBannerCustomizer({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+                <label className="block text-[11px] font-semibold text-slate-500 uppercase mb-1">
                   Quick Destination
                 </label>
                 <select
@@ -578,7 +578,7 @@ export function CollectionBannerCustomizer({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1 flex items-center gap-1">
+              <label className="block text-[11px] font-semibold text-slate-500 uppercase mb-1 flex items-center gap-1">
                 <LinkIcon className="w-3 h-3" />
                 <span>Custom CTA Destination URL</span>
               </label>
@@ -599,13 +599,13 @@ export function CollectionBannerCustomizer({
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
             <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
               <Palette className="w-4 h-4 text-[#27AAE1]" />
-              <h3 className="text-sm font-black text-slate-900">
+              <h3 className="text-sm font-semibold text-slate-900">
                 Background Theme & Colors
               </h3>
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase mb-2">
+              <label className="block text-[11px] font-semibold text-slate-500 uppercase mb-2">
                 Curated Theme Presets
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -624,7 +624,7 @@ export function CollectionBannerCustomizer({
                       <span
                         className={`w-6 h-6 rounded-lg bg-gradient-to-br shrink-0 ${preset.swatch}`}
                       />
-                      <span className="text-[11px] font-bold text-slate-700 leading-tight line-clamp-2">
+                      <span className="text-[11px] font-semibold text-slate-700 leading-tight line-clamp-2">
                         {preset.label}
                       </span>
                     </button>
@@ -634,7 +634,7 @@ export function CollectionBannerCustomizer({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+              <label className="block text-[11px] font-semibold text-slate-500 uppercase mb-1">
                 Custom Background (CSS Gradient or Hex Color)
               </label>
               <input
@@ -647,7 +647,7 @@ export function CollectionBannerCustomizer({
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                <label className="block text-[10px] font-semibold text-slate-500 uppercase mb-1">
                   Title Color
                 </label>
                 <div className="flex items-center gap-1.5 border border-slate-200 rounded-xl p-1.5">
@@ -663,7 +663,7 @@ export function CollectionBannerCustomizer({
                 </div>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                <label className="block text-[10px] font-semibold text-slate-500 uppercase mb-1">
                   Subtitle Color
                 </label>
                 <div className="flex items-center gap-1.5 border border-slate-200 rounded-xl p-1.5">
@@ -679,7 +679,7 @@ export function CollectionBannerCustomizer({
                 </div>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                <label className="block text-[10px] font-semibold text-slate-500 uppercase mb-1">
                   Button Bg
                 </label>
                 <div className="flex items-center gap-1.5 border border-slate-200 rounded-xl p-1.5">
@@ -695,7 +695,7 @@ export function CollectionBannerCustomizer({
                 </div>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-slate-500 uppercase mb-1">
+                <label className="block text-[10px] font-semibold text-slate-500 uppercase mb-1">
                   Button Text
                 </label>
                 <div className="flex items-center gap-1.5 border border-slate-200 rounded-xl p-1.5">
@@ -718,12 +718,12 @@ export function CollectionBannerCustomizer({
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <ImageIcon className="w-4 h-4 text-[#27AAE1]" />
-                <h3 className="text-sm font-black text-slate-900">
+                <h3 className="text-sm font-semibold text-slate-900">
                   Right-Side Banner Graphic
                 </h3>
               </div>
 
-              <label className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors">
+              <label className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors">
                 <Upload className="w-3.5 h-3.5" />
                 <span>{uploading ? "Uploading..." : "Upload Image"}</span>
                 <input
@@ -742,7 +742,7 @@ export function CollectionBannerCustomizer({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+                <label className="block text-[11px] font-semibold text-slate-500 uppercase mb-1">
                   Image URL
                 </label>
                 <input
@@ -754,7 +754,7 @@ export function CollectionBannerCustomizer({
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase mb-1">
+                <label className="block text-[11px] font-semibold text-slate-500 uppercase mb-1">
                   Image Scale ({draftBanner.imageScale}%)
                 </label>
                 <input
@@ -770,7 +770,7 @@ export function CollectionBannerCustomizer({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase mb-2">
+              <label className="block text-[11px] font-semibold text-slate-500 uppercase mb-2">
                 Quick Graphic Presets
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -778,7 +778,7 @@ export function CollectionBannerCustomizer({
                   <button
                     key={preset.url}
                     onClick={() => updateField("image", preset.url)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
                       draftBanner.image === preset.url
                         ? "bg-[#27AAE1] text-white border-[#27AAE1]"
                         : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"

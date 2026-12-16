@@ -42,7 +42,7 @@ export function TrustBar() {
                 {item.icon}
               </div>
               <div>
-                <h4 className="text-xs sm:text-sm font-bold text-gray-900">
+                <h4 className="text-xs sm:text-sm font-semibold text-gray-900">
                   {item.title}
                 </h4>
                 <p className="text-[11px] sm:text-xs text-gray-500 font-medium">

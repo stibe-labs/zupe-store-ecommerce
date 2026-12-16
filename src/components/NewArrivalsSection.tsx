@@ -55,7 +55,7 @@ export function NewArrivalsSection({ initialProductIds }: NewArrivalsSectionProp
       {/* Header */}
       <div className="flex items-end justify-between mb-6">
         <div>
-          <h2 className="text-xl sm:text-2xl font-display font-extrabold text-[#111111]">
+          <h2 className="text-xl sm:text-2xl font-display font-bold text-[#111111]">
             New Arrivals
           </h2>
           <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
@@ -64,7 +64,7 @@ export function NewArrivalsSection({ initialProductIds }: NewArrivalsSectionProp
         </div>
         <Link
           href="/products?filter=new"
-          className="text-xs sm:text-sm font-bold text-[#FF5722] hover:text-[#E64A19] flex items-center gap-1 transition-colors group"
+          className="text-xs sm:text-sm font-semibold text-[#FF5722] hover:text-[#E64A19] flex items-center gap-1 transition-colors group"
         >
           <span>View All</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -100,7 +100,7 @@ export function NewArrivalsSection({ initialProductIds }: NewArrivalsSectionProp
                   </Link>
 
                   {isOutOfStock && (
-                    <div className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-md bg-red-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-xs">
+                    <div className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-md bg-red-600 text-white text-[10px] font-semibold uppercase tracking-wider shadow-xs">
                       Sold Out
                     </div>
                   )}
@@ -135,14 +135,14 @@ export function NewArrivalsSection({ initialProductIds }: NewArrivalsSectionProp
                 {/* Title */}
                 <Link
                   href={`/products/${product.slug}`}
-                  className="block text-xs sm:text-sm font-bold text-gray-900 line-clamp-2 hover:text-[#FF5722] transition-colors leading-snug mb-1.5"
+                  className="block text-xs sm:text-sm font-semibold text-gray-900 line-clamp-2 hover:text-[#FF5722] transition-colors leading-snug mb-1.5"
                 >
                   {product.name}
                 </Link>
 
                 {/* Price */}
                 <div className="flex items-baseline gap-2 mb-1.5">
-                  <span className="text-sm sm:text-base font-extrabold text-[#111111]">
+                  <span className="text-sm sm:text-base font-semibold text-[#111111]">
                     ₹{product.price.toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -163,7 +163,7 @@ export function NewArrivalsSection({ initialProductIds }: NewArrivalsSectionProp
               {/* Action Buttons: Dual buttons or Out of Stock label */}
               {isOutOfStock ? (
                 <div className="mt-auto pt-1">
-                  <div className="w-full py-2 px-2 rounded-xl bg-gray-100 text-gray-400 text-xs font-extrabold text-center border border-gray-200 select-none uppercase tracking-wide">
+                  <div className="w-full py-2 px-2 rounded-xl bg-gray-100 text-gray-400 text-xs font-semibold text-center border border-gray-200 select-none uppercase tracking-wide">
                     Out of Stock
                   </div>
                 </div>
@@ -185,7 +185,7 @@ export function NewArrivalsSection({ initialProductIds }: NewArrivalsSectionProp
                       }
                       router.push("/checkout");
                     }}
-                    className="w-full py-2 px-1.5 sm:px-2 rounded-xl border border-gray-900 bg-white hover:bg-gray-900 hover:text-white active:scale-95 text-gray-900 text-xs sm:text-[13px] font-bold transition-all shadow-2xs flex items-center justify-center text-center cursor-pointer"
+                    className="w-full py-2 px-1.5 sm:px-2 rounded-xl border border-gray-900 bg-white hover:bg-gray-900 hover:text-white active:scale-95 text-gray-900 text-xs sm:text-[13px] font-semibold transition-all shadow-2xs flex items-center justify-center text-center cursor-pointer"
                   >
                     Buy now
                   </button>
@@ -205,7 +205,7 @@ export function NewArrivalsSection({ initialProductIds }: NewArrivalsSectionProp
                       }
                       router.push("/cart");
                     }}
-                    className="w-full py-2 px-1.5 sm:px-2 rounded-xl bg-[#FF7A00] hover:bg-[#E66E00] active:scale-95 text-white text-xs sm:text-[13px] font-bold transition-all shadow-xs flex items-center justify-center text-center cursor-pointer"
+                    className="w-full py-2 px-1.5 sm:px-2 rounded-xl bg-[#FF7A00] hover:bg-[#E66E00] active:scale-95 text-white text-xs sm:text-[13px] font-semibold transition-all shadow-xs flex items-center justify-center text-center cursor-pointer"
                   >
                     Add to cart
                   </button>

@@ -37,7 +37,7 @@ function SignInContent() {
       <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 font-sans">
         <div className="flex flex-col items-center gap-3 p-6 rounded-2xl bg-white border border-slate-200 shadow-xl">
           <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-          <p className="text-sm font-bold text-slate-700">Loading your session...</p>
+          <p className="text-sm font-semibold text-slate-700">Loading your session...</p>
         </div>
       </div>
     );
@@ -61,7 +61,7 @@ function SignInContent() {
 
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-black bg-[#27AAE1] hover:bg-[#5CC9FF] text-white px-4 py-1.5 rounded-full shadow-sm hover:shadow-md transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold bg-[#27AAE1] hover:bg-[#5CC9FF] text-white px-4 py-1.5 rounded-full shadow-sm hover:shadow-md transition-all cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
             <span>Back to Store</span>

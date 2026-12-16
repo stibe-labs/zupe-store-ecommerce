@@ -1033,21 +1033,21 @@ export default function AdminReviewsPage() {
     switch (src) {
       case "amazon":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-700 border border-amber-500/20">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-700 border border-amber-500/20">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
             Amazon India
           </span>
         );
       case "flipkart":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/10 text-blue-700 border border-blue-500/20">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-700 border border-blue-500/20">
             <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
             Flipkart
           </span>
         );
       case "meesho":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-fuchsia-500/10 text-fuchsia-700 border border-fuchsia-500/20">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-fuchsia-500/10 text-fuchsia-700 border border-fuchsia-500/20">
             <span className="w-1.5 h-1.5 rounded-full bg-fuchsia-500" />
             Meesho
           </span>
@@ -1056,14 +1056,14 @@ export default function AdminReviewsPage() {
       case "loox":
       case "shopify":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/10 text-purple-700 border border-purple-500/20">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/10 text-purple-700 border border-purple-500/20">
             <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
             CSV Import
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             Storefront Buyer
           </span>
@@ -1127,7 +1127,7 @@ export default function AdminReviewsPage() {
                       setImportModalOpen(true);
                       setImportResult(null);
                     }}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-[#27AAE1]/20 active:scale-[0.98] cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-[#27AAE1]/20 active:scale-[0.98] cursor-pointer"
                   >
                     <Upload className="w-4 h-4" />
                     <span>Import Reviews (CSV)</span>
@@ -1136,7 +1136,7 @@ export default function AdminReviewsPage() {
               ) : (
                 <button
                   onClick={handleOpenAddVideo}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-[#27AAE1]/20 active:scale-[0.98] cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm shadow-[#27AAE1]/20 active:scale-[0.98] cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Attach New Video</span>
@@ -1150,7 +1150,7 @@ export default function AdminReviewsPage() {
             <button
               type="button"
               onClick={() => setActiveTab("reviews")}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all cursor-pointer ${
                 activeTab === "reviews"
                   ? "bg-[#27AAE1] text-white text-white shadow-sm shadow-[#27AAE1]/20"
                   : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50"
@@ -1163,7 +1163,7 @@ export default function AdminReviewsPage() {
             <button
               type="button"
               onClick={() => setActiveTab("videos")}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all cursor-pointer ${
                 activeTab === "videos"
                   ? "bg-[#27AAE1] text-white text-white shadow-sm shadow-[#27AAE1]/20"
                   : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200 hover:bg-slate-50"
@@ -1184,14 +1184,14 @@ export default function AdminReviewsPage() {
           {/* KPI Analytics Cards: 2 per row on mobile */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
-              <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
                 Total Reviews
               </span>
               <div className="flex items-baseline justify-between mt-1 sm:mt-2">
                 <p className="text-lg sm:text-3xl font-bold text-slate-900 tracking-tight truncate">
                   {reviews.length}
                 </p>
-                <span className="inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-bold text-emerald-600 bg-emerald-50 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">
+                <span className="inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">
                   <ShieldCheck className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> Live
                 </span>
               </div>
@@ -1201,7 +1201,7 @@ export default function AdminReviewsPage() {
             </div>
 
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
-              <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
                 Average Rating
               </span>
               <div className="flex items-baseline justify-between mt-1 sm:mt-2">
@@ -1209,7 +1209,7 @@ export default function AdminReviewsPage() {
                   <span>{metrics.avgRating}</span>
                   <Star className="w-4 h-4 sm:w-6 sm:h-6 fill-current" />
                 </p>
-                <span className="text-[9px] sm:text-[11px] font-bold text-slate-500 truncate">
+                <span className="text-[9px] sm:text-[11px] font-semibold text-slate-500 truncate">
                   {reviews.filter((r) => r.rating === 5).length} 5-Star
                 </span>
               </div>
@@ -1219,14 +1219,14 @@ export default function AdminReviewsPage() {
             </div>
 
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
-              <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
                 Imports
               </span>
               <div className="flex items-baseline justify-between mt-1 sm:mt-2">
                 <p className="text-lg sm:text-3xl font-bold text-blue-600 tracking-tight truncate">
                   {reviews.filter((r) => ["amazon", "flipkart", "meesho"].includes((r.source || "").toLowerCase())).length}
                 </p>
-                <span className="inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-bold text-blue-700 bg-blue-50 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">
+                <span className="inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-semibold text-blue-700 bg-blue-50 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">
                   External
                 </span>
               </div>
@@ -1236,14 +1236,14 @@ export default function AdminReviewsPage() {
             </div>
 
             <div className="bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 shadow-xs flex flex-col justify-between">
-              <span className="text-[10px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
                 Verified Orders
               </span>
               <div className="flex items-baseline justify-between mt-1 sm:mt-2">
                 <p className="text-lg sm:text-3xl font-bold text-emerald-600 tracking-tight truncate">
                   {reviews.filter((r) => !r.source || r.source === "storefront").length}
                 </p>
-                <span className="inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">
+                <span className="inline-flex items-center gap-1 text-[9px] sm:text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 sm:px-2 py-0.5 rounded-full shrink-0">
                   Direct
                 </span>
               </div>
@@ -1316,7 +1316,7 @@ export default function AdminReviewsPage() {
             <div className="p-4 border-b border-slate-100 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <MessageSquare className="w-4 h-4 text-slate-500" />
-                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                <span className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
                   Review Entries ({filteredReviews.length})
                 </span>
               </div>
@@ -1335,7 +1335,7 @@ export default function AdminReviewsPage() {
                 <div className="w-12 h-12 rounded-2xl bg-orange-50 text-[#061B2B] flex items-center justify-center mx-auto mb-3">
                   <Star className="w-6 h-6 fill-current" />
                 </div>
-                <h3 className="text-sm font-bold text-slate-900">No reviews found</h3>
+                <h3 className="text-sm font-semibold text-slate-900">No reviews found</h3>
                 <p className="text-xs text-slate-500 mt-1">
                   No reviews match your current filter. Import reviews from Amazon/Flipkart via CSV or clear search filters.
                 </p>
@@ -1346,7 +1346,7 @@ export default function AdminReviewsPage() {
                     setSelectedRatingFilter("all");
                     setSearchQuery("");
                   }}
-                  className="mt-4 px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700 transition-colors"
+                  className="mt-4 px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-semibold text-slate-700 transition-colors"
                 >
                   Clear All Filters
                 </button>
@@ -1355,7 +1355,7 @@ export default function AdminReviewsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-slate-50/80 border-b border-slate-200/70 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
+                    <tr className="bg-slate-50/80 border-b border-slate-200/70 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
                       <th className="py-2.5 px-3">Product</th>
                       <th className="py-2.5 px-3">Reviewer</th>
                       <th className="py-2.5 px-3">Rating</th>
@@ -1383,7 +1383,7 @@ export default function AdminReviewsPage() {
                                 />
                               </div>
                               <div className="min-w-0">
-                                <p className="font-bold text-slate-900 truncate" title={prodInfo.name}>
+                                <p className="font-semibold text-slate-900 truncate" title={prodInfo.name}>
                                   {prodInfo.name}
                                 </p>
                                 <span className="text-[10px] text-slate-400 font-mono truncate block">
@@ -1395,7 +1395,7 @@ export default function AdminReviewsPage() {
 
                           {/* Reviewer */}
                           <td className="py-3 px-4 whitespace-nowrap">
-                            <p className="font-bold text-slate-900">{rev.userName}</p>
+                            <p className="font-semibold text-slate-900">{rev.userName}</p>
                             {rev.orderId ? (
                               <span className="text-[10px] text-emerald-600 font-mono block">
                                 Order: {rev.orderId}
@@ -1418,7 +1418,7 @@ export default function AdminReviewsPage() {
                                   }`}
                                 />
                               ))}
-                              <span className="ml-1 text-[11px] font-bold text-slate-700">
+                              <span className="ml-1 text-[11px] font-semibold text-slate-700">
                                 {rev.rating}.0
                               </span>
                             </div>
@@ -1427,7 +1427,7 @@ export default function AdminReviewsPage() {
                           {/* Comment & Photos */}
                           <td className="py-3 px-4 max-w-[340px]">
                             {rev.title && (
-                              <p className="font-bold text-slate-800 text-xs mb-0.5 truncate">
+                              <p className="font-semibold text-slate-800 text-xs mb-0.5 truncate">
                                 {rev.title}
                               </p>
                             )}
@@ -1448,7 +1448,7 @@ export default function AdminReviewsPage() {
                                   </a>
                                 ))}
                                 {rev.images.length > 3 && (
-                                  <span className="text-[10px] font-bold text-slate-400">
+                                  <span className="text-[10px] font-semibold text-slate-400">
                                     +{rev.images.length - 3}
                                   </span>
                                 )}
@@ -1512,16 +1512,16 @@ export default function AdminReviewsPage() {
               <div className="bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/5 border border-amber-500/30 rounded-2xl p-3.5 sm:p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5">
                 <div className="space-y-1.5 max-w-2xl">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-900 border border-amber-500/30 text-xs font-black uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 text-amber-900 border border-amber-500/30 text-xs font-semibold uppercase tracking-wider">
                       <Home className="w-3.5 h-3.5 text-amber-700" />
                       Home Page Video Selector
                     </span>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-slate-700 text-xs font-bold border border-slate-200">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-slate-700 text-xs font-semibold border border-slate-200">
                       <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                       {homeVideoIds.length} Selected for Home Page
                     </span>
                   </div>
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900">
+                  <h3 className="text-base sm:text-lg font-semibold text-slate-900">
                     Home Page Creator Reels Selector
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600">
@@ -1533,7 +1533,7 @@ export default function AdminReviewsPage() {
                   <button
                     type="button"
                     onClick={handleOpenHomeSelector}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#FF7A00] to-[#FF9029] hover:from-[#E66E00] hover:to-[#FF7A00] text-white font-bold rounded-xl text-xs sm:text-sm shadow-md shadow-[#27AAE1]/20 active:scale-95 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#FF7A00] to-[#FF9029] hover:from-[#E66E00] hover:to-[#FF7A00] text-white font-semibold rounded-xl text-xs sm:text-sm shadow-md shadow-[#27AAE1]/20 active:scale-95 transition-all cursor-pointer"
                   >
                     <Sparkles className="w-4 h-4" />
                     <span>Select Home Page Videos ({homeVideoIds.length})</span>
@@ -1544,14 +1544,14 @@ export default function AdminReviewsPage() {
               {/* Video KPIs */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-xs">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                     Total Videos Attached
                   </span>
                   <div className="flex items-baseline justify-between mt-2">
-                    <p className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+                    <p className="text-lg sm:text-xl font-semibold text-slate-900 tracking-tight">
                       {videos.length}
                     </p>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">
                       <Video className="w-3 h-3" /> Reels
                     </span>
                   </div>
@@ -1561,14 +1561,14 @@ export default function AdminReviewsPage() {
                 </div>
 
                 <div className="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-xs">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                     Selected for Home Page
                   </span>
                   <div className="flex items-baseline justify-between mt-2">
-                    <p className="text-lg sm:text-xl font-bold text-amber-600 tracking-tight">
+                    <p className="text-lg sm:text-xl font-semibold text-amber-600 tracking-tight">
                       {homeVideoIds.length}
                     </p>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
                       <Star className="w-3 h-3 fill-amber-500" /> Creator Reels
                     </span>
                   </div>
@@ -1578,14 +1578,14 @@ export default function AdminReviewsPage() {
                 </div>
 
                 <div className="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-xs">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                     Active on Storefront
                   </span>
                   <div className="flex items-baseline justify-between mt-2">
-                    <p className="text-lg sm:text-xl font-bold text-emerald-600 tracking-tight">
+                    <p className="text-lg sm:text-xl font-semibold text-emerald-600 tracking-tight">
                       {videos.filter((v) => v.active !== false).length}
                     </p>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
                       Live
                     </span>
                   </div>
@@ -1595,14 +1595,14 @@ export default function AdminReviewsPage() {
                 </div>
 
                 <div className="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-xs">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                     Products Covered
                   </span>
                   <div className="flex items-baseline justify-between mt-2">
-                    <p className="text-lg sm:text-xl font-bold text-blue-600 tracking-tight">
+                    <p className="text-lg sm:text-xl font-semibold text-blue-600 tracking-tight">
                       {new Set(videos.map((v) => v.productId)).size}
                     </p>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">
                       Linked
                     </span>
                   </div>
@@ -1651,7 +1651,7 @@ export default function AdminReviewsPage() {
                   </span>
                   <button
                     onClick={handleOpenAddVideo}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-xl text-xs font-semibold transition-all shadow-sm active:scale-95 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Attach Video</span>
@@ -1665,13 +1665,13 @@ export default function AdminReviewsPage() {
                   <div className="w-14 h-14 rounded-2xl bg-orange-50 text-[#061B2B] mx-auto flex items-center justify-center mb-3">
                     <Video className="w-7 h-7" />
                   </div>
-                  <h3 className="font-bold text-slate-800 text-base">No shoppable videos found</h3>
+                  <h3 className="font-semibold text-slate-800 text-base">No shoppable videos found</h3>
                   <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
                     Attach customer unboxing videos or product reels to boost conversion rates and social proof.
                   </p>
                   <button
                     onClick={handleOpenAddVideo}
-                    className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+                    className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-xl text-xs font-semibold transition-all shadow-sm active:scale-95 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Attach First Video</span>
@@ -1707,18 +1707,18 @@ export default function AdminReviewsPage() {
                           <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between z-10 gap-1">
                             <div className="flex flex-wrap items-center gap-1">
                               {vid.badge && (
-                                <span className="bg-[#FF3B30] text-white text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shadow-xs">
+                                <span className="bg-[#FF3B30] text-white text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full shadow-xs">
                                   {vid.badge}
                                 </span>
                               )}
                               {isOnHome && (
-                                <span className="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-xs flex items-center gap-0.5">
+                                <span className="bg-amber-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-xs flex items-center gap-0.5">
                                   <Star className="w-3 h-3 fill-white" />
                                   Home
                                 </span>
                               )}
                             </div>
-                            <span className="inline-flex items-center gap-1 bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                            <span className="inline-flex items-center gap-1 bg-black/60 backdrop-blur-xs text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
                               <Eye className="w-3 h-3 text-rose-400" />
                               <span>{vid.viewsText || "24.5k"}</span>
                             </span>
@@ -1738,7 +1738,7 @@ export default function AdminReviewsPage() {
 
                           {/* Bottom Title on Thumbnail */}
                           <div className="absolute bottom-2.5 left-2.5 right-2.5 z-10 text-white">
-                            <p className="text-xs font-bold line-clamp-2 leading-snug drop-shadow-sm">
+                            <p className="text-xs font-semibold line-clamp-2 leading-snug drop-shadow-sm">
                               {vid.title}
                             </p>
                           </div>
@@ -1760,7 +1760,7 @@ export default function AdminReviewsPage() {
                                   <Ban className="w-3.5 h-3.5 text-slate-400" />
                                 )}
                               </div>
-                              <span className="text-[11px] font-bold text-slate-800 truncate">
+                              <span className="text-[11px] font-semibold text-slate-800 truncate">
                                 {prod?.name || (vid.productId === "none" || !vid.productId || vid.productId === "all" ? "None (No product attached)" : vid.productId)}
                               </span>
                             </div>
@@ -1783,7 +1783,7 @@ export default function AdminReviewsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleToggleHomeVideo(vid.id)}
-                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
                                   isOnHome
                                     ? "bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 shadow-xs"
                                     : "bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200"
@@ -1798,7 +1798,7 @@ export default function AdminReviewsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleToggleVideoActive(vid)}
-                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                                   vid.active !== false
                                     ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
                                     : "bg-slate-100 text-slate-500 hover:bg-slate-200"
@@ -1866,7 +1866,7 @@ export default function AdminReviewsPage() {
                 <FileSpreadsheet className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-slate-900">
+                <h3 className="text-lg font-semibold text-slate-900">
                   Bulk Import Product Reviews
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -1879,7 +1879,7 @@ export default function AdminReviewsPage() {
               {/* Target Product Selection */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Assign to Product
                   </label>
                   <select
@@ -1897,7 +1897,7 @@ export default function AdminReviewsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Default Source Platform
                   </label>
                   <select
@@ -1930,7 +1930,7 @@ export default function AdminReviewsPage() {
                 <div className="w-12 h-12 rounded-full bg-white shadow-xs border border-slate-200 text-slate-500 mx-auto flex items-center justify-center mb-2">
                   <Upload className="w-5 h-5 text-[#061B2B]" />
                 </div>
-                <p className="text-xs font-bold text-slate-800">
+                <p className="text-xs font-semibold text-slate-800">
                   {csvFile ? csvFile.name : "Click to browse or drag and drop CSV file here"}
                 </p>
                 <p className="text-[11px] text-slate-400 mt-0.5">
@@ -1943,7 +1943,7 @@ export default function AdminReviewsPage() {
                       e.stopPropagation();
                       handleDownloadSampleCSV();
                     }}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#061B2B] hover:underline"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#061B2B] hover:underline"
                   >
                     <Download className="w-3 h-3" />
                     Download Sample CSV Template
@@ -1955,15 +1955,15 @@ export default function AdminReviewsPage() {
               {parsedRows.length > 0 && (
                 <div className="border border-slate-200 rounded-2xl p-3 bg-white">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-slate-800">
+                    <span className="text-xs font-semibold text-slate-800">
                       File Preview: {parsedRows.length} rows found
                     </span>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
                         {parsedRows.filter((r) => r.isValid || defaultImportProduct !== "auto").length} Valid
                       </span>
                       {parsedRows.filter((r) => !r.isValid && defaultImportProduct === "auto").length > 0 && (
-                        <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">
+                        <span className="text-[10px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">
                           {parsedRows.filter((r) => !r.isValid && defaultImportProduct === "auto").length} Missing Product Slug
                         </span>
                       )}
@@ -1972,7 +1972,7 @@ export default function AdminReviewsPage() {
 
                   <div className="max-h-48 overflow-y-auto border border-slate-100 rounded-xl">
                     <table className="w-full text-[11px] text-left">
-                      <thead className="bg-slate-50 text-slate-500 font-bold sticky top-0">
+                      <thead className="bg-slate-50 text-slate-500 font-semibold sticky top-0">
                         <tr>
                           <th className="p-2">Product</th>
                           <th className="p-2">User</th>
@@ -1987,8 +1987,8 @@ export default function AdminReviewsPage() {
                             <td className="p-2 font-mono text-[10px] max-w-[120px] truncate text-slate-600">
                               {defaultImportProduct !== "auto" ? defaultImportProduct : r.productSlug || "Missing"}
                             </td>
-                            <td className="p-2 font-bold text-slate-800 whitespace-nowrap">{r.userName}</td>
-                            <td className="p-2 whitespace-nowrap font-bold text-amber-500">
+                            <td className="p-2 font-semibold text-slate-800 whitespace-nowrap">{r.userName}</td>
+                            <td className="p-2 whitespace-nowrap font-semibold text-amber-500">
                               {r.rating}★
                             </td>
                             <td className="p-2 max-w-[180px] truncate text-slate-600">{r.comment}</td>
@@ -2030,7 +2030,7 @@ export default function AdminReviewsPage() {
               <button
                 type="button"
                 onClick={() => setImportModalOpen(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -2038,7 +2038,7 @@ export default function AdminReviewsPage() {
                 type="button"
                 onClick={handleImportSubmit}
                 disabled={isImporting || parsedRows.length === 0}
-                className="px-5 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold text-xs font-bold transition-all shadow-sm shadow-[#27AAE1]/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold text-xs font-semibold transition-all shadow-sm shadow-[#27AAE1]/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
               >
                 {isImporting ? (
                   <>
@@ -2079,7 +2079,7 @@ export default function AdminReviewsPage() {
               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="text-lg font-bold text-slate-900 mb-1">
+            <h3 className="text-lg font-semibold text-slate-900 mb-1">
               Add Verified Review
             </h3>
             <p className="text-xs text-slate-500 mb-4">
@@ -2088,7 +2088,7 @@ export default function AdminReviewsPage() {
 
             <form onSubmit={handleManualSubmit} className="space-y-3.5 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Target Product</label>
+                <label className="block font-semibold text-slate-700 mb-1">Target Product</label>
                 <select
                   value={manualForm.productId}
                   onChange={(e) => setManualForm({ ...manualForm, productId: e.target.value })}
@@ -2104,7 +2104,7 @@ export default function AdminReviewsPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Customer Name</label>
+                  <label className="block font-semibold text-slate-700 mb-1">Customer Name</label>
                   <input
                     type="text"
                     required
@@ -2115,7 +2115,7 @@ export default function AdminReviewsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Platform Source</label>
+                  <label className="block font-semibold text-slate-700 mb-1">Platform Source</label>
                   <select
                     value={manualForm.source}
                     onChange={(e) => setManualForm({ ...manualForm, source: e.target.value })}
@@ -2130,14 +2130,14 @@ export default function AdminReviewsPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Rating</label>
+                <label className="block font-semibold text-slate-700 mb-1">Rating</label>
                 <div className="flex items-center gap-2">
                   {[1, 2, 3, 4, 5].map((s) => (
                     <button
                       key={s}
                       type="button"
                       onClick={() => setManualForm({ ...manualForm, rating: s })}
-                      className={`p-2 rounded-xl flex items-center gap-1 font-bold border transition-all cursor-pointer ${
+                      className={`p-2 rounded-xl flex items-center gap-1 font-semibold border transition-all cursor-pointer ${
                         manualForm.rating === s
                           ? "bg-amber-500 text-white border-amber-500 shadow-xs"
                           : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
@@ -2151,7 +2151,7 @@ export default function AdminReviewsPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Headline / Title (Optional)</label>
+                <label className="block font-semibold text-slate-700 mb-1">Headline / Title (Optional)</label>
                 <input
                   type="text"
                   placeholder="e.g. Awesome quality and fast shipping"
@@ -2162,7 +2162,7 @@ export default function AdminReviewsPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Review Comment</label>
+                <label className="block font-semibold text-slate-700 mb-1">Review Comment</label>
                 <textarea
                   required
                   rows={3}
@@ -2174,7 +2174,7 @@ export default function AdminReviewsPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Image URL (Optional)</label>
+                <label className="block font-semibold text-slate-700 mb-1">Image URL (Optional)</label>
                 <input
                   type="url"
                   placeholder="https://images-amazon.com/..."
@@ -2188,14 +2188,14 @@ export default function AdminReviewsPage() {
                 <button
                   type="button"
                   onClick={() => setManualModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingManual}
-                  className="px-5 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold font-bold transition-all shadow-sm shadow-[#27AAE1]/20 flex items-center gap-1.5 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold font-semibold transition-all shadow-sm shadow-[#27AAE1]/20 flex items-center gap-1.5 cursor-pointer"
                 >
                   {submittingManual ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
                   <span>Save Review</span>
@@ -2221,21 +2221,21 @@ export default function AdminReviewsPage() {
             <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 mx-auto flex items-center justify-center mb-3">
               <Trash2 className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-bold text-slate-900">Delete this review?</h3>
+            <h3 className="text-base font-semibold text-slate-900">Delete this review?</h3>
             <p className="text-xs text-slate-500 mt-1">
               This will permanently remove the review from both the admin dashboard and product storefront page.
             </p>
             <div className="mt-5 flex items-center justify-center gap-2">
               <button
                 onClick={() => setDeleteConfirmId(null)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleDelete(deleteConfirmId)}
                 disabled={deleting}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
               >
                 {deleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>Delete</span>
@@ -2269,7 +2269,7 @@ export default function AdminReviewsPage() {
                 <Video className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-slate-900">
+                <h3 className="text-lg font-semibold text-slate-900">
                   {editingVideo ? "Edit Shoppable Video" : "Attach New Shoppable Video"}
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -2282,13 +2282,13 @@ export default function AdminReviewsPage() {
               {/* Product Selector (Searchable Dropdown with Photo, Name & Price) */}
               <div className="relative" ref={productDropdownRef}>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block font-bold text-slate-700">
+                  <label className="block font-semibold text-slate-700">
                     Attached Product *
                   </label>
                   <button
                     type="button"
                     onClick={fetchProducts}
-                    className="text-[10px] text-[#061B2B] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                    className="text-[10px] text-[#061B2B] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                     title="Refresh latest products from catalog"
                   >
                     <RefreshCw className="w-2.5 h-2.5" />
@@ -2312,7 +2312,7 @@ export default function AdminReviewsPage() {
                         />
                       </div>
                       <div className="min-w-0">
-                        <p className="font-bold text-slate-800 text-xs truncate">
+                        <p className="font-semibold text-slate-800 text-xs truncate">
                           {selectedAttachedProduct.name}
                         </p>
                         <p className="text-[10px] text-slate-500">
@@ -2327,7 +2327,7 @@ export default function AdminReviewsPage() {
                         <Ban className="w-4 h-4" />
                       </div>
                       <div>
-                        <p className="font-bold text-slate-700 text-xs">None (No product attached)</p>
+                        <p className="font-semibold text-slate-700 text-xs">None (No product attached)</p>
                         <p className="text-[10px] text-slate-400">Plays as general unboxing / demo reel</p>
                       </div>
                     </div>
@@ -2383,7 +2383,7 @@ export default function AdminReviewsPage() {
                           <Ban className="w-4 h-4" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-bold text-slate-800 text-xs">None (No product attached)</p>
+                          <p className="font-semibold text-slate-800 text-xs">None (No product attached)</p>
                           <p className="text-[10px] text-slate-400">Plays as general reel across catalog</p>
                         </div>
                         {!selectedAttachedProduct && (
@@ -2414,7 +2414,7 @@ export default function AdminReviewsPage() {
                               <img src={thumb} alt="" className="w-full h-full object-cover" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="font-bold text-slate-800 text-xs truncate">{p.name}</p>
+                              <p className="font-semibold text-slate-800 text-xs truncate">{p.name}</p>
                               <div className="flex items-center gap-2 text-[10px] text-slate-500">
                                 <span className="font-semibold text-slate-700">
                                   ₹{Number(p.price || 0).toLocaleString("en-IN")}
@@ -2453,7 +2453,7 @@ export default function AdminReviewsPage() {
 
               {/* Video Title */}
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Video Title / Hook *</label>
+                <label className="block font-semibold text-slate-700 mb-1">Video Title / Hook *</label>
                 <input
                   type="text"
                   required
@@ -2467,9 +2467,9 @@ export default function AdminReviewsPage() {
               {/* Video Source (URL + File Upload with Real-time Uploading State) */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block font-bold text-slate-700">Video URL or Upload File *</label>
+                  <label className="block font-semibold text-slate-700">Video URL or Upload File *</label>
                   {isUploadingVideo && (
-                    <span className="text-[10px] text-[#061B2B] font-bold flex items-center gap-1 animate-pulse">
+                    <span className="text-[10px] text-[#061B2B] font-semibold flex items-center gap-1 animate-pulse">
                       <Loader2 className="w-2.5 h-2.5 animate-spin" />
                       Uploading video ({videoUploadProgress}%)...
                     </span>
@@ -2489,7 +2489,7 @@ export default function AdminReviewsPage() {
                   {/* Upload Button with Live Loading State */}
                   {isUploadingVideo ? (
                     <div
-                      className="px-3.5 py-2 bg-orange-50 border border-[#FF7A00]/40 text-[#061B2B] rounded-xl font-bold flex items-center gap-1.5 shrink-0 select-none shadow-xs"
+                      className="px-3.5 py-2 bg-orange-50 border border-[#FF7A00]/40 text-[#061B2B] rounded-xl font-semibold flex items-center gap-1.5 shrink-0 select-none shadow-xs"
                       title="Uploading video to cloud storage..."
                     >
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-[#061B2B]" />
@@ -2498,7 +2498,7 @@ export default function AdminReviewsPage() {
                       </span>
                     </div>
                   ) : (
-                    <label className="px-3.5 py-2 bg-gradient-to-r from-orange-500 to-[#FF7A00] hover:from-orange-600 hover:to-[#e66e00] text-white rounded-xl font-bold cursor-pointer transition-all flex items-center gap-1.5 shrink-0 shadow-xs hover:shadow-md active:scale-95">
+                    <label className="px-3.5 py-2 bg-gradient-to-r from-orange-500 to-[#FF7A00] hover:from-orange-600 hover:to-[#e66e00] text-white rounded-xl font-semibold cursor-pointer transition-all flex items-center gap-1.5 shrink-0 shadow-xs hover:shadow-md active:scale-95">
                       <Upload className="w-3.5 h-3.5" />
                       <span>{videoForm.videoUrl ? "Replace" : "Upload"}</span>
                       <input
@@ -2520,7 +2520,7 @@ export default function AdminReviewsPage() {
                         <Loader2 className="w-3 h-3 animate-spin text-[#061B2B] shrink-0" />
                         <span>Uploading "{uploadedVideoMeta?.name || 'video'}" {uploadedVideoMeta?.size ? `(${uploadedVideoMeta.size})` : ''}</span>
                       </span>
-                      <span className="font-bold text-[#061B2B] shrink-0">{videoUploadProgress}%</span>
+                      <span className="font-semibold text-[#061B2B] shrink-0">{videoUploadProgress}%</span>
                     </div>
                     <div className="w-full h-1.5 bg-orange-100 rounded-full overflow-hidden">
                       <div
@@ -2556,7 +2556,7 @@ export default function AdminReviewsPage() {
                       />
                     </div>
                     <div className="flex-1 min-w-0 text-xs">
-                      <div className="flex items-center gap-1 text-emerald-400 font-bold text-[11px]">
+                      <div className="flex items-center gap-1 text-emerald-400 font-semibold text-[11px]">
                         <CheckCircle2 className="w-3 h-3 shrink-0" />
                         <span>Video Ready to Stream</span>
                       </div>
@@ -2579,9 +2579,9 @@ export default function AdminReviewsPage() {
               {/* Poster Thumbnail (URL + File Upload) */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block font-bold text-slate-700">Thumbnail Poster Image (Optional)</label>
+                  <label className="block font-semibold text-slate-700">Thumbnail Poster Image (Optional)</label>
                   {isUploadingPoster && (
-                    <span className="text-[10px] text-[#061B2B] font-bold flex items-center gap-1 animate-pulse">
+                    <span className="text-[10px] text-[#061B2B] font-semibold flex items-center gap-1 animate-pulse">
                       <Loader2 className="w-2.5 h-2.5 animate-spin" />
                       Uploading photo ({posterUploadProgress}%)...
                     </span>
@@ -2598,12 +2598,12 @@ export default function AdminReviewsPage() {
                   />
 
                   {isUploadingPoster ? (
-                    <div className="px-3.5 py-2 bg-orange-50 border border-[#FF7A00]/40 text-[#061B2B] rounded-xl font-bold flex items-center gap-1.5 shrink-0 select-none shadow-xs">
+                    <div className="px-3.5 py-2 bg-orange-50 border border-[#FF7A00]/40 text-[#061B2B] rounded-xl font-semibold flex items-center gap-1.5 shrink-0 select-none shadow-xs">
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-[#061B2B]" />
                       <span className="text-xs">Uploading...</span>
                     </div>
                   ) : (
-                    <label className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0">
+                    <label className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold cursor-pointer transition-colors flex items-center gap-1.5 shrink-0">
                       <Upload className="w-3.5 h-3.5" />
                       <span>{videoForm.posterUrl ? "Replace" : "Photo"}</span>
                       <input
@@ -2632,7 +2632,7 @@ export default function AdminReviewsPage() {
                       <img src={videoForm.posterUrl} alt="Poster" className="w-full h-full object-cover" />
                     </div>
                     <div className="flex-1 min-w-0 text-xs">
-                      <p className="font-bold text-slate-700 text-[11px] truncate">Thumbnail Poster Preview</p>
+                      <p className="font-semibold text-slate-700 text-[11px] truncate">Thumbnail Poster Preview</p>
                       <p className="text-[10px] text-slate-400 truncate">{videoForm.posterUrl}</p>
                     </div>
                     <button
@@ -2650,7 +2650,7 @@ export default function AdminReviewsPage() {
               {/* Views & Badge */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Views Display Text</label>
+                  <label className="block font-semibold text-slate-700 mb-1">Views Display Text</label>
                   <input
                     type="text"
                     placeholder="e.g. 29.7k"
@@ -2661,7 +2661,7 @@ export default function AdminReviewsPage() {
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Badge Tag</label>
+                  <label className="block font-semibold text-slate-700 mb-1">Badge Tag</label>
                   <select
                     value={videoForm.badge}
                     onChange={(e) => setVideoForm({ ...videoForm, badge: e.target.value })}
@@ -2684,7 +2684,7 @@ export default function AdminReviewsPage() {
               {/* Active Toggle */}
               <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
                 <div>
-                  <span className="font-bold text-slate-800 block">
+                  <span className="font-semibold text-slate-800 block">
                     {videoForm.active ? "Active & Visible on Store" : "Draft (Hidden)"}
                   </span>
                   <span className="text-[10px] text-slate-500">
@@ -2712,14 +2712,14 @@ export default function AdminReviewsPage() {
                 <button
                   type="button"
                   onClick={() => setVideoModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingVideo || isUploadingVideo || isUploadingPoster}
-                  className="px-5 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold font-bold transition-all shadow-sm shadow-[#27AAE1]/20 flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-5 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold font-semibold transition-all shadow-sm shadow-[#27AAE1]/20 flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {(submittingVideo || isUploadingVideo || isUploadingPoster) && (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2788,21 +2788,21 @@ export default function AdminReviewsPage() {
             <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 mx-auto flex items-center justify-center mb-3">
               <Trash2 className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-bold text-slate-900">Delete this video?</h3>
+            <h3 className="text-base font-semibold text-slate-900">Delete this video?</h3>
             <p className="text-xs text-slate-500 mt-1">
               This will permanently detach and remove this reel from both admin and the storefront.
             </p>
             <div className="mt-5 flex items-center justify-center gap-2">
               <button
                 onClick={() => setDeleteConfirmVideoId(null)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleDeleteVideo(deleteConfirmVideoId)}
                 disabled={deletingVideo}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
               >
                 {deletingVideo && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>Delete</span>
@@ -2839,7 +2839,7 @@ export default function AdminReviewsPage() {
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-slate-900">
+                <h3 className="text-lg font-semibold text-slate-900">
                   Select Home Page Creator Reels
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -2930,13 +2930,13 @@ export default function AdminReviewsPage() {
 
                         {/* Title & Product */}
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-slate-900 truncate">
+                          <p className="text-xs font-semibold text-slate-900 truncate">
                             {vid.title}
                           </p>
                           <p className="text-[11px] text-slate-500 truncate flex items-center gap-1.5 mt-0.5">
                             <span className="font-semibold text-slate-700">{prod.name}</span>
                             {vid.badge && (
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-rose-100 text-rose-700">
+                              <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-rose-100 text-rose-700">
                                 {vid.badge}
                               </span>
                             )}
@@ -2953,7 +2953,7 @@ export default function AdminReviewsPage() {
                           className="flex items-center gap-1 ml-2"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold mr-1">
+                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold mr-1">
                             #{orderIdx + 1}
                           </span>
                           <button
@@ -2992,7 +2992,7 @@ export default function AdminReviewsPage() {
                 <button
                   type="button"
                   onClick={() => setHomeSelectorModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -3000,7 +3000,7 @@ export default function AdminReviewsPage() {
                   type="button"
                   disabled={savingHomeVideos}
                   onClick={() => handleSaveHomeSelector()}
-                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#FF7A00] to-[#FF9029] hover:from-[#E66E00] hover:to-[#FF7A00] text-white text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#FF7A00] to-[#FF9029] hover:from-[#E66E00] hover:to-[#FF7A00] text-white text-xs font-semibold transition-all shadow-sm active:scale-95 cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
                 >
                   {savingHomeVideos && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Save Home Page Selection</span>

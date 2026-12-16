@@ -148,7 +148,7 @@ function HowToUseCard({
               <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
             </svg>
           </div>
-          <span className="text-[9px] font-bold text-[#27AAE1] uppercase tracking-wider">
+          <span className="text-[9px] font-semibold text-[#27AAE1] uppercase tracking-wider">
             {isPreview ? "Upload Media" : stepBadge}
           </span>
         </div>
@@ -157,7 +157,7 @@ function HowToUseCard({
       {/* 2. Text Content: Step Badge, Optional Title, Optional Description */}
       <div className={`flex flex-col flex-1 min-w-0 ${isMobilePreview ? "p-2" : "p-2 sm:p-2.5"}`}>
         {/* Step Badge (Always displayed automatically in sequential order) */}
-        <span className={`font-extrabold uppercase tracking-wider text-[#27AAE1] leading-none ${
+        <span className={`font-semibold uppercase tracking-wider text-[#27AAE1] leading-none ${
           isMobilePreview ? "text-[10px]" : "text-[10px] sm:text-[11px]"
         }`}>
           {stepBadge}
@@ -166,7 +166,7 @@ function HowToUseCard({
         {/* 3. Optional Step Title (Max 1 line, clean ellipsis) */}
         {hasTitle ? (
           <h3
-            className={`font-bold text-gray-900 leading-snug mt-1 truncate ${
+            className={`font-semibold text-gray-900 leading-snug mt-1 truncate ${
               isMobilePreview ? "text-[11px]" : "text-[11px] sm:text-xs"
             }`}
             title={step.title}
@@ -339,7 +339,7 @@ export function HowToUseSection({
         {/* 1. SECTION HEADER (Fixed Text, Center-Aligned, Compact Spacing) */}
         <div className="text-center mb-3 sm:mb-4">
           <h2
-            className={`font-display font-extrabold text-[#061B2B] tracking-tight leading-tight ${
+            className={`font-display font-semibold text-[#061B2B] tracking-tight leading-tight ${
               isMobilePreview ? "text-[16px]" : "text-[17px] sm:text-[20px]"
             }`}
           >

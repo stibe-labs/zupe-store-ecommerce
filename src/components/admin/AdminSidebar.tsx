@@ -190,7 +190,7 @@ export default function AdminSidebar({
                 />
               </div>
               <div className="flex flex-col justify-center">
-                <span className="text-[9px] uppercase tracking-wider text-[#5CC9FF] font-bold">
+                <span className="text-[9px] uppercase tracking-wider text-[#5CC9FF] font-semibold">
                   Admin ERP
                 </span>
               </div>
@@ -260,7 +260,7 @@ export default function AdminSidebar({
                 Total Live Orders
               </p>
               <div className="flex items-center gap-2 mt-0.5">
-                <span className="text-base font-bold text-white">
+                <span className="text-base font-semibold text-white">
                   {totalOrders === null ? "..." : totalOrders.toLocaleString()}
                 </span>
                 {monthlyMargin !== null ? (
@@ -288,7 +288,7 @@ export default function AdminSidebar({
 
           <div className="flex items-center justify-between px-1 pt-1">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded bg-[#27AAE1] text-white flex items-center justify-center text-xs font-bold">
+              <div className="w-6 h-6 rounded bg-[#27AAE1] text-white flex items-center justify-center text-xs font-semibold">
                 V
               </div>
               <div>

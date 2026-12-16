@@ -34,7 +34,7 @@ export default function WishlistPage() {
           <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-5 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shadow-xs">
             <Heart className="w-8 h-8 sm:w-10 sm:h-10 fill-rose-100 stroke-rose-500 stroke-[1.75]" />
           </div>
-          <h1 className="text-xl sm:text-2xl font-black text-[#061B2B] mb-2">
+          <h1 className="text-xl sm:text-2xl font-bold text-[#061B2B] mb-2">
             Sign In to View Wishlist
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mb-6 sm:mb-8 leading-relaxed">
@@ -43,14 +43,14 @@ export default function WishlistPage() {
           <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 justify-center">
             <Link
               href="/signin?redirect=/wishlist&notice=Please sign in to access your saved wishlist"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-black text-xs sm:text-sm shadow-sm hover:shadow-md transition-all"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-semibold text-xs sm:text-sm shadow-sm hover:shadow-md transition-all"
             >
               <span>Sign In to Account</span>
               <ArrowRight className="w-4 h-4 stroke-[2.5]" />
             </Link>
             <Link
               href="/products"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white border border-slate-200 text-slate-800 font-bold text-xs sm:text-sm hover:bg-slate-50 transition-all shadow-xs"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white border border-slate-200 text-slate-800 font-semibold text-xs sm:text-sm hover:bg-slate-50 transition-all shadow-xs"
             >
               <span>Explore Products</span>
             </Link>
@@ -68,7 +68,7 @@ export default function WishlistPage() {
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-16 flex-1 w-full">
         <div className="flex items-center justify-between mb-8 pb-4 border-b border-slate-200">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-[#061B2B]">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#061B2B]">
               My Wishlist
             </h1>
             <p className="text-xs text-slate-500 mt-1 font-medium">
@@ -79,7 +79,7 @@ export default function WishlistPage() {
           {wishlist.length > 0 && (
             <button
               onClick={clearWishlist}
-              className="text-xs font-bold text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
+              className="text-xs font-semibold text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
             >
               Clear All
             </button>
@@ -91,7 +91,7 @@ export default function WishlistPage() {
             <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shadow-xs">
               <Heart className="w-8 h-8 fill-rose-100 stroke-rose-500 stroke-[1.75]" />
             </div>
-            <h2 className="text-xl font-black text-[#061B2B] mb-2">
+            <h2 className="text-xl font-semibold text-[#061B2B] mb-2">
               Your Wishlist is Empty
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mb-6 leading-relaxed">
@@ -99,7 +99,7 @@ export default function WishlistPage() {
             </p>
             <Link
               href="/products"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-black text-xs sm:text-sm shadow-sm hover:shadow-md transition-all"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-semibold text-xs sm:text-sm shadow-sm hover:shadow-md transition-all"
             >
               <span>Explore Gadgets</span>
               <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -132,7 +132,7 @@ export default function WishlistPage() {
                       </Link>
 
                       {discount > 0 && (
-                        <span className="absolute top-2 left-2 bg-[#EF4444] text-white text-[10px] sm:text-[11px] font-black px-2 py-0.5 rounded-md shadow-sm">
+                        <span className="absolute top-2 left-2 bg-[#EF4444] text-white text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md shadow-sm">
                           -{discount}%
                         </span>
                       )}
@@ -147,21 +147,21 @@ export default function WishlistPage() {
                     </div>
 
                     {/* Category */}
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate mb-1">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 truncate mb-1">
                       {item.category || "Electronics"}
                     </div>
 
                     {/* Title */}
                     <Link
                       href={`/products/${item.slug || item.id}`}
-                      className="block text-xs sm:text-sm font-bold text-slate-900 line-clamp-2 hover:text-blue-600 transition-colors leading-snug mb-2 min-h-[32px] sm:min-h-[36px]"
+                      className="block text-xs sm:text-sm font-semibold text-slate-900 line-clamp-2 hover:text-blue-600 transition-colors leading-snug mb-2 min-h-[32px] sm:min-h-[36px]"
                     >
                       {item.name}
                     </Link>
 
                     {/* Price */}
                     <div className="flex items-baseline gap-1.5 sm:gap-2 mb-3">
-                      <span className="text-sm sm:text-base font-black text-slate-900">
+                      <span className="text-sm sm:text-base font-semibold text-slate-900">
                         ₹{item.price.toLocaleString("en-IN")}
                       </span>
                       {item.mrp && item.mrp > item.price && (
@@ -174,13 +174,13 @@ export default function WishlistPage() {
 
                   {/* Move to Bag Button or Out of Stock */}
                   {item.in_stock === 0 || (item.stock_count !== undefined && item.stock_count <= 0) ? (
-                    <div className="w-full py-2 px-2.5 rounded-lg bg-slate-100 text-slate-400 text-xs font-bold text-center border border-slate-200 uppercase select-none">
+                    <div className="w-full py-2 px-2.5 rounded-lg bg-slate-100 text-slate-400 text-xs font-semibold text-center border border-slate-200 uppercase select-none">
                       Out of Stock
                     </div>
                   ) : (
                     <button
                       onClick={() => handleMoveToCart(item)}
-                      className="w-full py-2 px-3 rounded-lg bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white text-xs font-black shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full py-2 px-3 rounded-lg bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white text-xs font-semibold shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <ShoppingCart className="w-3.5 h-3.5 stroke-[2.5]" />
                       <span>Add to Cart</span>

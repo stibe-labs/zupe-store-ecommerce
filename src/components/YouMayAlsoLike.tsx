@@ -168,7 +168,7 @@ export function YouMayAlsoLike({ currentProduct, onToast }: YouMayAlsoLikeProps)
       {/* Section Header */}
       <div className="flex items-center justify-between mb-5 sm:mb-7">
         <div>
-          <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#111111] tracking-tight">
+          <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#111111] tracking-tight">
             You may also like
           </h2>
           <p className="text-xs sm:text-sm text-gray-500 mt-1">
@@ -179,7 +179,7 @@ export function YouMayAlsoLike({ currentProduct, onToast }: YouMayAlsoLikeProps)
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href={`/products?category=${encodeURIComponent(currentProduct.category || "all")}`}
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#FF7A00] hover:text-[#E66E00] transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#FF7A00] hover:text-[#E66E00] transition-colors"
           >
             <span>View all in {currentProduct.category || "Catalog"}</span>
             <ArrowRight className="w-4 h-4" />
@@ -245,7 +245,7 @@ export function YouMayAlsoLike({ currentProduct, onToast }: YouMayAlsoLikeProps)
 
                   {/* Discount Badge in Top-Left (matching maxsmile / Zupe pill style) */}
                   {discountPercent > 0 && (
-                    <span className="absolute top-2 left-2 z-10 bg-[#FF3B30] text-white text-[10px] sm:text-[11px] font-extrabold px-2 py-0.5 rounded-md shadow-xs">
+                    <span className="absolute top-2 left-2 z-10 bg-[#FF3B30] text-white text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-md shadow-xs">
                       {discountPercent}% OFF
                     </span>
                   )}
@@ -266,14 +266,14 @@ export function YouMayAlsoLike({ currentProduct, onToast }: YouMayAlsoLikeProps)
                 </div>
 
                 {/* Product Category Label */}
-                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#FF7A00] block mb-1">
+                <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#FF7A00] block mb-1">
                   {item.category || "Featured"}
                 </span>
 
                 {/* Product Title */}
                 <Link
                   href={`/products/${item.slug || item.id}`}
-                  className="block text-xs sm:text-sm font-bold text-gray-900 line-clamp-2 hover:text-[#FF7A00] transition-colors leading-snug mb-1.5"
+                  className="block text-xs sm:text-sm font-semibold text-gray-900 line-clamp-2 hover:text-[#FF7A00] transition-colors leading-snug mb-1.5"
                 >
                   {item.name}
                 </Link>
@@ -299,7 +299,7 @@ export function YouMayAlsoLike({ currentProduct, onToast }: YouMayAlsoLikeProps)
 
                 {/* Price Line: Offer Price + MRP Strikethrough */}
                 <div className="flex items-baseline gap-2 mb-1">
-                  <span className="text-sm sm:text-base font-extrabold text-[#111111]">
+                  <span className="text-sm sm:text-base font-semibold text-[#111111]">
                     ₹{item.price.toLocaleString("en-IN")}
                   </span>
                   {item.mrp && item.mrp > item.price && (
@@ -311,7 +311,7 @@ export function YouMayAlsoLike({ currentProduct, onToast }: YouMayAlsoLikeProps)
 
                 {/* Save Percentage Text */}
                 {discountPercent > 0 && (
-                  <div className="text-[10px] sm:text-[11px] font-bold text-[#E53935] mb-3">
+                  <div className="text-[10px] sm:text-[11px] font-semibold text-[#E53935] mb-3">
                     Save {discountPercent}%
                   </div>
                 )}
@@ -320,7 +320,7 @@ export function YouMayAlsoLike({ currentProduct, onToast }: YouMayAlsoLikeProps)
               {/* Dual Action Buttons (Buy now & Add to cart) or Out of Stock */}
               {item.in_stock === 0 || (item.stock_count !== undefined && item.stock_count <= 0) ? (
                 <div className="mt-auto pt-2 border-t border-gray-50">
-                  <div className="w-full py-2 px-2 rounded-xl bg-gray-100 text-gray-400 text-[11px] sm:text-xs font-black uppercase text-center border border-gray-200 select-none">
+                  <div className="w-full py-2 px-2 rounded-xl bg-gray-100 text-gray-400 text-[11px] sm:text-xs font-semibold uppercase text-center border border-gray-200 select-none">
                     Out of Stock
                   </div>
                 </div>
@@ -329,14 +329,14 @@ export function YouMayAlsoLike({ currentProduct, onToast }: YouMayAlsoLikeProps)
                   <button
                     type="button"
                     onClick={(e) => handleBuyNow(e, item)}
-                    className="w-full py-2 px-1 sm:px-2 rounded-xl border border-gray-900 bg-white hover:bg-gray-900 hover:text-white active:scale-95 text-gray-900 text-[11px] sm:text-xs font-bold transition-all shadow-2xs flex items-center justify-center text-center cursor-pointer"
+                    className="w-full py-2 px-1 sm:px-2 rounded-xl border border-gray-900 bg-white hover:bg-gray-900 hover:text-white active:scale-95 text-gray-900 text-[11px] sm:text-xs font-semibold transition-all shadow-2xs flex items-center justify-center text-center cursor-pointer"
                   >
                     Buy now
                   </button>
                   <button
                     type="button"
                     onClick={(e) => handleAddToCart(e, item)}
-                    className="w-full py-2 px-1 sm:px-2 rounded-xl bg-[#FF7A00] hover:bg-[#E66E00] active:scale-95 text-white text-[11px] sm:text-xs font-bold transition-all shadow-xs flex items-center justify-center text-center cursor-pointer"
+                    className="w-full py-2 px-1 sm:px-2 rounded-xl bg-[#FF7A00] hover:bg-[#E66E00] active:scale-95 text-white text-[11px] sm:text-xs font-semibold transition-all shadow-xs flex items-center justify-center text-center cursor-pointer"
                   >
                     Add to cart
                   </button>

@@ -285,7 +285,7 @@ export default function AdminDashboardPage() {
                 <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                   Operations & Profit Command Center
                 </h1>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#061B2B] border border-blue-200">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-[#061B2B] border border-blue-200">
                   Live Edge Sync
                 </span>
               </div>
@@ -318,7 +318,7 @@ export default function AdminDashboardPage() {
                 {walletStatus?.lowBalance && walletStatus.balance !== null && (
                   <span
                     title={`Shiprocket wallet balance ₹${walletStatus.balance.toFixed(0)} is below ₹${walletStatus.threshold}`}
-                    className="ml-0.5 px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold border border-rose-200"
+                    className="ml-0.5 px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-semibold border border-rose-200"
                   >
                     Low ₹{Math.round(walletStatus.balance)}
                   </span>
@@ -327,7 +327,7 @@ export default function AdminDashboardPage() {
 
               <Link
                 href="/admin/rto-refund-balance"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-xs font-black rounded-lg transition-all shadow-sm shadow-[#27AAE1]/20"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-xs font-semibold rounded-lg transition-all shadow-sm shadow-[#27AAE1]/20"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>
@@ -386,7 +386,7 @@ export default function AdminDashboardPage() {
                 />
                 <button
                   onClick={loadDashboardData}
-                  className="px-3 py-1 bg-[#27AAE1] hover:bg-[#1D96CA] text-white rounded-lg font-black text-xs transition-all shadow-sm shadow-[#27AAE1]/20"
+                  className="px-3 py-1 bg-[#27AAE1] hover:bg-[#1D96CA] text-white rounded-lg font-semibold text-xs transition-all shadow-sm shadow-[#27AAE1]/20"
                 >
                   Apply Filter
                 </button>
@@ -402,11 +402,11 @@ export default function AdminDashboardPage() {
                   <Clock className="w-4 h-4 animate-pulse" />
                 </div>
                 <div>
-                  <h3 className="text-xs sm:text-sm font-bold text-amber-950 flex items-center gap-2">
+                  <h3 className="text-xs sm:text-sm font-semibold text-amber-950 flex items-center gap-2">
                     <span>
                       {recentOrders.filter((o) => o.whatsapp_confirm_status === "pending_whatsapp").length} Order(s) Awaiting WhatsApp Confirmation
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 text-amber-900">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-200 text-amber-900">
                       Pending Action
                     </span>
                   </h3>
@@ -417,7 +417,7 @@ export default function AdminDashboardPage() {
               </div>
               <Link
                 href="/admin/orders"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold transition-all shadow-xs shrink-0 self-start sm:self-center cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold transition-all shadow-xs shrink-0 self-start sm:self-center cursor-pointer"
               >
                 <span>View Pending Orders</span>
                 <ChevronRight className="w-4 h-4" />
@@ -428,10 +428,10 @@ export default function AdminDashboardPage() {
           {/* Order Funnel KPI Cards (Module 1) */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
             <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm hover:border-blue-200 transition-all">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+              <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
                 Total Orders
               </span>
-              <p className="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
+              <p className="text-lg sm:text-xl font-semibold text-slate-900 mt-0.5">
                 <AnimatedCounter value={kpis.totalOrders} />
               </p>
               <span className="text-[11px] text-[#061B2B] font-semibold flex items-center mt-0.5">
@@ -440,10 +440,10 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm hover:border-emerald-200 transition-all">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+              <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
                 Confirmed
               </span>
-              <p className="text-lg sm:text-xl font-bold text-emerald-600 mt-0.5">
+              <p className="text-lg sm:text-xl font-semibold text-emerald-600 mt-0.5">
                 <AnimatedCounter value={kpis.confirmedOrders} />
               </p>
               <span className="text-[11px] text-slate-500 font-medium mt-0.5 block">
@@ -452,10 +452,10 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm hover:border-sky-200 transition-all">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+              <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
                 Shipped
               </span>
-              <p className="text-lg sm:text-xl font-bold text-sky-700 mt-0.5">
+              <p className="text-lg sm:text-xl font-semibold text-sky-700 mt-0.5">
                 <AnimatedCounter value={kpis.shippedOrders} />
               </p>
               <span className="text-[11px] text-slate-500 font-medium mt-0.5 block">
@@ -464,10 +464,10 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm hover:border-emerald-200 transition-all">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+              <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
                 Delivered
               </span>
-              <p className="text-lg sm:text-xl font-bold text-emerald-700 mt-0.5">
+              <p className="text-lg sm:text-xl font-semibold text-emerald-700 mt-0.5">
                 <AnimatedCounter value={kpis.deliveredOrders} />
               </p>
               <span className="text-[11px] text-emerald-600 font-semibold flex items-center mt-0.5">
@@ -481,10 +481,10 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm hover:border-amber-200 transition-all">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+              <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
                 NDR Orders
               </span>
-              <p className="text-lg sm:text-xl font-bold text-amber-600 mt-0.5">
+              <p className="text-lg sm:text-xl font-semibold text-amber-600 mt-0.5">
                 <AnimatedCounter value={kpis.ndrOrders} />
               </p>
               <span className="text-[11px] text-amber-700 font-semibold flex items-center mt-0.5">
@@ -493,10 +493,10 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm hover:border-rose-200 transition-all">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+              <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
                 RTO Orders
               </span>
-              <p className="text-lg sm:text-xl font-bold text-rose-600 mt-0.5">
+              <p className="text-lg sm:text-xl font-semibold text-rose-600 mt-0.5">
                 <AnimatedCounter value={kpis.rtoOrders} />
               </p>
               <span className="text-[11px] text-rose-600 font-semibold flex items-center mt-0.5">
@@ -521,7 +521,7 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
                 <div className="my-1 sm:my-1.5">
-                  <p className="text-base sm:text-xl font-bold text-slate-900 tracking-tight">
+                  <p className="text-base sm:text-xl font-semibold text-slate-900 tracking-tight">
                     <AnimatedCounter isCurrency value={kpis.totalSales} prefix="₹" />
                   </p>
                 </div>
@@ -541,7 +541,7 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
                 <div className="my-1 sm:my-1.5">
-                  <p className="text-base sm:text-xl font-bold text-emerald-600 tracking-tight">
+                  <p className="text-base sm:text-xl font-semibold text-emerald-600 tracking-tight">
                     <AnimatedCounter isCurrency value={kpis.grossProfit} prefix="₹" />
                   </p>
                 </div>
@@ -553,7 +553,7 @@ export default function AdminDashboardPage() {
               {/* Card 3: True Net Profit */}
               <div className="bg-white rounded-xl p-3 sm:p-3.5 border-2 border-emerald-500/30 bg-gradient-to-br from-white to-emerald-50/40 shadow-sm hover:border-emerald-500 transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-emerald-900 uppercase tracking-wider truncate">
+                  <span className="text-[10px] font-semibold text-emerald-900 uppercase tracking-wider truncate">
                     Realised Net Profit
                   </span>
                   <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center shadow-sm shrink-0">
@@ -561,12 +561,12 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
                 <div className="my-1 sm:my-1.5">
-                  <p className="text-base sm:text-xl font-black text-emerald-700 tracking-tight">
+                  <p className="text-base sm:text-xl font-semibold text-emerald-700 tracking-tight">
                     <AnimatedCounter isCurrency value={kpis.netProfit} prefix="₹" />
                   </p>
                 </div>
                 <div className="flex items-center justify-between text-[10px] sm:text-[11px]">
-                  <span className="font-bold text-emerald-800">
+                  <span className="font-semibold text-emerald-800">
                     <AnimatedCounter value={kpis.profitMargin} decimals={1} suffix="% Margin" />
                   </span>
                   <span className="text-slate-500 truncate">
@@ -586,7 +586,7 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
                 <div className="my-1 sm:my-1.5">
-                  <p className="text-base sm:text-xl font-bold text-amber-600 tracking-tight">
+                  <p className="text-base sm:text-xl font-semibold text-amber-600 tracking-tight">
                     <AnimatedCounter isCurrency value={kpis.pendingCODRemittance} prefix="₹" />
                   </p>
                 </div>
@@ -608,10 +608,10 @@ export default function AdminDashboardPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <h3 className="font-bold text-slate-900 text-sm sm:text-base tracking-tight">
+                    <h3 className="font-semibold text-slate-900 text-sm sm:text-base tracking-tight">
                       Sales & Profit Velocity
                     </h3>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#061B2B] border border-blue-200">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-[#061B2B] border border-blue-200">
                       <BarChart3 className="w-3 h-3" />
                       Live BI
                     </span>
@@ -672,7 +672,7 @@ export default function AdminDashboardPage() {
               {chartViewMode === "product" ? (
                 <div className="overflow-x-auto max-h-56 border border-slate-100 rounded-xl">
                   <table className="w-full text-left text-[11px] text-slate-700">
-                    <thead className="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase sticky top-0">
+                    <thead className="bg-slate-50 text-[10px] font-semibold text-slate-500 uppercase sticky top-0">
                       <tr>
                         <th className="py-2 px-2.5">Product</th>
                         <th className="py-2 px-2 text-right">Deliv.</th>
@@ -712,7 +712,7 @@ export default function AdminDashboardPage() {
                             </td>
                             <td className="py-1.5 px-2 text-right text-rose-600">{p.rtoCount}</td>
                             <td
-                              className={`py-1.5 px-2.5 text-right font-bold ${
+                              className={`py-1.5 px-2.5 text-right font-semibold ${
                                 p.netProfit >= 0 ? "text-emerald-600" : "text-rose-600"
                               }`}
                             >
@@ -762,22 +762,22 @@ export default function AdminDashboardPage() {
                         {/* Floating Tooltip */}
                         {isHovered && (
                           <div className="absolute -top-20 z-30 bg-slate-900 text-white rounded-xl px-3 py-2 shadow-2xl text-[11px] w-40 pointer-events-none transform -translate-x-1/2 left-1/2 animate-in fade-in zoom-in-95 duration-150">
-                            <p className="font-bold text-slate-200 border-b border-slate-700/60 pb-1 mb-1 flex items-center justify-between text-[10px]">
+                            <p className="font-semibold text-slate-200 border-b border-slate-700/60 pb-1 mb-1 flex items-center justify-between text-[10px]">
                               <span>{pt.label}</span>
                               <span className="text-slate-400">{pt.orders} orders</span>
                             </p>
                             <div className="space-y-0.5">
                               <div className="flex justify-between items-center text-slate-300">
                                 <span className="text-[#FFA742]">Sales:</span>
-                                <span className="font-bold text-white">₹{pt.sales.toLocaleString("en-IN")}</span>
+                                <span className="font-semibold text-white">₹{pt.sales.toLocaleString("en-IN")}</span>
                               </div>
                               <div className="flex justify-between items-center text-slate-300">
                                 <span className="text-[#34D399]">Profit:</span>
-                                <span className="font-bold text-emerald-400">₹{pt.netProfit.toLocaleString("en-IN")}</span>
+                                <span className="font-semibold text-emerald-400">₹{pt.netProfit.toLocaleString("en-IN")}</span>
                               </div>
                               <div className="flex justify-between items-center text-slate-300 border-t border-slate-800 pt-0.5">
                                 <span className="text-purple-300">Margin:</span>
-                                <span className="font-bold text-purple-300">{pt.margin}%</span>
+                                <span className="font-semibold text-purple-300">{pt.margin}%</span>
                               </div>
                             </div>
                           </div>
@@ -827,7 +827,7 @@ export default function AdminDashboardPage() {
                                 transitionDelay: `${idx * 45}ms`,
                               }}
                             >
-                              <span className="hidden sm:group-hover:block absolute -top-4 left-1/2 -translate-x-1/2 text-[9px] font-bold text-slate-700 whitespace-nowrap">
+                              <span className="hidden sm:group-hover:block absolute -top-4 left-1/2 -translate-x-1/2 text-[9px] font-semibold text-slate-700 whitespace-nowrap">
                                 {pt.margin}%
                               </span>
                             </div>
@@ -853,7 +853,7 @@ export default function AdminDashboardPage() {
                   <Award className="w-3.5 h-3.5 text-[#5CC9FF] shrink-0" />
                   <div className="truncate">
                     <span className="text-slate-500 block text-[10px]">Peak Interval:</span>
-                    <span className="font-bold text-slate-900 block truncate">
+                    <span className="font-semibold text-slate-900 block truncate">
                       {peakPoint.label} (₹{peakPoint.sales.toLocaleString("en-IN")})
                     </span>
                   </div>
@@ -863,7 +863,7 @@ export default function AdminDashboardPage() {
                   <TrendingUp className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                   <div className="truncate">
                     <span className="text-slate-500 block text-[10px]">Best Margin:</span>
-                    <span className="font-bold text-emerald-800 block truncate">
+                    <span className="font-semibold text-emerald-800 block truncate">
                       {bestMarginPoint.label} ({bestMarginPoint.margin}%)
                     </span>
                   </div>
@@ -874,7 +874,7 @@ export default function AdminDashboardPage() {
 
           {/* Operational Expenses Breakdown Bar */}
           <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm">
-            <h3 className="text-sm font-bold text-slate-900 mb-4">
+            <h3 className="text-sm font-semibold text-slate-900 mb-4">
               Cost Structure Breakdown (
               <AnimatedCounter
                 isCurrency
@@ -886,35 +886,35 @@ export default function AdminDashboardPage() {
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-100">
                 <span className="text-slate-500 block">Product Costs (COGS)</span>
-                <span className="text-base font-bold text-slate-900 block mt-0.5">
+                <span className="text-base font-semibold text-slate-900 block mt-0.5">
                   <AnimatedCounter isCurrency value={kpis.productCosts} prefix="₹" />
                 </span>
               </div>
 
               <div className="p-3 bg-sky-50/60 rounded-xl border border-sky-100">
                 <span className="text-sky-700 block">Shipping</span>
-                <span className="text-base font-bold text-sky-900 block mt-0.5">
+                <span className="text-base font-semibold text-sky-900 block mt-0.5">
                   <AnimatedCounter isCurrency value={kpis.shippingCosts} prefix="₹" />
                 </span>
               </div>
 
               <div className="p-3 bg-rose-50/60 rounded-xl border border-rose-100">
                 <span className="text-rose-700 block">RTO Reverse Charges</span>
-                <span className="text-base font-bold text-rose-900 block mt-0.5">
+                <span className="text-base font-semibold text-rose-900 block mt-0.5">
                   <AnimatedCounter isCurrency value={kpis.rtoCharges} prefix="₹" />
                 </span>
               </div>
 
               <div className="p-3 bg-purple-50/60 rounded-xl border border-purple-100">
                 <span className="text-purple-700 block">Meta Ads Spend</span>
-                <span className="text-base font-bold text-purple-900 block mt-0.5">
+                <span className="text-base font-semibold text-purple-900 block mt-0.5">
                   <AnimatedCounter isCurrency value={kpis.adSpend} prefix="₹" />
                 </span>
               </div>
 
               <div className="p-3 bg-amber-50/60 rounded-xl border border-amber-100">
                 <span className="text-amber-700 block">Software & Other</span>
-                <span className="text-base font-bold text-amber-900 block mt-0.5">
+                <span className="text-base font-semibold text-amber-900 block mt-0.5">
                   <AnimatedCounter isCurrency value={kpis.otherExpenses} prefix="₹" />
                 </span>
               </div>
@@ -925,7 +925,7 @@ export default function AdminDashboardPage() {
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
             <div className="p-5 border-b border-slate-100 flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-slate-900 text-base">
+                <h3 className="font-semibold text-slate-900 text-base">
                   Live Operations & Order Flow
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -944,7 +944,7 @@ export default function AdminDashboardPage() {
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm">
-                <thead className="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/70">
+                <thead className="bg-slate-50 text-[11px] font-semibold text-slate-500 uppercase tracking-wider border-b border-slate-200/70">
                   <tr>
                     <th className="py-3 px-5">Order ID</th>
                     <th className="py-3 px-4">Customer</th>
@@ -959,7 +959,7 @@ export default function AdminDashboardPage() {
                 <tbody className="divide-y divide-slate-100 font-medium">
                   {recentOrders.map((ord) => (
                     <tr key={ord.id} className="hover:bg-slate-50/70">
-                      <td className="py-3.5 px-5 font-bold text-[#061B2B] whitespace-nowrap">
+                      <td className="py-3.5 px-5 font-semibold text-[#061B2B] whitespace-nowrap">
                         {ord.shopify_order_id}
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
@@ -975,7 +975,7 @@ export default function AdminDashboardPage() {
                             const hasBundle = itemsList.some((it) => (it.bundle_tier && Number(it.bundle_tier) > 1) || it.offer_label);
                             if (!hasBundle) return null;
                             return (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-orange-100 text-[#E65100]">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-orange-100 text-[#E65100]">
                                 ✨ Save More
                               </span>
                             );
@@ -984,7 +984,7 @@ export default function AdminDashboardPage() {
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold ${
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${
                             ord.payment_method === "COD" || (ord.payment_method && ord.payment_method.toLowerCase().includes("cash"))
                               ? "bg-amber-50 text-amber-700 border border-amber-200"
                               : "bg-emerald-50 text-emerald-700 border border-emerald-200"
@@ -999,45 +999,45 @@ export default function AdminDashboardPage() {
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         {ord.whatsapp_confirm_status === "pending_whatsapp" ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
                             <Clock className="w-3 h-3 text-amber-600" /> Awaiting WA
                           </span>
                         ) : (ord.whatsapp_confirm_status === "cancelled" || ord.delivery_status === "Cancelled" || ord.status === "Cancelled") ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
                             <span className="w-1.5 h-1.5 rounded-full bg-rose-600" /> Cancelled
                           </span>
                         ) : ord.delivery_status === "Delivered" ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> Delivered
                           </span>
                         ) : ord.delivery_status === "In Transit" ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">
                             <span className="w-1.5 h-1.5 rounded-full bg-sky-600" /> In Transit
                           </span>
                         ) : ord.delivery_status === "NDR" ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-600" /> NDR (Action)
                           </span>
                         ) : ord.delivery_status === "RTO Delivered" ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
                             <span className="w-1.5 h-1.5 rounded-full bg-rose-600" /> RTO Delivered
                           </span>
                         ) : ord.delivery_status === "Out for Delivery" ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
                             <span className="w-1.5 h-1.5 rounded-full bg-purple-600" /> Out for Delivery
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
                             <span className="w-1.5 h-1.5 rounded-full bg-slate-500" /> Processing
                           </span>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
                         ₹{ord.total_amount}
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <span
-                          className={`font-bold ${
+                          className={`font-semibold ${
                             ord.net_profit >= 0 ? "text-emerald-600" : "text-rose-600"
                           }`}
                         >

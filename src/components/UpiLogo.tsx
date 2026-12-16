@@ -2,8 +2,8 @@ import React from "react";
 
 export function UpiLogo({ className = "h-5 w-auto" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 font-black italic tracking-tight text-white select-none ${className}`}>
-      <span className="text-[17px] sm:text-[19px] font-black italic tracking-tight leading-none text-white font-sans">
+    <span className={`inline-flex items-center gap-1 font-semibold italic tracking-tight text-white select-none ${className}`}>
+      <span className="text-[17px] sm:text-[19px] font-semibold italic tracking-tight leading-none text-white font-sans">
         UPI
       </span>
       {/* Official UPI Chevron Arrows: Green and Orange acute forward chevrons */}

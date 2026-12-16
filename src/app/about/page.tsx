@@ -322,7 +322,7 @@ export default function AboutPage() {
             {/* Mission & Vision Cards */}
             <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto">
               <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
-                <div className="inline-flex items-center gap-2.5 pr-4 py-1 pl-1 rounded-full bg-[#27AAE1] text-white font-bold text-sm mb-3">
+                <div className="inline-flex items-center gap-2.5 pr-4 py-1 pl-1 rounded-full bg-[#27AAE1] text-white font-semibold text-sm mb-3">
                   <span className="w-8 h-8 rounded-full bg-[#CFEAF9] text-[#061B2B] flex items-center justify-center">
                     <Rocket className="w-4 h-4" />
                   </span>
@@ -334,7 +334,7 @@ export default function AboutPage() {
               </div>
 
               <div className="p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
-                <div className="inline-flex items-center gap-2.5 pr-4 py-1 pl-1 rounded-full bg-[#061B2B] text-white font-bold text-sm mb-3">
+                <div className="inline-flex items-center gap-2.5 pr-4 py-1 pl-1 rounded-full bg-[#061B2B] text-white font-semibold text-sm mb-3">
                   <span className="w-8 h-8 rounded-full bg-[#CFEAF9] text-[#061B2B] flex items-center justify-center">
                     <Lightbulb className="w-4 h-4" />
                   </span>

@@ -328,7 +328,7 @@ export default function AdminShipmentsPage() {
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm text-slate-700">
-                <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                   <tr>
                     <th className="py-2.5 px-3">AWB Tracking #</th>
                     <th className="py-2.5 px-3">Order ID</th>
@@ -369,7 +369,7 @@ export default function AdminShipmentsPage() {
                   ) : (
                     filtered.map((item) => (
                     <tr key={item.id} className="hover:bg-slate-50/70">
-                      <td className="py-2.5 px-3 font-mono font-bold text-[#061B2B] whitespace-nowrap">
+                      <td className="py-2.5 px-3 font-mono font-semibold text-[#061B2B] whitespace-nowrap">
                         {item.shiprocket_awb || "AWB-PENDING"}
                       </td>
                       <td className="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">
@@ -389,31 +389,31 @@ export default function AdminShipmentsPage() {
                       </td>
                       <td className="py-2.5 px-3 whitespace-nowrap">
                         {item.delivery_status === "Delivered" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">
                             <CheckCircle2 className="w-3.5 h-3.5" /> Delivered
                           </span>
                         ) : item.delivery_status === "In Transit" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-700">
                             <Truck className="w-3.5 h-3.5" /> In Transit
                           </span>
                         ) : item.delivery_status === "NDR" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700">
                             <AlertTriangle className="w-3.5 h-3.5" /> NDR
                           </span>
                         ) : item.delivery_status === "RTO Delivered" || item.delivery_status === "RTO In Transit" || item.delivery_status === "RTO Initiated" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">
                             <RotateCcw className="w-3.5 h-3.5" /> {item.delivery_status}
                           </span>
                         ) : item.delivery_status === "Out for Delivery" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-700">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-100 text-purple-700">
                             <Clock className="w-3.5 h-3.5" /> Out for Delivery
                           </span>
                         ) : item.delivery_status === "Cancelled" || item.status === "Cancelled" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">
                             <AlertTriangle className="w-3.5 h-3.5" /> Cancelled
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">
                             <Clock className="w-3.5 h-3.5" /> Processing
                           </span>
                         )}
@@ -425,7 +425,7 @@ export default function AdminShipmentsPage() {
                           "-"
                         )}
                       </td>
-                      <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
+                      <td className="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">
                         ₹{item.shipping_cost}
                       </td>
                       <td className="py-2.5 px-3 text-right whitespace-nowrap">
@@ -470,7 +470,7 @@ export default function AdminShipmentsPage() {
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
-                <h3 className="font-bold text-slate-900 text-base">
+                <h3 className="font-semibold text-slate-900 text-base">
                   Update Shipment: {selectedShipment.shopify_order_id}
                 </h3>
                 <p className="text-xs text-slate-500 font-mono mt-0.5">
@@ -504,7 +504,7 @@ export default function AdminShipmentsPage() {
 
             <div className="space-y-3 text-xs sm:text-sm">
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                   Delivery Status
                 </label>
                 <select
@@ -523,7 +523,7 @@ export default function AdminShipmentsPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                   Courier Partner
                 </label>
                 <select
@@ -540,14 +540,14 @@ export default function AdminShipmentsPage() {
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[11px] font-bold text-slate-600">
+                  <label className="block text-[11px] font-semibold text-slate-600">
                     AWB Tracking Number
                   </label>
                   <button
                     type="button"
                     onClick={() => handleGenerateAWB(selectedShipment.id, editCourier)}
                     disabled={isGeneratingAWB === selectedShipment.id}
-                    className="text-[11px] font-bold text-[#061B2B] hover:text-[#E66E00] flex items-center gap-1 disabled:opacity-50"
+                    className="text-[11px] font-semibold text-[#061B2B] hover:text-[#E66E00] flex items-center gap-1 disabled:opacity-50"
                   >
                     {isGeneratingAWB === selectedShipment.id ? (
                       <>
@@ -572,7 +572,7 @@ export default function AdminShipmentsPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                   NDR / Exception Note
                 </label>
                 <input
@@ -598,7 +598,7 @@ export default function AdminShipmentsPage() {
                 type="button"
                 onClick={handleSaveShipment}
                 disabled={isSaving}
-                className="px-5 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl font-semibold text-xs transition-all shadow-sm shadow-[#27AAE1]/20 flex items-center gap-1.5 disabled:opacity-50"
+                className="px-5 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-xl font-semibold text-xs transition-all shadow-sm shadow-[#27AAE1]/20 flex items-center gap-1.5 disabled:opacity-50"
               >
                 {isSaving ? (
                   <>

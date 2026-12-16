@@ -18,7 +18,7 @@ function LoginRedirectContent() {
     <div className="min-h-screen flex items-center justify-center bg-slate-50 font-sans">
       <div className="flex flex-col items-center gap-3">
         <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-        <p className="text-sm font-bold text-slate-700">Redirecting to Sign In...</p>
+        <p className="text-sm font-semibold text-slate-700">Redirecting to Sign In...</p>
       </div>
     </div>
   );

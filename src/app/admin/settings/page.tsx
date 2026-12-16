@@ -319,7 +319,7 @@ export default function AdminSettingsPage() {
                   <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
                 )}
                 <span>
-                  <strong className="uppercase font-bold tracking-wider mr-1">[{testResult.provider}]:</strong>
+                  <strong className="uppercase font-semibold tracking-wider mr-1">[{testResult.provider}]:</strong>
                   {testResult.message}
                 </span>
               </div>
@@ -346,7 +346,7 @@ export default function AdminSettingsPage() {
                     <Store className="w-4 h-4 stroke-[2.2]" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-slate-900 text-base">Store Profile & Logistics Policy</h3>
+                    <h3 className="font-semibold text-slate-900 text-base">Store Profile & Logistics Policy</h3>
                     <p className="text-xs text-slate-500">General store identity, customer support details, and shipping thresholds</p>
                   </div>
                 </div>
@@ -436,7 +436,7 @@ export default function AdminSettingsPage() {
                       <Truck className="w-4 h-4 stroke-[2.2]" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-slate-900 text-base">Shiprocket Logistics Gateway</h3>
+                      <h3 className="font-semibold text-slate-900 text-base">Shiprocket Logistics Gateway</h3>
                       <p className="text-xs text-slate-500">Live courier AWB generation, NDR automation, and RTO events</p>
                     </div>
                   </div>
@@ -450,7 +450,7 @@ export default function AdminSettingsPage() {
                     >
                       {testingProvider === "shiprocket" ? "Testing..." : "Test Connection"}
                     </button>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
                       <CheckCircle2 className="w-3.5 h-3.5" /> Connected
                     </span>
                   </div>
@@ -560,7 +560,7 @@ export default function AdminSettingsPage() {
                       <CreditCard className="w-4 h-4 stroke-[2.2]" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-slate-900 text-base">Razorpay &amp; Payment / Courier Charges</h3>
+                      <h3 className="font-semibold text-slate-900 text-base">Razorpay &amp; Payment / Courier Charges</h3>
                       <p className="text-xs text-slate-500">
                         Live Razorpay connection + editable fee estimates (auto-replaced when real Razorpay / Shiprocket figures sync)
                       </p>
@@ -576,7 +576,7 @@ export default function AdminSettingsPage() {
                     >
                       {testingProvider === "razorpay" ? "Testing..." : "Test Razorpay API"}
                     </button>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">
                       <CheckCircle2 className="w-3.5 h-3.5" /> Live Keys Set
                     </span>
                   </div>
@@ -609,7 +609,7 @@ export default function AdminSettingsPage() {
                       type="text"
                       readOnly
                       value={`${((Number(razorpayFeePercent) || 0) * (1 + (Number(razorpayGstPercent) || 0) / 100)).toFixed(2)}%`}
-                      className="w-full px-2.5 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-xs font-bold text-[#061B2B]"
+                      className="w-full px-2.5 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-xs font-semibold text-[#061B2B]"
                     />
                   </div>
                   <div>
@@ -682,7 +682,7 @@ export default function AdminSettingsPage() {
                       <Key className="w-4 h-4 stroke-[2.2]" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-slate-900 text-base">Meta Marketing & Conversion API (CAPI)</h3>
+                      <h3 className="font-semibold text-slate-900 text-base">Meta Marketing & Conversion API (CAPI)</h3>
                       <p className="text-xs text-slate-500">Track campaign spend, customer ROAS, and purchase events</p>
                     </div>
                   </div>
@@ -696,7 +696,7 @@ export default function AdminSettingsPage() {
                     >
                       {testingProvider === "meta" ? "Testing..." : "Test Connection"}
                     </button>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-100 text-purple-700">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-100 text-purple-700">
                       CAPI Ready
                     </span>
                   </div>
@@ -749,7 +749,7 @@ export default function AdminSettingsPage() {
                       <Mail className="w-4 h-4 stroke-[2.2]" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-slate-900 text-base">Automated Order Confirmation Emails</h3>
+                      <h3 className="font-semibold text-slate-900 text-base">Automated Order Confirmation Emails</h3>
                       <p className="text-xs text-slate-500">
                         Dispatches branded emails from <strong className="text-slate-800">support@vittaldigital.com</strong> when customer fills optional checkout email
                       </p>
@@ -757,7 +757,7 @@ export default function AdminSettingsPage() {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">
                       <CheckCircle2 className="w-3.5 h-3.5" /> Automated Active
                     </span>
                   </div>
@@ -766,12 +766,12 @@ export default function AdminSettingsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-700">Sender Email Address</span>
-                      <span className="text-[10px] uppercase font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                      <span className="text-xs font-semibold text-slate-700">Sender Email Address</span>
+                      <span className="text-[10px] uppercase font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                         Official Sender
                       </span>
                     </div>
-                    <div className="font-mono text-xs font-bold text-slate-900">
+                    <div className="font-mono text-xs font-semibold text-slate-900">
                       support@vittaldigital.com
                     </div>
                     <p className="text-[11px] text-slate-500 leading-relaxed">
@@ -781,8 +781,8 @@ export default function AdminSettingsPage() {
 
                   <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-700">Automation Trigger Condition</span>
-                      <span className="text-[10px] uppercase font-bold text-orange-700 bg-orange-50 px-2 py-0.5 rounded border border-orange-200">
+                      <span className="text-xs font-semibold text-slate-700">Automation Trigger Condition</span>
+                      <span className="text-[10px] uppercase font-semibold text-orange-700 bg-orange-50 px-2 py-0.5 rounded border border-orange-200">
                         Checkout Opt-in
                       </span>
                     </div>
@@ -809,7 +809,7 @@ export default function AdminSettingsPage() {
                       type="button"
                       onClick={() => handleTestConnection("email")}
                       disabled={testingProvider === "email" || !testEmailAddress}
-                      className="px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs font-bold transition-all shadow-sm disabled:opacity-50 shrink-0"
+                      className="px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-xl text-xs font-semibold transition-all shadow-sm disabled:opacity-50 shrink-0"
                     >
                       {testingProvider === "email" ? "Dispatching..." : "Send Test Email →"}
                     </button>
@@ -825,7 +825,7 @@ export default function AdminSettingsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl font-bold shadow-md shadow-[#27AAE1]/20 text-xs sm:text-sm transition-all disabled:opacity-60"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-xl font-semibold shadow-md shadow-[#27AAE1]/20 text-xs sm:text-sm transition-all disabled:opacity-60"
                 >
                   <Save className={`w-4 h-4 ${saving ? "animate-spin" : ""}`} />
                   <span>{saving ? "Saving All Settings..." : "Save All Settings"}</span>

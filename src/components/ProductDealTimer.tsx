@@ -73,7 +73,7 @@ export function ProductDealTimer({
       <div className="flex items-center gap-1.5 min-w-0">
         <Flame className="w-3.5 h-3.5 text-[#5CC9FF] fill-[#27AAE1] animate-pulse shrink-0" />
         <div className="flex flex-col sm:flex-row sm:items-center sm:gap-1.5 truncate">
-          <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-[#5CC9FF] truncate">
+          <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#5CC9FF] truncate">
             DEAL UP TO {discountPercent}% OFF
           </span>
           <span className="text-[10px] font-medium text-[#CFEAF9]/80 hidden sm:inline">
@@ -90,40 +90,40 @@ export function ProductDealTimer({
         <div className="flex items-center gap-1 text-center font-mono">
           {/* Days */}
           <div className="flex flex-col items-center">
-            <span className="px-1.5 py-0.5 rounded bg-[#171C24] text-white font-extrabold text-[11px] sm:text-xs leading-none shadow-2xs">
+            <span className="px-1.5 py-0.5 rounded bg-[#171C24] text-white font-semibold text-[11px] sm:text-xs leading-none shadow-2xs">
               {pad(timeLeft.days)}
             </span>
             <span className="text-[7.5px] sm:text-[8px] font-sans font-semibold text-slate-300 uppercase mt-0.5 leading-none">
               days
             </span>
           </div>
-          <span className="text-[#27AAE1] font-bold text-xs pb-2">:</span>
+          <span className="text-[#27AAE1] font-semibold text-xs pb-2">:</span>
 
           {/* Hours */}
           <div className="flex flex-col items-center">
-            <span className="px-1.5 py-0.5 rounded bg-[#171C24] text-white font-extrabold text-[11px] sm:text-xs leading-none shadow-2xs">
+            <span className="px-1.5 py-0.5 rounded bg-[#171C24] text-white font-semibold text-[11px] sm:text-xs leading-none shadow-2xs">
               {pad(timeLeft.hours)}
             </span>
             <span className="text-[7.5px] sm:text-[8px] font-sans font-semibold text-slate-300 uppercase mt-0.5 leading-none">
               hours
             </span>
           </div>
-          <span className="text-[#27AAE1] font-bold text-xs pb-2">:</span>
+          <span className="text-[#27AAE1] font-semibold text-xs pb-2">:</span>
 
           {/* Minutes */}
           <div className="flex flex-col items-center">
-            <span className="px-1.5 py-0.5 rounded bg-[#171C24] text-white font-extrabold text-[11px] sm:text-xs leading-none shadow-2xs">
+            <span className="px-1.5 py-0.5 rounded bg-[#171C24] text-white font-semibold text-[11px] sm:text-xs leading-none shadow-2xs">
               {pad(timeLeft.minutes)}
             </span>
             <span className="text-[7.5px] sm:text-[8px] font-sans font-semibold text-slate-300 uppercase mt-0.5 leading-none">
               mins
             </span>
           </div>
-          <span className="text-[#27AAE1] font-bold text-xs pb-2">:</span>
+          <span className="text-[#27AAE1] font-semibold text-xs pb-2">:</span>
 
           {/* Seconds */}
           <div className="flex flex-col items-center">
-            <span className="px-1.5 py-0.5 rounded bg-[#27AAE1] text-white font-extrabold text-[11px] sm:text-xs leading-none shadow-2xs">
+            <span className="px-1.5 py-0.5 rounded bg-[#27AAE1] text-white font-semibold text-[11px] sm:text-xs leading-none shadow-2xs">
               {pad(timeLeft.seconds)}
             </span>
             <span className="text-[7.5px] sm:text-[8px] font-sans font-semibold text-[#5CC9FF] uppercase mt-0.5 leading-none">

@@ -807,7 +807,7 @@ export function ShoppableVideosSection({
         {showHeader && (
           <div className="flex items-center justify-between mb-3.5 px-0.5">
             <div>
-              <h2 className="text-xl sm:text-2xl font-display font-extrabold text-[#0F172A] tracking-tight uppercase">
+              <h2 className="text-xl sm:text-2xl font-display font-bold text-[#0F172A] tracking-tight uppercase">
                 {title}
               </h2>
               {subtitle && (
@@ -961,7 +961,7 @@ export function ShoppableVideosSection({
           }`}
         >
           <div className={centeredHeader ? "max-w-xl mx-auto" : ""}>
-            <h2 className="text-[17px] sm:text-2xl font-display font-extrabold text-[#111111] tracking-tight uppercase">
+            <h2 className="text-[17px] sm:text-2xl font-display font-bold text-[#111111] tracking-tight uppercase">
               {title}
             </h2>
             <p className="text-[11.5px] sm:text-sm text-gray-500 mt-1 leading-snug">
@@ -1123,12 +1123,12 @@ export function ShoppableVideosSection({
           {/* Top Controls */}
           <div className="absolute top-3 left-3 right-3 z-30 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-xs font-bold shadow-md">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-xs font-semibold shadow-md">
                 <Eye className="w-3.5 h-3.5 text-rose-400" />
                 <span>{currentReel.viewsText || "24.5k"}</span>
               </span>
               {currentReel.badge && (
-                <span className="px-2 py-0.5 rounded-full bg-[#FF3B30] text-white text-[10px] font-black uppercase">
+                <span className="px-2 py-0.5 rounded-full bg-[#FF3B30] text-white text-[10px] font-semibold uppercase">
                   {currentReel.badge}
                 </span>
               )}
@@ -1208,7 +1208,7 @@ export function ShoppableVideosSection({
 
           {/* Bottom Shoppable Product Bar & Buy Actions */}
           <div className="relative z-30 p-4 bg-gradient-to-t from-black via-black/90 to-transparent pt-8 space-y-3">
-            <h3 className="text-white text-sm font-bold line-clamp-1">
+            <h3 className="text-white text-sm font-semibold line-clamp-1">
               {currentReel.title}
             </h3>
 
@@ -1248,7 +1248,7 @@ export function ShoppableVideosSection({
                   </div>
                   <div className="flex-1 min-w-0 text-white">
                     <div className="flex items-center gap-1.5">
-                      <h4 className="text-xs font-bold truncate group-hover/modalpill:text-[#FF7A00] transition-colors">
+                      <h4 className="text-xs font-semibold truncate group-hover/modalpill:text-[#FF7A00] transition-colors">
                         {currentReel.productName ||
                           currentProduct?.name ||
                           currentReel.title}
@@ -1256,7 +1256,7 @@ export function ShoppableVideosSection({
                       <ExternalLink className="w-3 h-3 text-gray-300 shrink-0" />
                     </div>
                     <div className="flex items-baseline gap-2 mt-0.5">
-                      <span className="text-sm font-black text-[#FF7A00]">
+                      <span className="text-sm font-semibold text-[#FF7A00]">
                         ₹
                         {(
                           currentReel.productPrice ||
@@ -1279,7 +1279,7 @@ export function ShoppableVideosSection({
                 </div>
 
                 {isCurrentReelOutOfStock ? (
-                  <div className="w-full py-2.5 px-3 rounded-xl bg-white/10 border border-white/20 text-gray-300 text-xs font-black uppercase text-center tracking-wider select-none">
+                  <div className="w-full py-2.5 px-3 rounded-xl bg-white/10 border border-white/20 text-gray-300 text-xs font-semibold uppercase text-center tracking-wider select-none">
                     OUT OF STOCK
                   </div>
                 ) : (
@@ -1287,7 +1287,7 @@ export function ShoppableVideosSection({
                     <button
                       type="button"
                       onClick={() => handleAddToCartFromVideo(currentReel)}
-                      className="w-full py-2.5 px-3 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-black tracking-wide uppercase transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full py-2.5 px-3 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold tracking-wide uppercase transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <ShoppingBag className="w-3.5 h-3.5" />
                       <span>ADD TO CART</span>
@@ -1295,7 +1295,7 @@ export function ShoppableVideosSection({
                     <button
                       type="button"
                       onClick={() => handleBuyNowFromVideo(currentReel)}
-                      className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#FF4D15] via-[#FF451A] to-[#FA3B00] text-white text-xs font-black tracking-wide uppercase transition-all shadow-md shadow-orange-500/30 active:scale-95 flex items-center justify-center text-center cursor-pointer"
+                      className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#FF4D15] via-[#FF451A] to-[#FA3B00] text-white text-xs font-semibold tracking-wide uppercase transition-all shadow-md shadow-orange-500/30 active:scale-95 flex items-center justify-center text-center cursor-pointer"
                     >
                       <span>BUY NOW</span>
                     </button>
@@ -1310,7 +1310,7 @@ export function ShoppableVideosSection({
                     handleCloseReel();
                     router.push("/products");
                   }}
-                  className="w-full py-2.5 px-3 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-black tracking-wide uppercase transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full py-2.5 px-3 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-semibold tracking-wide uppercase transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
                   <span>BROWSE STORE</span>
@@ -1318,7 +1318,7 @@ export function ShoppableVideosSection({
                 <button
                   type="button"
                   onClick={() => handleBuyNowFromVideo(currentReel)}
-                  className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#FF4D15] via-[#FF451A] to-[#FA3B00] text-white text-xs font-black tracking-wide uppercase transition-all shadow-md shadow-orange-500/30 active:scale-95 flex items-center justify-center text-center cursor-pointer"
+                  className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#FF4D15] via-[#FF451A] to-[#FA3B00] text-white text-xs font-semibold tracking-wide uppercase transition-all shadow-md shadow-orange-500/30 active:scale-95 flex items-center justify-center text-center cursor-pointer"
                 >
                   <span>BUY THIS ITEM</span>
                 </button>

@@ -610,15 +610,15 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 sm:gap-4">
               <div className="space-y-2">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="text-xs font-black tracking-widest uppercase text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-md border border-amber-400/20">
+                  <span className="text-xs font-semibold tracking-widest uppercase text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-md border border-amber-400/20">
                     {siteConfig.name.toUpperCase()}
                   </span>
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-[#27AAE1] text-white/20 text-orange-300 border border-[#FF7A00]/40 flex items-center gap-1.5">
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-[#27AAE1] text-white/20 text-orange-300 border border-[#FF7A00]/40 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-[#061B2B]" />
                     Realized Accounting Engine
                   </span>
                 </div>
-                <h1 className="text-lg sm:text-xl lg:text-4xl font-extrabold tracking-tight text-white">
+                <h1 className="text-lg sm:text-xl lg:text-4xl font-bold tracking-tight text-white">
                   Profit & Cash Flow Studio
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
@@ -628,7 +628,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
 
               {/* Quick Scenario Preset Pills */}
               <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-2 shrink-0">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   Quick Scenarios
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -668,7 +668,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                 <Info className="w-5 h-5" />
               </div>
               <div className="text-xs sm:text-sm">
-                <p className="font-bold text-amber-900">How to use this studio:</p>
+                <p className="font-semibold text-amber-900">How to use this studio:</p>
                 <p className="text-amber-800/90 mt-0.5">
                   Enter your batch parameters below. The calculator automatically separates <strong>realized delivered profit</strong> from <strong>physical cash outflow</strong>, computes supplier RTO credit (100%), and logs supplier balances on this device.
                 </p>
@@ -676,7 +676,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
             </div>
             <button
               onClick={handleCopySummary}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-900 font-bold text-xs transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-900 font-semibold text-xs transition-colors shrink-0"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? "Copied!" : "Copy Summary"}</span>
@@ -697,7 +697,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
             <div className="lg:col-span-6 bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm space-y-3.5 sm:space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <h2 className="text-base sm:text-lg font-semibold text-slate-900 flex items-center gap-2">
                     <Package className="w-5 h-5 text-[#061B2B]" />
                     <span>Batch Parameters</span>
                   </h2>
@@ -726,12 +726,12 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
 
               {/* SECTION 1: Orders & Pricing */}
               <div className="space-y-3">
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+                <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
                   1. Orders & Pricing
                 </span>
                 <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1 truncate">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">
                       Shipped Orders
                     </label>
                     <input
@@ -739,7 +739,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       min="0"
                       value={orders}
                       onChange={(e) => setOrders(Math.max(0, parseInt(e.target.value) || 0))}
-                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
+                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
                     />
                     <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block truncate">
                       Dispatched by courier
@@ -747,7 +747,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1 truncate">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">
                       RTO (Returned)
                     </label>
                     <input
@@ -758,7 +758,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       onChange={(e) =>
                         setRto(Math.min(orders, Math.max(0, parseInt(e.target.value) || 0)))
                       }
-                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-rose-600 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
+                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-rose-600 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
                     />
                     <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block truncate">
                       Doorstep refusals
@@ -766,7 +766,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1 truncate">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">
                       Selling Price (₹)
                     </label>
                     <input
@@ -774,7 +774,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       min="0"
                       value={sell}
                       onChange={(e) => setSell(Math.max(0, parseFloat(e.target.value) || 0))}
-                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
+                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
                     />
                     <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block truncate">
                       Checkout price
@@ -782,7 +782,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1 truncate">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">
                       Sourcing Cost (₹)
                     </label>
                     <input
@@ -790,7 +790,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       min="0"
                       value={cost}
                       onChange={(e) => setCost(Math.max(0, parseFloat(e.target.value) || 0))}
-                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
+                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
                     />
                     <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block truncate">
                       Wholesale cost / unit
@@ -801,12 +801,12 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
 
               {/* SECTION 2: Shipping & Other Expenses */}
               <div className="space-y-3 pt-2 border-t border-slate-100">
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+                <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
                   2. Logistics & Operating Expenses
                 </span>
                 <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1 truncate">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">
                       Forward Ship / Order (₹)
                     </label>
                     <input
@@ -814,7 +814,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       min="0"
                       value={ship}
                       onChange={(e) => setShip(Math.max(0, parseFloat(e.target.value) || 0))}
-                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
+                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
                     />
                     <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block truncate">
                       Total: ₹{calculations.shipping.toLocaleString("en-IN")}
@@ -822,7 +822,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1 truncate">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">
                       RTO Reverse Fee (₹)
                     </label>
                     <input
@@ -830,7 +830,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       min="0"
                       value={rtoFee}
                       onChange={(e) => setRtoFee(Math.max(0, parseFloat(e.target.value) || 0))}
-                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
+                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
                     />
                     <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block truncate">
                       Total: ₹{calculations.rtoCost.toLocaleString("en-IN")}
@@ -838,7 +838,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1 truncate">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">
                       Meta Ad Spend (₹)
                     </label>
                     <input
@@ -846,7 +846,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       min="0"
                       value={ads}
                       onChange={(e) => setAds(Math.max(0, parseFloat(e.target.value) || 0))}
-                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-purple-700 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
+                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-purple-700 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
                     />
                     <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block truncate">
                       Campaign ad budget
@@ -854,7 +854,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1 truncate">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">
                       Other Expenses (₹)
                     </label>
                     <input
@@ -862,7 +862,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       min="0"
                       value={other}
                       onChange={(e) => setOther(Math.max(0, parseFloat(e.target.value) || 0))}
-                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
+                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
                     />
                     <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block truncate">
                       Packaging, misc
@@ -874,16 +874,16 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
               {/* SECTION 2B: Razorpay & Shiprocket Payment Charges */}
               <div className="space-y-3 pt-2 border-t border-slate-100">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
                     2B. Razorpay &amp; COD Charges (Synced from Settings)
                   </span>
-                  <span className="text-[11px] font-bold text-sky-700">
+                  <span className="text-[11px] font-semibold text-sky-700">
                     Total Fees: ₹{calculations.paymentFees.toLocaleString("en-IN")}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1 truncate">
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1 truncate">
                       Prepaid Mix (%)
                     </label>
                     <input
@@ -892,11 +892,11 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       max="100"
                       value={prepaidSharePct}
                       onChange={(e) => setPrepaidSharePct(Math.min(100, Math.max(0, parseFloat(e.target.value) || 0)))}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-xs focus:outline-none focus:border-[#061B2B]"
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-semibold text-xs focus:outline-none focus:border-[#061B2B]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1 truncate">
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1 truncate">
                       Razorpay Fee % (incl. GST)
                     </label>
                     <input
@@ -905,11 +905,11 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       min="0"
                       value={razorpayRatePct}
                       onChange={(e) => setRazorpayRatePct(Math.max(0, parseFloat(e.target.value) || 0))}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-xs focus:outline-none focus:border-[#061B2B]"
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-semibold text-xs focus:outline-none focus:border-[#061B2B]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1 truncate">
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1 truncate">
                       COD Remittance (%)
                     </label>
                     <input
@@ -918,11 +918,11 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       min="0"
                       value={codRemitRatePct}
                       onChange={(e) => setCodRemitRatePct(Math.max(0, parseFloat(e.target.value) || 0))}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-xs focus:outline-none focus:border-[#061B2B]"
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-semibold text-xs focus:outline-none focus:border-[#061B2B]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1 truncate">
+                    <label className="block text-[11px] font-semibold text-slate-700 mb-1 truncate">
                       COD Min Fee (₹)
                     </label>
                     <input
@@ -930,7 +930,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       min="0"
                       value={codMinFeeAmt}
                       onChange={(e) => setCodMinFeeAmt(Math.max(0, parseFloat(e.target.value) || 0))}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-xs focus:outline-none focus:border-[#061B2B]"
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-semibold text-xs focus:outline-none focus:border-[#061B2B]"
                     />
                   </div>
                 </div>
@@ -939,20 +939,20 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
               {/* SECTION 3: In-House Inventory & RTO Recovery Config */}
               <div className="space-y-3 pt-2 border-t border-slate-100">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
                     3. Inventory Recovery &amp; Credit Pool
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
                   <div className="col-span-2">
-                    <label className="block text-xs font-bold text-slate-700 mb-1 truncate">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">
                       Select Supplier
                     </label>
                     <select
                       value={db.selected}
                       onChange={(e) => handleSelectSupplier(e.target.value)}
-                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all cursor-pointer truncate"
+                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all cursor-pointer truncate"
                     >
                       {Object.keys(db.suppliers).map((name) => (
                         <option key={name} value={name}>
@@ -963,7 +963,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                   </div>
 
                   <div className="col-span-1">
-                    <label className="block text-xs font-bold text-slate-700 mb-1 truncate">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">
                       Opening Credit (₹)
                     </label>
                     <input
@@ -971,7 +971,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       min="0"
                       value={opening}
                       onChange={(e) => setOpening(Math.max(0, parseFloat(e.target.value) || 0))}
-                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-indigo-700 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
+                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-indigo-700 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
                     />
                     <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block truncate">
                       Available to deduct
@@ -979,7 +979,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                   </div>
 
                   <div className="col-span-1">
-                    <label className="block text-xs font-bold text-slate-700 mb-1 truncate">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">
                       RTO Credit (%)
                     </label>
                     <input
@@ -990,7 +990,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       onChange={(e) =>
                         setCreditPct(Math.min(100, Math.max(0, parseFloat(e.target.value) || 0)))
                       }
-                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
+                      className="w-full px-3 py-2 sm:px-3.5 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-[#061B2B]/30 focus:border-[#061B2B] transition-all"
                     />
                     <span className="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 block truncate">
                       Return credit rate
@@ -998,7 +998,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                   </div>
 
                   <div className="col-span-2">
-                    <label className="block text-xs font-bold text-slate-700 mb-1 truncate">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1 truncate">
                       Batch Note (Optional)
                     </label>
                     <input
@@ -1020,7 +1020,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
               <div className="flex flex-wrap gap-2.5 pt-2">
                 <button
                   onClick={handleSaveBatch}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold font-bold text-sm transition-all shadow-md shadow-[#27AAE1]/20 active:scale-98"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold font-semibold text-sm transition-all shadow-md shadow-[#27AAE1]/20 active:scale-98"
                 >
                   <Coins className="w-4 h-4" />
                   <span>Save Batch to Supplier Ledger</span>
@@ -1041,7 +1041,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
               <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-sm space-y-3.5 sm:space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                   <div>
-                    <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <h2 className="text-base sm:text-lg font-semibold text-slate-900 flex items-center gap-2">
                       <TrendingUp className="w-5 h-5 text-emerald-600" />
                       <span>Live Results</span>
                     </h2>
@@ -1049,7 +1049,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       Recalculates instantly on every parameter update.
                     </p>
                   </div>
-                  <span className="text-xs font-bold px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg">
+                  <span className="text-xs font-semibold px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg">
                     {calculations.deliveryRate}% Delivered
                   </span>
                 </div>
@@ -1065,11 +1065,11 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
                         Realized Net Profit
                       </span>
                       <span
-                        className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                        className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                           calculations.netProfit >= 0
                             ? "bg-emerald-100 text-emerald-800"
                             : "bg-rose-100 text-rose-800"
@@ -1079,7 +1079,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                       </span>
                     </div>
                     <p
-                      className={`text-2xl sm:text-4xl font-black tracking-tight mt-1.5 sm:mt-2 ${
+                      className={`text-2xl sm:text-4xl font-bold tracking-tight mt-1.5 sm:mt-2 ${
                         calculations.netProfit >= 0 ? "text-emerald-700" : "text-rose-600"
                       }`}
                     >
@@ -1093,11 +1093,11 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
 
                   {/* Metric 2: NET CASH FLOW */}
                   <div className="col-span-1 p-3 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between">
-                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 block truncate">
+                    <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500 block truncate">
                       Net Cash Flow
                     </span>
                     <p
-                      className={`text-lg sm:text-2xl font-black mt-1 ${
+                      className={`text-lg sm:text-2xl font-bold mt-1 ${
                         calculations.netCashFlow >= 0 ? "text-emerald-600" : "text-rose-600"
                       }`}
                     >
@@ -1111,10 +1111,10 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
 
                   {/* Metric 3: CASH INFLOW */}
                   <div className="col-span-1 p-3 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between">
-                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 block truncate">
+                    <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500 block truncate">
                       Cash Inflow
                     </span>
-                    <p className="text-lg sm:text-2xl font-black text-slate-900 mt-1">
+                    <p className="text-lg sm:text-2xl font-bold text-slate-900 mt-1">
                       ₹{Math.round(calculations.cashInflow).toLocaleString("en-IN")}
                     </p>
                     <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 truncate">
@@ -1124,10 +1124,10 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
 
                   {/* Metric 4: CASH OUTFLOW */}
                   <div className="col-span-1 p-3 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between">
-                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 block truncate">
+                    <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-500 block truncate">
                       Cash Outflow
                     </span>
-                    <p className="text-lg sm:text-2xl font-black text-slate-900 mt-1">
+                    <p className="text-lg sm:text-2xl font-bold text-slate-900 mt-1">
                       ₹{Math.round(calculations.totalCashOutflow).toLocaleString("en-IN")}
                     </p>
                     <p className="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 truncate">
@@ -1137,10 +1137,10 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
 
                   {/* Metric 5: ENDING SUPPLIER CREDIT */}
                   <div className="col-span-1 p-3 sm:p-4 rounded-2xl bg-indigo-50/60 border border-indigo-200/80 flex flex-col justify-between">
-                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-indigo-900 block truncate">
+                    <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-indigo-900 block truncate">
                       Ending Credit
                     </span>
-                    <p className="text-lg sm:text-2xl font-black text-indigo-700 mt-1">
+                    <p className="text-lg sm:text-2xl font-bold text-indigo-700 mt-1">
                       ₹{Math.round(calculations.endingCredit).toLocaleString("en-IN")}
                     </p>
                     <p className="text-[10px] sm:text-[11px] text-indigo-800/80 mt-0.5 truncate">
@@ -1151,42 +1151,42 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
 
                 {/* Itemized Calculation Breakdown Table */}
                 <div className="border border-slate-200 rounded-2xl overflow-hidden divide-y divide-slate-100 text-xs">
-                  <div className="flex justify-between items-center p-3 bg-slate-50/80 font-bold text-slate-700 text-[11px] uppercase tracking-wider">
+                  <div className="flex justify-between items-center p-3 bg-slate-50/80 font-semibold text-slate-700 text-[11px] uppercase tracking-wider">
                     <span>Component Breakdown</span>
                     <span>Amount (INR)</span>
                   </div>
 
                   <div className="flex justify-between items-center p-3 text-slate-600">
                     <span>Sales Revenue (Delivered only: {calculations.d} × ₹{sell})</span>
-                    <span className="font-bold text-slate-900">
+                    <span className="font-semibold text-slate-900">
                       ₹{calculations.revenue.toLocaleString("en-IN")}
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center p-3 text-slate-600">
                     <span>Product Cost for all Shipped Orders ({calculations.o} × ₹{cost})</span>
-                    <span className="font-bold text-slate-900">
+                    <span className="font-semibold text-slate-900">
                       ₹{calculations.productInvoice.toLocaleString("en-IN")}
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center p-3 text-indigo-700 bg-indigo-50/30">
                     <span>Opening Supplier Credit Applied</span>
-                    <span className="font-bold">
+                    <span className="font-semibold">
                       −₹{calculations.creditUsed.toLocaleString("en-IN")}
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center p-3 text-slate-600">
                     <span>Forward Shipping ({calculations.o} dispatched × ₹{ship})</span>
-                    <span className="font-bold text-slate-900">
+                    <span className="font-semibold text-slate-900">
                       ₹{calculations.shipping.toLocaleString("en-IN")}
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center p-3 text-rose-700 bg-rose-50/20">
                     <span>RTO Reverse Surcharges ({calculations.r} returns × ₹{rtoFee})</span>
-                    <span className="font-bold">
+                    <span className="font-semibold">
                       ₹{calculations.rtoCost.toLocaleString("en-IN")}
                     </span>
                   </div>
@@ -1194,7 +1194,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                   {calculations.paymentFees > 0 && (
                     <div className="flex justify-between items-center p-3 text-sky-700 bg-sky-50/30">
                       <span>Razorpay ({prepaidSharePct}%) &amp; COD Charges (₹{calculations.gatewayFees.toLocaleString("en-IN")} + ₹{calculations.codCharges.toLocaleString("en-IN")})</span>
-                      <span className="font-bold">
+                      <span className="font-semibold">
                         ₹{calculations.paymentFees.toLocaleString("en-IN")}
                       </span>
                     </div>
@@ -1203,20 +1203,20 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                   {calculations.totalOtherCost > 0 && (
                     <div className="flex justify-between items-center p-3 text-slate-600">
                       <span>Meta Ads &amp; Operating Overheads</span>
-                      <span className="font-bold text-slate-900">
+                      <span className="font-semibold text-slate-900">
                         ₹{calculations.totalOtherCost.toLocaleString("en-IN")}
                       </span>
                     </div>
                   )}
 
-                  <div className="flex justify-between items-center p-3 bg-slate-50/90 font-bold text-slate-900">
+                  <div className="flex justify-between items-center p-3 bg-slate-50/90 font-semibold text-slate-900">
                     <span>Inventory / Batch Cash Payment (COGS − Credit Applied)</span>
                     <span className="text-sm">
                       ₹{calculations.supplierCash.toLocaleString("en-IN")}
                     </span>
                   </div>
 
-                  <div className="flex justify-between items-center p-3 bg-slate-900 text-white font-bold">
+                  <div className="flex justify-between items-center p-3 bg-slate-900 text-white font-semibold">
                     <span>Total Physical Cash Outflow</span>
                     <span className="text-sm text-orange-400">
                       ₹{calculations.totalCashOutflow.toLocaleString("en-IN")}
@@ -1251,11 +1251,11 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <h2 className="text-base sm:text-lg font-semibold text-slate-900 flex items-center gap-2">
                     <Building2 className="w-5 h-5 text-indigo-600" />
                     <span>Supplier Credit Tracker</span>
                   </h2>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
                     Synced to D1 Server &amp; ERP
                   </span>
                 </div>
@@ -1270,7 +1270,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                     setOpeningBalanceInput(activeSupplierRecord.opening || 0);
                     setShowSetOpeningModal(true);
                   }}
-                  className="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-bold transition-all"
+                  className="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-semibold transition-all"
                 >
                   Set Opening Balance
                 </button>
@@ -1286,40 +1286,40 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
             {/* Supplier Summary Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">
                   Opening Credit
                 </span>
-                <p className="text-lg sm:text-xl font-bold text-slate-900 mt-1">
+                <p className="text-lg sm:text-xl font-semibold text-slate-900 mt-1">
                   ₹{Math.round(activeSupplierRecord.opening || 0).toLocaleString("en-IN")}
                 </p>
                 <span className="text-[11px] text-slate-400 mt-0.5 block">{db.selected}</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">
                   Lifetime Credit Used
                 </span>
-                <p className="text-lg sm:text-xl font-bold text-slate-900 mt-1">
+                <p className="text-lg sm:text-xl font-semibold text-slate-900 mt-1">
                   ₹{Math.round(lifetimeCreditUsed).toLocaleString("en-IN")}
                 </p>
                 <span className="text-[11px] text-slate-400 mt-0.5 block">Applied against POs</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800 block">
                   New RTO Credit Earned
                 </span>
-                <p className="text-lg sm:text-xl font-bold text-emerald-700 mt-1">
+                <p className="text-lg sm:text-xl font-semibold text-emerald-700 mt-1">
                   ₹{Math.round(lifetimeCreditEarned).toLocaleString("en-IN")}
                 </p>
                 <span className="text-[11px] text-emerald-600 mt-0.5 block">100% Sourcing Cost</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/60 border border-orange-200">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-orange-900 block">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-orange-900 block">
                   Current Available Credit
                 </span>
-                <p className="text-lg sm:text-xl font-black text-[#061B2B] mt-1">
+                <p className="text-lg sm:text-xl font-semibold text-[#061B2B] mt-1">
                   ₹{Math.round(activeSupplierRecord.opening || 0).toLocaleString("en-IN")}
                 </p>
                 <span className="text-[11px] text-orange-800/80 mt-0.5 block">Deductible on next PO</span>
@@ -1330,7 +1330,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
             <div className="border border-slate-200/90 rounded-2xl overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs text-slate-700">
-                  <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                     <tr>
                       <th className="py-2.5 px-3">Date</th>
                       <th className="py-2.5 px-3">Supplier / Batch Note</th>
@@ -1360,15 +1360,15 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                         .reverse()
                         .map((b) => (
                           <tr key={b.id} className="hover:bg-slate-50/80 transition-colors">
-                            <td className="py-3 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">
+                            <td className="py-3 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">
                               {b.date}
                             </td>
                             <td className="py-3 px-4 whitespace-nowrap">
-                              <span className="font-bold text-slate-900 block">{b.supplier}</span>
+                              <span className="font-semibold text-slate-900 block">{b.supplier}</span>
                               <span className="text-[11px] text-slate-400">{b.note}</span>
                             </td>
                             <td className="py-3 px-4 text-center whitespace-nowrap">
-                              <span className="font-bold text-slate-800">{b.orders}</span>
+                              <span className="font-semibold text-slate-800">{b.orders}</span>
                               <span className="text-slate-400 text-[11px] block">
                                 {b.delivered} Del • {b.rto} RTO
                               </span>
@@ -1379,15 +1379,15 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                             <td className="py-3 px-4 text-right font-mono text-indigo-700 whitespace-nowrap">
                               ₹{b.creditUsed.toLocaleString("en-IN")}
                             </td>
-                            <td className="py-3 px-4 text-right font-mono text-emerald-600 font-bold whitespace-nowrap">
+                            <td className="py-3 px-4 text-right font-mono text-emerald-600 font-semibold whitespace-nowrap">
                               +₹{b.newCredit.toLocaleString("en-IN")}
                             </td>
-                            <td className="py-3 px-4 text-right font-mono text-slate-900 font-bold whitespace-nowrap">
+                            <td className="py-3 px-4 text-right font-mono text-slate-900 font-semibold whitespace-nowrap">
                               ₹{b.ending.toLocaleString("en-IN")}
                             </td>
                             <td className="py-3 px-4 text-right whitespace-nowrap">
                               <span
-                                className={`font-bold ${
+                                className={`font-semibold ${
                                   b.netProfit >= 0 ? "text-emerald-600" : "text-rose-600"
                                 }`}
                               >
@@ -1419,7 +1419,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
+              <h3 className="font-semibold text-slate-900 text-base flex items-center gap-2">
                 <Building2 className="w-5 h-5 text-[#061B2B]" />
                 <span>Add New Supplier</span>
               </h3>
@@ -1432,7 +1432,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Supplier / Vendor Name
               </label>
               <input
@@ -1454,7 +1454,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
               </button>
               <button
                 onClick={handleAddSupplier}
-                className="px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl text-xs font-bold"
+                className="px-4 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-xl text-xs font-semibold"
               >
                 Create Supplier
               </button>
@@ -1468,7 +1468,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-150 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
+              <h3 className="font-semibold text-slate-900 text-base flex items-center gap-2">
                 <Coins className="w-5 h-5 text-indigo-600" />
                 <span>Set Opening Balance: {db.selected}</span>
               </h3>
@@ -1481,7 +1481,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Current Available Credit (₹)
               </label>
               <input
@@ -1489,7 +1489,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
                 min="0"
                 value={openingBalanceInput}
                 onChange={(e) => setOpeningBalanceInput(Math.max(0, parseFloat(e.target.value) || 0))}
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 autoFocus
               />
               <p className="text-[11px] text-slate-400 mt-1">
@@ -1506,7 +1506,7 @@ Batch: ${batchNote || "Reference Batch"} (${calculations.o} Orders • ${calcula
               </button>
               <button
                 onClick={handleSetOpeningBalance}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold"
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold"
               >
                 Update Opening Credit
               </button>

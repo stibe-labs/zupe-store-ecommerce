@@ -219,7 +219,7 @@ export function Navbar() {
             <Link
               href="/"
               className={`transition-colors ${
-                pathname === "/" ? "text-[#27AAE1] font-bold" : "hover:text-[#27AAE1]"
+                pathname === "/" ? "text-[#27AAE1] font-semibold" : "hover:text-[#27AAE1]"
               }`}
             >
               Home
@@ -234,7 +234,7 @@ export function Navbar() {
             <Link
               href="/about"
               className={`transition-colors ${
-                pathname === "/about" ? "text-[#27AAE1] font-bold" : "hover:text-[#27AAE1]"
+                pathname === "/about" ? "text-[#27AAE1] font-semibold" : "hover:text-[#27AAE1]"
               }`}
             >
               About
@@ -242,7 +242,7 @@ export function Navbar() {
             <Link
               href="/contact"
               className={`transition-colors ${
-                pathname === "/contact" ? "text-[#27AAE1] font-bold" : "hover:text-[#27AAE1]"
+                pathname === "/contact" ? "text-[#27AAE1] font-semibold" : "hover:text-[#27AAE1]"
               }`}
             >
               Contact
@@ -260,14 +260,14 @@ export function Navbar() {
               <div className="relative">
                 <Heart className="w-4.5 h-4.5 text-[#171C24] group-hover:text-[#27AAE1] transition-colors" />
                 {totalWishlistItems > 0 && (
-                  <span className="absolute -top-1.5 -right-2 bg-[#27AAE1] text-white text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center">
+                  <span className="absolute -top-1.5 -right-2 bg-[#27AAE1] text-white text-[9px] font-semibold rounded-full w-4 h-4 flex items-center justify-center">
                     {totalWishlistItems}
                   </span>
                 )}
               </div>
               <div className="text-left text-xs font-semibold leading-tight">
                 <span className="block text-slate-400 text-[9px]">Wishlist</span>
-                <span className="block text-[#171C24] font-bold">({totalWishlistItems})</span>
+                <span className="block text-[#171C24] font-semibold">({totalWishlistItems})</span>
               </div>
             </Link>
 
@@ -282,7 +282,7 @@ export function Navbar() {
               </div>
               <div className="text-left text-xs font-semibold leading-tight">
                 <span className="block text-slate-400 text-[9px]">Account</span>
-                <span className="block text-[#171C24] font-bold">
+                <span className="block text-[#171C24] font-semibold">
                   {isAuthenticated ? "My Profile" : "Sign In"}
                 </span>
               </div>
@@ -298,13 +298,13 @@ export function Navbar() {
                 <div className="w-8 h-8 rounded-full bg-[#CFEAF9]/70 group-hover:bg-[#CFEAF9] flex items-center justify-center transition-colors">
                   <ShoppingBag className="w-4.5 h-4.5 text-[#061B2B]" />
                 </div>
-                <span className="absolute -top-1 -right-1 bg-[#27AAE1] text-white text-[9px] font-black rounded-full min-w-[17px] h-[17px] px-1 flex items-center justify-center border-2 border-white shadow-xs">
+                <span className="absolute -top-1 -right-1 bg-[#27AAE1] text-white text-[9px] font-semibold rounded-full min-w-[17px] h-[17px] px-1 flex items-center justify-center border-2 border-white shadow-xs">
                   {totalItems}
                 </span>
               </div>
               <div className="hidden sm:block text-left text-xs leading-tight">
                 <span className="block text-slate-400 text-[9px] font-medium">Cart</span>
-                <span className="block text-[#061B2B] font-black">
+                <span className="block text-[#061B2B] font-semibold">
                   ₹{subtotal.toLocaleString("en-IN")}
                 </span>
               </div>
@@ -322,7 +322,7 @@ export function Navbar() {
           <div className="relative shrink-0" ref={departmentRef}>
             <button
               onClick={() => setDepartmentOpen((prev) => !prev)}
-              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 bg-white/10 hover:bg-white/15 active:bg-white/20 text-white rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm transition-colors border border-white/15 shrink-0"
+              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 bg-white/10 hover:bg-white/15 active:bg-white/20 text-white rounded-lg sm:rounded-xl font-semibold text-xs sm:text-sm transition-colors border border-white/15 shrink-0"
             >
               <Menu className="w-3.5 h-3.5 text-[#27AAE1]" />
               <span className="tracking-wide md:hidden">Categories</span>
@@ -337,7 +337,7 @@ export function Navbar() {
             {/* Department Dropdown Menu */}
             {departmentOpen && (
               <div className="absolute top-full left-0 mt-2 w-64 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-                <div className="px-4 py-2 border-b border-slate-100 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="px-4 py-2 border-b border-slate-100 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                   All Departments
                 </div>
                 {navbarDepartments.map((dep) => (
@@ -365,7 +365,7 @@ export function Navbar() {
                   <Link
                     href="/products"
                     onClick={() => setDepartmentOpen(false)}
-                    className="text-xs font-bold text-[#27AAE1] hover:underline flex items-center gap-1"
+                    className="text-xs font-semibold text-[#27AAE1] hover:underline flex items-center gap-1"
                   >
                     View All Products →
                   </Link>
@@ -401,7 +401,7 @@ export function Navbar() {
                         setCategoryDropdownOpen(false);
                       }}
                       className={`w-full text-left px-3 py-1.5 text-xs font-medium hover:bg-[#CFEAF9]/50 hover:text-[#061B2B] transition-colors ${
-                        searchCategory === cat ? "font-bold text-[#061B2B] bg-[#CFEAF9]/60" : ""
+                        searchCategory === cat ? "font-semibold text-[#061B2B] bg-[#CFEAF9]/60" : ""
                       }`}
                     >
                       {cat}
@@ -452,7 +452,7 @@ export function Navbar() {
                   <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-slate-100">
                     <div className="flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 text-[#27AAE1]" />
-                      <span className="text-[11px] font-bold text-slate-900 tracking-wide uppercase">
+                      <span className="text-[11px] font-semibold text-slate-900 tracking-wide uppercase">
                         Recently Viewed {recentlyViewedItems.length > 0 && `(${recentlyViewedItems.length})`}
                       </span>
                     </div>
@@ -498,7 +498,7 @@ export function Navbar() {
                                 {item.category || "Flagship Electronics"}
                               </p>
                               <div className="flex items-center gap-1.5 mt-1">
-                                <span className="text-xs font-bold text-[#061B2B]">
+                                <span className="text-xs font-semibold text-[#061B2B]">
                                   ₹{item.price.toLocaleString("en-IN")}
                                 </span>
                                 {item.mrp && item.mrp > item.price && (
@@ -527,7 +527,7 @@ export function Navbar() {
 
                       {/* Popular Right Now Recommendations */}
                       <div className="mt-3 pt-3 border-t border-slate-100 text-left">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
+                        <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-2">
                           Popular Right Now
                         </span>
                         <div className="space-y-1.5">
@@ -552,7 +552,7 @@ export function Navbar() {
                                 <span className="block text-[11px] font-semibold text-slate-900 group-hover:text-[#27AAE1] truncate">
                                   {pop.name}
                                 </span>
-                                <span className="text-[10px] font-bold text-[#061B2B]">
+                                <span className="text-[10px] font-semibold text-[#061B2B]">
                                   ₹{pop.price.toLocaleString("en-IN")}
                                 </span>
                               </div>
@@ -568,7 +568,7 @@ export function Navbar() {
                     <Link
                       href="/products"
                       onClick={() => setRecentlyViewedOpen(false)}
-                      className="flex items-center justify-center gap-1.5 text-center text-xs font-bold text-[#061B2B] hover:text-[#27AAE1] py-1 transition-colors"
+                      className="flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-[#061B2B] hover:text-[#27AAE1] py-1 transition-colors"
                     >
                       <span>Explore All Products</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -630,7 +630,7 @@ export function Navbar() {
                 <Link
                   href="/"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-lg text-sm font-bold text-[#061B2B] bg-[#CFEAF9]/50"
+                  className="block px-3 py-2 rounded-lg text-sm font-semibold text-[#061B2B] bg-[#CFEAF9]/50"
                 >
                   Home
                 </Link>
@@ -646,7 +646,7 @@ export function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className={`block px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
                     pathname === "/about"
-                      ? "text-[#061B2B] bg-[#CFEAF9]/50 font-bold"
+                      ? "text-[#061B2B] bg-[#CFEAF9]/50 font-semibold"
                       : "text-slate-700 hover:bg-slate-50"
                   }`}
                 >
@@ -657,7 +657,7 @@ export function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className={`block px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
                     pathname === "/contact"
-                      ? "text-[#061B2B] bg-[#CFEAF9]/50 font-bold"
+                      ? "text-[#061B2B] bg-[#CFEAF9]/50 font-semibold"
                       : "text-slate-700 hover:bg-slate-50"
                   }`}
                 >
@@ -690,7 +690,7 @@ export function Navbar() {
 
               {/* Departments */}
               <div className="border-t border-slate-200 pt-3">
-                <p className="px-3 text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                <p className="px-3 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
                   Shop By Department
                 </p>
                 <div className="space-y-1">
@@ -723,10 +723,10 @@ export function Navbar() {
                 >
                   <Mail className="w-5 h-5 text-[#061B2B] shrink-0" />
                   <div className="truncate">
-                    <span className="block text-[10px] text-[#061B2B] font-bold uppercase tracking-wider">
+                    <span className="block text-[10px] text-[#061B2B] font-semibold uppercase tracking-wider">
                       Email Support
                     </span>
-                    <span className="block text-xs font-bold text-slate-900 truncate">
+                    <span className="block text-xs font-semibold text-slate-900 truncate">
                       support@vittaldigital.com
                     </span>
                   </div>
@@ -740,10 +740,10 @@ export function Navbar() {
                 >
                   <Headphones className="w-5 h-5 text-emerald-700 shrink-0" />
                   <div>
-                    <span className="block text-[10px] text-emerald-900 font-bold uppercase tracking-wider">
+                    <span className="block text-[10px] text-emerald-900 font-semibold uppercase tracking-wider">
                       WhatsApp Support
                     </span>
-                    <span className="block text-xs font-bold text-slate-900">
+                    <span className="block text-xs font-semibold text-slate-900">
                       +91 9744 17 5000
                     </span>
                   </div>

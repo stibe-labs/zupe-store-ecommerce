@@ -184,11 +184,11 @@ export function AuthCard({
           animate={{ opacity: 1, y: 0 }}
           className="mb-4 sm:mb-5 p-3.5 sm:p-4 rounded-xl bg-[#CFEAF9]/50 text-[#061B2B] border border-[#27AAE1]/30 shadow-sm flex items-start gap-3 relative overflow-hidden"
         >
-          <div className="w-7 h-7 rounded-full bg-[#27AAE1] text-white font-black text-sm flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+          <div className="w-7 h-7 rounded-full bg-[#27AAE1] text-white font-semibold text-sm flex items-center justify-center shrink-0 shadow-sm mt-0.5">
             !
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider">
+            <h4 className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
               Sign In Required
             </h4>
             <p className="text-xs text-slate-600 mt-0.5 leading-relaxed font-medium">
@@ -230,10 +230,10 @@ export function AuthCard({
         <div className="p-6 sm:p-7 relative">
           {/* Header */}
           <div className="text-center mb-6">
-            <span className="inline-block px-3 py-1 rounded-full bg-blue-50 border border-blue-200/70 text-[#0047AB] font-bold text-[11px] uppercase tracking-wider mb-2">
+            <span className="inline-block px-3 py-1 rounded-full bg-blue-50 border border-blue-200/70 text-[#0047AB] font-semibold text-[11px] uppercase tracking-wider mb-2">
               {step === "phone" ? "Authentic Electronics" : "Quick Verification"}
             </span>
-            <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               {step === "phone" ? (
                 <>Welcome to {siteConfig.name}</>
               ) : (
@@ -252,7 +252,7 @@ export function AuthCard({
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-bold flex items-center gap-2.5 shadow-sm"
+              className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold flex items-center gap-2.5 shadow-sm"
             >
               <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-600" />
               <span>{error}</span>
@@ -264,7 +264,7 @@ export function AuthCard({
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center gap-2.5 shadow-sm"
+              className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center gap-2.5 shadow-sm"
             >
               <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-emerald-600" />
               <span>{success}</span>
@@ -276,7 +276,7 @@ export function AuthCard({
             <form onSubmit={handleSendOtp} className="space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
                     Mobile Number
                   </label>
                   <span className="text-[11px] font-semibold text-slate-400">
@@ -284,7 +284,7 @@ export function AuthCard({
                   </span>
                 </div>
                 <div className="flex gap-2">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm font-bold select-none shrink-0 shadow-sm">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-sm font-semibold select-none shrink-0 shadow-sm">
                     <span>🇮🇳</span>
                     <span>+91</span>
                   </div>
@@ -300,7 +300,7 @@ export function AuthCard({
                       placeholder="Enter 10-digit number"
                       value={phone}
                       onChange={handlePhoneChange}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-900 bg-white placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 shadow-sm transition-all"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 bg-white placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 shadow-sm transition-all"
                     />
                   </div>
                 </div>
@@ -309,7 +309,7 @@ export function AuthCard({
               <button
                 type="submit"
                 disabled={loading || phone.length !== 10}
-                className="w-full mt-3 py-3 px-5 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-black text-sm tracking-wide shadow-sm hover:shadow-md active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full mt-3 py-3 px-5 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-semibold text-sm tracking-wide shadow-sm hover:shadow-md active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <Loader2 className="w-5 h-5 animate-spin text-white" />
@@ -323,13 +323,13 @@ export function AuthCard({
 
               {/* Trust badges footer */}
               <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-2 flex-wrap">
-                <span className="px-2.5 py-1 rounded-full bg-[#F4F7FA] border border-slate-200 text-[#171C24] font-bold text-[11px] flex items-center gap-1">
+                <span className="px-2.5 py-1 rounded-full bg-[#F4F7FA] border border-slate-200 text-[#171C24] font-semibold text-[11px] flex items-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#27AAE1]" /> 100% Genuine
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-[#F4F7FA] border border-slate-200 text-[#171C24] font-bold text-[11px] flex items-center gap-1">
+                <span className="px-2.5 py-1 rounded-full bg-[#F4F7FA] border border-slate-200 text-[#171C24] font-semibold text-[11px] flex items-center gap-1">
                   <Truck className="w-3.5 h-3.5 text-emerald-600" /> All-India Delivery
                 </span>
-                <span className="px-2.5 py-1 rounded-full bg-[#F4F7FA] border border-slate-200 text-[#171C24] font-bold text-[11px] flex items-center gap-1">
+                <span className="px-2.5 py-1 rounded-full bg-[#F4F7FA] border border-slate-200 text-[#171C24] font-semibold text-[11px] flex items-center gap-1">
                   <Zap className="w-3.5 h-3.5 text-[#27AAE1]" /> 1-Year Warranty
                 </span>
               </div>
@@ -343,7 +343,7 @@ export function AuthCard({
               <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs shadow-sm">
                 <div className="flex items-center gap-2">
                   <Phone className="w-4 h-4 text-blue-600" />
-                  <span className="font-bold text-slate-900 text-sm">
+                  <span className="font-semibold text-slate-900 text-sm">
                     +91 {phone.length === 10 ? `${phone.slice(0, 5)} ${phone.slice(5)}` : phone}
                   </span>
                 </div>
@@ -354,7 +354,7 @@ export function AuthCard({
                     setError(null);
                     setSuccess(null);
                   }}
-                  className="font-bold text-xs text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                  className="font-semibold text-xs text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
                 >
                   Change
                 </button>
@@ -363,16 +363,16 @@ export function AuthCard({
               {/* OTP Input */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
                     6-Digit Code
                   </label>
-                  <div className="flex items-center gap-1 text-[11px] font-bold text-slate-500">
+                  <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-500">
                     <Clock className="w-3.5 h-3.5 text-slate-400" />
                     <span>
                       {expiryCountdown > 0 ? (
-                        <>Expires in <span className="font-mono text-blue-600 font-bold">{formatTime(expiryCountdown)}</span></>
+                        <>Expires in <span className="font-mono text-blue-600 font-semibold">{formatTime(expiryCountdown)}</span></>
                       ) : (
-                        <span className="text-red-600 font-bold">Code Expired</span>
+                        <span className="text-red-600 font-semibold">Code Expired</span>
                       )}
                     </span>
                   </div>
@@ -393,7 +393,7 @@ export function AuthCard({
                       setOtp(digits);
                       if (error) setError(null);
                     }}
-                    className="w-full text-center tracking-[0.5em] text-xl font-mono font-black py-3 rounded-xl border border-slate-200 text-slate-900 bg-white placeholder:text-slate-300 placeholder:tracking-widest focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 shadow-sm transition-all"
+                    className="w-full text-center tracking-[0.5em] text-xl font-mono font-semibold py-3 rounded-xl border border-slate-200 text-slate-900 bg-white placeholder:text-slate-300 placeholder:tracking-widest focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 shadow-sm transition-all"
                   />
                 </div>
 
@@ -403,7 +403,7 @@ export function AuthCard({
                     type="button"
                     disabled={loading || expiryCountdown > 120}
                     onClick={() => handleSendOtp()}
-                    className="text-xs font-bold text-blue-600 hover:text-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors inline-flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>
@@ -418,7 +418,7 @@ export function AuthCard({
               {/* Optional Name field for new user */}
               {!isExistingUser && (
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
                     Your Full Name <span className="text-slate-400 font-normal lowercase">(optional)</span>
                   </label>
                   <div className="relative">
@@ -438,7 +438,7 @@ export function AuthCard({
               <button
                 type="submit"
                 disabled={loading || otp.length < 6 || expiryCountdown <= 0}
-                className="w-full mt-2 py-3 px-4 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-black text-sm tracking-wide shadow-sm hover:shadow-md active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full mt-2 py-3 px-4 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white font-semibold text-sm tracking-wide shadow-sm hover:shadow-md active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <Loader2 className="w-5 h-5 animate-spin text-white" />
@@ -459,7 +459,7 @@ export function AuthCard({
                   onClick={() => {
                     setExpiryCountdown(0);
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs text-emerald-800 font-bold bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-1.5 rounded-full transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs text-emerald-800 font-semibold bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-3.5 py-1.5 rounded-full transition-colors cursor-pointer"
                 >
                   <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Didn&apos;t get code? Tap to send &ldquo;Hi&rdquo; on WhatsApp</span>

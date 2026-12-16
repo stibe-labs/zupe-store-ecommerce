@@ -623,7 +623,7 @@ function AdminOrdersContent() {
               <button
                 type="button"
                 onClick={() => setShowCreateOrderModal(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#061B2B] hover:bg-[#102F47] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#061B2B] hover:bg-[#102F47] text-white text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm cursor-pointer"
               >
                 <span>+ Create Order</span>
               </button>
@@ -723,7 +723,7 @@ function AdminOrdersContent() {
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
             <div className="overflow-x-auto min-h-[480px] pb-28">
               <table className="w-full text-left text-xs sm:text-sm text-slate-700">
-                <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <thead className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                   <tr>
                     <th className="py-2.5 px-3 sm:px-6">Order ID</th>
                     <th className="py-2.5 px-3">Date</th>
@@ -765,7 +765,7 @@ function AdminOrdersContent() {
                   ) : (
                     orders.map((ord, idx) => (
                       <tr key={ord.id} className="hover:bg-slate-50/70 transition-colors">
-                        <td className="py-2.5 px-3 sm:px-6 font-bold text-[#061B2B] whitespace-nowrap">
+                        <td className="py-2.5 px-3 sm:px-6 font-semibold text-[#061B2B] whitespace-nowrap">
                           {ord.shopify_order_id}
                         </td>
                         <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap text-xs">
@@ -798,16 +798,16 @@ function AdminOrdersContent() {
                                   {rawItems.length > 1 ? ` +${rawItems.length - 1} more` : ""}
                                 </span>
                                 {bundleItem && (
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-extrabold bg-gradient-to-r from-orange-100 to-amber-100 text-[#E65100] border border-orange-200">
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-semibold bg-gradient-to-r from-orange-100 to-amber-100 text-[#E65100] border border-orange-200">
                                     <span>✨</span>
                                     <span>{bundleItem.offer_label || `Buy ${bundleItem.bundle_tier || totalQty} Save More`}</span>
                                   </span>
                                 )}
                                 {ord.promo_code && (
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">
                                     <Tag className="w-2.5 h-2.5 text-purple-600" />
                                     <span>Promo: {ord.promo_code}</span>
-                                    {ord.discount_amount ? <span className="text-purple-600 font-extrabold">(-₹{ord.discount_amount})</span> : null}
+                                    {ord.discount_amount ? <span className="text-purple-600 font-semibold">(-₹{ord.discount_amount})</span> : null}
                                   </span>
                                 )}
                               </div>
@@ -816,7 +816,7 @@ function AdminOrdersContent() {
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold ${
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${
                               ord.payment_method === "COD" || (ord.payment_method && ord.payment_method.toLowerCase().includes("cash on delivery"))
                                 ? "bg-amber-50 text-amber-700 border border-amber-200"
                                 : "bg-emerald-50 text-emerald-700 border border-emerald-200"
@@ -826,17 +826,17 @@ function AdminOrdersContent() {
                           </span>
                           <span className="block text-[10px] font-semibold mt-0.5">
                             {ord.payment_status?.toLowerCase() === "refunded" ? (
-                              <span className="inline-flex items-center gap-1 text-purple-700 font-extrabold bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">
+                              <span className="inline-flex items-center gap-1 text-purple-700 font-semibold bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">
                                 <RotateCcw className="w-3 h-3" /> Refunded
                               </span>
                             ) : ord.payment_status === "Completed" || ord.payment_status === "paid" ? (
-                              <span className="text-emerald-600 font-bold">✓ Paid</span>
+                              <span className="text-emerald-600 font-semibold">✓ Paid</span>
                             ) : (
                               <span className="text-amber-600 font-medium">Pending</span>
                             )}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">
                           ₹{ord.total_amount}
                         </td>
                         <td className="py-2.5 px-3 text-xs text-slate-500 whitespace-nowrap">
@@ -872,24 +872,24 @@ function AdminOrdersContent() {
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           {(ord.whatsapp_confirm_status === "cancelled" || ord.delivery_status === "Cancelled" || ord.status === "Cancelled") ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700 border border-rose-200">
                               <X className="w-3.5 h-3.5" /> Cancelled
                             </span>
                           ) : ord.delivery_status === "Delivered" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">
                               <CheckCircle2 className="w-3.5 h-3.5" /> Delivered
                             </span>
                           ) : ord.delivery_status === "In Transit" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-700">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-700">
                               <Truck className="w-3.5 h-3.5" /> In Transit
                             </span>
                           ) : ord.delivery_status === "Out for Delivery" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-700">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-100 text-purple-700">
                               <Clock className="w-3.5 h-3.5" /> Out for Delivery
                             </span>
                           ) : ord.delivery_status === "NDR" ? (
                             <div>
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700">
                                 <AlertTriangle className="w-3.5 h-3.5" /> NDR / Exception
                               </span>
                               {ord.ndr_status && ord.ndr_status !== "None" && (
@@ -899,28 +899,28 @@ function AdminOrdersContent() {
                               )}
                             </div>
                           ) : ord.delivery_status === "RTO Delivered" || ord.delivery_status === "RTO In Transit" || ord.delivery_status === "RTO Initiated" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">
                               <RotateCcw className="w-3.5 h-3.5" /> {ord.delivery_status}
                             </span>
                           ) : ord.whatsapp_confirm_status === "pending_whatsapp" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
                               <Clock className="w-3.5 h-3.5 text-amber-600" /> Awaiting WA
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">
                               <Clock className="w-3.5 h-3.5 text-slate-500" /> Processing
                             </span>
                           )}
 
                           {ord.whatsapp_confirm_status === "confirmed" && (
-                            <span className="block text-[10px] text-emerald-600 font-bold mt-0.5">
+                            <span className="block text-[10px] text-emerald-600 font-semibold mt-0.5">
                               ✓ WA Confirmed
                             </span>
                           )}
                         </td>
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           <span
-                            className={`font-bold ${
+                            className={`font-semibold ${
                               ord.net_profit >= 0 ? "text-emerald-600" : "text-rose-600"
                             }`}
                           >
@@ -985,7 +985,7 @@ function AdminOrdersContent() {
                                         <MessageCircle className="w-4 h-4 text-emerald-600 shrink-0" />
                                       )}
                                       <div>
-                                        <p className="font-bold text-slate-800">Resend WA Buttons</p>
+                                        <p className="font-semibold text-slate-800">Resend WA Buttons</p>
                                         <p className="text-[10px] text-slate-400 font-normal">Confirm & Cancel prompt</p>
                                       </div>
                                     </button>
@@ -1008,7 +1008,7 @@ function AdminOrdersContent() {
                                         <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
                                       )}
                                       <div>
-                                        <p className="font-bold text-slate-800">Confirm Order</p>
+                                        <p className="font-semibold text-slate-800">Confirm Order</p>
                                         <p className="text-[10px] text-slate-400 font-normal">Manual verify & notify</p>
                                       </div>
                                     </button>
@@ -1029,7 +1029,7 @@ function AdminOrdersContent() {
                                     >
                                       <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
                                       <div>
-                                        <p className="font-bold text-slate-800">Cancel Order</p>
+                                        <p className="font-semibold text-slate-800">Cancel Order</p>
                                         <p className="text-[10px] text-slate-400 font-normal">Restock & refund if paid</p>
                                       </div>
                                     </button>
@@ -1049,7 +1049,7 @@ function AdminOrdersContent() {
                                   >
                                     <Package className="w-4 h-4 text-indigo-600 shrink-0" />
                                     <div>
-                                      <p className="font-bold text-slate-800">Link to Order</p>
+                                      <p className="font-semibold text-slate-800">Link to Order</p>
                                       <p className="text-[10px] text-slate-400 font-normal">Group split shipment</p>
                                     </div>
                                   </button>
@@ -1065,7 +1065,7 @@ function AdminOrdersContent() {
                                   >
                                     <Eye className="w-4 h-4 text-[#061B2B] shrink-0" />
                                     <div>
-                                      <p className="font-bold text-slate-800">Order 360° Details</p>
+                                      <p className="font-semibold text-slate-800">Order 360° Details</p>
                                       <p className="text-[10px] text-slate-400 font-normal">View items & logistics</p>
                                     </div>
                                   </button>
@@ -1099,10 +1099,10 @@ function AdminOrdersContent() {
             {/* Modal Header (fixed at top) */}
             <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-slate-100 shrink-0 bg-white">
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-slate-900 text-base">
+                <h3 className="font-semibold text-slate-900 text-base">
                   Order 360° Management: {selectedOrder.shopify_order_id}
                 </h3>
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-700 font-mono">
+                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 font-mono">
                   {selectedOrder.id}
                 </span>
               </div>
@@ -1141,11 +1141,11 @@ function AdminOrdersContent() {
               <div className="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200/80 space-y-1.5">
                 <div className="flex justify-between">
                   <span className="text-slate-500 font-medium">Customer:</span>
-                  <span className="font-bold text-slate-900">{selectedOrder.customer_name}</span>
+                  <span className="font-semibold text-slate-900">{selectedOrder.customer_name}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 font-medium">Phone:</span>
-                  <a href={`tel:${selectedOrder.customer_phone}`} className="font-bold text-[#061B2B] hover:underline">
+                  <a href={`tel:${selectedOrder.customer_phone}`} className="font-semibold text-[#061B2B] hover:underline">
                     {selectedOrder.customer_phone}
                   </a>
                 </div>
@@ -1180,11 +1180,11 @@ function AdminOrdersContent() {
                 return (
                   <div className="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200/80 space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                      <span className="text-[11px] font-semibold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                         <ShoppingBag className="w-3.5 h-3.5 text-[#061B2B]" />
                         Purchased Items ({parsedItems.length})
                       </span>
-                      <span className="text-[11px] font-extrabold text-[#061B2B] bg-orange-100 px-2 py-0.5 rounded-full">
+                      <span className="text-[11px] font-semibold text-[#061B2B] bg-orange-100 px-2 py-0.5 rounded-full">
                         Total Quantity: {totalUnits} unit{totalUnits === 1 ? "" : "s"}
                       </span>
                     </div>
@@ -1216,16 +1216,16 @@ function AdminOrdersContent() {
                                     className="w-11 h-11 object-cover rounded-lg border border-slate-100 shrink-0"
                                   />
                                 ) : (
-                                  <div className="w-11 h-11 rounded-lg bg-orange-50 text-[#061B2B] flex items-center justify-center font-bold text-xs shrink-0">
+                                  <div className="w-11 h-11 rounded-lg bg-orange-50 text-[#061B2B] flex items-center justify-center font-semibold text-xs shrink-0">
                                     ZP
                                   </div>
                                 )}
                                 <div className="min-w-0">
-                                  <p className="font-bold text-slate-900 truncate max-w-[240px]">
+                                  <p className="font-semibold text-slate-900 truncate max-w-[240px]">
                                     {itemName}
                                   </p>
                                   <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#27AAE1] text-white text-white">
+                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#27AAE1] text-white text-white">
                                       Qty: {itemQty}
                                     </span>
                                     <span className="text-slate-600 text-[11px] font-semibold">
@@ -1240,11 +1240,11 @@ function AdminOrdersContent() {
                                 </div>
                               </div>
                               <div className="text-right shrink-0">
-                                <span className="font-extrabold text-slate-900 block text-xs sm:text-sm">
+                                <span className="font-semibold text-slate-900 block text-xs sm:text-sm">
                                   ₹{itemTotal.toLocaleString()}
                                 </span>
                                 {item.bundle_savings && Number(item.bundle_savings) > 0 && (
-                                  <span className="text-[10px] font-bold text-emerald-600 block">
+                                  <span className="text-[10px] font-semibold text-emerald-600 block">
                                     Saved ₹{Number(item.bundle_savings).toLocaleString()}
                                   </span>
                                 )}
@@ -1254,14 +1254,14 @@ function AdminOrdersContent() {
                             {/* Buy More Save More Badge & Savings Highlight */}
                             {isBundle && (
                               <div className="mt-2 pt-2 border-t border-orange-200/60 flex items-center justify-between flex-wrap gap-2">
-                                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-gradient-to-r from-orange-100 to-amber-100 text-[#E65100] border border-orange-300">
+                                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-gradient-to-r from-orange-100 to-amber-100 text-[#E65100] border border-orange-300">
                                   <span>✨</span>
                                   <span>
                                     {item.offer_label || `Buy More Save More: ${itemQty} Units Offer`}
                                   </span>
                                 </div>
                                 {item.bundle_savings && Number(item.bundle_savings) > 0 && (
-                                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                  <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                                     🎉 Bundle Discount: ₹{Number(item.bundle_savings).toLocaleString()} OFF
                                   </span>
                                 )}
@@ -1275,7 +1275,7 @@ function AdminOrdersContent() {
                       <div className="mt-3 p-3 rounded-xl bg-purple-50/90 border border-purple-200 flex items-center justify-between text-xs">
                         <div className="flex items-center gap-2">
                           <Tag className="w-4 h-4 text-purple-600" />
-                          <span className="font-bold text-purple-900">
+                          <span className="font-semibold text-purple-900">
                             Promo Code Applied:{" "}
                             <span className="font-mono bg-purple-100 px-2 py-0.5 rounded text-purple-800 tracking-wider">
                               {selectedOrder.promo_code}
@@ -1283,7 +1283,7 @@ function AdminOrdersContent() {
                           </span>
                         </div>
                         {selectedOrder.discount_amount && selectedOrder.discount_amount > 0 && (
-                          <span className="font-extrabold text-purple-800 bg-purple-100 px-2.5 py-1 rounded-md border border-purple-200">
+                          <span className="font-semibold text-purple-800 bg-purple-100 px-2.5 py-1 rounded-md border border-purple-200">
                             🎉 -₹{Number(selectedOrder.discount_amount).toLocaleString()} Discount
                           </span>
                         )}
@@ -1305,10 +1305,10 @@ function AdminOrdersContent() {
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                        <span className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
                           Payment Refund:
                         </span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-200 text-purple-900">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-200 text-purple-900">
                           Refunded (₹{selectedOrder.total_amount}) via Razorpay
                         </span>
                       </div>
@@ -1351,23 +1351,23 @@ function AdminOrdersContent() {
                     </div>
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                        <span className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
                           WhatsApp Status:
                         </span>
                         {selectedOrder.whatsapp_confirm_status === "pending_whatsapp" ? (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-200 text-amber-900 animate-pulse">
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-200 text-amber-900 animate-pulse">
                             Awaiting Customer Confirmation
                           </span>
                         ) : (selectedOrder.whatsapp_confirm_status === "cancelled" || selectedOrder.delivery_status === "Cancelled") ? (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-200 text-rose-900">
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-200 text-rose-900">
                             Order Cancelled
                           </span>
                         ) : selectedOrder.whatsapp_confirm_status === "confirmed" ? (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-200 text-emerald-900">
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-200 text-emerald-900">
                             WhatsApp Confirmed
                           </span>
                         ) : (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-200 text-slate-800">
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-800">
                             Verified (WhatsApp Not Sent)
                           </span>
                         )}
@@ -1385,7 +1385,7 @@ function AdminOrdersContent() {
                   </div>
                   <Link
                     href={`/admin/whatsapp?chat=${encodeURIComponent(selectedOrder.customer_phone || selectedOrder.id)}`}
-                    className="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 shrink-0"
+                    className="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-semibold transition-all shadow-xs flex items-center gap-1.5 shrink-0"
                     title="Open live chat with customer in Vittal Digital WhatsApp desk"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />
@@ -1412,7 +1412,7 @@ function AdminOrdersContent() {
                           type="button"
                           onClick={() => handleResendWAButtons(selectedOrder)}
                           disabled={actionLoadingId === selectedOrder.id}
-                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                           title="Resend WhatsApp message with interactive Confirm & Cancel buttons attached"
                         >
                           {actionLoadingId === selectedOrder.id && actionType === "resend" ? (
@@ -1427,7 +1427,7 @@ function AdminOrdersContent() {
                           type="button"
                           onClick={() => handleManualConfirmOrder(selectedOrder)}
                           disabled={actionLoadingId === selectedOrder.id}
-                          className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                          className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                           title="Manually confirm order (sends normal WhatsApp confirmation to customer)"
                         >
                           {actionLoadingId === selectedOrder.id && actionType === "confirm" ? (
@@ -1446,7 +1446,7 @@ function AdminOrdersContent() {
                             setCancelNotes("");
                           }}
                           disabled={actionLoadingId === selectedOrder.id}
-                          className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                          className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                           title="Cancel order, restock inventory, process refund if prepaid, and send cancellation notification"
                         >
                           <XCircle className="w-3.5 h-3.5" />
@@ -1489,8 +1489,8 @@ function AdminOrdersContent() {
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Store Order ID:</span>
-                      <span className="font-mono font-bold text-xs text-[#061B2B]">
+                      <span className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">Store Order ID:</span>
+                      <span className="font-mono font-semibold text-xs text-[#061B2B]">
                         {selectedOrder.shopify_order_id || selectedOrder.id}
                       </span>
                     </div>
@@ -1503,13 +1503,13 @@ function AdminOrdersContent() {
 
               {/* Editable Operational Controls */}
               <div className="p-4 rounded-xl border border-orange-100 bg-orange-50/30 space-y-3">
-                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-800">
+                <h4 className="font-semibold text-xs uppercase tracking-wider text-slate-800">
                   Update Logistics & Delivery Status
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       Delivery Status
                     </label>
                     <select
@@ -1528,7 +1528,7 @@ function AdminOrdersContent() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       Courier Partner
                     </label>
                     <select
@@ -1548,7 +1548,7 @@ function AdminOrdersContent() {
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-[11px] font-bold text-slate-600">
+                      <label className="block text-[11px] font-semibold text-slate-600">
                         AWB / Consignment Tracking Number
                       </label>
                       <button
@@ -1584,7 +1584,7 @@ function AdminOrdersContent() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       COD Remittance Status
                     </label>
                     <select
@@ -1600,7 +1600,7 @@ function AdminOrdersContent() {
                   </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Payment Status
                       </label>
                       <select
@@ -1617,7 +1617,7 @@ function AdminOrdersContent() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Payout Owner
                       </label>
                       <select
@@ -1632,7 +1632,7 @@ function AdminOrdersContent() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Order Source
                       </label>
                       <select
@@ -1648,7 +1648,7 @@ function AdminOrdersContent() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Advance Received (₹)
                       </label>
                       <input
@@ -1660,7 +1660,7 @@ function AdminOrdersContent() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Advance Method &amp; UTR
                       </label>
                       <div className="flex gap-1.5">
@@ -1684,7 +1684,7 @@ function AdminOrdersContent() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Product Cost (COGS ₹)
                       </label>
                       <input
@@ -1696,7 +1696,7 @@ function AdminOrdersContent() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Supplier
                       </label>
                       <select
@@ -1717,7 +1717,7 @@ function AdminOrdersContent() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Extra Cost (₹)
                       </label>
                       <input
@@ -1729,7 +1729,7 @@ function AdminOrdersContent() {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Expected Payout / Received
                       </label>
                       <div className="px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-[11px] font-semibold text-slate-700">
@@ -1772,7 +1772,7 @@ function AdminOrdersContent() {
                           setSendingAdvLink(false);
                         }
                       }}
-                      className="px-3 py-1.5 bg-[#061B2B] hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold disabled:opacity-40"
+                      className="px-3 py-1.5 bg-[#061B2B] hover:bg-slate-800 text-white rounded-lg text-[11px] font-semibold disabled:opacity-40"
                     >
                       {sendingAdvLink ? "Creating Link..." : "Send Razorpay Payment Link (Advance)"}
                     </button>
@@ -1792,7 +1792,7 @@ function AdminOrdersContent() {
                 {(editDeliveryStatus === "RTO Delivered" || selectedOrder.status === "Returned") && (
                   <div className="pt-2 border-t border-orange-100 flex items-center justify-between">
                     <div>
-                      <span className="text-[11px] font-bold text-slate-600 block">Supplier Credit Memo</span>
+                      <span className="text-[11px] font-semibold text-slate-600 block">Supplier Credit Memo</span>
                       <span className="text-xs text-slate-500">
                         {selectedOrder.rto_status === "Supplier Credited"
                           ? "✓ Supplier ledger has been credited"
@@ -1801,7 +1801,7 @@ function AdminOrdersContent() {
                     </div>
 
                     {selectedOrder.rto_status === "Supplier Credited" ? (
-                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
                         ✓ Supplier Credited (₹{selectedOrder.product_cost})
                       </span>
                     ) : (
@@ -1809,7 +1809,7 @@ function AdminOrdersContent() {
                         type="button"
                         onClick={handleCreditToSupplier}
                         disabled={isCreditingSupplier}
-                        className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50"
+                        className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>{isCreditingSupplier ? "Crediting..." : `Credit ₹${selectedOrder.product_cost} to Supplier`}</span>
@@ -1823,7 +1823,7 @@ function AdminOrdersContent() {
               <div className="space-y-1.5 pt-1 text-xs">
                 <div className="flex justify-between py-1 border-b border-slate-100">
                   <span className="text-slate-500">Selling Price (Revenue):</span>
-                  <span className="font-bold text-slate-900">₹{selectedOrder.total_amount}</span>
+                  <span className="font-semibold text-slate-900">₹{selectedOrder.total_amount}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-100">
                   <span className="text-slate-500">Product Supplier Cost (COGS):</span>
@@ -1860,8 +1860,8 @@ function AdminOrdersContent() {
                   <span className="font-semibold text-purple-600">₹{selectedOrder.ad_spend_attributed}</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-t border-slate-200">
-                  <span className="font-bold text-slate-900">Net Profit:</span>
-                  <span className={`font-black text-base ${selectedOrder.net_profit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
+                  <span className="font-semibold text-slate-900">Net Profit:</span>
+                  <span className={`font-semibold text-base ${selectedOrder.net_profit >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                     ₹{selectedOrder.net_profit}
                   </span>
                 </div>
@@ -1882,7 +1882,7 @@ function AdminOrdersContent() {
                 type="button"
                 onClick={handleSaveOrderUpdates}
                 disabled={isSavingOrder}
-                className="px-5 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold rounded-xl font-semibold text-xs transition-all shadow-sm shadow-[#27AAE1]/20 flex items-center gap-1.5 disabled:opacity-50"
+                className="px-5 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold rounded-xl font-semibold text-xs transition-all shadow-sm shadow-[#27AAE1]/20 flex items-center gap-1.5 disabled:opacity-50"
               >
                 {isSavingOrder ? (
                   <>
@@ -1922,7 +1922,7 @@ function AdminOrdersContent() {
                   <XCircle className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 text-base">
+                  <h3 className="font-semibold text-slate-900 text-base">
                     Cancel Order #{orderToCancel.shopify_order_id || orderToCancel.id}
                   </h3>
                   <p className="text-xs text-rose-600 font-semibold">
@@ -1946,15 +1946,15 @@ function AdminOrdersContent() {
               <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2 text-xs">
                 <div className="flex justify-between items-center text-slate-600">
                   <span className="font-medium">Customer:</span>
-                  <span className="font-bold text-slate-900">{orderToCancel.customer_name} ({orderToCancel.customer_phone})</span>
+                  <span className="font-semibold text-slate-900">{orderToCancel.customer_name} ({orderToCancel.customer_phone})</span>
                 </div>
                 <div className="flex justify-between items-center text-slate-600">
                   <span className="font-medium">Order Total:</span>
-                  <span className="font-bold text-slate-900 font-mono">₹{orderToCancel.total_amount}</span>
+                  <span className="font-semibold text-slate-900 font-mono">₹{orderToCancel.total_amount}</span>
                 </div>
                 <div className="flex justify-between items-center text-slate-600">
                   <span className="font-medium">Payment Method:</span>
-                  <span className="font-bold uppercase text-slate-900">{orderToCancel.payment_method}</span>
+                  <span className="font-semibold uppercase text-slate-900">{orderToCancel.payment_method}</span>
                 </div>
               </div>
 
@@ -1964,7 +1964,7 @@ function AdminOrdersContent() {
                 <div className="p-3.5 bg-purple-50 rounded-xl border border-purple-200 flex items-start gap-2.5">
                   <RotateCcw className="w-4 h-4 text-purple-700 mt-0.5 shrink-0" />
                   <div className="text-xs text-purple-900">
-                    <p className="font-bold">Automated Full Refund (₹{orderToCancel.total_amount})</p>
+                    <p className="font-semibold">Automated Full Refund (₹{orderToCancel.total_amount})</p>
                     <p className="mt-0.5 text-purple-700 text-[11px] leading-relaxed">
                       This is a prepaid order. Cancelling will automatically initiate a full refund back to the customer's original payment method via Razorpay, update payment status to Refunded, and restock inventory.
                     </p>
@@ -1974,7 +1974,7 @@ function AdminOrdersContent() {
                 <div className="p-3.5 bg-amber-50 rounded-xl border border-amber-200 flex items-start gap-2.5">
                   <AlertTriangle className="w-4 h-4 text-amber-700 mt-0.5 shrink-0" />
                   <div className="text-xs text-amber-900">
-                    <p className="font-bold">Cash on Delivery Order</p>
+                    <p className="font-semibold">Cash on Delivery Order</p>
                     <p className="mt-0.5 text-amber-700 text-[11px] leading-relaxed">
                       No customer payment was captured. Cancelling will restock product inventory and release reserved units.
                     </p>
@@ -1984,7 +1984,7 @@ function AdminOrdersContent() {
 
               {/* Cancellation Reason Selector */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Cancellation Reason
                 </label>
                 <select
@@ -2004,7 +2004,7 @@ function AdminOrdersContent() {
 
               {/* Optional Custom Note */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Internal Note (Optional)
                 </label>
                 <input
@@ -2028,7 +2028,7 @@ function AdminOrdersContent() {
                 type="button"
                 onClick={() => setOrderToCancel(null)}
                 disabled={actionLoadingId === orderToCancel.id}
-                className="px-4 py-2 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-white transition-colors cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:bg-white transition-colors cursor-pointer disabled:opacity-50"
               >
                 Keep Order
               </button>
@@ -2036,7 +2036,7 @@ function AdminOrdersContent() {
                 type="button"
                 onClick={handleManualCancelOrder}
                 disabled={actionLoadingId === orderToCancel.id}
-                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {actionLoadingId === orderToCancel.id && actionType === "cancel" ? (
                   <>
@@ -2060,7 +2060,7 @@ function AdminOrdersContent() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3 text-xs">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-sm">
+              <h3 className="font-semibold text-slate-900 text-sm">
                 Link Split Order ({linkSourceOrder.shopify_order_id || linkSourceOrder.id})
               </h3>
               <button onClick={() => setLinkSourceOrder(null)} className="text-slate-400">
@@ -2114,7 +2114,7 @@ function AdminOrdersContent() {
                     showToast("error", d.error || "Failed to link orders");
                   }
                 }}
-                className="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-bold disabled:opacity-40"
+                className="px-4 py-1.5 rounded-xl bg-indigo-600 text-white font-semibold disabled:opacity-40"
               >
                 Link Orders
               </button>
@@ -2128,7 +2128,7 @@ function AdminOrdersContent() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto text-xs space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-base">Create Order (WhatsApp / Manual)</h3>
+              <h3 className="font-semibold text-slate-900 text-base">Create Order (WhatsApp / Manual)</h3>
               <button onClick={() => setShowCreateOrderModal(false)} className="text-slate-400">
                 <X className="w-5 h-5" />
               </button>
@@ -2306,7 +2306,7 @@ function AdminOrdersContent() {
                 <button
                   type="submit"
                   disabled={creatingOrder}
-                  className="px-5 py-2 bg-[#061B2B] hover:bg-[#102F47] text-white rounded-xl font-bold cursor-pointer disabled:opacity-60"
+                  className="px-5 py-2 bg-[#061B2B] hover:bg-[#102F47] text-white rounded-xl font-semibold cursor-pointer disabled:opacity-60"
                 >
                   {creatingOrder ? "Creating..." : "Create Order"}
                 </button>

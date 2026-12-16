@@ -306,7 +306,7 @@ export default function CustomerOrderDrawer({
 
           return (
             <div className="flex flex-col items-center text-center">
-              <div className="relative w-14 h-14 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white text-lg font-bold mb-2 shadow-xs overflow-hidden">
+              <div className="relative w-14 h-14 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white text-lg font-semibold mb-2 shadow-xs overflow-hidden">
                 {conversation.avatarUrl ? (
                   <Image
                     src={conversation.avatarUrl}
@@ -320,7 +320,7 @@ export default function CustomerOrderDrawer({
                   <span>{initials}</span>
                 )}
               </div>
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white truncate max-w-full">
+              <h3 className="font-semibold text-sm text-slate-900 dark:text-white truncate max-w-full">
                 {orderData?.customer_name || displayTitle}
               </h3>
               <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -345,19 +345,19 @@ export default function CustomerOrderDrawer({
         <div className="grid grid-cols-3 gap-2 py-2 px-3 bg-[#f0f2f5] dark:bg-[#202c33] rounded-xl text-center">
           <div>
             <div className="text-[10px] text-slate-400 uppercase font-semibold">Orders</div>
-            <div className="font-bold text-xs text-slate-800 dark:text-white">
+            <div className="font-semibold text-xs text-slate-800 dark:text-white">
               {activeOrderId ? 1 : 0}
             </div>
           </div>
           <div>
             <div className="text-[10px] text-slate-400 uppercase font-semibold">Value</div>
-            <div className="font-bold text-xs text-emerald-600 dark:text-emerald-400">
+            <div className="font-semibold text-xs text-emerald-600 dark:text-emerald-400">
               ₹{orderData?.total_amount || conversation.orderTotal || 0}
             </div>
           </div>
           <div>
             <div className="text-[10px] text-slate-400 uppercase font-semibold">Channel</div>
-            <div className="font-bold text-xs text-slate-800 dark:text-white">
+            <div className="font-semibold text-xs text-slate-800 dark:text-white">
               {(orderData?.payment_method || conversation.paymentMethod || "COD").toUpperCase()}
             </div>
           </div>
@@ -367,32 +367,32 @@ export default function CustomerOrderDrawer({
         {activeOrderId ? (
           <div className="bg-[#f0f2f5] dark:bg-[#202c33] rounded-2xl p-3.5 space-y-3 border border-slate-200/80 dark:border-white/5">
             <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/10">
-              <span className="font-bold text-xs text-slate-800 dark:text-white font-mono">
+              <span className="font-semibold text-xs text-slate-800 dark:text-white font-mono">
                 #{activeOrderId.length > 12 ? `${activeOrderId.substring(0, 8)}...` : activeOrderId}
               </span>
               <div className="flex items-center gap-1.5">
                 {isCancelled ? (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-600 border border-rose-500/20">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-600 border border-rose-500/20">
                     Cancelled
                   </span>
                 ) : currentStatus === "Delivered" ? (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 border border-emerald-500/20">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 border border-emerald-500/20">
                     Delivered
                   </span>
                 ) : currentStatus === "In Transit" || currentStatus === "Out for Delivery" ? (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-700 border border-sky-500/20">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-700 border border-sky-500/20">
                     {currentStatus === "In Transit" ? "Dispatched / In Transit" : currentStatus}
                   </span>
                 ) : currentStatus === "NDR" || currentStatus.toLowerCase().includes("rto") ? (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 border border-amber-500/20">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-700 border border-amber-500/20">
                     {currentStatus}
                   </span>
                 ) : isAwaitingWA ? (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 border border-amber-500/20">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-600 border border-amber-500/20">
                     Awaiting WA
                   </span>
                 ) : isConfirmed ? (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 border border-emerald-500/20">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-600 border border-emerald-500/20">
                     Confirmed
                   </span>
                 ) : null}
@@ -402,7 +402,7 @@ export default function CustomerOrderDrawer({
             {/* Order Items Summary */}
             {parsedItems.length > 0 && (
               <div className="space-y-1 text-xs">
-                <span className="text-[10px] uppercase font-bold text-slate-400">Items Ordered</span>
+                <span className="text-[10px] uppercase font-semibold text-slate-400">Items Ordered</span>
                 <div className="space-y-1 max-h-28 overflow-y-auto pr-1">
                   {parsedItems.map((it: any, i: number) => (
                     <div key={i} className="flex justify-between text-slate-700 dark:text-slate-300 text-[11px]">
@@ -417,7 +417,7 @@ export default function CustomerOrderDrawer({
             {/* Delivery Address */}
             {(orderData?.shipping_address || conversation.shippingAddress) && (
               <div className="text-xs space-y-0.5">
-                <span className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
+                <span className="text-[10px] uppercase font-semibold text-slate-400 flex items-center gap-1">
                   <MapPin className="w-3 h-3" /> Shipping Address
                 </span>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
@@ -441,7 +441,7 @@ export default function CustomerOrderDrawer({
               {awbNumber && (
                 <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/50 mt-1.5 space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-blue-700 dark:text-blue-300 uppercase">
+                    <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-300 uppercase">
                       AWB Consignment Number
                     </span>
                     <button
@@ -451,7 +451,7 @@ export default function CustomerOrderDrawer({
                       {copiedAWB ? "Copied!" : "Copy AWB"}
                     </button>
                   </div>
-                  <div className="font-mono text-xs text-slate-800 dark:text-white font-bold">
+                  <div className="font-mono text-xs text-slate-800 dark:text-white font-semibold">
                     {awbNumber}
                   </div>
                   <a
@@ -468,7 +468,7 @@ export default function CustomerOrderDrawer({
 
             {/* WHATSAPP ORDER CONFIRMATION & FULFILLMENT ACTIONS */}
             <div className="pt-2.5 border-t border-black/5 dark:border-white/10 space-y-2">
-              <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+              <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider flex items-center justify-between">
                 <span>Order Confirmation Actions</span>
                 {loadingOrder && <RefreshCw className="w-3 h-3 animate-spin text-slate-400" />}
               </div>
@@ -487,7 +487,7 @@ export default function CustomerOrderDrawer({
                     <MessageCircle className="w-4 h-4 text-white" />
                   )}
                   <span className="text-left leading-tight">
-                    <span className="block font-bold">Resend WA Buttons</span>
+                    <span className="block font-semibold">Resend WA Buttons</span>
                     <span className="block text-[10px] text-emerald-100 font-normal">Interactive [Confirm] & [Cancel]</span>
                   </span>
                 </div>
@@ -507,7 +507,7 @@ export default function CustomerOrderDrawer({
                     <CheckCircle2 className="w-4 h-4 text-white" />
                   )}
                   <span className="text-left leading-tight">
-                    <span className="block font-bold">Manual Confirm Order</span>
+                    <span className="block font-semibold">Manual Confirm Order</span>
                     <span className="block text-[10px] text-blue-100 font-normal">Verify & send normal WA confirmation</span>
                   </span>
                 </div>
@@ -527,7 +527,7 @@ export default function CustomerOrderDrawer({
                     <Truck className="w-4 h-4 text-white" />
                   )}
                   <span className="text-left leading-tight">
-                    <span className="block font-bold">Generate Shiprocket AWB</span>
+                    <span className="block font-semibold">Generate Shiprocket AWB</span>
                     <span className="block text-[10px] text-purple-100 font-normal">Book shipment & send tracking</span>
                   </span>
                 </div>
@@ -543,7 +543,7 @@ export default function CustomerOrderDrawer({
                 >
                   <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
                   <span className="text-left leading-tight">
-                    <span className="block font-bold">Cancel Order</span>
+                    <span className="block font-semibold">Cancel Order</span>
                     <span className="block text-[10px] text-rose-500/80 font-normal">With reason & WhatsApp alert</span>
                   </span>
                 </button>
@@ -572,7 +572,7 @@ export default function CustomerOrderDrawer({
 
         {/* 1-Click Canned Actions */}
         <div className="space-y-2 pt-1">
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+          <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
             Quick WhatsApp Triggers
           </div>
 
@@ -633,7 +633,7 @@ export default function CustomerOrderDrawer({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
           <div className="bg-white dark:bg-[#233138] rounded-2xl shadow-2xl max-w-sm w-full p-4 border border-slate-200 dark:border-white/10 space-y-3 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-black/5 dark:border-white/10 pb-2">
-              <div className="flex items-center gap-2 text-rose-600 font-bold text-sm">
+              <div className="flex items-center gap-2 text-rose-600 font-semibold text-sm">
                 <AlertTriangle className="w-4 h-4" /> Cancel Order #{activeOrderId?.substring(0, 8)}
               </div>
               <button

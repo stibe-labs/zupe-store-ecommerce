@@ -444,7 +444,7 @@ export default function MessageBubble({
         {message.type === "order_card" && message.orderData && (
           <div className="my-1.5 p-3 rounded-xl bg-white/80 dark:bg-black/20 border border-emerald-500/30 text-xs">
             <div className="flex items-center justify-between border-b border-black/5 dark:border-white/10 pb-2 mb-2">
-              <span className="font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+              <span className="font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                 <ShoppingBag className="w-4 h-4" /> Order #{message.orderData.orderId}
               </span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20">
@@ -455,7 +455,7 @@ export default function MessageBubble({
             <div className="space-y-1.5 text-slate-700 dark:text-slate-200">
               <div className="flex justify-between">
                 <span className="text-slate-500 dark:text-slate-400">Total Amount:</span>
-                <span className="font-bold text-sm text-slate-900 dark:text-white">
+                <span className="font-semibold text-sm text-slate-900 dark:text-white">
                   ₹{message.orderData.totalAmount}
                 </span>
               </div>
@@ -511,7 +511,7 @@ export default function MessageBubble({
         {/* 4. Live AWB Tracking Card */}
         {message.type === "tracking_card" && message.orderData && (
           <div className="my-1.5 p-3 rounded-xl bg-blue-50/90 dark:bg-blue-950/40 border border-blue-500/30 text-xs">
-            <div className="flex items-center gap-1.5 font-bold text-blue-700 dark:text-blue-400 mb-1.5">
+            <div className="flex items-center gap-1.5 font-semibold text-blue-700 dark:text-blue-400 mb-1.5">
               <Truck className="w-4 h-4" /> Live Courier Dispatch Notice
             </div>
             <div className="space-y-1 text-slate-700 dark:text-slate-200 text-[11px]">
@@ -551,14 +551,14 @@ export default function MessageBubble({
                 />
               </div>
               <div className="flex-1">
-                <div className="font-bold text-slate-900 dark:text-white line-clamp-1">
+                <div className="font-semibold text-slate-900 dark:text-white line-clamp-1">
                   {message.productData.name}
                 </div>
                 <div className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">
                   {message.productData.badge || "100% Genuine • 1-Year Warranty"}
                 </div>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">
+                  <span className="font-semibold text-emerald-600 dark:text-emerald-400 text-sm">
                     ₹{message.productData.price}
                   </span>
                   {message.productData.mrp && (

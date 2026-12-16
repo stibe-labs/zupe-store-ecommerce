@@ -251,7 +251,7 @@ export default function AdminRefundRequestsPage() {
           {/* Page Intro */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-black text-[#061B2B] tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-bold text-[#061B2B] tracking-tight">
                 Customer UPI Refund Requests
               </h1>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -264,14 +264,14 @@ export default function AdminRefundRequestsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                   Pending Review
                 </span>
                 <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                   <Clock className="w-4 h-4" />
                 </div>
               </div>
-              <div className="mt-3 text-2xl font-black text-[#061B2B]">
+              <div className="mt-3 text-2xl font-bold text-[#061B2B]">
                 {summary.pendingCount}
               </div>
               <div className="mt-1 text-xs font-semibold text-amber-700">
@@ -281,14 +281,14 @@ export default function AdminRefundRequestsPage() {
 
             <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                   Approved
                 </span>
                 <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
                   <CheckCircle2 className="w-4 h-4" />
                 </div>
               </div>
-              <div className="mt-3 text-2xl font-black text-[#061B2B]">
+              <div className="mt-3 text-2xl font-bold text-[#061B2B]">
                 {summary.approvedCount}
               </div>
               <div className="mt-1 text-xs font-medium text-slate-500">
@@ -298,14 +298,14 @@ export default function AdminRefundRequestsPage() {
 
             <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                   Refunded
                 </span>
                 <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                   <Wallet className="w-4 h-4" />
                 </div>
               </div>
-              <div className="mt-3 text-2xl font-black text-[#061B2B]">
+              <div className="mt-3 text-2xl font-bold text-[#061B2B]">
                 {summary.refundedCount}
               </div>
               <div className="mt-1 text-xs font-semibold text-emerald-700">
@@ -315,14 +315,14 @@ export default function AdminRefundRequestsPage() {
 
             <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                   Total Requests
                 </span>
                 <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
                   <RotateCcw className="w-4 h-4" />
                 </div>
               </div>
-              <div className="mt-3 text-2xl font-black text-[#061B2B]">
+              <div className="mt-3 text-2xl font-bold text-[#061B2B]">
                 {summary.totalCount}
               </div>
               <div className="mt-1 text-xs font-medium text-rose-600">
@@ -341,7 +341,7 @@ export default function AdminRefundRequestsPage() {
                     key={tab.key}
                     type="button"
                     onClick={() => setStatusFilter(tab.key)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                       active
                         ? "bg-[#061B2B] text-white"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
@@ -374,7 +374,7 @@ export default function AdminRefundRequestsPage() {
             ) : requests.length === 0 ? (
               <div className="p-12 text-center">
                 <RotateCcw className="w-8 h-8 text-slate-300 mx-auto mb-3" />
-                <p className="text-sm font-bold text-slate-700">
+                <p className="text-sm font-semibold text-slate-700">
                   No refund requests found
                 </p>
                 <p className="text-xs text-slate-500 mt-1">
@@ -385,7 +385,7 @@ export default function AdminRefundRequestsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                       <th className="py-3.5 px-4">Order</th>
                       <th className="py-3.5 px-4">Customer</th>
                       <th className="py-3.5 px-4">UPI ID</th>
@@ -406,7 +406,7 @@ export default function AdminRefundRequestsPage() {
                           className="hover:bg-slate-50/70 transition-colors"
                         >
                           <td className="py-3.5 px-4">
-                            <div className="font-mono font-bold text-[#061B2B]">
+                            <div className="font-mono font-semibold text-[#061B2B]">
                               {displayId}
                             </div>
                             {reqItem.items?.[0]?.name && (
@@ -419,7 +419,7 @@ export default function AdminRefundRequestsPage() {
                             )}
                           </td>
                           <td className="py-3.5 px-4">
-                            <div className="font-bold text-slate-800">
+                            <div className="font-semibold text-slate-800">
                               {reqItem.customer_name || "Customer"}
                             </div>
                             <div className="text-[11px] text-slate-500">
@@ -428,7 +428,7 @@ export default function AdminRefundRequestsPage() {
                           </td>
                           <td className="py-3.5 px-4">
                             <div className="inline-flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
-                              <span className="font-mono font-bold text-slate-800">
+                              <span className="font-mono font-semibold text-slate-800">
                                 {reqItem.upi_id}
                               </span>
                               <button
@@ -445,12 +445,12 @@ export default function AdminRefundRequestsPage() {
                               </button>
                             </div>
                           </td>
-                          <td className="py-3.5 px-4 font-black text-[#061B2B]">
+                          <td className="py-3.5 px-4 font-semibold text-[#061B2B]">
                             ₹{Number(reqItem.paid_amount || 0).toLocaleString("en-IN")}
                           </td>
                           <td className="py-3.5 px-4">
                             <span
-                              className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border ${badge.classes}`}
+                              className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${badge.classes}`}
                             >
                               {badge.label}
                             </span>
@@ -469,7 +469,7 @@ export default function AdminRefundRequestsPage() {
                             <button
                               type="button"
                               onClick={() => openModal(reqItem)}
-                              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#061B2B] hover:bg-[#0D2C44] text-white transition-colors cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#061B2B] hover:bg-[#0D2C44] text-white transition-colors cursor-pointer"
                             >
                               Review & Payout
                             </button>
@@ -499,7 +499,7 @@ export default function AdminRefundRequestsPage() {
               {/* Modal Header */}
               <div className="bg-[#061B2B] px-6 py-4 flex items-center justify-between text-white">
                 <div>
-                  <h3 className="text-base font-black tracking-tight">
+                  <h3 className="text-base font-semibold tracking-tight">
                     Refund Review & UPI Payout
                   </h3>
                   <p className="text-xs text-slate-300 font-mono">
@@ -520,17 +520,17 @@ export default function AdminRefundRequestsPage() {
                 {/* Payout Highlight */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700 block">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-sky-700 block">
                       Customer UPI ID
                     </span>
                     <div className="mt-1 flex items-center justify-between gap-2">
-                      <span className="font-mono text-sm font-black text-[#061B2B] break-all">
+                      <span className="font-mono text-sm font-semibold text-[#061B2B] break-all">
                         {selectedRequest.upi_id}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleCopy(selectedRequest.upi_id, "modal_upi")}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-sky-200 text-xs font-bold text-sky-800 hover:bg-sky-100 cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-sky-200 text-xs font-semibold text-sky-800 hover:bg-sky-100 cursor-pointer shrink-0"
                       >
                         {copiedKey === "modal_upi" ? (
                           <>
@@ -548,10 +548,10 @@ export default function AdminRefundRequestsPage() {
                   </div>
 
                   <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 block">
                       Amount to Refund
                     </span>
-                    <div className="mt-1 text-2xl font-black text-emerald-950">
+                    <div className="mt-1 text-2xl font-bold text-emerald-950">
                       ₹{Number(selectedRequest.paid_amount || 0).toLocaleString("en-IN")}
                     </div>
                     <span className="text-[11px] font-medium text-emerald-800">
@@ -564,7 +564,7 @@ export default function AdminRefundRequestsPage() {
                 {/* Cancellation Reason */}
                 {selectedRequest.cancellation_reason && (
                   <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
-                    <span className="font-bold uppercase text-[10px] text-amber-800 block mb-0.5">
+                    <span className="font-semibold uppercase text-[10px] text-amber-800 block mb-0.5">
                       Cancellation / Refund Reason
                     </span>
                     {selectedRequest.cancellation_reason}
@@ -574,10 +574,10 @@ export default function AdminRefundRequestsPage() {
                 {/* Customer Contact & Payment IDs */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs">
                   <div className="space-y-1.5">
-                    <div className="font-bold text-slate-700 uppercase text-[10px] tracking-wider">
+                    <div className="font-semibold text-slate-700 uppercase text-[10px] tracking-wider">
                       Customer Details
                     </div>
-                    <div className="flex items-center gap-1.5 font-bold text-slate-800">
+                    <div className="flex items-center gap-1.5 font-semibold text-slate-800">
                       <User className="w-3.5 h-3.5 text-slate-400" />
                       <span>{selectedRequest.customer_name || "Customer"}</span>
                     </div>
@@ -602,7 +602,7 @@ export default function AdminRefundRequestsPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="font-bold text-slate-700 uppercase text-[10px] tracking-wider">
+                    <div className="font-semibold text-slate-700 uppercase text-[10px] tracking-wider">
                       Gateway & Items
                     </div>
                     {selectedRequest.razorpay_payment_id && (
@@ -625,7 +625,7 @@ export default function AdminRefundRequestsPage() {
                               {it.name}
                             </span>
                           </div>
-                          <span className="text-[11px] font-bold text-slate-600 shrink-0">
+                          <span className="text-[11px] font-semibold text-slate-600 shrink-0">
                             {it.quantity} × ₹{Number(it.price || 0).toLocaleString("en-IN")}
                           </span>
                         </div>
@@ -638,13 +638,13 @@ export default function AdminRefundRequestsPage() {
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                         Request Status
                       </label>
                       <select
                         value={formStatus}
                         onChange={(e) => setFormStatus(e.target.value as RefundStatus)}
-                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#27AAE1]"
+                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#27AAE1]"
                       >
                         <option value="pending">Pending</option>
                         <option value="under_review">Under Review</option>
@@ -655,7 +655,7 @@ export default function AdminRefundRequestsPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                         UPI Transaction / UTR Reference
                       </label>
                       <input
@@ -663,13 +663,13 @@ export default function AdminRefundRequestsPage() {
                         value={formTxRef}
                         onChange={(e) => setFormTxRef(e.target.value)}
                         placeholder="e.g. 432819045612"
-                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-none focus:border-[#27AAE1]"
+                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-semibold text-slate-800 focus:outline-none focus:border-[#27AAE1]"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                       Admin Notes{" "}
                       <span className="font-normal text-slate-400">
                         (Visible to customer on /orders if rejected)
@@ -707,7 +707,7 @@ export default function AdminRefundRequestsPage() {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-bold transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-semibold transition-colors"
                     >
                       <MessageCircle className="w-4 h-4" />
                       <span>Message Customer</span>
@@ -721,7 +721,7 @@ export default function AdminRefundRequestsPage() {
                       type="button"
                       disabled={saving}
                       onClick={() => handleSave()}
-                      className="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors cursor-pointer"
+                      className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors cursor-pointer"
                     >
                       {saving ? "Saving..." : "Save Status"}
                     </button>
@@ -729,7 +729,7 @@ export default function AdminRefundRequestsPage() {
                       type="button"
                       disabled={saving}
                       onClick={() => handleSave("refunded")}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer"
                     >
                       <FileCheck2 className="w-4 h-4" />
                       <span>Mark as Refunded</span>

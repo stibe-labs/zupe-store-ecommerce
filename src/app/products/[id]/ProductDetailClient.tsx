@@ -688,7 +688,7 @@ export function ProductDetailClient() {
                 setPincodeError(null);
                 setEditingPincode(true);
               }}
-              className="text-[#061B2B] hover:underline font-bold text-xs cursor-pointer"
+              className="text-[#061B2B] hover:underline font-semibold text-xs cursor-pointer"
             >
               Change
             </button>
@@ -719,14 +719,14 @@ export function ProductDetailClient() {
                 onClick={handleDetectLocation}
                 disabled={pincodeLoading}
                 title="Detect current location"
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[#061B2B] text-xs font-bold shrink-0 cursor-pointer flex items-center gap-1 disabled:opacity-50"
+                className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[#061B2B] text-xs font-semibold shrink-0 cursor-pointer flex items-center gap-1 disabled:opacity-50"
               >
                 <LocateFixed className="w-3.5 h-3.5 text-[#27AAE1]" />
               </button>
               <button
                 type="submit"
                 disabled={pincodeLoading || tempPincode.length !== 6}
-                className="bg-[#061B2B] text-white px-3 py-1.5 text-xs font-bold rounded-lg hover:bg-blue-900 shrink-0 cursor-pointer disabled:opacity-50 flex items-center gap-1"
+                className="bg-[#061B2B] text-white px-3 py-1.5 text-xs font-semibold rounded-lg hover:bg-blue-900 shrink-0 cursor-pointer disabled:opacity-50 flex items-center gap-1"
               >
                 {pincodeLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Apply"}
               </button>
@@ -736,7 +736,7 @@ export function ProductDetailClient() {
             )}
           </div>
         ) : (
-          <div className="text-sm font-black text-slate-900">{deliveryLocation}</div>
+          <div className="text-sm font-semibold text-slate-900">{deliveryLocation}</div>
         )}
 
         <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 text-xs">
@@ -744,7 +744,7 @@ export function ProductDetailClient() {
             <Truck className="w-4 h-4 text-slate-400" />
             <span>Delivery by <strong className="text-slate-900">{deliveryDateRange}</strong></span>
           </div>
-          <span className="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[11px]">
+          <span className="bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded text-[11px]">
             Free
           </span>
         </div>
@@ -752,7 +752,7 @@ export function ProductDetailClient() {
 
       {/* Key Highlights Card (Dynamic based on Category) */}
       <div className="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
-        <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider mb-3.5">
+        <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wider mb-3.5">
           Key Highlights
         </h3>
         <ul className="space-y-3 text-xs text-slate-700">
@@ -889,7 +889,7 @@ export function ProductDetailClient() {
             <div className="relative flex-1 aspect-square rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white overflow-hidden select-none group shadow-sm">
               {/* Product Badge */}
               {activeProduct.badge !== "none" && (
-                <div className="absolute top-4 left-4 z-10 bg-[#27AAE1] text-white px-3 py-1 rounded-md text-xs font-black tracking-wide flex items-center gap-1.5 shadow-sm">
+                <div className="absolute top-4 left-4 z-10 bg-[#27AAE1] text-white px-3 py-1 rounded-md text-xs font-semibold tracking-wide flex items-center gap-1.5 shadow-sm">
                   <span>👑</span>
                   <span>{activeProduct.badge || "Bestseller"}</span>
                 </div>
@@ -958,7 +958,7 @@ export function ProductDetailClient() {
             </div>
 
             {/* Product Title */}
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight tracking-tight">
               {activeProduct.name}
             </h1>
 
@@ -972,7 +972,7 @@ export function ProductDetailClient() {
               <button
                 type="button"
                 onClick={() => scrollToSection("reviews")}
-                className="flex items-center gap-1.5 font-bold text-slate-900 hover:text-blue-700 cursor-pointer transition-colors text-left"
+                className="flex items-center gap-1.5 font-semibold text-slate-900 hover:text-blue-700 cursor-pointer transition-colors text-left"
                 aria-label="Scroll to reviews"
               >
                 <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
@@ -990,7 +990,7 @@ export function ProductDetailClient() {
 
             {/* Price Block */}
             <div className="flex items-baseline gap-3 mt-4">
-              <span className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+              <span className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
                 ₹{(activeProduct.offer_price || activeProduct.price).toLocaleString("en-IN")}
               </span>
               {activeProduct.mrp && activeProduct.mrp > (activeProduct.offer_price || activeProduct.price) && (
@@ -998,7 +998,7 @@ export function ProductDetailClient() {
                   <span className="text-base sm:text-lg text-slate-400 line-through font-normal">
                     ₹{activeProduct.mrp.toLocaleString("en-IN")}
                   </span>
-                  <span className="bg-red-500 text-white font-black text-xs px-2.5 py-1 rounded-md tracking-wide">
+                  <span className="bg-red-500 text-white font-semibold text-xs px-2.5 py-1 rounded-md tracking-wide">
                     -{discountPercent}%
                   </span>
                 </>
@@ -1011,11 +1011,11 @@ export function ProductDetailClient() {
                 <Tag className="w-4 h-4" />
               </div>
               <div className="text-xs">
-                <p className="font-bold text-slate-900 leading-tight">
+                <p className="font-semibold text-slate-900 leading-tight">
                   Get extra 5% off on UPI Payments
                 </p>
                 <p className="text-slate-600 mt-0.5">
-                  Use code <span className="font-black text-[#061B2B]">VITTAL5</span> at checkout
+                  Use code <span className="font-semibold text-[#061B2B]">VITTAL5</span> at checkout
                 </p>
               </div>
             </div>
@@ -1024,7 +1024,7 @@ export function ProductDetailClient() {
             {activeProduct.has_colors !== false && activeProduct.colors && activeProduct.colors.length > 0 && (
               <div className="mt-4">
                 <div className="text-xs font-semibold text-slate-700 mb-2">
-                  Color: <span className="text-slate-900 font-bold">{selectedColor}</span>
+                  Color: <span className="text-slate-900 font-semibold">{selectedColor}</span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   {activeProduct.colors.map((c) => (
@@ -1063,7 +1063,7 @@ export function ProductDetailClient() {
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
-                  <span className="w-8 text-center text-sm font-black text-slate-900">
+                  <span className="w-8 text-center text-sm font-semibold text-slate-900">
                     {quantity}
                   </span>
                   <button
@@ -1078,7 +1078,7 @@ export function ProductDetailClient() {
 
               {/* Stock Badge (Compact, visible on tablet/mobile) */}
               <div
-                className={`lg:hidden flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold border ${
+                className={`lg:hidden flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold border ${
                   isOutOfStock
                     ? "bg-rose-50 border-rose-200/80 text-rose-700"
                     : "bg-emerald-50 border-emerald-200/80 text-emerald-700"
@@ -1101,7 +1101,7 @@ export function ProductDetailClient() {
               <button
                 onClick={handleAddToCart}
                 disabled={isOutOfStock}
-                className="w-full bg-[#061B2B] hover:bg-[#0B2942] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all text-sm sm:text-base cursor-pointer"
+                className="w-full bg-[#061B2B] hover:bg-[#0B2942] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all text-sm sm:text-base cursor-pointer"
               >
                 <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                 <span>{isOutOfStock ? "Out of Stock" : "Add to Cart"}</span>
@@ -1110,7 +1110,7 @@ export function ProductDetailClient() {
               <button
                 onClick={handleBuyNow}
                 disabled={isOutOfStock}
-                className="btn-shimmer w-full bg-[#27AAE1] hover:bg-[#1D96CA] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center shadow-md transition-all text-sm sm:text-base cursor-pointer"
+                className="btn-shimmer w-full bg-[#27AAE1] hover:bg-[#1D96CA] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3.5 px-4 rounded-xl flex items-center justify-center shadow-md transition-all text-sm sm:text-base cursor-pointer"
               >
                 <span>{isOutOfStock ? "Unavailable" : "Buy Now"}</span>
               </button>
@@ -1131,7 +1131,7 @@ export function ProductDetailClient() {
               ].map(({ Icon, title, sub }) => (
                 <div key={title} className="flex flex-col items-center px-0.5">
                   <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-[#061B2B] mb-0.5 sm:mb-1 shrink-0" />
-                  <span className="text-[9.5px] sm:text-[11px] font-bold text-slate-900 leading-tight">
+                  <span className="text-[9.5px] sm:text-[11px] font-semibold text-slate-900 leading-tight">
                     {title}
                   </span>
                   <span className="text-[8.5px] sm:text-[10px] text-slate-500 leading-tight mt-0.5">
@@ -1163,7 +1163,7 @@ export function ProductDetailClient() {
               </div>
               <div>
                 <span
-                  className={`block text-sm font-black leading-tight ${
+                  className={`block text-sm font-semibold leading-tight ${
                     isOutOfStock ? "text-rose-800" : "text-emerald-800"
                   }`}
                 >
@@ -1187,7 +1187,7 @@ export function ProductDetailClient() {
             <button
               type="button"
               onClick={() => scrollToSection("overview")}
-              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer ${
+              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 cursor-pointer ${
                 activeSection === "overview"
                   ? "bg-[#061B2B] text-white shadow-sm"
                   : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/80"
@@ -1198,7 +1198,7 @@ export function ProductDetailClient() {
             <button
               type="button"
               onClick={() => scrollToSection("specifications")}
-              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer ${
+              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 cursor-pointer ${
                 activeSection === "specifications"
                   ? "bg-[#061B2B] text-white shadow-sm"
                   : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/80"
@@ -1209,7 +1209,7 @@ export function ProductDetailClient() {
             <button
               type="button"
               onClick={() => scrollToSection("faq")}
-              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer ${
+              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 cursor-pointer ${
                 activeSection === "faq"
                   ? "bg-[#061B2B] text-white shadow-sm"
                   : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/80"
@@ -1220,7 +1220,7 @@ export function ProductDetailClient() {
             <button
               type="button"
               onClick={() => scrollToSection("related-products")}
-              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer ${
+              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 cursor-pointer ${
                 activeSection === "related-products"
                   ? "bg-[#061B2B] text-white shadow-sm"
                   : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/80"
@@ -1231,7 +1231,7 @@ export function ProductDetailClient() {
             <button
               type="button"
               onClick={() => scrollToSection("reviews")}
-              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer ${
+              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 cursor-pointer ${
                 activeSection === "reviews"
                   ? "bg-[#061B2B] text-white shadow-sm"
                   : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-200/80"
@@ -1252,7 +1252,7 @@ export function ProductDetailClient() {
           {/* Feature Spotlight (Dynamic based on product category) */}
           <div className="flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6 py-0 sm:py-1">
             <div className="flex-1 max-w-xl">
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-tight">
                 {spotlightBanner.title} <span className="text-[#27AAE1]">{spotlightBanner.highlight}</span>
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 font-normal leading-relaxed mt-2">
@@ -1265,7 +1265,7 @@ export function ProductDetailClient() {
                   return (
                     <div key={i} className="bg-slate-50 border border-slate-200/70 rounded-2xl p-3 text-center flex flex-col items-center">
                       <Icon className="w-5 h-5 text-[#061B2B] mb-1.5" />
-                      <span className="text-[11px] font-bold text-slate-900 leading-tight">
+                      <span className="text-[11px] font-semibold text-slate-900 leading-tight">
                         {pill.label}
                       </span>
                     </div>
@@ -1293,7 +1293,7 @@ export function ProductDetailClient() {
           {/* Product Feature Highlights List */}
           {activeProduct.features && activeProduct.features.length > 0 && (
             <div className="pt-0">
-              <h3 className="text-lg font-black text-slate-900 mb-3">Key Features &amp; Benefits</h3>
+              <h3 className="text-lg font-semibold text-slate-900 mb-3">Key Features &amp; Benefits</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {activeProduct.features.map((feat, idx) => (
                   <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
@@ -1310,7 +1310,7 @@ export function ProductDetailClient() {
         {/* 2. PRODUCT SPECIFICATIONS (UNDER OVERVIEW)                        */}
         {/* ================================================================= */}
         <section id="specifications" className="mt-6 sm:mt-8 scroll-mt-24 sm:scroll-mt-32">
-          <h3 className="text-lg sm:text-xl font-black text-slate-900 mb-3 sm:mb-4 flex items-center gap-2">
+          <h3 className="text-lg sm:text-xl font-semibold text-slate-900 mb-3 sm:mb-4 flex items-center gap-2">
             <span>Technical Specifications</span>
           </h3>
           {Object.keys(mergedSpecifications).length > 0 ? (
@@ -1318,7 +1318,7 @@ export function ProductDetailClient() {
               {Object.entries(mergedSpecifications).map(([key, value]) => (
                 <div key={key} className="flex justify-between items-center p-3.5 bg-slate-50 rounded-xl border border-slate-200/60 text-xs sm:text-sm">
                   <span className="font-semibold text-slate-600">{key}</span>
-                  <span className="font-bold text-slate-900 text-right max-w-xs">{String(value)}</span>
+                  <span className="font-semibold text-slate-900 text-right max-w-xs">{String(value)}</span>
                 </div>
               ))}
             </div>
@@ -1334,7 +1334,7 @@ export function ProductDetailClient() {
         {/* ================================================================= */}
         <section id="faq" className="mt-6 sm:mt-8 scroll-mt-24 sm:scroll-mt-32 space-y-3">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-lg sm:text-xl font-black text-slate-900">
+            <h3 className="text-lg sm:text-xl font-semibold text-slate-900">
               Frequently Asked Questions
             </h3>
           </div>
@@ -1350,7 +1350,7 @@ export function ProductDetailClient() {
                     type="button"
                     onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
                     aria-expanded={isOpen}
-                    className="w-full p-4 font-bold text-slate-900 flex items-center justify-between gap-3 text-left cursor-pointer"
+                    className="w-full p-4 font-semibold text-slate-900 flex items-center justify-between gap-3 text-left cursor-pointer"
                   >
                     <span>{item.q}</span>
                     <ChevronDown
@@ -1375,12 +1375,12 @@ export function ProductDetailClient() {
         {/* ================================================================= */}
         <section id="related-products" className="mt-7 sm:mt-10 scroll-mt-24 sm:scroll-mt-32">
           <div className="flex items-center justify-between mb-4 sm:mb-5">
-            <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               You May Also Like
             </h2>
             <Link
               href={`/products?category=${encodeURIComponent(activeProduct.category || "All")}`}
-              className="text-xs sm:text-sm font-bold text-[#061B2B] hover:underline flex items-center gap-1"
+              className="text-xs sm:text-sm font-semibold text-[#061B2B] hover:underline flex items-center gap-1"
             >
               <span>View All</span>
               <span>→</span>
@@ -1397,7 +1397,7 @@ export function ProductDetailClient() {
                 >
                   {/* Top Badges */}
                   <div className="flex items-center justify-between mb-2">
-                    <span className="bg-red-500 text-white text-[10px] font-black px-2 py-0.5 rounded">
+                    <span className="bg-red-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded">
                       -{relDiscount}%
                     </span>
                     <button
@@ -1422,21 +1422,21 @@ export function ProductDetailClient() {
                   {/* Information */}
                   <div className="mt-2.5">
                     <Link href={`/products/${prod.slug || prod.id}`} className="block">
-                      <h3 className="text-xs sm:text-sm font-bold text-slate-900 hover:text-[#061B2B] line-clamp-1">
+                      <h3 className="text-xs sm:text-sm font-semibold text-slate-900 hover:text-[#061B2B] line-clamp-1">
                         {prod.name}
                       </h3>
                     </Link>
 
                     <div className="flex items-center gap-1 text-[11px] text-slate-500 mt-1">
                       <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
-                      <span className="font-bold text-slate-800">
+                      <span className="font-semibold text-slate-800">
                         {(prod.review_count ?? 0) > 0 ? Number(prod.rating || 0).toFixed(1) : "0.0"}
                       </span>
                       <span>({(prod.review_count ?? 0).toLocaleString()})</span>
                     </div>
 
                     <div className="flex items-baseline gap-1.5 mt-2">
-                      <span className="text-sm sm:text-base font-black text-slate-900">
+                      <span className="text-sm sm:text-base font-semibold text-slate-900">
                         ₹{(prod.offer_price || prod.price).toLocaleString("en-IN")}
                       </span>
                       {prod.mrp && (
@@ -1463,7 +1463,7 @@ export function ProductDetailClient() {
                       setShowToast(`Added ${prod.name} to Cart!`);
                       openCart();
                     }}
-                    className="mt-3 w-full bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                    className="mt-3 w-full bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                   >
                     <ShoppingCart className="w-3.5 h-3.5" />
                     <span>Add to Cart</span>
@@ -1505,11 +1505,11 @@ export function ProductDetailClient() {
         className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-4 pt-2.5 sm:hidden shadow-[0_-6px_24px_rgba(6,27,43,0.08)] flex items-center justify-between gap-3"
       >
         <div className="min-w-0">
-          <span className="block text-[10px] font-extrabold uppercase tracking-wider text-[#27AAE1] leading-tight">
+          <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#27AAE1] leading-tight">
             QTY {quantity} • 100% GENUINE
           </span>
           <div className="flex items-baseline gap-1.5 mt-0.5">
-            <span className="text-lg font-black text-[#061B2B] leading-none">
+            <span className="text-lg font-semibold text-[#061B2B] leading-none">
               ₹{((activeProduct.offer_price || activeProduct.price) * quantity).toLocaleString("en-IN")}
             </span>
             {activeProduct.mrp && activeProduct.mrp > (activeProduct.offer_price || activeProduct.price) && (
@@ -1524,7 +1524,7 @@ export function ProductDetailClient() {
           <button
             onClick={handleAddToCart}
             disabled={isOutOfStock}
-            className="bg-[#061B2B] hover:bg-[#0B2942] active:scale-[0.98] disabled:opacity-50 text-white px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            className="bg-[#061B2B] hover:bg-[#0B2942] active:scale-[0.98] disabled:opacity-50 text-white px-4 py-2.5 rounded-xl font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
           >
             <ShoppingBag className="w-3.5 h-3.5 text-white" />
             <span>{isOutOfStock ? "Out" : "Add"}</span>
@@ -1532,7 +1532,7 @@ export function ProductDetailClient() {
           <button
             onClick={handleBuyNow}
             disabled={isOutOfStock}
-            className="btn-shimmer bg-[#27AAE1] hover:bg-[#1D96CA] active:scale-[0.98] disabled:opacity-50 text-white px-5 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center shadow-md transition-all cursor-pointer"
+            className="btn-shimmer bg-[#27AAE1] hover:bg-[#1D96CA] active:scale-[0.98] disabled:opacity-50 text-white px-5 py-2.5 rounded-xl font-semibold text-xs flex items-center justify-center shadow-md transition-all cursor-pointer"
           >
             <span>{isOutOfStock ? "Sold Out" : "Buy Now"}</span>
           </button>

@@ -181,7 +181,7 @@ export function TopPickzSection({
       >
         {/* Section Heading */}
         <div className="flex items-center justify-between mb-2.5 sm:mb-3.5 px-0.5">
-          <h2 className="text-base sm:text-lg md:text-xl font-bold text-[#0F172A] tracking-tight flex items-center gap-1.5">
+          <h2 className="text-base sm:text-lg md:text-xl font-semibold text-[#0F172A] tracking-tight flex items-center gap-1.5">
             <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#FF7A00]/10 flex items-center justify-center">
               <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FF7A00] fill-[#FF7A00]" />
             </span>
@@ -189,7 +189,7 @@ export function TopPickzSection({
           </h2>
           <Link
             href="/products"
-            className="text-xs sm:text-sm font-bold text-[#FF7A00] hover:text-[#E06A00] transition-colors"
+            className="text-xs sm:text-sm font-semibold text-[#FF7A00] hover:text-[#E06A00] transition-colors"
           >
             View All →
           </Link>
@@ -246,7 +246,7 @@ export function TopPickzSection({
                     </p>
 
                     {/* Bold Price */}
-                    <p className="text-xs sm:text-sm md:text-base font-extrabold text-[#0F172A] mt-0.5 sm:mt-1">
+                    <p className="text-xs sm:text-sm md:text-base font-semibold text-[#0F172A] mt-0.5 sm:mt-1">
                       ₹{formattedPrice}
                     </p>
                   </Link>

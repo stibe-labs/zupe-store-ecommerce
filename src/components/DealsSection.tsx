@@ -90,7 +90,7 @@ export function DealsSection({ initialProductIds }: DealsSectionProps = {}) {
       {/* Header */}
       <div className="flex items-end justify-between mb-6">
         <div>
-          <h2 className="text-xl sm:text-2xl font-display font-extrabold text-[#111111] flex items-center gap-1.5">
+          <h2 className="text-xl sm:text-2xl font-display font-bold text-[#111111] flex items-center gap-1.5">
             <span>Today&apos;s Best Deals</span>
             <span className="text-amber-500">⚡</span>
           </h2>
@@ -100,7 +100,7 @@ export function DealsSection({ initialProductIds }: DealsSectionProps = {}) {
         </div>
         <Link
           href="/products?filter=deals"
-          className="text-xs sm:text-sm font-bold text-[#FF5722] hover:text-[#E64A19] flex items-center gap-1 transition-colors group"
+          className="text-xs sm:text-sm font-semibold text-[#FF5722] hover:text-[#E64A19] flex items-center gap-1 transition-colors group"
         >
           <span>View All Deals</span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -131,7 +131,7 @@ export function DealsSection({ initialProductIds }: DealsSectionProps = {}) {
                 />
 
                 {/* Red Discount Pill Badge */}
-                <span className="absolute top-2 left-2 bg-[#E53E3E] text-white text-[11px] font-bold px-2 py-0.5 rounded-md shadow-sm">
+                <span className="absolute top-2 left-2 bg-[#E53E3E] text-white text-[11px] font-semibold px-2 py-0.5 rounded-md shadow-sm">
                   {discounts[idx]}
                 </span>
               </Link>
@@ -139,7 +139,7 @@ export function DealsSection({ initialProductIds }: DealsSectionProps = {}) {
               {/* Title */}
               <Link
                 href={`/products/${product.slug}`}
-                className="block text-xs sm:text-sm font-bold text-gray-900 line-clamp-2 hover:text-[#FF5722] transition-colors leading-snug mb-1.5"
+                className="block text-xs sm:text-sm font-semibold text-gray-900 line-clamp-2 hover:text-[#FF5722] transition-colors leading-snug mb-1.5"
               >
                 {product.name}
               </Link>
@@ -158,7 +158,7 @@ export function DealsSection({ initialProductIds }: DealsSectionProps = {}) {
 
               {/* Price */}
               <div className="flex items-baseline gap-2 mb-1">
-                <span className="text-sm sm:text-base font-extrabold text-[#111111]">
+                <span className="text-sm sm:text-base font-semibold text-[#111111]">
                   ₹{product.price.toLocaleString("en-IN")}
                 </span>
                 {product.mrp && product.mrp > product.price && (
@@ -170,7 +170,7 @@ export function DealsSection({ initialProductIds }: DealsSectionProps = {}) {
 
               {/* Save Discount Percentage */}
               {product.mrp && product.mrp > product.price && (
-                <div className="text-[11px] sm:text-xs font-bold text-[#E53935] mb-2.5">
+                <div className="text-[11px] sm:text-xs font-semibold text-[#E53935] mb-2.5">
                   Save {Math.round(((product.mrp - product.price) / product.mrp) * 100)}%
                 </div>
               )}
@@ -179,7 +179,7 @@ export function DealsSection({ initialProductIds }: DealsSectionProps = {}) {
             {/* Dual Action Buttons or Out of Stock */}
             {isOutOfStock ? (
               <div className="mt-auto pt-1">
-                <div className="w-full py-2 px-2 rounded-xl bg-gray-100 text-gray-400 text-xs sm:text-[13px] font-extrabold text-center border border-gray-200 select-none uppercase tracking-wide">
+                <div className="w-full py-2 px-2 rounded-xl bg-gray-100 text-gray-400 text-xs sm:text-[13px] font-semibold text-center border border-gray-200 select-none uppercase tracking-wide">
                   Out of Stock
                 </div>
               </div>
@@ -188,14 +188,14 @@ export function DealsSection({ initialProductIds }: DealsSectionProps = {}) {
                 <button
                   type="button"
                   onClick={(e) => handleBuyNow(e, product)}
-                  className="w-full py-2 px-1.5 sm:px-2 rounded-xl border border-gray-900 bg-white hover:bg-gray-900 hover:text-white active:scale-95 text-gray-900 text-xs sm:text-[13px] font-bold transition-all shadow-2xs flex items-center justify-center text-center cursor-pointer"
+                  className="w-full py-2 px-1.5 sm:px-2 rounded-xl border border-gray-900 bg-white hover:bg-gray-900 hover:text-white active:scale-95 text-gray-900 text-xs sm:text-[13px] font-semibold transition-all shadow-2xs flex items-center justify-center text-center cursor-pointer"
                 >
                   Buy now
                 </button>
                 <button
                   type="button"
                   onClick={(e) => handleAddToCart(e, product)}
-                  className="w-full py-2 px-1.5 sm:px-2 rounded-xl bg-[#FF7A00] hover:bg-[#E66E00] active:scale-95 text-white text-xs sm:text-[13px] font-bold transition-all shadow-xs flex items-center justify-center text-center cursor-pointer"
+                  className="w-full py-2 px-1.5 sm:px-2 rounded-xl bg-[#FF7A00] hover:bg-[#E66E00] active:scale-95 text-white text-xs sm:text-[13px] font-semibold transition-all shadow-xs flex items-center justify-center text-center cursor-pointer"
                 >
                   Add to cart
                 </button>

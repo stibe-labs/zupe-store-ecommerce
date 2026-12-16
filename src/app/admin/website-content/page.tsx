@@ -596,7 +596,7 @@ export default function WebsiteContentPage() {
           <div className="flex flex-wrap border-b border-slate-200 gap-4">
             <button
               onClick={() => setActiveTab("promo_cards")}
-              className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+              className={`pb-3 px-2 text-sm font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
                 activeTab === "promo_cards"
                   ? "border-[#FF7A00] text-[#061B2B]"
                   : "border-transparent text-slate-500 hover:text-slate-800"
@@ -604,14 +604,14 @@ export default function WebsiteContentPage() {
             >
               <Layers className="w-4 h-4" />
               <span>Promo Banners</span>
-              <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-orange-100 text-[#061B2B] font-extrabold">
+              <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-orange-100 text-[#061B2B] font-semibold">
                 3 Cards
               </span>
             </button>
 
             <button
               onClick={() => setActiveTab("mid_promo_cards")}
-              className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+              className={`pb-3 px-2 text-sm font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
                 activeTab === "mid_promo_cards"
                   ? "border-[#FF7A00] text-[#061B2B]"
                   : "border-transparent text-slate-500 hover:text-slate-800"
@@ -619,14 +619,14 @@ export default function WebsiteContentPage() {
             >
               <LayoutGrid className="w-4 h-4" />
               <span>Feature Cards</span>
-              <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-blue-100 text-[#061B2B] font-extrabold">
+              <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-blue-100 text-[#061B2B] font-semibold">
                 3 Cards
               </span>
             </button>
 
             <button
               onClick={() => setActiveTab("collection_banner")}
-              className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+              className={`pb-3 px-2 text-sm font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
                 activeTab === "collection_banner"
                   ? "border-[#FF7A00] text-[#061B2B]"
                   : "border-transparent text-slate-500 hover:text-slate-800"
@@ -634,14 +634,14 @@ export default function WebsiteContentPage() {
             >
               <ImageIcon className="w-4 h-4" />
               <span>Collection Banner</span>
-              <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-sky-100 text-[#061B2B] font-extrabold">
+              <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-sky-100 text-[#061B2B] font-semibold">
                 1 Banner
               </span>
             </button>
 
             <button
               onClick={() => setActiveTab("categories")}
-              className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+              className={`pb-3 px-2 text-sm font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
                 activeTab === "categories"
                   ? "border-[#FF7A00] text-[#061B2B]"
                   : "border-transparent text-slate-500 hover:text-slate-800"
@@ -649,14 +649,14 @@ export default function WebsiteContentPage() {
             >
               <Tag className="w-4 h-4" />
               <span>Store Categories</span>
-              <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-600 font-extrabold">
+              <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-slate-100 text-slate-600 font-semibold">
                 {loading ? "..." : categories.length}
               </span>
             </button>
 
             <button
               onClick={() => setActiveTab("showcase")}
-              className={`pb-3 px-2 text-sm font-bold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
+              className={`pb-3 px-2 text-sm font-semibold flex items-center gap-2 border-b-2 transition-all cursor-pointer ${
                 activeTab === "showcase"
                   ? "border-[#FF7A00] text-[#061B2B]"
                   : "border-transparent text-slate-500 hover:text-slate-800"
@@ -664,7 +664,7 @@ export default function WebsiteContentPage() {
             >
               <Sparkles className="w-4 h-4" />
               <span>Showcase Collections</span>
-              <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-purple-100 text-purple-700 font-extrabold">
+              <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-purple-100 text-purple-700 font-semibold">
                 3 Sections
               </span>
             </button>
@@ -677,7 +677,7 @@ export default function WebsiteContentPage() {
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">
+                  <h2 className="text-base font-semibold text-slate-900">
                     Store Categories ({categories.filter((c) => c.active !== false).length} Active)
                   </h2>
                   <p className="text-xs text-slate-500">
@@ -687,11 +687,11 @@ export default function WebsiteContentPage() {
                 <div className="flex items-center gap-2">
                   {/* Global Shape Switcher */}
                   <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
-                    <span className="text-[11px] font-bold text-slate-500 px-1.5 hidden md:inline">Shape:</span>
+                    <span className="text-[11px] font-semibold text-slate-500 px-1.5 hidden md:inline">Shape:</span>
                     <button
                       type="button"
                       onClick={() => handleApplyShapeToAll("round")}
-                      className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                         categories.length > 0 && categories.every((c) => c.iconShape !== "square")
                           ? "bg-white text-slate-900 shadow-xs border border-slate-200"
                           : "text-slate-500 hover:text-slate-800"
@@ -704,7 +704,7 @@ export default function WebsiteContentPage() {
                     <button
                       type="button"
                       onClick={() => handleApplyShapeToAll("square")}
-                      className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                         categories.length > 0 && categories.every((c) => c.iconShape === "square")
                           ? "bg-white text-slate-900 shadow-xs border border-slate-200"
                           : "text-slate-500 hover:text-slate-800"
@@ -719,7 +719,7 @@ export default function WebsiteContentPage() {
                   <button
                     type="button"
                     onClick={handleOpenAddCategory}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#27AAE1] text-white text-white text-xs font-bold hover:bg-[#E66E00] transition-all shadow-sm cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#27AAE1] text-white text-white text-xs font-semibold hover:bg-[#E66E00] transition-all shadow-sm cursor-pointer"
                   >
                     <Plus className="w-4 h-4 stroke-[2.5]" />
                     <span>Add New Category</span>
@@ -735,10 +735,10 @@ export default function WebsiteContentPage() {
               ) : categories.length === 0 ? (
                 <div className="p-12 text-center bg-white rounded-2xl border border-slate-200">
                   <Tag className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-                  <p className="text-sm font-bold text-slate-700">No Categories Found</p>
+                  <p className="text-sm font-semibold text-slate-700">No Categories Found</p>
                   <button
                     onClick={handleResetDefaults}
-                    className="mt-3 px-4 py-2 rounded-xl bg-orange-50 text-[#061B2B] text-xs font-bold hover:bg-orange-100"
+                    className="mt-3 px-4 py-2 rounded-xl bg-orange-50 text-[#061B2B] text-xs font-semibold hover:bg-orange-100"
                   >
                     Load Default Categories
                   </button>
@@ -747,7 +747,7 @@ export default function WebsiteContentPage() {
                 <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs sm:text-sm">
-                      <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] font-extrabold uppercase tracking-wider">
+                      <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] font-semibold uppercase tracking-wider">
                         <tr>
                           <th className="py-3 px-4">Category Name</th>
                           <th className="py-3 px-4">Query / Slug</th>
@@ -769,7 +769,7 @@ export default function WebsiteContentPage() {
                               <td className="py-2.5 px-3">
                                 <div className="flex items-center gap-2.5">
                                   <div
-                                    className={`w-10 h-10 ${shapeClass} flex items-center justify-center font-bold text-xs overflow-hidden shadow-xs shrink-0 ${
+                                    className={`w-10 h-10 ${shapeClass} flex items-center justify-center font-semibold text-xs overflow-hidden shadow-xs shrink-0 ${
                                       cat.bgColor || (isAll ? "bg-[#EEF2FF]" : "bg-orange-50")
                                     } ${cat.iconColor || (isAll ? "text-[#3B82F6]" : "text-[#061B2B]")}`}
                                   >
@@ -797,9 +797,9 @@ export default function WebsiteContentPage() {
                                   </div>
                                   <div>
                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                      <span className="font-bold text-slate-900">{cat.name}</span>
+                                      <span className="font-semibold text-slate-900">{cat.name}</span>
                                       {isAll && (
-                                        <span className="px-1.5 py-0.5 rounded-md bg-blue-100 text-blue-800 font-extrabold text-[10px]">
+                                        <span className="px-1.5 py-0.5 rounded-md bg-blue-100 text-blue-800 font-semibold text-[10px]">
                                           Primary Home Pill
                                         </span>
                                       )}
@@ -837,7 +837,7 @@ export default function WebsiteContentPage() {
                                               );
                                             })}
                                             {subs.length > 3 && (
-                                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-orange-50 text-[#061B2B] text-[10px] font-bold">
+                                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-orange-50 text-[#061B2B] text-[10px] font-semibold">
                                                 +{subs.length - 3} more
                                               </span>
                                             )}
@@ -859,7 +859,7 @@ export default function WebsiteContentPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleToggleCategoryField(cat, "showInNavbar")}
-                                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold cursor-pointer transition-colors ${
+                                  className={`px-2 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
                                     cat.showInNavbar !== false
                                       ? "bg-blue-50 text-blue-700 border border-blue-200"
                                       : "bg-slate-100 text-slate-400"
@@ -874,7 +874,7 @@ export default function WebsiteContentPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleToggleCategoryField(cat, "showInPills")}
-                                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold cursor-pointer transition-colors ${
+                                  className={`px-2 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
                                     cat.showInPills !== false
                                       ? "bg-purple-50 text-purple-700 border border-purple-200"
                                       : "bg-slate-100 text-slate-400"
@@ -889,7 +889,7 @@ export default function WebsiteContentPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleToggleCategoryField(cat, "active")}
-                                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold cursor-pointer transition-colors ${
+                                  className={`px-2 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
                                     cat.active !== false
                                       ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                                       : "bg-slate-200 text-slate-600"
@@ -1002,7 +1002,7 @@ export default function WebsiteContentPage() {
           <div className="bg-white rounded-2xl max-w-lg w-full flex flex-col min-h-0 max-h-[90vh] overflow-hidden shadow-2xl animate-scaleIn">
             <div className="px-3.5 py-2.5 border-b border-slate-100 flex items-center justify-between shrink-0">
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-semibold text-slate-900">
                   {editingCategory ? "Edit Store Category" : "Add New Category"}
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -1019,7 +1019,7 @@ export default function WebsiteContentPage() {
 
             <form onSubmit={handleSaveCategory} className="p-6 space-y-4 overflow-y-auto overscroll-contain flex-1 min-h-0">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Category Name *
                 </label>
                 <input
@@ -1035,12 +1035,12 @@ export default function WebsiteContentPage() {
                     });
                   }}
                   placeholder="e.g. Gaming Gear, Pet Essentials, Kitchenware"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-[#061B2B]"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:border-[#061B2B]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Query Parameter / URL Slug
                 </label>
                 <input
@@ -1056,7 +1056,7 @@ export default function WebsiteContentPage() {
               <div className="p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <label className="block text-xs font-bold text-slate-900">
+                    <label className="block text-xs font-semibold text-slate-900">
                       Subcategories ({categoryForm.subcategories.length})
                     </label>
                     <p className="text-[10px] text-slate-500">
@@ -1066,7 +1066,7 @@ export default function WebsiteContentPage() {
                   <button
                     type="button"
                     onClick={handleLoadDefaultSubcategories}
-                    className="text-[11px] font-bold text-[#061B2B] hover:underline cursor-pointer"
+                    className="text-[11px] font-semibold text-[#061B2B] hover:underline cursor-pointer"
                   >
                     Suggest Presets
                   </button>
@@ -1107,7 +1107,7 @@ export default function WebsiteContentPage() {
                   <button
                     type="button"
                     onClick={handleAddSubcategory}
-                    className="px-3.5 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold text-xs font-bold transition-all shadow-xs shrink-0 flex items-center gap-1 cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold text-xs font-semibold transition-all shadow-xs shrink-0 flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                     <span>Add</span>
@@ -1132,7 +1132,7 @@ export default function WebsiteContentPage() {
                                 iconSize: 75,
                               })}
                             </div>
-                            <span className="text-xs font-bold text-slate-800 truncate">{sub}</span>
+                            <span className="text-xs font-semibold text-slate-800 truncate">{sub}</span>
                           </div>
 
                           <div className="flex items-center gap-1.5 shrink-0">
@@ -1174,10 +1174,10 @@ export default function WebsiteContentPage() {
               {/* Category Icon & Appearance */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-xs font-bold text-slate-800">
+                  <label className="block text-xs font-semibold text-slate-800">
                     Category Icon
                   </label>
-                  <div className="flex bg-slate-100 p-0.5 rounded-lg text-[11px] font-bold">
+                  <div className="flex bg-slate-100 p-0.5 rounded-lg text-[11px] font-semibold">
                     <button
                       type="button"
                       onClick={() => setCategoryIconTab("presets")}
@@ -1239,10 +1239,10 @@ export default function WebsiteContentPage() {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">
+                    <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
                       Live Storefront Pill Preview ({categoryForm.iconShape === "square" ? "Curved Square" : "Round Circle"})
                     </span>
-                    <div className="text-xs font-bold text-slate-800 truncate">
+                    <div className="text-xs font-semibold text-slate-800 truncate">
                       {categoryForm.name || "Category Label"}
                     </div>
                     <span className="text-[11px] text-slate-500 font-medium">
@@ -1255,7 +1255,7 @@ export default function WebsiteContentPage() {
                     <button
                       type="button"
                       onClick={() => setCategoryForm({ ...categoryForm, customIcon: "" })}
-                      className="px-2 py-1 text-[11px] font-bold text-red-600 hover:bg-red-50 rounded-lg border border-red-200 cursor-pointer"
+                      className="px-2 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-50 rounded-lg border border-red-200 cursor-pointer"
                     >
                       Clear
                     </button>
@@ -1291,7 +1291,7 @@ export default function WebsiteContentPage() {
                             title={preset.label}
                           >
                             <IconC className="w-4 h-4" />
-                            <span className="text-[10px] font-bold truncate max-w-full">
+                            <span className="text-[10px] font-semibold truncate max-w-full">
                               {preset.name}
                             </span>
                           </button>
@@ -1302,7 +1302,7 @@ export default function WebsiteContentPage() {
                 ) : (
                   <div className="space-y-2.5 p-3.5 bg-slate-50/70 rounded-2xl border border-slate-200">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-800">
+                      <span className="text-xs font-semibold text-slate-800">
                         Upload Custom Icon / Artwork
                       </span>
                       <span className="text-[10px] text-slate-500 font-medium">
@@ -1320,7 +1320,7 @@ export default function WebsiteContentPage() {
                         placeholder="Paste image/SVG URL or upload below"
                         className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:border-[#061B2B]"
                       />
-                      <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-black text-white text-xs font-bold transition-all shadow-xs shrink-0">
+                      <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-black text-white text-xs font-semibold transition-all shadow-xs shrink-0">
                         <Upload className="w-3.5 h-3.5" />
                         <span>Upload Icon</span>
                         <input
@@ -1340,9 +1340,9 @@ export default function WebsiteContentPage() {
                     {categoryForm.customIcon && (
                       <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-2 mt-2 shadow-xs">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-slate-800 flex items-center gap-1.5">
+                          <span className="font-semibold text-slate-800 flex items-center gap-1.5">
                             <span>Adjust Icon Size:</span>
-                            <span className="px-1.5 py-0.5 rounded bg-orange-100 text-[#061B2B] font-mono font-extrabold text-[11px]">
+                            <span className="px-1.5 py-0.5 rounded bg-orange-100 text-[#061B2B] font-mono font-semibold text-[11px]">
                               {categoryForm.iconSize || 85}%
                             </span>
                           </span>
@@ -1359,7 +1359,7 @@ export default function WebsiteContentPage() {
                                 onClick={() =>
                                   setCategoryForm({ ...categoryForm, iconSize: sizeOpt.value })
                                 }
-                                className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
+                                className={`px-2 py-0.5 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
                                   (categoryForm.iconSize || 85) === sizeOpt.value
                                     ? "bg-[#27AAE1] text-white text-white shadow-xs"
                                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -1373,7 +1373,7 @@ export default function WebsiteContentPage() {
 
                         {/* Interactive Range Slider */}
                         <div className="flex items-center gap-2 pt-0.5">
-                          <span className="text-[10px] text-slate-400 font-bold shrink-0">50%</span>
+                          <span className="text-[10px] text-slate-400 font-semibold shrink-0">50%</span>
                           <input
                             type="range"
                             min="50"
@@ -1388,7 +1388,7 @@ export default function WebsiteContentPage() {
                             }
                             className="flex-1 accent-[#FF7A00] cursor-pointer h-1.5 bg-slate-200 rounded-lg appearance-none"
                           />
-                          <span className="text-[10px] text-slate-400 font-bold shrink-0">100%</span>
+                          <span className="text-[10px] text-slate-400 font-semibold shrink-0">100%</span>
                         </div>
                       </div>
                     )}
@@ -1404,14 +1404,14 @@ export default function WebsiteContentPage() {
               <div className="p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <label className="block text-xs font-bold text-slate-800">
+                    <label className="block text-xs font-semibold text-slate-800">
                       Icon Shape
                     </label>
                     <p className="text-[10px] text-slate-500">
                       Choose Round circle or Edge curved square for the storefront pill.
                     </p>
                   </div>
-                  <span className="text-[11px] font-extrabold text-[#061B2B] bg-orange-50 px-2 py-0.5 rounded-md border border-orange-200">
+                  <span className="text-[11px] font-semibold text-[#061B2B] bg-orange-50 px-2 py-0.5 rounded-md border border-orange-200">
                     {categoryForm.iconShape === "square" ? "Curved Square" : "Round"}
                   </span>
                 </div>
@@ -1421,7 +1421,7 @@ export default function WebsiteContentPage() {
                   <button
                     type="button"
                     onClick={() => setCategoryForm({ ...categoryForm, iconShape: "round" })}
-                    className={`p-3 rounded-xl border flex items-center justify-center gap-2.5 text-xs font-bold transition-all cursor-pointer ${
+                    className={`p-3 rounded-xl border flex items-center justify-center gap-2.5 text-xs font-semibold transition-all cursor-pointer ${
                       categoryForm.iconShape !== "square"
                         ? "border-[#FF7A00] bg-white text-[#061B2B] shadow-xs ring-2 ring-[#FF7A00]/20"
                         : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
@@ -1434,7 +1434,7 @@ export default function WebsiteContentPage() {
                   <button
                     type="button"
                     onClick={() => setCategoryForm({ ...categoryForm, iconShape: "square" })}
-                    className={`p-3 rounded-xl border flex items-center justify-center gap-2.5 text-xs font-bold transition-all cursor-pointer ${
+                    className={`p-3 rounded-xl border flex items-center justify-center gap-2.5 text-xs font-semibold transition-all cursor-pointer ${
                       categoryForm.iconShape === "square"
                         ? "border-[#FF7A00] bg-white text-[#061B2B] shadow-xs ring-2 ring-[#FF7A00]/20"
                         : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
@@ -1447,7 +1447,7 @@ export default function WebsiteContentPage() {
 
                 {/* Option to change all icons shape */}
                 <div className="pt-2 border-t border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <label className="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer select-none">
+                  <label className="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked={applyShapeToAll}
@@ -1459,7 +1459,7 @@ export default function WebsiteContentPage() {
                   <button
                     type="button"
                     onClick={() => handleApplyShapeToAll(categoryForm.iconShape || "round")}
-                    className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-700 bg-white hover:bg-orange-50 hover:text-[#061B2B] border border-slate-200 transition-all cursor-pointer shadow-2xs"
+                    className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-700 bg-white hover:bg-orange-50 hover:text-[#061B2B] border border-slate-200 transition-all cursor-pointer shadow-2xs"
                   >
                     <span>Apply shape to all now</span>
                   </button>
@@ -1468,7 +1468,7 @@ export default function WebsiteContentPage() {
 
               {/* Color Theme Selector */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Pill Color Theme
                 </label>
                 <div className="grid grid-cols-4 gap-2">
@@ -1483,7 +1483,7 @@ export default function WebsiteContentPage() {
                           iconColor: col.text,
                         })
                       }
-                      className={`p-2 rounded-xl text-xs font-bold flex items-center justify-center border transition-all ${
+                      className={`p-2 rounded-xl text-xs font-semibold flex items-center justify-center border transition-all ${
                         col.bg
                       } ${col.text} ${
                         categoryForm.bgColor === col.bg
@@ -1509,7 +1509,7 @@ export default function WebsiteContentPage() {
                     }
                     className="w-4 h-4 rounded text-[#061B2B] focus:ring-[#061B2B]"
                   />
-                  <label htmlFor="cat-navbar" className="text-xs font-bold text-slate-800">
+                  <label htmlFor="cat-navbar" className="text-xs font-semibold text-slate-800">
                     Display in Navbar Sub-Nav Row
                   </label>
                 </div>
@@ -1524,7 +1524,7 @@ export default function WebsiteContentPage() {
                     }
                     className="w-4 h-4 rounded text-[#061B2B] focus:ring-[#061B2B]"
                   />
-                  <label htmlFor="cat-pills" className="text-xs font-bold text-slate-800">
+                  <label htmlFor="cat-pills" className="text-xs font-semibold text-slate-800">
                     Display in Home Circular Category Pills
                   </label>
                 </div>
@@ -1539,7 +1539,7 @@ export default function WebsiteContentPage() {
                     }
                     className="w-4 h-4 rounded text-[#061B2B] focus:ring-[#061B2B]"
                   />
-                  <label htmlFor="cat-active" className="text-xs font-bold text-slate-800">
+                  <label htmlFor="cat-active" className="text-xs font-semibold text-slate-800">
                     Active (Include in product catalog dropdowns & filters)
                   </label>
                 </div>
@@ -1549,14 +1549,14 @@ export default function WebsiteContentPage() {
                 <button
                   type="button"
                   onClick={() => setCategoryModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#27AAE1] hover:bg-[#1D96CA] disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-[#27AAE1] hover:bg-[#1D96CA] disabled:opacity-50"
                 >
                   {saving ? "Saving..." : editingCategory ? "Save Changes" : "Create Category"}
                 </button>
@@ -1575,7 +1575,7 @@ export default function WebsiteContentPage() {
             <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
               <Trash2 className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-bold text-slate-900">Confirm Deletion</h3>
+            <h3 className="text-base font-semibold text-slate-900">Confirm Deletion</h3>
             <p className="text-xs text-slate-500">
               Are you sure you want to delete{" "}
               <strong className="text-slate-800">"{deleteConfirm.title}"</strong>? This will immediately take effect on the store.
@@ -1584,7 +1584,7 @@ export default function WebsiteContentPage() {
               <button
                 type="button"
                 onClick={() => setDeleteConfirm(null)}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
               >
                 Cancel
               </button>
@@ -1593,7 +1593,7 @@ export default function WebsiteContentPage() {
                 onClick={() => {
                   handleDeleteCategory(deleteConfirm.id);
                 }}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700"
               >
                 Delete Now
               </button>
@@ -1606,7 +1606,7 @@ export default function WebsiteContentPage() {
           <div className="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-2xl">
             <div className="flex items-center gap-2 text-rose-600">
               <AlertTriangle className="w-5 h-5" />
-              <h3 className="text-base font-bold text-slate-900">Confirm Reset Defaults</h3>
+              <h3 className="text-base font-semibold text-slate-900">Confirm Reset Defaults</h3>
             </div>
             <p className="text-xs text-slate-600">
               This will restore all store categories to default templates. Type{" "}
@@ -1624,7 +1624,7 @@ export default function WebsiteContentPage() {
               <button
                 type="button"
                 onClick={() => setShowResetModal(false)}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
               >
                 Cancel
               </button>
@@ -1632,7 +1632,7 @@ export default function WebsiteContentPage() {
                 type="button"
                 disabled={resetConfirmText.trim().toUpperCase() !== "RESET"}
                 onClick={confirmResetDefaults}
-                className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-40"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-40"
               >
                 Reset Categories
               </button>

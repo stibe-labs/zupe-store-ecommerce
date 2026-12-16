@@ -77,7 +77,7 @@ export default function ChatSidebar({
       {/* 1. Sidebar Top Header */}
       <div className="h-16 px-4 bg-[#f0f2f5] dark:bg-[#202c33] flex items-center justify-between border-b border-slate-200 dark:border-white/10 flex-shrink-0">
         <div className="flex items-center gap-3">
-          <div className="relative w-10 h-10 rounded-full bg-[#061B2B] flex items-center justify-center text-white font-bold text-sm shadow-xs overflow-hidden p-1.5">
+          <div className="relative w-10 h-10 rounded-full bg-[#061B2B] flex items-center justify-center text-white font-semibold text-sm shadow-xs overflow-hidden p-1.5">
             <Image
               src="/vittal-digital-logo-white.png"
               alt="Vittal Digital Support"
@@ -200,7 +200,7 @@ export default function ChatSidebar({
               >
                 {tab.label}
                 {tab.id === "unread" && totalUnread > 0 && (
-                  <span className="ml-1 px-1 py-0.2 rounded-full bg-white text-emerald-700 text-[9px] font-bold">
+                  <span className="ml-1 px-1 py-0.2 rounded-full bg-white text-emerald-700 text-[9px] font-semibold">
                     {totalUnread}
                   </span>
                 )}
@@ -344,7 +344,7 @@ export default function ChatSidebar({
                         <Pin className={`w-3.5 h-3.5 rotate-45 ${conv.isPinned ? "fill-current" : ""}`} />
                       </button>
                       {conv.unreadCount > 0 && !isSelected && (
-                        <span className="w-5 h-5 rounded-full bg-[#25d366] text-white text-[10px] font-bold flex items-center justify-center shadow-xs">
+                        <span className="w-5 h-5 rounded-full bg-[#25d366] text-white text-[10px] font-semibold flex items-center justify-center shadow-xs">
                           {conv.unreadCount}
                         </span>
                       )}

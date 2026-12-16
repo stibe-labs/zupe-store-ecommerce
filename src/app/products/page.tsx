@@ -634,12 +634,12 @@ function ProductsContent() {
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-            <span className="text-[#5CC9FF] font-bold">Explore All Products</span>
+            <span className="text-[#5CC9FF] font-semibold">Explore All Products</span>
           </div>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
+              <h1 className="text-2xl sm:text-4xl font-bold text-white tracking-tight">
                 Explore All Products
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl font-medium leading-relaxed">
@@ -712,7 +712,7 @@ function ProductsContent() {
                 <span
                   className={`text-[10px] sm:text-[11px] leading-tight text-center max-w-[85px] line-clamp-2 transition-colors ${
                     isSelected
-                      ? "font-bold text-[#061B2B]"
+                      ? "font-semibold text-[#061B2B]"
                       : "font-semibold text-slate-700 group-hover:text-[#27AAE1]"
                   }`}
                 >
@@ -735,12 +735,12 @@ function ProductsContent() {
       <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1 w-full">
         {/* Controls Bar: Result Count & Sort Options */}
         <div className="flex items-center justify-between gap-3 mb-4">
-          <div className="text-xs sm:text-sm font-bold text-slate-600">
+          <div className="text-xs sm:text-sm font-semibold text-slate-600">
             {catalogLoading ? (
               <span className="text-slate-500">Loading devices...</span>
             ) : (
               <>
-                Showing <span className="text-slate-900 font-black">{filteredProducts.length}</span> {filteredProducts.length === 1 ? "device" : "devices"}
+                Showing <span className="text-slate-900 font-semibold">{filteredProducts.length}</span> {filteredProducts.length === 1 ? "device" : "devices"}
                 {selectedCategory !== "All" && (
                   <span className="ml-1 text-slate-500 font-medium">
                     in &ldquo;{exploreCategories.find((c) => isCategorySelected(c))?.name || selectedCategory}&rdquo;
@@ -754,7 +754,7 @@ function ProductsContent() {
             {/* Mobile Filters Trigger */}
             <button
               onClick={() => setMobileFilterOpen(true)}
-              className="lg:hidden flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 shadow-xs hover:bg-slate-50 cursor-pointer"
+              className="lg:hidden flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 shadow-xs hover:bg-slate-50 cursor-pointer"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 text-blue-600" />
               <span>Filters</span>
@@ -765,7 +765,7 @@ function ProductsContent() {
               <button
                 type="button"
                 onClick={() => setSortDropdownOpen(!sortDropdownOpen)}
-                className="flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-xs font-bold text-slate-900 shadow-xs cursor-pointer transition-colors"
+                className="flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-xs font-semibold text-slate-900 shadow-xs cursor-pointer transition-colors"
               >
                 {currentSortOption.icon}
                 <span className="hidden sm:inline text-slate-400 font-normal">Sort:</span>
@@ -788,7 +788,7 @@ function ProductsContent() {
                           setSortBy(opt.value);
                           setSortDropdownOpen(false);
                         }}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-bold transition-colors ${
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
                           sortBy === opt.value
                             ? "bg-slate-100 text-blue-600"
                             : "text-slate-700 hover:bg-slate-50"
@@ -818,14 +818,14 @@ function ProductsContent() {
             className="hidden lg:block bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs sticky top-[136px] max-h-[calc(100vh-152px)] overflow-y-auto overscroll-contain space-y-5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-200 hover:[&::-webkit-scrollbar-thumb]:bg-slate-300"
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <span className="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-blue-600" />
                 Filters
               </span>
               {hasActiveFilters && (
                 <button
                   onClick={resetAllFilters}
-                  className="text-[11px] font-bold text-red-600 hover:underline flex items-center gap-0.5 cursor-pointer"
+                  className="text-[11px] font-semibold text-red-600 hover:underline flex items-center gap-0.5 cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>Reset All</span>
@@ -836,8 +836,8 @@ function ProductsContent() {
             {/* Price Filter Slider (Always Visible) */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="text-xs font-bold text-slate-800">Max Budget</label>
-                <span className="text-xs font-black text-slate-900 font-mono">
+                <label className="text-xs font-semibold text-slate-800">Max Budget</label>
+                <span className="text-xs font-semibold text-slate-900 font-mono">
                   ₹{maxPrice.toLocaleString("en-IN")}
                 </span>
               </div>
@@ -865,7 +865,7 @@ function ProductsContent() {
                   onChange={(e) => setOnlyInStock(e.target.checked)}
                   className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 accent-[#061B2B] cursor-pointer"
                 />
-                <span className="text-xs font-bold text-slate-800">
+                <span className="text-xs font-semibold text-slate-800">
                   In-Stock Items Only
                 </span>
               </label>
@@ -873,7 +873,7 @@ function ProductsContent() {
 
             {/* Category-Specific Brands */}
             <div className="pt-4 border-t border-slate-100">
-              <label className="block text-xs font-bold text-slate-800 mb-2.5 uppercase tracking-wider">
+              <label className="block text-xs font-semibold text-slate-800 mb-2.5 uppercase tracking-wider">
                 {activeCategoryConfig.brandsLabel}
               </label>
               <div className="space-y-1.5">
@@ -894,7 +894,7 @@ function ProductsContent() {
                         <span
                           className={`text-xs transition-colors ${
                             checked
-                              ? "font-bold text-[#061B2B]"
+                              ? "font-semibold text-[#061B2B]"
                               : "font-medium text-slate-600 group-hover:text-slate-900"
                           }`}
                         >
@@ -902,7 +902,7 @@ function ProductsContent() {
                         </span>
                       </span>
                       {b.count > 0 && (
-                        <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded-full">
+                        <span className="text-[10px] font-semibold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded-full">
                           {b.count}
                         </span>
                       )}
@@ -915,7 +915,7 @@ function ProductsContent() {
             {/* Category-Specific Attribute Groups (OS, Storage, Type, etc.) */}
             {activeCategoryConfig.groups.map((group) => (
               <div key={group.key} className="pt-4 border-t border-slate-100">
-                <label className="block text-xs font-bold text-slate-800 mb-2.5 uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-slate-800 mb-2.5 uppercase tracking-wider">
                   {group.label}
                 </label>
                 <div className="space-y-1.5">
@@ -935,7 +935,7 @@ function ProductsContent() {
                         <span
                           className={`text-xs transition-colors ${
                             checked
-                              ? "font-bold text-[#061B2B]"
+                              ? "font-semibold text-[#061B2B]"
                               : "font-medium text-slate-600 group-hover:text-slate-900"
                           }`}
                         >
@@ -951,7 +951,7 @@ function ProductsContent() {
             {/* Departments List (shown when browsing All Products) */}
             {selectedCategory === "All" && (
               <div className="pt-4 border-t border-slate-100">
-                <label className="block text-xs font-bold text-slate-800 mb-2 uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-slate-800 mb-2 uppercase tracking-wider">
                   Departments
                 </label>
                 <div className="space-y-1">
@@ -963,7 +963,7 @@ function ProductsContent() {
                         onClick={() => handleCategorySelect(cat.query)}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer text-left ${
                           isSelected
-                            ? "bg-blue-50 text-blue-900 font-black border border-blue-200/60"
+                            ? "bg-blue-50 text-blue-900 font-semibold border border-blue-200/60"
                             : "text-slate-600 hover:bg-slate-50 font-medium"
                         }`}
                       >
@@ -979,7 +979,7 @@ function ProductsContent() {
             {/* Trust Warranty Card */}
             <div className="p-4 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 text-center space-y-1">
               <ShieldCheck className="w-5 h-5 text-blue-700 mx-auto mb-1" />
-              <p className="text-xs font-black text-slate-900">100% Genuine Electronics</p>
+              <p className="text-xs font-semibold text-slate-900">100% Genuine Electronics</p>
               <p className="text-[11px] text-slate-500 leading-snug">
                 Every unit is sealed with manufacturer serial verification & 1-year brand warranty.
               </p>
@@ -1018,7 +1018,7 @@ function ProductsContent() {
                 <div className="w-16 h-16 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center mb-4 text-slate-400">
                   <Search className="w-8 h-8" />
                 </div>
-                <h3 className="text-lg font-black text-slate-900 mb-1">
+                <h3 className="text-lg font-semibold text-slate-900 mb-1">
                   No devices found
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-500 mb-6 max-w-sm mx-auto">
@@ -1026,7 +1026,7 @@ function ProductsContent() {
                 </p>
                 <button
                   onClick={resetAllFilters}
-                  className="px-6 py-2.5 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-xs font-black transition-all shadow-sm cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-xs font-semibold transition-all shadow-sm cursor-pointer"
                 >
                   Reset All Filters
                 </button>
@@ -1051,7 +1051,7 @@ function ProductsContent() {
                       {/* Product Image Frame */}
                       <div className="relative aspect-square bg-slate-50/80 p-3 flex items-center justify-center">
                         {discount > 0 && (
-                          <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-md bg-[#EF4444] text-white text-[10px] font-black uppercase shadow-xs">
+                          <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-md bg-[#EF4444] text-white text-[10px] font-semibold uppercase shadow-xs">
                             -{discount}% OFF
                           </span>
                         )}
@@ -1088,7 +1088,7 @@ function ProductsContent() {
                         <div>
                           <div className="flex items-center gap-1 mb-1.5">
                             <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                            <span className="text-xs font-bold text-slate-800">
+                            <span className="text-xs font-semibold text-slate-800">
                               {(product.review_count ?? 0) > 0 ? Number(product.rating || 0).toFixed(1) : "0.0"}
                             </span>
                             <span className="text-[11px] text-slate-400">
@@ -1096,12 +1096,12 @@ function ProductsContent() {
                             </span>
                           </div>
 
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                          <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
                             {product.category || "Electronics"}
                           </span>
 
                           <Link href={`/products/${product.slug || product.id}`}>
-                            <h3 className="text-xs sm:text-sm font-bold text-slate-900 hover:text-blue-600 transition-colors line-clamp-2 leading-snug mb-2 min-h-[34px]">
+                            <h3 className="text-xs sm:text-sm font-semibold text-slate-900 hover:text-blue-600 transition-colors line-clamp-2 leading-snug mb-2 min-h-[34px]">
                               {product.name}
                             </h3>
                           </Link>
@@ -1109,7 +1109,7 @@ function ProductsContent() {
 
                         <div>
                           <div className="flex items-baseline gap-1.5 mb-3 pt-2 border-t border-slate-100">
-                            <span className="text-base font-black text-slate-900">
+                            <span className="text-base font-semibold text-slate-900">
                               ₹{product.price.toLocaleString("en-IN")}
                             </span>
                             {product.mrp && product.mrp > product.price && (
@@ -1122,14 +1122,14 @@ function ProductsContent() {
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleAddToCart(product)}
-                              className="flex-1 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white text-xs font-black flex items-center justify-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+                              className="flex-1 py-2 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] active:bg-[#167EAD] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-xs cursor-pointer"
                             >
                               <ShoppingCart className="w-3.5 h-3.5 stroke-[2.5]" />
                               <span>Add</span>
                             </button>
                             <button
                               onClick={() => handleBuyNow(product)}
-                              className="flex-1 py-2 rounded-xl bg-[#061B2B] hover:bg-blue-900 active:bg-blue-950 text-white text-xs font-bold transition-colors shadow-xs cursor-pointer"
+                              className="flex-1 py-2 rounded-xl bg-[#061B2B] hover:bg-blue-900 active:bg-blue-950 text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
                             >
                               Buy Now
                             </button>
@@ -1168,7 +1168,7 @@ function ProductsContent() {
               className="fixed inset-x-0 bottom-0 bg-white rounded-t-3xl p-6 z-50 lg:hidden max-h-[85vh] overflow-y-auto overscroll-contain space-y-6 shadow-2xl"
             >
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 className="font-black text-lg text-slate-900">Filter Products</h3>
+                <h3 className="font-semibold text-lg text-slate-900">Filter Products</h3>
                 <button
                   onClick={() => setMobileFilterOpen(false)}
                   className="p-1 rounded-full text-slate-400 hover:text-slate-800"
@@ -1180,8 +1180,8 @@ function ProductsContent() {
               {/* Price Slider */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-bold text-slate-800">Max Budget</label>
-                  <span className="text-xs font-black text-slate-900 font-mono">
+                  <label className="text-xs font-semibold text-slate-800">Max Budget</label>
+                  <span className="text-xs font-semibold text-slate-900 font-mono">
                     ₹{maxPrice.toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -1205,7 +1205,7 @@ function ProductsContent() {
                     onChange={(e) => setOnlyInStock(e.target.checked)}
                     className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 accent-[#061B2B]"
                   />
-                  <span className="text-xs font-bold text-slate-800">
+                  <span className="text-xs font-semibold text-slate-800">
                     In-Stock Items Only
                   </span>
                 </label>
@@ -1213,7 +1213,7 @@ function ProductsContent() {
 
               {/* Category-Specific Brands (Mobile) */}
               <div>
-                <label className="block text-xs font-bold text-slate-800 mb-2 uppercase tracking-wider">
+                <label className="block text-xs font-semibold text-slate-800 mb-2 uppercase tracking-wider">
                   {activeCategoryConfig.brandsLabel}
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -1224,7 +1224,7 @@ function ProductsContent() {
                         key={b.name}
                         type="button"
                         onClick={() => toggleBrandFilter(b.name)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                           checked
                             ? "bg-[#061B2B] text-white"
                             : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -1240,7 +1240,7 @@ function ProductsContent() {
               {/* Category-Specific Groups (Mobile) */}
               {activeCategoryConfig.groups.map((group) => (
                 <div key={group.key}>
-                  <label className="block text-xs font-bold text-slate-800 mb-2 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-slate-800 mb-2 uppercase tracking-wider">
                     {group.label}
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -1251,7 +1251,7 @@ function ProductsContent() {
                           key={opt.label}
                           type="button"
                           onClick={() => toggleOptionFilter(group.key, opt.label)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+                          className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                             checked
                               ? "bg-[#061B2B] text-white"
                               : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -1268,7 +1268,7 @@ function ProductsContent() {
               {/* Categories (Mobile when browsing All Products) */}
               {selectedCategory === "All" && (
                 <div>
-                  <label className="block text-xs font-bold text-slate-800 mb-2 uppercase tracking-wider">
+                  <label className="block text-xs font-semibold text-slate-800 mb-2 uppercase tracking-wider">
                     Departments
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -1281,7 +1281,7 @@ function ProductsContent() {
                             handleCategorySelect(cat.query);
                             setMobileFilterOpen(false);
                           }}
-                          className={`p-2.5 rounded-xl text-xs font-bold text-left transition-colors ${
+                          className={`p-2.5 rounded-xl text-xs font-semibold text-left transition-colors ${
                             isSelected
                               ? "bg-[#061B2B] text-white"
                               : "bg-slate-100 text-slate-700 hover:bg-slate-200"
@@ -1297,7 +1297,7 @@ function ProductsContent() {
 
               <button
                 onClick={() => setMobileFilterOpen(false)}
-                className="w-full py-3.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-black text-sm rounded-xl shadow-md"
+                className="w-full py-3.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold text-sm rounded-xl shadow-md"
               >
                 Apply Filters ({filteredProducts.length} devices)
               </button>
@@ -1316,7 +1316,7 @@ function StaticCatalogFallback() {
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       <Navbar />
       <main className="max-w-[1680px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex-1">
-        <h1 className="text-2xl font-black text-slate-900 mb-6">All Electronics &amp; Gadgets</h1>
+        <h1 className="text-2xl font-bold text-slate-900 mb-6">All Electronics &amp; Gadgets</h1>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {DEFAULT_PRODUCTS.map((p) => (
             <Link
@@ -1330,8 +1330,8 @@ function StaticCatalogFallback() {
                 className="w-full aspect-square object-contain rounded-xl bg-slate-50 mb-3"
               />
               <div>
-                <h2 className="text-sm font-bold text-slate-900 line-clamp-2">{p.name}</h2>
-                <p className="text-base font-black text-slate-900 mt-1">
+                <h2 className="text-sm font-semibold text-slate-900 line-clamp-2">{p.name}</h2>
+                <p className="text-base font-semibold text-slate-900 mt-1">
                   ₹{(p.offer_price || p.price).toLocaleString("en-IN")}
                 </p>
               </div>

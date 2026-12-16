@@ -252,7 +252,7 @@ export default function ChatInputDock({
       {replyToMessage && (
         <div className="flex items-center justify-between mb-2 px-3 py-2 bg-white dark:bg-[#111b21] rounded-xl border-l-4 border-emerald-500 shadow-xs">
           <div className="min-w-0 pr-3">
-            <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 block">
+            <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 block">
               Replying to {replyToMessage.sender === "agent" ? "You" : "Customer"}
             </span>
             <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
@@ -285,7 +285,7 @@ export default function ChatInputDock({
           <div className="max-h-56 overflow-y-auto space-y-3 pr-1 text-lg">
             {Object.entries(EMOJI_CATEGORIES).map(([cat, emojis]) => (
               <div key={cat}>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
                   {cat}
                 </div>
                 <div className="grid grid-cols-8 gap-1">
@@ -352,7 +352,7 @@ export default function ChatInputDock({
         <div className="flex items-center justify-between py-1 animate-in fade-in">
           <div className="flex items-center gap-3">
             <div className="w-3.5 h-3.5 rounded-full bg-rose-500 animate-ping" />
-            <span className="text-xs font-mono font-bold text-rose-600 dark:text-rose-400">
+            <span className="text-xs font-mono font-semibold text-rose-600 dark:text-rose-400">
               Recording Voice Note: {Math.floor(recordingDuration / 60)}:
               {String(recordingDuration % 60).padStart(2, "0")}
             </span>

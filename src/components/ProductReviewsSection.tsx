@@ -320,11 +320,11 @@ export function ProductReviewsSection({
       <div className="max-w-[1600px] mx-auto">
         {/* Section Header */}
         <div className="mb-5 sm:mb-6">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CFEAF9]/60 text-[#061B2B] text-[11px] font-bold uppercase tracking-wider mb-2 border border-[#27AAE1]/25">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CFEAF9]/60 text-[#061B2B] text-[11px] font-semibold uppercase tracking-wider mb-2 border border-[#27AAE1]/25">
             <ShieldCheck className="w-3.5 h-3.5 text-[#27AAE1]" />
             <span>100% Verified Buyer Feedback</span>
           </div>
-          <h2 className="text-xl sm:text-3xl font-display font-extrabold text-[#061B2B] tracking-tight">
+          <h2 className="text-xl sm:text-3xl font-display font-bold text-[#061B2B] tracking-tight">
             Customer Reviews & Ratings
           </h2>
         </div>
@@ -334,10 +334,10 @@ export function ProductReviewsSection({
           {/* Big Score Column */}
           <div className="col-span-5 md:col-span-3 flex flex-col items-center md:items-start text-center md:text-left justify-center md:border-r md:border-slate-200 md:pr-6">
             <div className="flex items-baseline gap-1.5 sm:gap-2">
-              <span className="text-4xl sm:text-5xl font-display font-black text-[#061B2B] tracking-tight">
+              <span className="text-4xl sm:text-5xl font-display font-bold text-[#061B2B] tracking-tight">
                 {displayTotal > 0 ? displayAverage.toFixed(1) : "0.0"}
               </span>
-              <span className="text-sm sm:text-lg font-bold text-slate-400">/ 5.0</span>
+              <span className="text-sm sm:text-lg font-semibold text-slate-400">/ 5.0</span>
             </div>
             <div className="flex items-center gap-0.5 sm:gap-1 my-1.5 sm:my-2 text-amber-400">
               {[1, 2, 3, 4, 5].map((star) => (
@@ -363,7 +363,7 @@ export function ProductReviewsSection({
               const count = stats.ratingCounts[star] || 0;
               return (
                 <div key={star} className="flex items-center gap-2 sm:gap-3 text-xs">
-                  <div className="flex items-center gap-0.5 sm:gap-1 w-8 sm:w-12 text-slate-700 font-bold justify-end shrink-0">
+                  <div className="flex items-center gap-0.5 sm:gap-1 w-8 sm:w-12 text-slate-700 font-semibold justify-end shrink-0">
                     <span>{star}</span>
                     <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current text-amber-400" />
                   </div>
@@ -373,7 +373,7 @@ export function ProductReviewsSection({
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <div className="w-12 sm:w-16 text-right font-mono font-bold text-slate-500 text-[10px] sm:text-[11px] shrink-0">
+                  <div className="w-12 sm:w-16 text-right font-mono font-semibold text-slate-500 text-[10px] sm:text-[11px] shrink-0">
                     {pct}% <span className="hidden sm:inline text-slate-400 font-normal">({count})</span>
                   </div>
                 </div>
@@ -387,7 +387,7 @@ export function ProductReviewsSection({
           <button
             onClick={handleOpenWriteReview}
             disabled={checkingEligibility}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#061B2B] text-white text-xs sm:text-sm font-bold hover:bg-[#27AAE1] transition-all shadow-sm cursor-pointer disabled:opacity-60"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#061B2B] text-white text-xs sm:text-sm font-semibold hover:bg-[#27AAE1] transition-all shadow-sm cursor-pointer disabled:opacity-60"
           >
             {checkingEligibility ? (
               <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
@@ -404,7 +404,7 @@ export function ProductReviewsSection({
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2 mb-3.5">
               <div className="flex items-center gap-2">
                 <Camera className="w-4 h-4 sm:w-5 sm:h-5 text-[#27AAE1] shrink-0" />
-                <h3 className="text-sm sm:text-base font-bold text-gray-900">
+                <h3 className="text-sm sm:text-base font-semibold text-gray-900">
                   Customer Photos & Unboxing ({stats.customerPhotos.length})
                 </h3>
               </div>
@@ -429,7 +429,7 @@ export function ProductReviewsSection({
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
-                    <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold">
+                    <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold">
                       Zoom
                     </div>
                   </button>
@@ -445,7 +445,7 @@ export function ProductReviewsSection({
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none w-full sm:w-auto -mx-0.5 px-0.5">
             <button
               onClick={() => setActiveFilter("all")}
-              className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+              className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 activeFilter === "all"
                   ? "bg-[#061B2B] text-white shadow-xs"
                   : "bg-white border border-slate-200/80 text-slate-600 hover:bg-slate-100"
@@ -456,7 +456,7 @@ export function ProductReviewsSection({
             {stats.customerPhotos.length > 0 && (
               <button
                 onClick={() => setActiveFilter("photos")}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                   activeFilter === "photos"
                     ? "bg-[#27AAE1] text-white shadow-xs"
                     : "bg-white border border-slate-200/80 text-slate-600 hover:bg-slate-100"
@@ -468,7 +468,7 @@ export function ProductReviewsSection({
             )}
             <button
               onClick={() => setActiveFilter("5")}
-              className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+              className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 activeFilter === "5"
                   ? "bg-[#061B2B] text-white shadow-xs"
                   : "bg-white border border-slate-200/80 text-slate-600 hover:bg-slate-100"
@@ -478,7 +478,7 @@ export function ProductReviewsSection({
             </button>
             <button
               onClick={() => setActiveFilter("4")}
-              className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+              className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 activeFilter === "4"
                   ? "bg-[#061B2B] text-white shadow-xs"
                   : "bg-white border border-slate-200/80 text-slate-600 hover:bg-slate-100"
@@ -495,7 +495,7 @@ export function ProductReviewsSection({
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
               aria-label="Sort customer reviews"
-              className="bg-white border border-gray-200 rounded-lg sm:rounded-xl px-2 py-0.5 sm:px-2.5 sm:py-1 text-[11px] sm:text-xs font-bold text-gray-800 focus:outline-none focus:border-[#27AAE1] cursor-pointer"
+              className="bg-white border border-gray-200 rounded-lg sm:rounded-xl px-2 py-0.5 sm:px-2.5 sm:py-1 text-[11px] sm:text-xs font-semibold text-gray-800 focus:outline-none focus:border-[#27AAE1] cursor-pointer"
             >
               <option value="newest">Newest First</option>
               <option value="highest">Highest Rating</option>
@@ -508,7 +508,7 @@ export function ProductReviewsSection({
         {sortedReviews.length === 0 ? (
           <div className="p-12 text-center rounded-3xl bg-white border border-gray-100">
             <MessageSquare className="w-10 h-10 text-gray-300 mx-auto mb-2" />
-            <h4 className="text-base font-bold text-gray-800">No reviews found for this filter</h4>
+            <h4 className="text-base font-semibold text-gray-800">No reviews found for this filter</h4>
             <p className="text-xs text-gray-500 mt-1 mb-4">Be the first to share your thoughts on this product!</p>
             <button
               onClick={() => {
@@ -516,7 +516,7 @@ export function ProductReviewsSection({
                 handleOpenWriteReview();
               }}
               disabled={checkingEligibility}
-              className="px-5 py-2 rounded-full bg-[#27AAE1] text-white text-xs font-bold hover:bg-[#1D96CA] disabled:opacity-60 cursor-pointer"
+              className="px-5 py-2 rounded-full bg-[#27AAE1] text-white text-xs font-semibold hover:bg-[#1D96CA] disabled:opacity-60 cursor-pointer"
             >
               Write First Review
             </button>
@@ -532,14 +532,14 @@ export function ProductReviewsSection({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                   <div className="flex items-center gap-3">
                     {/* User Avatar Circle with Initials */}
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#CFEAF9] to-[#5CC9FF]/50 text-[#061B2B] font-extrabold flex items-center justify-center text-sm shadow-xs shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#CFEAF9] to-[#5CC9FF]/50 text-[#061B2B] font-semibold flex items-center justify-center text-sm shadow-xs shrink-0">
                       {rev.userName ? rev.userName.charAt(0).toUpperCase() : "U"}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-gray-900">{rev.userName}</span>
+                        <span className="font-semibold text-sm text-gray-900">{rev.userName}</span>
                         {rev.verifiedPurchase && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                             <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Verified Buyer
                           </span>
                         )}
@@ -569,7 +569,7 @@ export function ProductReviewsSection({
 
                 {/* Review Title & Comment */}
                 {rev.title && (
-                  <h4 className="font-extrabold text-sm text-gray-900 mb-1.5">{rev.title}</h4>
+                  <h4 className="font-semibold text-sm text-gray-900 mb-1.5">{rev.title}</h4>
                 )}
                 <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">{rev.comment}</p>
 
@@ -600,7 +600,7 @@ export function ProductReviewsSection({
                     type="button"
                     onClick={() => handleHelpfulClick(rev.id)}
                     disabled={votedHelpful.has(rev.id)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                       votedHelpful.has(rev.id)
                         ? "bg-emerald-50 text-emerald-700"
                         : "bg-gray-100 text-gray-600 hover:bg-gray-200"
@@ -622,7 +622,7 @@ export function ProductReviewsSection({
                 <button
                   type="button"
                   onClick={() => setShowAllReviews((prev) => !prev)}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white border border-gray-200 text-xs sm:text-sm font-bold text-[#061B2B] hover:border-[#27AAE1] hover:text-[#27AAE1] shadow-xs transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white border border-gray-200 text-xs sm:text-sm font-semibold text-[#061B2B] hover:border-[#27AAE1] hover:text-[#27AAE1] shadow-xs transition-all cursor-pointer"
                 >
                   <span>
                     {showAllReviews
@@ -659,7 +659,7 @@ export function ProductReviewsSection({
           >
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0 bg-white">
               <div>
-                <h3 className="text-base font-bold text-gray-900">Write a Product Review</h3>
+                <h3 className="text-base font-semibold text-gray-900">Write a Product Review</h3>
                 <p className="text-xs text-gray-500">Share your experience with Vittal Digital shoppers</p>
               </div>
               <button
@@ -682,7 +682,7 @@ export function ProductReviewsSection({
                   <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
-                  <h4 className="text-lg font-bold text-gray-900">Thank You for Your Feedback!</h4>
+                  <h4 className="text-lg font-semibold text-gray-900">Thank You for Your Feedback!</h4>
                   <p className="text-xs text-gray-500 max-w-xs mx-auto">
                     Your review and photos are now published live on this product's page.
                   </p>
@@ -702,13 +702,13 @@ export function ProductReviewsSection({
                       </div>
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-gray-900 truncate">{productName}</p>
+                      <p className="text-xs font-semibold text-gray-900 truncate">{productName}</p>
                       {verifiedOrder ? (
-                        <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
+                        <span className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
                           <CheckCircle2 className="w-3 h-3" /> Verified Purchase
                         </span>
                       ) : (
-                        <span className="text-[10px] text-amber-600 font-bold flex items-center gap-1">
+                        <span className="text-[10px] text-amber-600 font-semibold flex items-center gap-1">
                           Purchase verification required
                         </span>
                       )}
@@ -717,7 +717,7 @@ export function ProductReviewsSection({
 
                   {/* Rating Selector */}
                   <div className="text-center py-2 bg-amber-50/50 rounded-2xl border border-amber-100/80">
-                    <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                       Your Overall Rating *
                     </label>
                     <div className="flex items-center justify-center gap-2">
@@ -741,7 +741,7 @@ export function ProductReviewsSection({
                         );
                       })}
                     </div>
-                    <span className="text-[11px] font-bold text-amber-700 mt-1 block">
+                    <span className="text-[11px] font-semibold text-amber-700 mt-1 block">
                       {formRating === 5
                         ? "5 - Excellent / Loved it! ⭐⭐⭐⭐⭐"
                         : formRating === 4
@@ -756,7 +756,7 @@ export function ProductReviewsSection({
 
                   {/* Review Title */}
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">
                       Review Headline / Title
                     </label>
                     <input
@@ -764,13 +764,13 @@ export function ProductReviewsSection({
                       value={formTitle}
                       onChange={(e) => setFormTitle(e.target.value)}
                       placeholder="e.g. Stunning design and fast delivery!"
-                      className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold text-gray-900 focus:outline-none focus:border-[#27AAE1]"
+                      className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-900 focus:outline-none focus:border-[#27AAE1]"
                     />
                   </div>
 
                   {/* Detailed Comment */}
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">
                       Detailed Review *
                     </label>
                     <textarea
@@ -785,12 +785,12 @@ export function ProductReviewsSection({
 
                   {/* Customer Photo Upload */}
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">
                       Upload Photos & Images (Optional)
                     </label>
                     <label className="cursor-pointer border-2 border-dashed border-gray-200 hover:border-[#27AAE1] bg-gray-50 hover:bg-[#CFEAF9]/30 rounded-2xl p-4 flex flex-col items-center justify-center transition-all">
                       <Camera className="w-6 h-6 text-gray-400 mb-1" />
-                      <span className="text-xs font-bold text-gray-700">Click to upload product pictures</span>
+                      <span className="text-xs font-semibold text-gray-700">Click to upload product pictures</span>
                       <span className="text-[10px] text-gray-400">Supports PNG, JPG, WebP</span>
                       <input
                         type="file"
@@ -825,7 +825,7 @@ export function ProductReviewsSection({
 
                   {/* Reviewer Name */}
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">
                       Your Name
                     </label>
                     <input
@@ -833,7 +833,7 @@ export function ProductReviewsSection({
                       value={formName}
                       onChange={(e) => setFormName(e.target.value)}
                       placeholder="e.g. Rahul M."
-                      className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold text-gray-900 focus:outline-none focus:border-[#27AAE1]"
+                      className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-900 focus:outline-none focus:border-[#27AAE1]"
                     />
                   </div>
 
@@ -841,14 +841,14 @@ export function ProductReviewsSection({
                     <button
                       type="button"
                       onClick={() => setWriteModalOpen(false)}
-                      className="px-4 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100 cursor-pointer"
+                      className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={submitting || !formComment.trim()}
-                      className="px-6 py-2.5 rounded-full text-xs font-bold text-white bg-[#27AAE1] hover:bg-[#1D96CA] disabled:opacity-50 transition-all cursor-pointer shadow-sm"
+                      className="px-6 py-2.5 rounded-full text-xs font-semibold text-white bg-[#27AAE1] hover:bg-[#1D96CA] disabled:opacity-50 transition-all cursor-pointer shadow-sm"
                     >
                       {submitting ? "Publishing Review..." : "Submit Review"}
                     </button>
@@ -887,8 +887,8 @@ export function ProductReviewsSection({
               <div className="p-5 bg-slate-900 text-white border-t border-slate-800 overflow-y-auto">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm">{lightboxData.review.userName}</span>
-                    <span className="text-[10px] font-extrabold bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full">
+                    <span className="font-semibold text-sm">{lightboxData.review.userName}</span>
+                    <span className="text-[10px] font-semibold bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full">
                       ✓ Verified Buyer
                     </span>
                   </div>
@@ -904,7 +904,7 @@ export function ProductReviewsSection({
                   </div>
                 </div>
                 {lightboxData.review.title && (
-                  <h4 className="font-bold text-xs text-orange-200 mb-1">{lightboxData.review.title}</h4>
+                  <h4 className="font-semibold text-xs text-orange-200 mb-1">{lightboxData.review.title}</h4>
                 )}
                 <p className="text-xs text-slate-300 leading-relaxed">{lightboxData.review.comment}</p>
               </div>

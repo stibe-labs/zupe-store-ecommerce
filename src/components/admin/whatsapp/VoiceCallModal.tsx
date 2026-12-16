@@ -73,7 +73,7 @@ export default function VoiceCallModal({ conversation, onEndCall }: VoiceCallMod
         </div>
 
         {/* Contact info */}
-        <h3 className="text-xl font-bold mb-1 text-center">{conversation.customerName}</h3>
+        <h3 className="text-xl font-semibold mb-1 text-center">{conversation.customerName}</h3>
         <p className="text-sm text-slate-400 mb-2">{conversation.customerPhone}</p>
 
         {/* Call Status / Timer */}

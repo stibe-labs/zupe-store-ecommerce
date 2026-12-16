@@ -330,7 +330,7 @@ export default function AdminPaymentsPage() {
               <button
                 type="button"
                 onClick={openMonthClose}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl transition-all shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-semibold rounded-xl transition-all shadow-sm"
               >
                 <Landmark className="w-3.5 h-3.5 text-indigo-600" />
                 <span>Month Close</span>
@@ -338,7 +338,7 @@ export default function AdminPaymentsPage() {
 
               <button
                 onClick={() => setShowAddModal(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-bold text-xs rounded-xl transition-all shadow-sm shadow-[#27AAE1]/20"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold text-xs rounded-xl transition-all shadow-sm shadow-[#27AAE1]/20"
               >
                 <Plus className="w-4 h-4 stroke-[2.5]" />
                 <span>Record Remittance</span>
@@ -361,7 +361,7 @@ export default function AdminPaymentsPage() {
               <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                 Expected (In Transit)
               </p>
-              <p className="text-base sm:text-xl font-bold text-slate-900 mt-1 truncate">
+              <p className="text-base sm:text-xl font-semibold text-slate-900 mt-1 truncate">
                 {loading ? "..." : `₹${metrics.expectedCOD.toLocaleString("en-IN")}`}
               </p>
               <span className="text-[10px] sm:text-xs text-slate-500 mt-0.5 block truncate">
@@ -373,7 +373,7 @@ export default function AdminPaymentsPage() {
               <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                 Receivable (Delivered, Unpaid)
               </p>
-              <p className="text-base sm:text-xl font-bold text-amber-600 mt-1 truncate">
+              <p className="text-base sm:text-xl font-semibold text-amber-600 mt-1 truncate">
                 {loading ? "..." : `₹${metrics.receivableCOD.toLocaleString("en-IN")}`}
               </p>
               <span className="text-[10px] text-slate-500 mt-0.5 block truncate">
@@ -386,7 +386,7 @@ export default function AdminPaymentsPage() {
               <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                 Received This Month
               </p>
-              <p className="text-base sm:text-xl font-bold text-emerald-600 mt-1 truncate">
+              <p className="text-base sm:text-xl font-semibold text-emerald-600 mt-1 truncate">
                 {loading ? "..." : `₹${metrics.receivedThisMonth.toLocaleString("en-IN")}`}
               </p>
               <span className="text-[10px] sm:text-xs text-emerald-600 font-semibold mt-0.5 block truncate">
@@ -398,7 +398,7 @@ export default function AdminPaymentsPage() {
               <p className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
                 Coming in Next 7 Days
               </p>
-              <p className="text-base sm:text-xl font-bold text-[#061B2B] mt-1 truncate">
+              <p className="text-base sm:text-xl font-semibold text-[#061B2B] mt-1 truncate">
                 {loading ? "..." : `₹${metrics.comingIn7Days.toLocaleString("en-IN")}`}
               </p>
               <span className="text-[10px] sm:text-xs text-slate-500 mt-0.5 block truncate">
@@ -420,7 +420,7 @@ export default function AdminPaymentsPage() {
                 {metrics.chargesSummary.shiprocketCharges.toLocaleString("en-IN")})
               </span>
             </div>
-            <span className="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[11px]">
+            <span className="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-semibold text-[11px]">
               {metrics.chargesSummary.chargesPercent}% of collections
             </span>
           </div>
@@ -429,7 +429,7 @@ export default function AdminPaymentsPage() {
           <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2">
             <button
               onClick={() => setActiveTab("cod")}
-              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === "cod"
                   ? "bg-[#27AAE1] text-white shadow-sm shadow-[#27AAE1]/20"
                   : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
@@ -444,7 +444,7 @@ export default function AdminPaymentsPage() {
 
             <button
               onClick={() => setActiveTab("prepaid")}
-              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === "prepaid"
                   ? "bg-[#27AAE1] text-white shadow-sm shadow-[#27AAE1]/20"
                   : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
@@ -459,7 +459,7 @@ export default function AdminPaymentsPage() {
 
             <button
               onClick={() => setActiveTab("failed")}
-              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                 activeTab === "failed"
                   ? "bg-rose-600 text-white shadow-sm"
                   : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
@@ -479,7 +479,7 @@ export default function AdminPaymentsPage() {
               {/* COD Orders Pipeline (with Payout Owner selector) */}
               <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
                 <div className="p-3.5 border-b border-slate-100 flex items-center justify-between">
-                  <h3 className="font-bold text-slate-900 text-sm sm:text-base">
+                  <h3 className="font-semibold text-slate-900 text-sm sm:text-base">
                     COD Orders Pipeline (Expected &amp; Receivable)
                   </h3>
                   <span className="text-[11px] text-slate-500">
@@ -488,7 +488,7 @@ export default function AdminPaymentsPage() {
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs text-slate-700">
-                    <thead className="bg-slate-50 border-b border-slate-200/80 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                    <thead className="bg-slate-50 border-b border-slate-200/80 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
                       <tr>
                         <th className="py-2.5 px-3">Order ID</th>
                         <th className="py-2.5 px-3">Customer</th>
@@ -521,7 +521,7 @@ export default function AdminPaymentsPage() {
                             : "Expected";
                           return (
                             <tr key={ord.id} className="hover:bg-slate-50/70">
-                              <td className="py-2 px-3 font-mono font-bold text-[#061B2B]">
+                              <td className="py-2 px-3 font-mono font-semibold text-[#061B2B]">
                                 {ord.shopify_order_id || ord.id}
                               </td>
                               <td className="py-2 px-3">
@@ -538,13 +538,13 @@ export default function AdminPaymentsPage() {
                                   <option value="Direct to me">Direct to me (UPI)</option>
                                 </select>
                               </td>
-                              <td className="py-2 px-3 font-bold">₹{Number(ord.total_amount).toLocaleString("en-IN")}</td>
+                              <td className="py-2 px-3 font-semibold">₹{Number(ord.total_amount).toLocaleString("en-IN")}</td>
                               <td className="py-2 px-3">₹{(Number(ord.advance_amount) || 0).toLocaleString("en-IN")}</td>
-                              <td className="py-2 px-3 font-bold text-[#061B2B]">₹{due.toLocaleString("en-IN")}</td>
+                              <td className="py-2 px-3 font-semibold text-[#061B2B]">₹{due.toLocaleString("en-IN")}</td>
                               <td className="py-2 px-3">{ord.delivery_status}</td>
                               <td className="py-2 px-3 text-right">
                                 <span
-                                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                                     bucketLabel === "Received"
                                       ? "bg-emerald-100 text-emerald-700"
                                       : bucketLabel === "Receivable"
@@ -567,14 +567,14 @@ export default function AdminPaymentsPage() {
               {/* Settlement Batches Table */}
               <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
                 <div className="p-3.5 border-b border-slate-100 flex items-center justify-between">
-                  <h3 className="font-bold text-slate-900 text-sm sm:text-base">
+                  <h3 className="font-semibold text-slate-900 text-sm sm:text-base">
                     Settlement Batches (Shiprocket CRN &amp; Direct UPI)
                   </h3>
                 </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs text-slate-700">
-                    <thead className="bg-slate-50 border-b border-slate-200/80 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                    <thead className="bg-slate-50 border-b border-slate-200/80 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
                       <tr>
                         <th className="py-2.5 px-3">Date</th>
                         <th className="py-2.5 px-3">CRN / Ref</th>
@@ -600,7 +600,7 @@ export default function AdminPaymentsPage() {
                             <td className="py-2 px-3 font-mono text-slate-600 whitespace-nowrap">
                               {rem.remittance_date}
                             </td>
-                            <td className="py-2 px-3 font-mono font-bold text-[#061B2B] whitespace-nowrap">
+                            <td className="py-2 px-3 font-mono font-semibold text-[#061B2B] whitespace-nowrap">
                               {rem.crn_id}
                             </td>
                             <td className="py-2 px-3 font-semibold text-slate-800 whitespace-nowrap">
@@ -609,20 +609,20 @@ export default function AdminPaymentsPage() {
                             <td className="py-2 px-3 text-slate-700 whitespace-nowrap">
                               {rem.orders_count} orders
                             </td>
-                            <td className="py-2 px-3 font-bold text-slate-900 whitespace-nowrap">
+                            <td className="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">
                               ₹{rem.total_cod_collected.toLocaleString("en-IN")}
                             </td>
                             <td className="py-2 px-3 text-rose-600 font-semibold whitespace-nowrap">
                               -₹{rem.courier_charges_deducted.toLocaleString("en-IN")}
                             </td>
-                            <td className="py-2 px-3 text-emerald-600 font-bold whitespace-nowrap">
+                            <td className="py-2 px-3 text-emerald-600 font-semibold whitespace-nowrap">
                               ₹{rem.net_remitted_amount.toLocaleString("en-IN")}
                             </td>
                             <td className="py-2 px-3 font-mono text-slate-500 whitespace-nowrap">
                               {rem.bank_utr || "-"}
                             </td>
                             <td className="py-2 px-3 text-right whitespace-nowrap">
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700">
                                 <CheckCircle2 className="w-3 h-3" />
                                 {rem.status}
                               </span>
@@ -641,7 +641,7 @@ export default function AdminPaymentsPage() {
           {activeTab === "prepaid" && (
             <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
               <div className="p-3.5 border-b border-slate-100 flex items-center justify-between">
-                <h3 className="font-bold text-slate-900 text-sm sm:text-base">
+                <h3 className="font-semibold text-slate-900 text-sm sm:text-base">
                   Prepaid &amp; Online Receipts (Razorpay)
                 </h3>
                 <span className="text-[11px] text-slate-500 font-medium">
@@ -651,7 +651,7 @@ export default function AdminPaymentsPage() {
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs text-slate-700">
-                  <thead className="bg-slate-50 border-b border-slate-200/80 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                  <thead className="bg-slate-50 border-b border-slate-200/80 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
                     <tr>
                       <th className="py-2.5 px-3">Order ID</th>
                       <th className="py-2.5 px-3">Customer</th>
@@ -674,14 +674,14 @@ export default function AdminPaymentsPage() {
                     ) : (
                       prepaidOrders.map((ord) => (
                         <tr key={ord.id} className="hover:bg-slate-50/70">
-                          <td className="py-2 px-3 font-bold text-[#061B2B] whitespace-nowrap">
+                          <td className="py-2 px-3 font-semibold text-[#061B2B] whitespace-nowrap">
                             {ord.shopify_order_id || ord.id}
                           </td>
                           <td className="py-2 px-3 whitespace-nowrap">
                             <p className="font-semibold text-slate-900">{ord.customer_name}</p>
                             <p className="text-[10px] text-slate-400">{ord.customer_phone}</p>
                           </td>
-                          <td className="py-2 px-3 font-bold text-slate-900 whitespace-nowrap">
+                          <td className="py-2 px-3 font-semibold text-slate-900 whitespace-nowrap">
                             ₹{Number(ord.total_amount).toLocaleString("en-IN")}
                           </td>
                           <td className="py-2 px-3 text-rose-600 font-semibold whitespace-nowrap">
@@ -693,7 +693,7 @@ export default function AdminPaymentsPage() {
                             )}
                           </td>
                           <td className="py-2 px-3 whitespace-nowrap">{ord.computed_fee_pct ?? 2.36}%</td>
-                          <td className="py-2 px-3 font-bold text-emerald-700 whitespace-nowrap">
+                          <td className="py-2 px-3 font-semibold text-emerald-700 whitespace-nowrap">
                             ₹{(ord.computed_net_settled ?? Number(ord.total_amount)).toLocaleString("en-IN")}
                           </td>
                           <td className="py-2 px-3 font-mono text-slate-600 whitespace-nowrap">
@@ -704,7 +704,7 @@ export default function AdminPaymentsPage() {
                           </td>
                           <td className="py-2 px-3 text-right whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                              className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
                                 ord.received_utr || ord.payment_status === "Settled"
                                   ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                   : "bg-amber-50 text-amber-700 border-amber-200"
@@ -727,7 +727,7 @@ export default function AdminPaymentsPage() {
           {activeTab === "failed" && (
             <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
               <div className="p-3.5 border-b border-slate-100 flex items-center justify-between">
-                <h3 className="font-bold text-slate-900 text-sm sm:text-base">
+                <h3 className="font-semibold text-slate-900 text-sm sm:text-base">
                   Failed / Timed-Out Razorpay Payments
                 </h3>
                 <button
@@ -740,7 +740,7 @@ export default function AdminPaymentsPage() {
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs text-slate-700">
-                  <thead className="bg-slate-50 border-b border-slate-200/80 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                  <thead className="bg-slate-50 border-b border-slate-200/80 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
                     <tr>
                       <th className="py-2.5 px-3">Payment ID</th>
                       <th className="py-2.5 px-3">Customer / Contact</th>
@@ -772,7 +772,7 @@ export default function AdminPaymentsPage() {
                               <div className="text-[10px] text-slate-400">{fp.email || ""}</div>
                             </td>
                             <td className="py-2 px-3">{fp.description || "Store Checkout"}</td>
-                            <td className="py-2 px-3 font-bold text-rose-600">₹{fp.amount.toLocaleString("en-IN")}</td>
+                            <td className="py-2 px-3 font-semibold text-rose-600">₹{fp.amount.toLocaleString("en-IN")}</td>
                             <td className="py-2 px-3 text-[11px] text-slate-500">
                               {new Date(fp.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
                             </td>
@@ -785,7 +785,7 @@ export default function AdminPaymentsPage() {
                                   href={`https://wa.me/91${cleanPhone}?text=${waText}`}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold"
                                 >
                                   <MessageCircle className="w-3 h-3" />
                                   <span>WhatsApp</span>
@@ -811,7 +811,7 @@ export default function AdminPaymentsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
           <div className="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-base">
+              <h3 className="font-semibold text-slate-900 text-base">
                 Record Remittance Batch
               </h3>
               <button onClick={() => setShowAddModal(false)} className="text-slate-400 p-1">
@@ -885,12 +885,12 @@ export default function AdminPaymentsPage() {
                               onChange={() => toggleBatchOrder(ord.id)}
                               className="rounded border-slate-300"
                             />
-                            <span className="font-mono font-bold text-[#061B2B]">
+                            <span className="font-mono font-semibold text-[#061B2B]">
                               {ord.shopify_order_id || ord.id}
                             </span>
                             <span className="text-slate-600">{ord.customer_name}</span>
                           </div>
-                          <span className="font-bold text-slate-900">₹{due.toLocaleString("en-IN")}</span>
+                          <span className="font-semibold text-slate-900">₹{due.toLocaleString("en-IN")}</span>
                         </label>
                       );
                     })
@@ -961,7 +961,7 @@ export default function AdminPaymentsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white rounded-xl font-bold shadow-sm"
+                  className="px-5 py-2 bg-[#27AAE1] hover:bg-[#1D96CA] text-white rounded-xl font-semibold shadow-sm"
                 >
                   Save Remittance Batch
                 </button>
@@ -978,7 +978,7 @@ export default function AdminPaymentsPage() {
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <Landmark className="w-4 h-4 text-indigo-600" />
-                <h3 className="font-bold text-slate-900 text-base">
+                <h3 className="font-semibold text-slate-900 text-base">
                   Month Close — Bank Balance Match
                 </h3>
               </div>
@@ -1012,7 +1012,7 @@ export default function AdminPaymentsPage() {
 
                 <div className="p-3 rounded-xl bg-indigo-50/60 border border-indigo-200 flex items-center justify-between">
                   <span className="font-semibold text-indigo-900">Expected Bank Closing Balance</span>
-                  <strong className="text-base font-black text-indigo-700">
+                  <strong className="text-base font-semibold text-indigo-700">
                     ₹{monthCloseData.expectedClosing.toLocaleString("en-IN")}
                   </strong>
                 </div>
@@ -1033,7 +1033,7 @@ export default function AdminPaymentsPage() {
 
                 {actualClosingInput !== "" && (
                   <div
-                    className={`p-2.5 rounded-xl border text-xs font-bold flex items-center justify-between ${
+                    className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between ${
                       Math.abs(Number(actualClosingInput) - monthCloseData.expectedClosing) < 1
                         ? "bg-emerald-50 border-emerald-200 text-emerald-800"
                         : "bg-amber-50 border-amber-200 text-amber-800"
@@ -1068,7 +1068,7 @@ export default function AdminPaymentsPage() {
                   <button
                     type="submit"
                     disabled={savingMonthClose}
-                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold"
+                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold"
                   >
                     {savingMonthClose ? "Saving..." : "Save Month Close"}
                   </button>

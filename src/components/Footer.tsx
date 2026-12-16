@@ -102,7 +102,7 @@ export function Footer() {
                   <div className="w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-[#CFEAF9]/55 border border-[#CFEAF9] flex items-center justify-center shadow-2xs mb-0.5 sm:mb-1 shrink-0">
                     <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-[#061B2B]" />
                   </div>
-                  <p className="text-[10px] sm:text-xs md:text-sm font-bold text-slate-900 leading-tight">
+                  <p className="text-[10px] sm:text-xs md:text-sm font-semibold text-slate-900 leading-tight">
                     <span className="sm:hidden">{item.label}</span>
                     <span className="hidden sm:inline">{item.fullLabel || item.label}</span>
                   </p>
@@ -166,7 +166,7 @@ export function Footer() {
 
           {/* Desktop Column 1: Shop */}
           <div className="hidden md:block md:col-span-3">
-            <h4 className="text-white text-sm font-bold uppercase tracking-wider mb-4">
+            <h4 className="text-white text-sm font-semibold uppercase tracking-wider mb-4">
               Shop
             </h4>
             <ul className="space-y-2.5 text-sm">
@@ -185,7 +185,7 @@ export function Footer() {
 
           {/* Desktop Column 2: Customer Support */}
           <div className="hidden md:block md:col-span-3">
-            <h4 className="text-white text-sm font-bold uppercase tracking-wider mb-4">
+            <h4 className="text-white text-sm font-semibold uppercase tracking-wider mb-4">
               Customer Support
             </h4>
             <ul className="space-y-2.5 text-sm">
@@ -204,7 +204,7 @@ export function Footer() {
 
           {/* Desktop Column 3: About */}
           <div className="hidden md:block md:col-span-2">
-            <h4 className="text-white text-sm font-bold uppercase tracking-wider mb-4">
+            <h4 className="text-white text-sm font-semibold uppercase tracking-wider mb-4">
               About
             </h4>
             <ul className="space-y-2.5 text-sm">
@@ -227,7 +227,7 @@ export function Footer() {
             <div className="border border-white/10 rounded-xl overflow-hidden bg-[#171C24]/50">
               <button
                 onClick={() => toggleSection("shop")}
-                className="w-full p-4 flex items-center justify-between text-left text-white font-bold text-sm"
+                className="w-full p-4 flex items-center justify-between text-left text-white font-semibold text-sm"
               >
                 <span>Shop</span>
                 {openSections.shop ? <Minus className="w-4 h-4 text-[#5CC9FF]" /> : <Plus className="w-4 h-4 text-[#5CC9FF]" />}
@@ -251,7 +251,7 @@ export function Footer() {
             <div className="border border-white/10 rounded-xl overflow-hidden bg-[#171C24]/50">
               <button
                 onClick={() => toggleSection("support")}
-                className="w-full p-4 flex items-center justify-between text-left text-white font-bold text-sm"
+                className="w-full p-4 flex items-center justify-between text-left text-white font-semibold text-sm"
               >
                 <span>Customer Support</span>
                 {openSections.support ? <Minus className="w-4 h-4 text-[#5CC9FF]" /> : <Plus className="w-4 h-4 text-[#5CC9FF]" />}
@@ -275,7 +275,7 @@ export function Footer() {
             <div className="border border-white/10 rounded-xl overflow-hidden bg-[#171C24]/50">
               <button
                 onClick={() => toggleSection("about")}
-                className="w-full p-4 flex items-center justify-between text-left text-white font-bold text-sm"
+                className="w-full p-4 flex items-center justify-between text-left text-white font-semibold text-sm"
               >
                 <span>About</span>
                 {openSections.about ? <Minus className="w-4 h-4 text-[#5CC9FF]" /> : <Plus className="w-4 h-4 text-[#5CC9FF]" />}
@@ -303,13 +303,13 @@ export function Footer() {
 
           {/* Payment Badges (UPI, Visa, Mastercard) */}
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 bg-white/10 rounded font-bold text-slate-200 border border-white/15 text-[11px]">
+            <span className="px-2.5 py-1 bg-white/10 rounded font-semibold text-slate-200 border border-white/15 text-[11px]">
               UPI
             </span>
-            <span className="px-2.5 py-1 bg-white/10 rounded font-bold text-slate-200 border border-white/15 text-[11px]">
+            <span className="px-2.5 py-1 bg-white/10 rounded font-semibold text-slate-200 border border-white/15 text-[11px]">
               Visa
             </span>
-            <span className="px-2.5 py-1 bg-white/10 rounded font-bold text-slate-200 border border-white/15 text-[11px]">
+            <span className="px-2.5 py-1 bg-white/10 rounded font-semibold text-slate-200 border border-white/15 text-[11px]">
               Mastercard
             </span>
           </div>

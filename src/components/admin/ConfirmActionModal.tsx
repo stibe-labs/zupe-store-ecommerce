@@ -51,7 +51,7 @@ export default function ConfirmActionModal({
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">{title}</h3>
+              <h3 className="text-base font-semibold text-slate-900">{title}</h3>
               <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                 {message}
               </p>
@@ -72,7 +72,7 @@ export default function ConfirmActionModal({
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer disabled:opacity-50"
+            className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -80,7 +80,7 @@ export default function ConfirmActionModal({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className={`px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer disabled:opacity-50 ${
+            className={`px-4 py-2 rounded-xl text-white text-xs font-semibold cursor-pointer disabled:opacity-50 ${
               isDanger
                 ? "bg-rose-600 hover:bg-rose-700"
                 : "bg-amber-600 hover:bg-amber-700"

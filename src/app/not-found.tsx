@@ -8,10 +8,10 @@ export default function NotFound() {
       <Navbar />
       <main className="flex-1 flex items-center justify-center px-4 py-16">
         <div className="max-w-md w-full bg-white rounded-3xl border border-slate-200 p-8 text-center shadow-sm">
-          <p className="text-xs font-extrabold uppercase tracking-widest text-[#27AAE1] mb-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#27AAE1] mb-2">
             Error 404
           </p>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">
             Page or Product Not Found
           </h1>
           <p className="text-sm text-slate-600 mb-6">
@@ -20,13 +20,13 @@ export default function NotFound() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               href="/"
-              className="px-5 py-2.5 rounded-xl bg-[#061B2B] hover:bg-slate-800 text-white text-sm font-bold transition-colors"
+              className="px-5 py-2.5 rounded-xl bg-[#061B2B] hover:bg-slate-800 text-white text-sm font-semibold transition-colors"
             >
               Back to Home
             </Link>
             <Link
               href="/products"
-              className="px-5 py-2.5 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-sm font-bold transition-colors"
+              className="px-5 py-2.5 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white text-sm font-semibold transition-colors"
             >
               Browse Catalog
             </Link>

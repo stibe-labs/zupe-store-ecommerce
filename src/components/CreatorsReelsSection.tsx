@@ -359,7 +359,7 @@ export function CreatorsReelsSection() {
     <section className="w-full max-w-[1520px] mx-auto px-3 sm:px-6 my-3 sm:my-5 select-none">
       {/* Section Heading matching Outpickz reference */}
       <div className="flex items-center justify-between mb-2.5 sm:mb-3.5 px-0.5">
-        <h2 className="text-base sm:text-lg md:text-xl font-bold text-[#0F172A] tracking-tight flex items-center gap-2">
+        <h2 className="text-base sm:text-lg md:text-xl font-semibold text-[#0F172A] tracking-tight flex items-center gap-2">
           From our creators
         </h2>
       </div>
@@ -438,7 +438,7 @@ export function CreatorsReelsSection() {
                     {video.productName || video.title}
                   </p>
                   {video.productPrice && (
-                    <span className="inline-block mt-1 text-[10px] sm:text-xs font-bold text-white bg-white/25 backdrop-blur-md px-2 py-0.5 rounded-full">
+                    <span className="inline-block mt-1 text-[10px] sm:text-xs font-semibold text-white bg-white/25 backdrop-blur-md px-2 py-0.5 rounded-full">
                       ₹{Number(video.productPrice).toFixed(0)}
                     </span>
                   )}
@@ -555,16 +555,16 @@ export function CreatorsReelsSection() {
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                  <p className="text-xs sm:text-sm font-semibold text-slate-900 truncate">
                     {currentModalVideo.productName || currentModalVideo.title}
                   </p>
-                  <p className="text-xs font-extrabold text-[#FF7A00] mt-0.5">
+                  <p className="text-xs font-semibold text-[#FF7A00] mt-0.5">
                     ₹{Number(currentModalVideo.productPrice || 650).toFixed(0)}
                   </p>
                 </div>
                 <button
                   onClick={(e) => handleBuyNowFromModal(e, currentModalVideo)}
-                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#FF7A00] to-[#FF9029] hover:from-[#E06A00] hover:to-[#FF7A00] text-white text-xs font-bold shadow-md hover:scale-105 active:scale-95 transition-all flex-shrink-0"
+                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#FF7A00] to-[#FF9029] hover:from-[#E06A00] hover:to-[#FF7A00] text-white text-xs font-semibold shadow-md hover:scale-105 active:scale-95 transition-all flex-shrink-0"
                 >
                   Buy Now
                 </button>

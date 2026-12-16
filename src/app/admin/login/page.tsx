@@ -89,7 +89,7 @@ function AdminLoginForm() {
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#061B2B] to-[#171C24] text-[#27AAE1] border border-[#27AAE1]/40 shadow-lg shadow-black/40 mb-4">
             <Shield className="w-7 h-7" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-display font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight">
             Admin Portal
           </h1>
           <p className="text-xs sm:text-sm text-gray-400 mt-1.5 font-medium">
@@ -154,7 +154,7 @@ function AdminLoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 py-3.5 px-4 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-black text-sm shadow-lg shadow-[#27AAE1]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer active:scale-[0.99]"
+            className="w-full mt-2 py-3.5 px-4 rounded-xl bg-[#27AAE1] hover:bg-[#1D96CA] text-white font-semibold text-sm shadow-lg shadow-[#27AAE1]/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer active:scale-[0.99]"
           >
             {loading ? (
               <Loader2 className="w-5 h-5 animate-spin" />

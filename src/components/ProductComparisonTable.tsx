@@ -79,7 +79,7 @@ export function ProductComparisonTable({
     <div className={`w-full my-7 select-none ${className}`}>
       {/* Section Title */}
       <div className="text-center mb-4 sm:mb-5">
-        <h2 className="text-[17px] sm:text-[20px] font-display font-extrabold text-[#061B2B] tracking-tight leading-tight">
+        <h2 className="text-[17px] sm:text-[20px] font-display font-semibold text-[#061B2B] tracking-tight leading-tight">
           Why Choose This Product?
         </h2>
         <p className="text-[12px] sm:text-[13px] text-gray-500 font-normal mt-0.5 leading-snug">
@@ -94,14 +94,14 @@ export function ProductComparisonTable({
           <thead>
             <tr className="border-b border-gray-200">
               {/* Features Column */}
-              <th className="w-[42%] p-2.5 sm:p-3.5 bg-gray-50/90 text-gray-900 font-bold text-xs sm:text-sm tracking-tight align-middle">
+              <th className="w-[42%] p-2.5 sm:p-3.5 bg-gray-50/90 text-gray-900 font-semibold text-xs sm:text-sm tracking-tight align-middle">
                 Features
               </th>
 
               {/* Vittal Digital Product Column (Midnight Navy Header) */}
               <th className="w-[29%] p-2 sm:p-3 bg-gradient-to-b from-[#061B2B] to-[#171C24] text-white text-center align-middle border-x border-[#27AAE1]/30">
                 <div className="flex flex-col items-center justify-center gap-1">
-                  <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider block leading-tight text-white line-clamp-1">
+                  <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider block leading-tight text-white line-clamp-1">
                     Vittal Digital
                   </span>
                   <span className="text-[10px] sm:text-[11px] font-semibold text-[#5CC9FF] block leading-tight line-clamp-1">
@@ -121,14 +121,14 @@ export function ProductComparisonTable({
               {/* Regular Alternative Column (Graphite Header) */}
               <th className="w-[29%] p-2 sm:p-3 bg-[#171C24] text-white text-center align-middle">
                 <div className="flex flex-col items-center justify-center gap-1">
-                  <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider block leading-tight text-gray-200 line-clamp-1">
+                  <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider block leading-tight text-gray-200 line-clamp-1">
                     Regular
                   </span>
                   <span className="text-[10px] sm:text-[11px] font-semibold text-gray-400 block leading-tight line-clamp-1">
                     Alternative
                   </span>
                   <div className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-lg overflow-hidden bg-white/10 border border-white/20 shadow-2xs mt-0.5 flex items-center justify-center">
-                    <div className="w-5 h-5 rounded-full bg-gray-700/80 flex items-center justify-center text-gray-400 text-[10px] font-black">
+                    <div className="w-5 h-5 rounded-full bg-gray-700/80 flex items-center justify-center text-gray-400 text-[10px] font-semibold">
                       vs
                     </div>
                   </div>

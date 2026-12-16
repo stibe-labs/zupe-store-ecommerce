@@ -66,7 +66,7 @@ export function CollectionBannerCard({ banner }: CollectionBannerCardProps) {
               borderColor:
                 activeBanner.badgeBorderColor || "rgba(39, 170, 225, 0.4)",
             }}
-            className="text-[11px] font-bold tracking-widest uppercase px-3 py-0.5 rounded-full border inline-block mb-2"
+            className="text-[11px] font-semibold tracking-widest uppercase px-3 py-0.5 rounded-full border inline-block mb-2"
           >
             {activeBanner.badgeText}
           </span>
@@ -99,7 +99,7 @@ export function CollectionBannerCard({ banner }: CollectionBannerCardProps) {
             backgroundColor: activeBanner.btnBgColor || "#27AAE1",
             color: activeBanner.btnTextColor || "#FFFFFF",
           }}
-          className="inline-flex items-center gap-2 font-bold text-xs sm:text-sm px-6 py-2.5 rounded-lg transition-opacity hover:opacity-90 shadow-lg"
+          className="inline-flex items-center gap-2 font-semibold text-xs sm:text-sm px-6 py-2.5 rounded-lg transition-opacity hover:opacity-90 shadow-lg"
         >
           <span>{activeBanner.ctaText || "Shop the Collection"}</span>
           <ArrowRight className="w-4 h-4" />
