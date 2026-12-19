@@ -855,7 +855,7 @@ export default function WebsiteContentPage() {
               <Sparkles className="w-4 h-4" />
               <span>Showcase Collections</span>
               <span className="ml-1 px-2 py-0.5 rounded-full text-[10px] bg-purple-100 text-purple-700 font-extrabold">
-                4 Sections
+                5 Sections
               </span>
             </button>
           </div>
@@ -1352,7 +1352,7 @@ export default function WebsiteContentPage() {
           )}
 
           {/* ========================================================
-              TAB 4: SHOWCASE COLLECTIONS (TOP PICKZ, NEW ARRIVALS, BEST SELLERS, DEALS)
+              TAB 4: SHOWCASE COLLECTIONS (TOP PICKZ, NEW ARRIVALS, BEST SELLERS, DEALS, ALL PRODUCTS)
              ======================================================== */}
           {activeTab === "showcase" && (
             <ShowcaseCollectionsCustomizer

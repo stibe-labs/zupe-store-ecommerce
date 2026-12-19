@@ -514,13 +514,14 @@ export async function savePromoBanners(banners: PromoBannerCard[]): Promise<Prom
 }
 
 // ========================================================
-// SHOWCASE COLLECTIONS (Top Pickz, New Arrivals, Best Sellers, Today's Deals)
+// SHOWCASE COLLECTIONS (Top Pickz, New Arrivals, Best Sellers, Today's Deals, All Products)
 // ========================================================
 export interface ShowcaseCollectionsConfig {
   topPickzProductIds: string[];
   newArrivalsProductIds: string[];
   bestSellersProductIds: string[];
   todayDealsProductIds: string[];
+  allProductsOrderIds: string[];
 }
 
 export const DEFAULT_SHOWCASE_COLLECTIONS: ShowcaseCollectionsConfig = {
@@ -557,6 +558,7 @@ export const DEFAULT_SHOWCASE_COLLECTIONS: ShowcaseCollectionsConfig = {
     "mini-printer",
     "prod-1793349182120",
   ],
+  allProductsOrderIds: [],
 };
 
 let inMemoryShowcase: ShowcaseCollectionsConfig = { ...DEFAULT_SHOWCASE_COLLECTIONS };
@@ -585,6 +587,9 @@ export async function getShowcaseCollections(): Promise<ShowcaseCollectionsConfi
             todayDealsProductIds: Array.isArray(parsed.todayDealsProductIds)
               ? parsed.todayDealsProductIds
               : DEFAULT_SHOWCASE_COLLECTIONS.todayDealsProductIds,
+            allProductsOrderIds: Array.isArray(parsed.allProductsOrderIds)
+              ? parsed.allProductsOrderIds
+              : DEFAULT_SHOWCASE_COLLECTIONS.allProductsOrderIds,
           };
         }
       }
@@ -606,6 +611,7 @@ export async function saveShowcaseCollections(
     newArrivalsProductIds: Array.isArray(config.newArrivalsProductIds) ? config.newArrivalsProductIds : [],
     bestSellersProductIds: Array.isArray(config.bestSellersProductIds) ? config.bestSellersProductIds : [],
     todayDealsProductIds: Array.isArray(config.todayDealsProductIds) ? config.todayDealsProductIds : [],
+    allProductsOrderIds: Array.isArray(config.allProductsOrderIds) ? config.allProductsOrderIds : [],
   };
 
   try {

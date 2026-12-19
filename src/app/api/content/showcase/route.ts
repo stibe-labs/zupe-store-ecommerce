@@ -67,6 +67,9 @@ export async function POST(req: NextRequest) {
       todayDealsProductIds: Array.isArray(collections.todayDealsProductIds)
         ? collections.todayDealsProductIds.map(String)
         : [],
+      allProductsOrderIds: Array.isArray(collections.allProductsOrderIds)
+        ? collections.allProductsOrderIds.map(String)
+        : [],
     };
 
     const updated = await saveShowcaseCollections(validatedConfig);

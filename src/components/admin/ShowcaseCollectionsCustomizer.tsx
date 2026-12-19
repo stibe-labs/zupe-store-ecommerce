@@ -11,6 +11,8 @@ import {
   Trash2,
   ArrowUp,
   ArrowDown,
+  ChevronsUp,
+  GripVertical,
   RotateCcw,
   Save,
   CheckCircle2,
@@ -20,6 +22,7 @@ import {
   X,
   ExternalLink,
   Layers,
+  LayoutGrid,
   ShoppingBag,
 } from "lucide-react";
 import { Product } from "@/types/product";
@@ -33,7 +36,12 @@ interface ShowcaseCollectionsCustomizerProps {
   showToast: (type: "success" | "error", text: string) => void;
 }
 
-type ShowcaseKey = "top_pickz" | "new_arrivals" | "best_sellers" | "today_deals";
+type ShowcaseKey =
+  | "top_pickz"
+  | "new_arrivals"
+  | "best_sellers"
+  | "today_deals"
+  | "all_products";
 
 interface ShowcaseMeta {
   key: ShowcaseKey;
@@ -101,13 +109,29 @@ const SHOWCASE_SECTIONS: ShowcaseMeta[] = [
       "Special discounted products featured in the Today's Best Deals section on the homepage with promotional pricing badges.",
     destination: "Homepage (Deals Section) & /products?filter=deals",
   },
+  {
+    key: "all_products",
+    configKey: "allProductsOrderIds",
+    title: "All Products (Shop)",
+    badge: "Shop Page Order",
+    icon: LayoutGrid,
+    color: "#2563EB",
+    badgeBg: "bg-blue-50 border-blue-200",
+    badgeText: "text-blue-700",
+    description:
+      "Arrange the display order of products on the Shop / All Products page (/products) when sorted by Featured. Ordered items appear first; any remaining catalog products follow automatically.",
+    destination: "Shop Page (/products)",
+  },
 ];
 
 // Helper to ensure collection IDs strictly match real active store products and map legacy aliases
-function sanitizeCollectionIds(ids: string[], products: Product[]): string[] {
+function sanitizeCollectionIds(ids: string[] | undefined, products: Product[]): string[] {
   if (!Array.isArray(ids)) return [];
-  const validIds = new Set(products.map((p) => p.id));
-  const validSlugs = new Set(products.map((p) => p.slug).filter(Boolean));
+  const productLookup = new Map<string, string>();
+  for (const p of products) {
+    if (p.id) productLookup.set(p.id, p.id);
+    if (p.slug) productLookup.set(p.slug, p.id);
+  }
   const aliasMap: Record<string, string> = {
     "water-ripple-lamp": "ripple-lamp",
     "foldable-mini-washer": "mini-washing-machine",
@@ -119,11 +143,10 @@ function sanitizeCollectionIds(ids: string[], products: Product[]): string[] {
 
   for (const rawId of ids) {
     const resolvedId = aliasMap[rawId] || rawId;
-    if (validIds.has(resolvedId) || validSlugs.has(resolvedId)) {
-      if (!seen.has(resolvedId)) {
-        seen.add(resolvedId);
-        result.push(resolvedId);
-      }
+    const canonicalId = productLookup.get(resolvedId);
+    if (canonicalId && !seen.has(canonicalId)) {
+      seen.add(canonicalId);
+      result.push(canonicalId);
     }
   }
   return result;
@@ -142,6 +165,8 @@ export function ShowcaseCollectionsCustomizer({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalSearch, setModalSearch] = useState("");
   const [modalCategory, setModalCategory] = useState("All");
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
   // Fetch collections & products on mount
   useEffect(() => {
@@ -149,8 +174,8 @@ export function ShowcaseCollectionsCustomizer({
     async function loadData() {
       try {
         const [showcaseRes, productsRes] = await Promise.all([
-          fetch("/api/content/showcase"),
-          fetch("/api/products"),
+          fetch("/api/content/showcase", { cache: "no-store" }),
+          fetch("/api/products", { cache: "no-store" }),
         ]);
 
         let items: Product[] = DEFAULT_PRODUCTS;
@@ -174,6 +199,7 @@ export function ShowcaseCollectionsCustomizer({
               newArrivalsProductIds: sanitizeCollectionIds(raw.newArrivalsProductIds, items),
               bestSellersProductIds: sanitizeCollectionIds(raw.bestSellersProductIds, items),
               todayDealsProductIds: sanitizeCollectionIds(raw.todayDealsProductIds, items),
+              allProductsOrderIds: sanitizeCollectionIds(raw.allProductsOrderIds, items),
             };
             setCollections(sanitized);
           }
@@ -207,6 +233,7 @@ export function ShowcaseCollectionsCustomizer({
         newArrivalsProductIds: sanitizeCollectionIds(collections.newArrivalsProductIds, allProducts),
         bestSellersProductIds: sanitizeCollectionIds(collections.bestSellersProductIds, allProducts),
         todayDealsProductIds: sanitizeCollectionIds(collections.todayDealsProductIds, allProducts),
+        allProductsOrderIds: sanitizeCollectionIds(collections.allProductsOrderIds, allProducts),
       };
 
       const res = await fetch("/api/content/showcase", {
@@ -269,6 +296,53 @@ export function ShowcaseCollectionsCustomizer({
     setCollections((prev) => ({
       ...prev,
       [activeMeta.configKey]: list,
+    }));
+  };
+
+  // Move product directly to #1 position
+  const moveProductToTop = (index: number) => {
+    if (index <= 0 || index >= currentProductIds.length) return;
+    const list = [...currentProductIds];
+    const [item] = list.splice(index, 1);
+    list.unshift(item);
+    setCollections((prev) => ({
+      ...prev,
+      [activeMeta.configKey]: list,
+    }));
+  };
+
+  // Reorder via drag and drop
+  const reorderProduct = (fromIndex: number, toIndex: number) => {
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= currentProductIds.length ||
+      toIndex >= currentProductIds.length
+    ) {
+      return;
+    }
+    const list = [...currentProductIds];
+    const [moved] = list.splice(fromIndex, 1);
+    list.splice(toIndex, 0, moved);
+    setCollections((prev) => ({
+      ...prev,
+      [activeMeta.configKey]: list,
+    }));
+  };
+
+  // Populate all missing catalog products into current collection (preserving existing order first)
+  const missingCatalogProducts = allProducts.filter(
+    (p) => !currentProductIds.includes(p.id)
+  );
+  const loadAllMissingProducts = () => {
+    if (missingCatalogProducts.length === 0) return;
+    setCollections((prev) => ({
+      ...prev,
+      [activeMeta.configKey]: [
+        ...currentProductIds,
+        ...missingCatalogProducts.map((p) => p.id),
+      ],
     }));
   };
 
@@ -345,8 +419,9 @@ export function ShowcaseCollectionsCustomizer({
           </div>
           <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
             Select and reorder products displayed in <strong>Top Pickz</strong>,{" "}
-            <strong>New Arrivals</strong>, <strong>Best Sellers</strong>, and{" "}
-            <strong>Today's Best Deals</strong>. Products selected here automatically sync live to the storefront.
+            <strong>New Arrivals</strong>, <strong>Best Sellers</strong>,{" "}
+            <strong>Today&apos;s Best Deals</strong>, and{" "}
+            <strong>All Products (Shop)</strong>. Products configured here automatically sync live to the storefront.
           </p>
         </div>
 
@@ -381,8 +456,8 @@ export function ShowcaseCollectionsCustomizer({
         </div>
       </div>
 
-      {/* 4 Showcase Tabs */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      {/* 5 Showcase Tabs */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {SHOWCASE_SECTIONS.map((sec) => {
           const count = (collections[sec.configKey] || []).filter((id) =>
             allProducts.some((p) => p.id === id || p.slug === id)
@@ -446,17 +521,33 @@ export function ShowcaseCollectionsCustomizer({
             </p>
           </div>
 
-          <button
-            onClick={() => {
-              setModalSearch("");
-              setModalCategory("All");
-              setIsModalOpen(true);
-            }}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-xs"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Select / Add Products</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {activeTab === "all_products" && missingCatalogProducts.length > 0 && (
+              <button
+                onClick={loadAllMissingProducts}
+                className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                title="Add all remaining store products to arrange their exact Shop page order"
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>
+                  {currentSelectedProducts.length === 0
+                    ? `Load All ${allProducts.length} Products`
+                    : `Sync +${missingCatalogProducts.length} Remaining`}
+                </span>
+              </button>
+            )}
+            <button
+              onClick={() => {
+                setModalSearch("");
+                setModalCategory("All");
+                setIsModalOpen(true);
+              }}
+              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Select / Add Products</span>
+            </button>
+          </div>
         </div>
 
         {/* Selected Products List */}
@@ -466,27 +557,42 @@ export function ShowcaseCollectionsCustomizer({
               <ShoppingBag className="w-6 h-6" />
             </div>
             <p className="text-sm font-bold text-slate-700">
-              No products selected for {activeMeta.title}
+              {activeTab === "all_products"
+                ? "Using default catalog order for All Products"
+                : `No products selected for ${activeMeta.title}`}
             </p>
             <p className="text-xs text-slate-400 max-w-sm mx-auto">
-              Click the button below to pick products from your store catalog to showcase in this section.
+              {activeTab === "all_products"
+                ? "Load all store products to arrange their exact sequence on the Shop page (/products), or select specific products to pin first."
+                : "Click the button below to pick products from your store catalog to showcase in this section."}
             </p>
-            <button
-              onClick={() => {
-                setModalSearch("");
-                setModalCategory("All");
-                setIsModalOpen(true);
-              }}
-              className="px-4 py-2 rounded-xl bg-[#FF7A00] hover:bg-[#E06900] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Products to {activeMeta.title}</span>
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {activeTab === "all_products" && missingCatalogProducts.length > 0 && (
+                <button
+                  onClick={loadAllMissingProducts}
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+                >
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>Load All {allProducts.length} Products</span>
+                </button>
+              )}
+              <button
+                onClick={() => {
+                  setModalSearch("");
+                  setModalCategory("All");
+                  setIsModalOpen(true);
+                }}
+                className="px-4 py-2 rounded-xl bg-[#FF7A00] hover:bg-[#E06900] text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Products to {activeMeta.title}</span>
+              </button>
+            </div>
           </div>
         ) : (
           <div className="space-y-2">
             <div className="flex items-center justify-between text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2">
-              <span>Selected Products & Display Order</span>
+              <span>Selected Products & Display Order (Drag or use arrows)</span>
               <span>Reorder / Remove</span>
             </div>
 
@@ -497,15 +603,50 @@ export function ShowcaseCollectionsCustomizer({
                 const isOutOfStock =
                   product.in_stock === 0 ||
                   (product.stock_count !== undefined && product.stock_count <= 0);
+                const isDragging = dragIndex === index;
+                const isDragOver = dragOverIndex === index && dragIndex !== index;
 
                 return (
                   <div
                     key={product.id}
-                    className="p-3 bg-white hover:bg-slate-50/70 transition-colors flex items-center justify-between gap-3"
+                    draggable
+                    onDragStart={() => setDragIndex(index)}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      if (dragOverIndex !== index) setDragOverIndex(index);
+                    }}
+                    onDragLeave={() => {
+                      if (dragOverIndex === index) setDragOverIndex(null);
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      if (dragIndex !== null) {
+                        reorderProduct(dragIndex, index);
+                      }
+                      setDragIndex(null);
+                      setDragOverIndex(null);
+                    }}
+                    onDragEnd={() => {
+                      setDragIndex(null);
+                      setDragOverIndex(null);
+                    }}
+                    className={`p-3 transition-colors flex items-center justify-between gap-3 ${
+                      isDragging
+                        ? "bg-orange-50/70 opacity-60"
+                        : isDragOver
+                        ? "bg-blue-50/80 ring-2 ring-inset ring-blue-400"
+                        : "bg-white hover:bg-slate-50/70"
+                    }`}
                   >
-                    {/* Left: Index + Image + Info */}
+                    {/* Left: Drag Handle + Index + Image + Info */}
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-6 text-center text-xs font-black text-slate-400">
+                      <span
+                        className="text-slate-300 hover:text-slate-500 cursor-grab active:cursor-grabbing shrink-0"
+                        title="Drag to reorder"
+                      >
+                        <GripVertical className="w-4 h-4" />
+                      </span>
+                      <span className="w-6 text-center text-xs font-black text-slate-400 shrink-0">
                         #{index + 1}
                       </span>
 
@@ -552,8 +693,16 @@ export function ShowcaseCollectionsCustomizer({
                       </div>
                     </div>
 
-                    {/* Right: Move Up / Down & Remove */}
+                    {/* Right: Move to Top / Up / Down & Remove */}
                     <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        onClick={() => moveProductToTop(index)}
+                        disabled={isFirst}
+                        className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                        title="Move to Top (#1)"
+                      >
+                        <ChevronsUp className="w-3.5 h-3.5" />
+                      </button>
                       <button
                         onClick={() => moveProduct(index, "up")}
                         disabled={isFirst}

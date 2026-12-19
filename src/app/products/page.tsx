@@ -94,6 +94,7 @@ function ProductsContent() {
     newArrivalsProductIds?: string[];
     bestSellersProductIds?: string[];
     todayDealsProductIds?: string[];
+    allProductsOrderIds?: string[];
   } | null>(null);
 
   const { addToCart, openCart, openQuickBuy } = useCart();
@@ -303,24 +304,33 @@ function ProductsContent() {
         if (sortBy === "price-desc") return b.price - a.price;
         if (sortBy === "rating") return (b.rating || 0) - (a.rating || 0);
 
-        // Curated order preservation for showcase filters
-        if (filterLower === "new" && showcaseCollections?.newArrivalsProductIds?.length) {
-          const list = showcaseCollections.newArrivalsProductIds;
-          const idxA = list.indexOf(a.id) !== -1 ? list.indexOf(a.id) : list.indexOf(a.slug || "");
-          const idxB = list.indexOf(b.id) !== -1 ? list.indexOf(b.id) : list.indexOf(b.slug || "");
+        // Curated order preservation for showcase filters and All Products shop page
+        const compareByOrderList = (list?: string[]) => {
+          if (!Array.isArray(list) || list.length === 0) return 0;
+          const findIdx = (p: Product) => {
+            const byId = list.indexOf(p.id);
+            if (byId !== -1) return byId;
+            return p.slug ? list.indexOf(p.slug) : -1;
+          };
+          const idxA = findIdx(a);
+          const idxB = findIdx(b);
           if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+          if (idxA !== -1) return -1;
+          if (idxB !== -1) return 1;
+          return 0;
+        };
+
+        if (filterLower === "new" && showcaseCollections?.newArrivalsProductIds?.length) {
+          return compareByOrderList(showcaseCollections.newArrivalsProductIds);
         }
         if (filterLower === "best" && showcaseCollections?.bestSellersProductIds?.length) {
-          const list = showcaseCollections.bestSellersProductIds;
-          const idxA = list.indexOf(a.id) !== -1 ? list.indexOf(a.id) : list.indexOf(a.slug || "");
-          const idxB = list.indexOf(b.id) !== -1 ? list.indexOf(b.id) : list.indexOf(b.slug || "");
-          if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+          return compareByOrderList(showcaseCollections.bestSellersProductIds);
         }
         if ((filterLower === "deals" || filterLower === "offers") && showcaseCollections?.todayDealsProductIds?.length) {
-          const list = showcaseCollections.todayDealsProductIds;
-          const idxA = list.indexOf(a.id) !== -1 ? list.indexOf(a.id) : list.indexOf(a.slug || "");
-          const idxB = list.indexOf(b.id) !== -1 ? list.indexOf(b.id) : list.indexOf(b.slug || "");
-          if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+          return compareByOrderList(showcaseCollections.todayDealsProductIds);
+        }
+        if (!filterLower && showcaseCollections?.allProductsOrderIds?.length) {
+          return compareByOrderList(showcaseCollections.allProductsOrderIds);
         }
 
         return 0; // featured / default
