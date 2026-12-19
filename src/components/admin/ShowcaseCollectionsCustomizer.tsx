@@ -21,7 +21,6 @@ import {
   Check,
   X,
   ExternalLink,
-  Layers,
   LayoutGrid,
   ShoppingBag,
 } from "lucide-react";
@@ -119,7 +118,7 @@ const SHOWCASE_SECTIONS: ShowcaseMeta[] = [
     badgeBg: "bg-blue-50 border-blue-200",
     badgeText: "text-blue-700",
     description:
-      "Arrange the display order of products on the Shop / All Products page (/products) when sorted by Featured. Ordered items appear first; any remaining catalog products follow automatically.",
+      "Automatically synced with all store products. Drag rows or use the arrows to rearrange their display order on the Shop / All Products page (/products).",
     destination: "Shop Page (/products)",
   },
 ];
@@ -150,6 +149,16 @@ function sanitizeCollectionIds(ids: string[] | undefined, products: Product[]): 
     }
   }
   return result;
+}
+
+// Auto-sync all store products into the Shop order list, preserving saved order first
+function syncAllProductsOrder(ids: string[] | undefined, products: Product[]): string[] {
+  const savedOrder = sanitizeCollectionIds(ids, products);
+  const seen = new Set(savedOrder);
+  const remaining = products
+    .map((p) => p.id)
+    .filter((id) => Boolean(id) && !seen.has(id));
+  return [...savedOrder, ...remaining];
 }
 
 export function ShowcaseCollectionsCustomizer({
@@ -199,10 +208,15 @@ export function ShowcaseCollectionsCustomizer({
               newArrivalsProductIds: sanitizeCollectionIds(raw.newArrivalsProductIds, items),
               bestSellersProductIds: sanitizeCollectionIds(raw.bestSellersProductIds, items),
               todayDealsProductIds: sanitizeCollectionIds(raw.todayDealsProductIds, items),
-              allProductsOrderIds: sanitizeCollectionIds(raw.allProductsOrderIds, items),
+              allProductsOrderIds: syncAllProductsOrder(raw.allProductsOrderIds, items),
             };
             setCollections(sanitized);
           }
+        } else if (isMounted) {
+          setCollections((prev) => ({
+            ...prev,
+            allProductsOrderIds: syncAllProductsOrder(prev.allProductsOrderIds, items),
+          }));
         }
       } catch (err) {
         console.error("Failed to load showcase data:", err);
@@ -233,7 +247,7 @@ export function ShowcaseCollectionsCustomizer({
         newArrivalsProductIds: sanitizeCollectionIds(collections.newArrivalsProductIds, allProducts),
         bestSellersProductIds: sanitizeCollectionIds(collections.bestSellersProductIds, allProducts),
         todayDealsProductIds: sanitizeCollectionIds(collections.todayDealsProductIds, allProducts),
-        allProductsOrderIds: sanitizeCollectionIds(collections.allProductsOrderIds, allProducts),
+        allProductsOrderIds: syncAllProductsOrder(collections.allProductsOrderIds, allProducts),
       };
 
       const res = await fetch("/api/content/showcase", {
@@ -273,7 +287,13 @@ export function ShowcaseCollectionsCustomizer({
       });
       const data = await res.json();
       if (data.success && data.collections) {
-        setCollections(data.collections);
+        setCollections({
+          ...data.collections,
+          allProductsOrderIds: syncAllProductsOrder(
+            data.collections.allProductsOrderIds,
+            allProducts
+          ),
+        });
         showToast("success", "Reset to default showcase collections.");
       } else {
         showToast("error", data.error || "Failed to reset defaults.");
@@ -331,20 +351,7 @@ export function ShowcaseCollectionsCustomizer({
     }));
   };
 
-  // Populate all missing catalog products into current collection (preserving existing order first)
-  const missingCatalogProducts = allProducts.filter(
-    (p) => !currentProductIds.includes(p.id)
-  );
-  const loadAllMissingProducts = () => {
-    if (missingCatalogProducts.length === 0) return;
-    setCollections((prev) => ({
-      ...prev,
-      [activeMeta.configKey]: [
-        ...currentProductIds,
-        ...missingCatalogProducts.map((p) => p.id),
-      ],
-    }));
-  };
+  const isOrderOnlyTab = activeTab === "all_products";
 
   // Remove single product from current collection
   const removeProduct = (id: string) => {
@@ -510,10 +517,10 @@ export function ShowcaseCollectionsCustomizer({
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className={`text-xs font-black uppercase tracking-wider ${activeMeta.badgeText}`}>
-                {activeMeta.title} Collection
+                {isOrderOnlyTab ? `${activeMeta.title} Order` : `${activeMeta.title} Collection`}
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white/80 text-slate-700 border border-slate-200/50">
-                {currentSelectedProducts.length} Selected
+                {currentSelectedProducts.length} {isOrderOnlyTab ? "Synced Products" : "Selected"}
               </span>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
@@ -521,33 +528,19 @@ export function ShowcaseCollectionsCustomizer({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {activeTab === "all_products" && missingCatalogProducts.length > 0 && (
-              <button
-                onClick={loadAllMissingProducts}
-                className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
-                title="Add all remaining store products to arrange their exact Shop page order"
-              >
-                <Layers className="w-3.5 h-3.5" />
-                <span>
-                  {currentSelectedProducts.length === 0
-                    ? `Load All ${allProducts.length} Products`
-                    : `Sync +${missingCatalogProducts.length} Remaining`}
-                </span>
-              </button>
-            )}
+          {!isOrderOnlyTab && (
             <button
               onClick={() => {
                 setModalSearch("");
                 setModalCategory("All");
                 setIsModalOpen(true);
               }}
-              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Select / Add Products</span>
             </button>
-          </div>
+          )}
         </div>
 
         {/* Selected Products List */}
@@ -557,25 +550,12 @@ export function ShowcaseCollectionsCustomizer({
               <ShoppingBag className="w-6 h-6" />
             </div>
             <p className="text-sm font-bold text-slate-700">
-              {activeTab === "all_products"
-                ? "Using default catalog order for All Products"
-                : `No products selected for ${activeMeta.title}`}
+              No products selected for {activeMeta.title}
             </p>
             <p className="text-xs text-slate-400 max-w-sm mx-auto">
-              {activeTab === "all_products"
-                ? "Load all store products to arrange their exact sequence on the Shop page (/products), or select specific products to pin first."
-                : "Click the button below to pick products from your store catalog to showcase in this section."}
+              Click the button below to pick products from your store catalog to showcase in this section.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {activeTab === "all_products" && missingCatalogProducts.length > 0 && (
-                <button
-                  onClick={loadAllMissingProducts}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
-                >
-                  <Layers className="w-3.5 h-3.5" />
-                  <span>Load All {allProducts.length} Products</span>
-                </button>
-              )}
+            {!isOrderOnlyTab && (
               <button
                 onClick={() => {
                   setModalSearch("");
@@ -587,13 +567,17 @@ export function ShowcaseCollectionsCustomizer({
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Products to {activeMeta.title}</span>
               </button>
-            </div>
+            )}
           </div>
         ) : (
           <div className="space-y-2">
             <div className="flex items-center justify-between text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2">
-              <span>Selected Products & Display Order (Drag or use arrows)</span>
-              <span>Reorder / Remove</span>
+              <span>
+                {isOrderOnlyTab
+                  ? "All Products Display Order (Drag or use arrows)"
+                  : "Selected Products & Display Order (Drag or use arrows)"}
+              </span>
+              <span>{isOrderOnlyTab ? "Reorder" : "Reorder / Remove"}</span>
             </div>
 
             <div className="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden">
@@ -719,13 +703,15 @@ export function ShowcaseCollectionsCustomizer({
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
-                      <button
-                        onClick={() => removeProduct(product.id)}
-                        className="p-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 transition-colors cursor-pointer ml-1"
-                        title="Remove from collection"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {!isOrderOnlyTab && (
+                        <button
+                          onClick={() => removeProduct(product.id)}
+                          className="p-1.5 rounded-lg border border-rose-200 hover:bg-rose-50 text-rose-600 transition-colors cursor-pointer ml-1"
+                          title="Remove from collection"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
