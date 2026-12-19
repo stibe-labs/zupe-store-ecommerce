@@ -5,7 +5,9 @@ let cachedProducts: Product[] | null = null;
 let pendingProductsPromise: Promise<Product[]> | null = null;
 
 let cachedShowcase: any = null;
+let cachedShowcaseAt = 0;
 let pendingShowcasePromise: Promise<any> | null = null;
+const SHOWCASE_CLIENT_TTL_MS = 5_000;
 
 /**
  * Deduplicated client-side catalog fetcher.
@@ -44,7 +46,7 @@ export async function getClientProducts(): Promise<Product[]> {
  * Deduplicated client-side showcase collections fetcher.
  */
 export async function getClientShowcase(): Promise<any> {
-  if (cachedShowcase) {
+  if (cachedShowcase && Date.now() - cachedShowcaseAt < SHOWCASE_CLIENT_TTL_MS) {
     return cachedShowcase;
   }
 
@@ -52,18 +54,19 @@ export async function getClientShowcase(): Promise<any> {
     return pendingShowcasePromise;
   }
 
-  pendingShowcasePromise = fetch("/api/content/showcase")
+  pendingShowcasePromise = fetch("/api/content/showcase", { cache: "no-store" })
     .then((res) => res.json())
     .then((data) => {
       if (data?.collections) {
         cachedShowcase = data.collections;
+        cachedShowcaseAt = Date.now();
       }
       pendingShowcasePromise = null;
       return cachedShowcase;
     })
     .catch(() => {
       pendingShowcasePromise = null;
-      return null;
+      return cachedShowcase;
     });
 
   return pendingShowcasePromise;

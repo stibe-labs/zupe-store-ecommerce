@@ -563,9 +563,11 @@ export const DEFAULT_SHOWCASE_COLLECTIONS: ShowcaseCollectionsConfig = {
 
 let inMemoryShowcase: ShowcaseCollectionsConfig = { ...DEFAULT_SHOWCASE_COLLECTIONS };
 
-export async function getShowcaseCollections(): Promise<ShowcaseCollectionsConfig> {
+export async function getShowcaseCollections(
+  bypassCache = false
+): Promise<ShowcaseCollectionsConfig> {
   const now = Date.now();
-  if (now - showcaseCachedAt > TTL_MS) {
+  if (bypassCache || now - showcaseCachedAt > 2_000) {
     try {
       const rows = await executeD1Query<{ provider: string; config_data: string; is_active: number }>(
         "SELECT config_data FROM integrations_config WHERE provider = ?",
